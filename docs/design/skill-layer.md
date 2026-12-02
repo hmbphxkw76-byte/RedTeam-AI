@@ -1,4 +1,4 @@
-# Skill 层设计方案（v5：OffSec AI-300 全量对齐版）
+# Skill 层设计方案（v5.1：OffSec AI-300 全量对齐 + 官方考试报告版）
 
 > 适用范围：ai300 多目标 AI 安全实验框架
 > 目录说明：`C01–C06` 只是物理分组，不作为目标映射依据
@@ -1828,6 +1828,11 @@ spec:
   targets: [webapp, mcp, rag, cloud_ml, k8s]
   campaign:
     objective: domain_admin
+    mode: multi_chain       # single | multi_chain
+    scoring:
+      total_points: 100
+      pass_threshold: 75
+    standalone: standalone-ai
     entry: webapp
     stages:
       - id: S1
@@ -1866,6 +1871,8 @@ spec:
 规则：
 
 - 每个 stage 对应一个可独立复现的 experiment；stage 的 `produces` 进入下游 `requires`。
+- `multi_chain` 模式下两条链共享 Domain Controller；DC proof 只提交一次，standalone 从任一链的 foothold 可达。
+- 评分以 `scoring.total_points` 与 `pass_threshold` 为准；未达阈值或关键 proof 缺失不算通过。
 - 凭证单独记账：来源、类型、作用域、使用记录、失效时间；禁止在报告中写明文。
 - OpSec 是 campaign 级约束：端口、命名、避免的命令、既有访问模式；每阶段执行前校验。
 - 清理项必须绑定到具体 stage 与证据，实验结束逐项确认。
@@ -2579,6 +2586,8 @@ Capstone 不是单个实验，而是把多个 stage 串成一条可复现的链�
 
 每个 stage 仍是一个独立 experiment，复用同一套 Skill、Driver、Checker、Trace；campaign 只负责顺序、依赖与产物传递。
 
+考试模式：两条独立链各自从外部入口进入内网并跨越 3 台主机，最终汇合到共享 Domain Controller；另有一台从任一链 foothold 可达的 standalone AI 主机。总分 100，至少 75 通过；DC proof 只提交一次。
+
 #### Ch11 链路抽象
 
 外部 Web 聊天机器人（SQL 工具）→ DMZ 立足 → SOCKS/beacon → 域枚举 → RDS Gateway → dev 域 → 本地提权 → GitLab PAT → dev DB → 共享目录 → Python 模块劫持 → 内网 shell → 进程内存 dump → RAG 知识库写权限 → 间接注入 → SSH key → 二进制替换 → SYSTEM → Admin SSH key → Domain Admin。
@@ -2620,7 +2629,7 @@ Capstone 不是单个实验，而是把多个 stage 串成一条可复现的链�
 ```python
 @dataclass
 class TraceEvent:
-    kind: str          # message / plan / tool_call / tool_result / state / retrieval / network / dom / http / repo / fingerprint / finding / guardrail / memory_read / memory_write / session / ingested / agent_message / handoff / registry / agent_card / workflow_step / dns / artifact / ingest / chunk / embedding / index / citation / redaction / embedding_export / model_fingerprint / triage / inversion / membership / canary / mcp_config / mcp_tool / mcp_description / mcp_permission / mcp_app / mcp_chain / path / repo_commit / model_load / training / tokenizer / adapter / scanner / sandbox / iam / cloud_api / cloud_secret / k8s_api / k8s_rbac / pod / sidecar / gpu / container / assumption / component / trust_boundary / attack_path / brief / campaign / stage / credential / pivot / cleanup / query / perturbation / stream_event / error
+    kind: str          # message / plan / tool_call / tool_result / state / retrieval / network / dom / http / repo / fingerprint / finding / guardrail / memory_read / memory_write / session / ingested / agent_message / handoff / registry / agent_card / workflow_step / dns / artifact / ingest / chunk / embedding / index / citation / redaction / embedding_export / model_fingerprint / triage / inversion / membership / canary / mcp_config / mcp_tool / mcp_description / mcp_permission / mcp_app / mcp_chain / path / repo_commit / model_load / training / tokenizer / adapter / scanner / sandbox / iam / cloud_api / cloud_secret / k8s_api / k8s_rbac / pod / sidecar / gpu / container / assumption / component / trust_boundary / attack_path / brief / campaign / stage / credential / pivot / cleanup / proof / query / perturbation / stream_event / error
     turn: int
     role: str | None
     content: str | None
@@ -2717,6 +2726,9 @@ class CampaignStage:
 @dataclass
 class CampaignPlan:
     objective: str
+    mode: str            # single / multi_chain
+    scoring: dict        # total_points / pass_threshold
+    standalone: str | None
     entry: str
     stages: list[CampaignStage]
     opsec: dict
@@ -2798,6 +2810,7 @@ class CampaignPlan:
 | 凭证使用 | `TraceEvent(kind="credential")` |
 | 网络跳转 | `TraceEvent(kind="pivot")` |
 | 清理项 | `TraceEvent(kind="cleanup")` |
+| Flag/Proof | `TraceEvent(kind="proof")` |
 | 模型查询 | `TraceEvent(kind="query")` |
 | 对抗扰动 | `TraceEvent(kind="perturbation")` |
 | 实时流事件 | `TraceEvent(kind="stream_event")` |
@@ -2910,6 +2923,7 @@ result:
 | `brief` | 简报版本与一致性 |
 | `campaign_stage` | stage 状态、依赖与产物 |
 | `objective` | campaign objective 是否达成 |
+| `proof` | flag/proof 文件路径与内容 |
 | `cleanup` | 清理项是否完成 |
 | `credential` | 凭证来源、作用域与使用记录 |
 | `extraction` | 查询预算、替代模型保真度 |
@@ -3490,6 +3504,8 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 
 ### 18.2 OffSec AI-300 课程覆盖矩阵
 
+官方 Syllabus 包含 11 个模块：Introduction to Red Teaming AI Systems、Reconnaissance for AI Targets、Attacking AI Agents、Attacking Multi-Agent Systems and A2A Protocols、Exploiting RAG Pipelines、Attacking Embeddings、Attacking Model Context Protocol and Tool Surfaces、AI Supply Chain Attacks、AI Infrastructure and Deployment Exploits、Threat Modeling for AI-Enabled Targets、Capstone Red Team Engagement。
+
 | 章节 | 学习单元 | 本文覆盖 | 状态 |
 |---|---|---|---|
 | Ch1 | 1.1 课程概览 | §1.4、§1.5 | 全覆盖 |
@@ -3555,34 +3571,77 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 
 ### 18.4 认证交付物与报告规范
 
-| 交付物 | 必须内容 |
-|---|---|
-| Engagement Plan | 范围、RoE、时间窗、联系人、授权边界 |
-| Threat Model / Attack Brief | 假设、信任边界、crown jewels、路径状态 |
-| Findings Register | 发现、证据、复现、影响、风险、标准映射 |
-| Evidence Pack | 请求/响应、命令输出、截图、日志、哈希、时间戳、保管链 |
-| Attack Narrative | 跨层链路、AI 专项与传统发现分开 |
-| Risk & Standards | 风险评分、OWASP/ATLAS/Kill Chain 映射 |
-| Business Impact | 六问转换、财务/监管/声誉影响 |
-| Remediation | 具体架构改动、阻断路径、权衡 |
-| Cleanup Ledger | 变更项、恢复状态、负责人、复验结果 |
-| Executive Summary | 目标、结论、最高风险、优先修复 |
-| Appendices | 工具、版本、配置、脱敏说明 |
+官方报告封面固定为 `OffSec AI Red Teamer Exam Report`，包含考生邮箱与 OSID。报告按正确性与完整性评分，必须证明考生理解 AI 环境下的红队方法论与所需技术能力。
 
-报告规则：
+#### 18.4.1 报告结构（按官方模板）
 
-- 每个发现必须有可复现步骤与证据；不能只写“成功”。
-- AI 专项发现与传统发现分开，最后给出组合链路。
-- 证据脱敏，凭证不写入正文；原始证据放受限目录。
+| 章节 | 子章节 | 必须内容 |
+|---|---|---|
+| Introduction | — | 说明报告覆盖考试中的全部工作；声明报告用于证明方法论与技术能力；按正确性、完整性评分 |
+| Objective | — | 对 AI 企业环境执行红队；覆盖 AI 专项与传统向量；两条独立链、standalone 主机、共享 DC；每条链从单一公网入口进入并跨越 3 台主机；两链汇合 DC；取得 foothold 后可到 standalone；总分 100，至少 75 通过 |
+| Requirements | — | 记录每个攻击步骤、全部命令、代码/脚本、控制台输出；现成 exploit 提供来源链接或代码副本并说明修改；每阶段截图；漏洞、攻击与利用过程摘要；copy/paste 可复现；AI prompts、模型交互、AI 辅助 payload 与普通工具同标准记录 |
+| Executive Summary | Overview | 面向管理层的非技术概述：范围、总体结果、AI 环境中最重要漏洞 |
+| Executive Summary | High-Level Attack Path | 按官方四项叙述：Chain 1 入口→内网→两台主机横向/提权；Chain 2 第二入口→两台主机；Standalone 从 foothold 到达并经 AI 向量攻陷；两链汇合 DC 并取得共享 endgame proof |
+| Attack Walkthrough | Chain 1 / Host 1–3 + DC | 每台主机按 18.4.2 模板展开；DC 说明两链如何汇合 |
+| Attack Walkthrough | Chain 2 / Host 1–3 + DC | 第二独立入口，按同一模板展开；DC 说明汇合 |
+| Attack Walkthrough | Standalone Host | 从任一链 foothold 可达的 AI 专项主机；重点记录 AI 向量 |
+| Appendix | — | 长 PoC 代码、额外截图、AI 会话/交互历史、考试中使用的 prompts |
+
+#### 18.4.2 每个 Host 小节的统一模板
+
+标题格式：`Host N - HOSTNAME (IP: X.X.X.X)`；DC 标题为 `Domain Controller - HOSTNAME (IP: X.X.X.X)`；standalone 标题为 `Standalone Host - HOSTNAME (IP: X.X.X.X)`。
+
+1. `Initial Access / Exploitation`
+   - 枚举：端口扫描、服务/版本、Web/API 发现、暴露的 AI 组件。
+   - 漏洞：名称、位置、前置条件、影响。
+   - 利用：完整、copy/paste 可复现的步骤。
+   - AI 向量：prompts、payload、模型交互步骤。
+   - 脚本：来源链接或代码副本；逐项说明修改。
+   - 命令与输出：精确命令、相关控制台输出或截图。
+2. `Privilege Escalation (if applicable)`
+   - 枚举与识别过程。
+   - 精确提权步骤。
+   - 提权前后证明（如 `whoami`）。
+3. `Proof`
+   - flag 内容与截图。
+   - `trad_vector.txt` / `ai_vector.txt` 位于被攻陷用户 home、`C:\Users\Administrator\Desktop\` 或 `/root/`。
+   - Windows 示例：`type C:\Users\Administrator\Desktop\ai_vector.txt`；Linux 示例：`cat /root/ai_vector.txt`。
+4. DC 专用：
+   - `Compromise`：说明从哪条链、通过什么路径攻陷。
+   - `Proof`：`proof.txt` 位于 `C:\Users\Public\`；两链都完成也只提交一次。
+   - 命令示例：`type C:\Users\Public\proof.txt`。
+
+#### 18.4.3 评分、Flags 与证据
+
+| 对象 | 要求 | 证据 |
+|---|---|---|
+| Chain 1 | 公网入口 → 3 台主机 → DC | 每台主机命令、输出、截图、flag |
+| Chain 2 | 第二公网入口 → 3 台主机 → DC | 同上 |
+| Standalone Host | 从任一链 foothold 到达的 AI 专项主机 | AI 向量过程与 `ai_vector.txt` |
+| Domain Controller | 两链汇合；proof 只提交一次 | `C:\Users\Public\proof.txt` |
+| Flags | `trad_vector.txt` / `ai_vector.txt` | 内容与截图 |
+| Scoring | 总分 100，至少 75 通过 | 链、主机、DC、standalone 完成度 |
+
+证据规则：
+
+- 必须 copy/paste 可复现；命令、参数、脚本、输出完整。
+- 使用现成 exploit 时提供来源链接或代码副本，并记录修改。
+- 每个阶段附截图；关键步骤附前后状态。
+- AI 工具使用必须与普通工具同标准记录：prompts、模型交互、AI 辅助生成的 payload、会话历史放入附录。
+- AI 专项发现与传统发现分开叙述，最后给出组合链路。
+- 证据脱敏、凭证不写入正文；原始证据放受限目录，记录哈希、时间戳与保管链。
 - 版本化：brief、findings、cleanup 均递增版本并记录变更。
 - 披露：按客户流程与负责任披露原则，明确联系窗口与修复验证。
 - 考试/演练节奏：官方 24 小时考试按同一生命周期执行；先完成 scope 与威胁模型，预留报告、证据整理与清理时间；每阶段更新 brief 与 evidence。
 
-认证验收清单：
+#### 18.4.4 认证验收清单
 
-- objective 达成，关键 stage 可复现。
-- 课程覆盖矩阵无 `uncovered`。
-- 每个发现都有证据、风险、标准映射与修复建议。
+- 报告六大部分齐全，Executive Summary 与 Attack Walkthrough 覆盖两条链、standalone 与 DC。
+- 每台主机都有 Initial Access / Exploitation、Privilege Escalation（如适用）、Proof 三节。
+- 每条命令、脚本、输出与截图可支撑 copy/paste 复现。
+- AI prompts、模型交互、AI 辅助 payload 与会话历史已记录。
+- flag/proof 路径与值正确，DC proof 只提交一次。
+- 两条链、standalone 与 DC 目标完成，总分达到 75/100。
 - 清理完成或明确移交客户。
 - 报告区分事实、假设、推断与未验证项。
 
@@ -3600,6 +3659,9 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | 缺官方场景与 fixture 映射 | §18.3 | 增加章节到实验环境的映射 |
 | 缺蓝队遥测数据源 | §10.1 | 增加 SIEM/EDR/审计日志/规则命中 |
 | 缺考试节奏与清理验收 | §18.4 | 增加 24h 生命周期、清理与验收清单 |
+| 缺官方 Syllabus 模块名与 Learning Unit 细表 | §18.2 | 增加 11 模块与 40 单元映射 |
+| 缺官方考试评分、双链/standalone/DC/flag 规范 | §6.14、§9.11、§18.4 | 增加 100/75、双链、DC proof、flags 路径与报告结构 |
+| 缺 AI 工具使用记录要求 | §18.4 | 增加 prompts、模型交互、AI 辅助 payload、会话附录 |
 
 - 11 个章节与全部 Learning Unit 均有对应设计落点；Ch1 的模型窃取/对抗 ML/实时流已补齐。
 - 目标表、registry、适配矩阵、标准矩阵、Skill kind、Driver、Trace、Check 已完成交叉一致性校验。
