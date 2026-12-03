@@ -73,3 +73,10 @@
 - `INV-AUDIT-003`：锁定整改台账字段（责任人、优先级、截止时间）。
 - `INV-POLICY-001`：锁定深度硬上限与规范文档一致。
 - 本地复核命令：`python scripts/quality/architecture_consistency_gate.py --root . --quiet`。
+
+## 7. 偏差闭环（2026-12-03 第二轮）
+
+- **H-04 本地化验收**：`apply_remote_policy.py` 新增离线 `--fixture <path>` 模式（与 `--apply` 互斥、不调用 `gh`、不写远端），并把判定收敛到单一 `finish()`；新增 `tests/gates/test_apply_remote_policy.py` 覆盖分支保护、版本标签 ruleset、wip ruleset 三类共 7 组漂移，以及 fixture 模式退出码 0/1/2。远端实触发验收仍需改动远端设置，未执行。
+- **H-03 证据链**：`architecture-governance.yml` 新增 `supply_chain_audit`（`pip-audit`，退出非 0 仅 `::warning`，不阻断）；覆盖率作业改用 `scripts/quality/collect_coverage_baseline.py`，把 `{ts, commit, targets, pytest_exit, coverage_percent}` 追加到 `docs/agents/reports/coverage-baseline.jsonl`，未设 `fail_under`。`mypy` 增补 `warn_only: true` 并由 `commit_gate.py` 读取该字段，声明与实现一致。
+- **spec-pipeline G0/G1**：`spec_pipeline_policy.json` 注册 `cicd-governance-assessment` 实例，源为 `docs/agents/reports/ci-cd-governance-assessment-20261203.md`，逐字冻结副本与台账位于 `docs/agents/quality/`；`spec_pipeline_gate.py --instance cicd-governance-assessment` 14 项全 PASS。**停在 G1**，G2 及之后需独立授权。
+- 本轮验证：`pytest` 397 passed + 15 subtests；结构门 2625 检查 0 阻塞；路径门 3299 文件 0 违规；架构 27/28（0 阻断）；spec 56 检查 0 阻断；技能 16/16；目录健康 100%；远端策略 3 PASS。

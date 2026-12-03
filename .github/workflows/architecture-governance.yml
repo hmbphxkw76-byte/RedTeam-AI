@@ -272,12 +272,53 @@ jobs:
 
       - name: Collect coverage baseline
         shell: bash
-        run: python -m pytest --cov=ai300_core --cov=scripts --cov-report=term-missing
+        run: python scripts/quality/collect_coverage_baseline.py --root .
 
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-baseline
-          path: .coverage
+          path: |
+            .coverage
+            docs/agents/reports/coverage-baseline.jsonl
+          if-no-files-found: warn
+
+  supply_chain_audit:
+    name: supply-chain / pip-audit (warn-only)
+    # H-03 证据链：供应链扫描先只报告、不阻断；后续有实测基线再升级为阻断。
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install pip-audit
+        run: python -m pip install pip-audit
+
+      - name: Audit dependencies (warn-only)
+        shell: bash
+        run: |
+          set +e
+          python -m pip_audit -r requirements.txt --format columns 2>&1 | tee pip-audit.log
+          code=${PIPESTATUS[0]}
+          echo '## 供应链审计（pip-audit，仅报告）' >> "$GITHUB_STEP_SUMMARY"
+          { echo ''; echo '```'; cat pip-audit.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ]; then
+            echo "::warning title=pip-audit::依赖漏洞或审计失败（退出码 ${code}），本轮不阻断"
+          fi
+          exit 0
+
+      - name: Upload audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pip-audit-log
+          path: pip-audit.log
           if-no-files-found: warn

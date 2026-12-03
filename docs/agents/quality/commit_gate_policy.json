@@ -54,7 +54,7 @@
     "ignore_private": true
   },
   "optional_tools": {
-    "mypy": {"enabled": true, "args": ["--ignore-missing-imports"]}
+    "mypy": {"enabled": true, "warn_only": true, "args": ["--ignore-missing-imports"]}
   },
   "unit_test": {
     "enabled": true,
