@@ -133,6 +133,24 @@
       "purpose": "技能契约双投影与脚本登记门禁"
     },
     {
+      "path": "scripts/quality/skill-alignment/skill_alignment_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "技能架构冻结核心与变体注册对齐门"
+    },
+    {
+      "path": "scripts/quality/skill-alignment/run_skill_alignment_gate.bat",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "Windows 技能架构对齐门入口"
+    },
+    {
+      "path": "scripts/quality/skill-alignment/run_skill_alignment_gate.sh",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "POSIX 技能架构对齐门入口"
+    },
+    {
       "path": "scripts/research/run_research_design_sync.bat",
       "kind": "launcher",
       "owner": "T14",

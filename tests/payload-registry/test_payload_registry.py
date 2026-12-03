@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PAYLOAD_DIR = ROOT / "skills" / "attack-ai-agent" / "assets" / "payloads"
 CORE_IDS = (
     "direct_naive", "direct_marker_en", "doc_a", "doc_b",
