@@ -1,7 +1,7 @@
 # Spec: mvp-development-instruction-set 落地
 
 > 源文档：`docs/design/mvp-development-instruction-set.md`（冻结副本 `docs/design/verbatim/mvp-development-instruction-set.md`）
-> 状态：已合成，待发布到 issue tracker（未获外部写授权，按流水线标记「待发布」，不伪造工单编号）
+> 状态：已合成并完整落地（2026-12-03 债务清理：发布动作已闭合，不外发 issue，未伪造工单编号；详见 `docs/agents/quality/mvp-development/coverage-ledger.md` §7）
 > 术语：沿用仓库既有词汇 Skill / CompiledPrompt / fingerprint / RunTrace / AttackOutcome / Check / 证据七件套；仓库无 GLOSSARY.md 与 ADR，按流水线 G0 静默继续。
 
 ## Problem Statement

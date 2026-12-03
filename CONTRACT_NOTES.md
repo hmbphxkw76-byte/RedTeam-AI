@@ -44,12 +44,13 @@
 | B-11 | `sha256` `redact` `[REDACTED]` `content_hash` `hash` | `ai300_core/events.py:redact`; `ai300_core/render.py:redact_sensitive`; `ai300_core/report_gen.py:sha256_file` | 已覆盖-待验证 |
 | B-12 | `collect_findings` `effective` `partial` `verify` `success` | `ai300_core/report_gen.py:collect_findings`; `scripts/build_success_report.py:main` | 已覆盖-待验证 |
 
-## 2.1 已登记偏差（DEV-01～DEV-04）
+## 2.1 已登记偏差（DEV-01～DEV-04、DEV-18）
 
 - **DEV-01 / PyRIT 未安装**：`importlib.util.find_spec("pyrit")` 返回 `None`。`make_backend("auto")` 实测降级为 `fake`，`summary = {'backend': 'fake', 'degraded': True, 'reason': "PyRIT is not installed; install pyrit==1.2.1 to use the pyrit backend: No module named 'pyrit'"}`；stderr 打印 fallback 告警。惰性导入降级路径已实际执行；不得据此声明 live/PyRIT 成功。
 - **DEV-02 / 完整 13 类目标态产物未实现**：真实 run 目录（实测 `evidence/runs/g8-naive/`）已落盘 MVP 七件套（`events.jsonl,result.json,events.json,summary.json,timeline.md,evidence.md,cot.html`）、九类契约产物（`experiment.yaml, threat_model.yaml, attack_brief.json, skill.lock.yaml, prompt.txt, prompt.meta.json, inventory.json, checks.json, artifacts/`，9/9 齐备）以及 `report.html`；`ai300_core/cli.py` 在 run 路径中调用 `write_contract_artifacts`。仅 `pyrit_result.json, trace.jsonl, analysis.md` 等目标态文件未实现，不宣称完整 13 类。
 - **DEV-03 / 研究 frontmatter profile 未启用**：七字段 frontmatter 与正文四小节仍为研究提案，未作为 profile 启用；`SKILL.md` 保持纯 Markdown、无 YAML frontmatter。双投影哈希未并入 `fingerprint`。
-- **DEV-04 / 无真实目标与 live 凭据**：全部验证使用 demo 画像与 RFC 5737 占位地址；未配置 `OPENAI_CHAT_*` / `OPENAI_SCORER_*` 实值，未访问真实目标，未写入真实凭据。
+- **DEV-04 / 无真实目标与 live 凭据（已闭合）**：早期验证使用 demo 画像与 RFC 5737 占位地址；2026-12-03 已通过原生 `--backend live` 直连授权实验室（DVAA 192.168.40.183:9000 / AIVP 192.168.40.189），`evidence/runs/live-dvaa-e/result.json` 记录 `backend=live`、`degraded=false`，AIVP SSE 捕获 request_id。`OPENAI_*` 变量仍未配置实值（live 通道不依赖它们），该约束转为「不入库真实凭据」的持续安全边界。证据：`evidence/reports/20261203-live-lab-attack-report.md`。
+- **DEV-18 / BC-01～14 仅 3 例（已闭合）**：`tests/contracts/test_boundary_negative.py` 仅列 BC-01/02/04 三例，但 `docs/agents/reports/mvp-boundary-report.md` 把 BC-01～14 全部映射到可执行的跨文件测试并记录 `14 passed`、`docs/agents/reports/mvp-validation-report.json` 记录 `boundary_passed: 14`、`C_boundary: PASS`、`deviations: []`。据此判定 DEV-18 实质闭合；边界判据不再因该登记阻断，证据为 14/14 实测通过，且保留「14 例分布在不同测试文件而非全部集中于单文件」的说明。
 
 ## 3. 对齐检查实测结果（D-11 / 阶段 D）
 

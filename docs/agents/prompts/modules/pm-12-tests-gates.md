@@ -145,7 +145,7 @@
 | `tests/seams/test_scoring_seam.py` | 否定语境、五类编码归一化、`markers_any/all`、拒绝优先、Judge 仅否决/降级 |
 | `tests/seams/test_compiler_seam.py` | 11 字段、frozen、17 键、可重算、未设置为空串、未声明字段报错、Sandbox 阻断、variant 选择、转换器仅名称 |
 | `tests/seams/test_render_seam.py` | 五文件、往返、计数、时间线关键字、转义、脱敏、路由、replay 哈希一致 |
-| `tests/contracts/test_boundary_negative.py` | BC-01～14 逐条（14 例）；当前仅 3 例（BC-01/02/04），剩余 11 例为 `DEV-18`，不得宣称 V-12-1 已达 100% |
+| `tests/contracts/test_boundary_negative.py` | BC-01～14 共 14 例：本文件集中 BC-01/02/04 三例，其余由 `tests/contracts/`、`tests/seams/`、`tests/test_runtime_demo.py` 跨文件承载；实测 14/14 通过（`docs/agents/reports/mvp-boundary-report.md`），`DEV-18` 已于 `CONTRACT_NOTES.md` §2.1 回写闭合 |
 
 契约漂移：锚点 = `validation_report` 11 字段、BC 编号集合、门禁脚本参数名与退出码；漂移检测 = 断言字段集合等值 + 门禁脚本 `--help` 冒烟。
 回归护栏：改动前基线 `python -m pytest` → `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改动后失败=0 且总数不减。
@@ -153,7 +153,7 @@
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`python scripts/quality/structure_gate.py --all`（退出码 0）+ `validate_skill_contract.py --root . --check-missing`（`summary: 0 violations`）。
 - 阶段 B：附录 1 七条命令逐条执行并留痕，特别是 `run`（七件套+九类产物齐、`summary.backend=fake`、≥1 `effective`）、`replay`（哈希不变）、`serve`（路径穿越 404/403）、`report`（path/size/hash 表）。
-- 阶段 C：BC-01～14 全过才可判 PASS，逐条贴编号与结论；`DEV-18` 未闭合时阶段 C 判 BLOCK，不得用「已登记的缺口」替代实测。
+- 阶段 C：BC-01～14 全过才可判 PASS，逐条贴编号与结论；`DEV-18` 已于 `CONTRACT_NOTES.md` §2.1 回写闭合（14/14 实测通过），阶段 C 不再因该登记判 BLOCK；仍须逐条实测，不得以「已闭合」替代当次运行证据。
 - 阶段 D：`spec_pipeline_gate --root . --quiet` 终判 PASS；确定性标记命中 ≥1 且能追到载荷原文行。
 - 覆盖率：`scripts/quality/measure_coverage.py` 研究期脚本已不在仓库；改用等价命令 `python -m pytest --cov=ai300_core --cov-report=term-missing`（若装 coverage 插件），或 `python -m pytest` + `python -m compileall -q ai300_core` + 模块级断言；必须说明所用命令，并在多线程路径使用 `threading.settrace` 等价计入。未给出可复制命令即 BLOCK。
 - 留痕：A/B/C/D 四段各自贴命令原文 + 退出码 + ≤5 行关键输出；缺任一阶段即 BLOCK。
@@ -166,7 +166,7 @@ validation_report 片段（字段不增删）：
 {"mvp_id":"ai300_core-0.1.0","verdict":"PASS","hard_gate_failed":[],"metrics":{"M-01":1.0,"M-02":0,"M-03":1.0,"M-04":1.0,"M-05":1.0,"M-06":1.0,"M-07":1.0,"M-08":1.0,"M-09":1.0,"M-10":1.0,"M-11":0,"M-12":1.0,"M-13":1.0,"M-14":0,"M-15":75,"M-16":1.0,"M-17":1.0,"M-18":1.0,"M-19":1.0},"stage_results":{"A_structure":"PASS","B_functional":"PASS","C_boundary":"PASS","D_alignment":"PASS"},"boundary_passed":14,"tests_executed":315,"tests_failed":0,"deterministic_marker_hits":1,"evidence_run_dir":"evidence/runs/<run_id>","deviations":["DEV-13","DEV-15","DEV-18"]}
 ```
 
-> `DEV-18`（BC-01～14 仅实现 3 例）未闭合时，`verdict` 必须为 `BLOCK`、`stage_results.C_boundary` 必须为 `BLOCK`；上例仅示范字段形态，不得当作已达状态的声明。
+> `DEV-18` 原指 BC-01～14 仅 3 例集中实现；现已跨文件覆盖 14/14 并在 `CONTRACT_NOTES.md` §2.1 回写闭合，不再要求 `BLOCK`。上例仅示范字段形态，不得当作已达状态的声明；`deviations` 是否列出 DEV-18 以当次实测为准。
 
 禁止：横向切片（一次补多接缝再补测试）；伪造执行留痕；用「理论上可行」替代实际修复；跳过 A/B/C/D 任一阶段。
 

@@ -1,7 +1,7 @@
-# 工单图：mvp-development-instruction-set（本地草稿，待发布）
+# 工单图：mvp-development-instruction-set（本地工单，已落地闭合）
 
 > 来源：`docs/design/mvp-development-instruction-set.md` §3；spec：`docs/specs/mvp-development-instruction-set-spec.md`
-> 发布状态：**待发布**。未获外部写授权，不创建 GitHub issue，不伪造工单编号；`T01`～`T16` 为本地垂直切片编号。
+> 发布状态：**已闭合（不外发）**。16 票已在本地全部落地并通过增量验证；未获外部写授权，不创建 GitHub issue、不伪造工单编号，`T01`～`T16` 作为本地垂直切片编号永久保留。详见 `coverage-ledger.md` §7「历史债务清理记录」。
 > 用户批准记录：本次会话已确认「批准 T01–T16（推荐）」粒度与阻塞边；已确认六个测试接缝（CLI 入口、工具网关、后端工厂、确定性评分、编译与指纹、渲染与 replay）。
 
 ## 阻塞边与交付

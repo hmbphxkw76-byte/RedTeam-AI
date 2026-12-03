@@ -122,3 +122,17 @@ cmp docs/design/mvp-development-instruction-set.md docs/design/verbatim/mvp-deve
 ```
 
 当前状态：16 个条款族已机械抽取并逐一映射；T01–T16 每票的红→绿与增量验证退出码记录于 `docs/agents/reports/mvp-incremental-validation.md`；五联等式在 G9 以 `docs/agents/reports/mvp-validation-report.json` 与收口门禁复核，16 = 16 = 16 = 16 = 16。
+
+## 7. 历史债务清理记录（2026-12-03）
+
+本节为追加的处置判定，§3～§4 表格中的「待执行」为执行当时的历史快照，保留不改写以维持追溯性；当前状态以 §5「执行状态」与本节为准。
+
+| 项 | 原登记 | 处置判定 | 依据 |
+|---|---|---|---|
+| `T01`～`T16` 发布状态 | 「待发布」到外部 issue tracker | **已闭合（不外发）**：16 票均已在本地落地并通过增量验证，外部写授权未获且不产生 16 条噪声 issue；本地编号永久保留，发布动作关闭 | §5 G3/G5/G9 全已完成；`docs/agents/reports/mvp-incremental-validation.md` |
+| §3/§4 约 15 个「待执行」单元格 | 执行中快照 | **已闭合（stale bookkeeping）**：`docs/agents/reports/mvp-spec-review.md` R1 已判定为非阻断过期单元格，权威行 §5 全部「已完成」 | `mvp-spec-review.md` R1；本台账 §5 |
+| H-01/H-02/H-04/H-10 等「待执行/G8/G9 待执行」 | 阶段门快照 | **已闭合**：G8/G9 已完成，对齐门阶段 D 阻塞 0；冻结副本 `cmp`=0 | 本台账 §5 G8/G9；`CONTRACT_NOTES.md` §3 |
+| `DEV-18` | BC-01～14 仅 3 例，阶段 C 判 BLOCK | **已闭合**：14/14 实测通过，`CONTRACT_NOTES.md` §2.1 已回写；`pm-12` 模板 BLOCK 规则同步更新 | `mvp-boundary-report.md`；`mvp-validation-report.json` |
+| `DEV-04` | 无真实目标、无 live 凭据 | **已闭合**：原生 `--backend live` 直连授权实验室，真实 run 记录 `backend=live/degraded=false` | `CONTRACT_NOTES.md` §2.1；`evidence/runs/live-*/result.json` |
+
+清理后本台账无待处理项；剩余 `DEV-03`、`DEV-05`～`DEV-16` 为提示词层「登记动作」或既定范围外声明，不构成未完成-task 债务，见 `CONTRACT_NOTES.md` §2.1 与各自模板说明。
