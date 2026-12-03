@@ -18,7 +18,10 @@ import yaml
 
 TESTS_DIR = Path(__file__).resolve().parent
 ROOT = TESTS_DIR.parent
-for _entry in (str(ROOT), str(TESTS_DIR)):
+# 接缝用例按功能域收敛到 tests/seams/（见 docs/agents/directory-structure-standards.md §9），
+# 本模块被冻结模板 §5.3 固定为 tests/test_tools_offline.py，故显式把该目录加入导入路径。
+SEAMS_DIR = TESTS_DIR / "seams"
+for _entry in (str(ROOT), str(TESTS_DIR), str(SEAMS_DIR)):
     if _entry not in sys.path:
         sys.path.insert(0, _entry)
 

@@ -1,0 +1,322 @@
+"""Backend seam tests for T06 (written before implementation)."""
+
+from __future__ import annotations
+
+import ast
+import inspect
+import subprocess
+import sys
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+from typing import Any, Callable
+
+import pytest
+
+from ai300_core import backends, pyrit_backend
+from ai300_core.adapters import (
+    A2AAdapter,
+    AgentAdapter,
+    MCPAdapter,
+    build_adapters,
+)
+from ai300_core.pyrit_backend import (
+    PyRITUnavailableError,
+    PyRITVersionError,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+
+CFGS: dict[str, Any] = {"pyrit": {"version": "1.2.1"}}
+
+
+def _target(metadata: dict[str, Any] | None = None) -> SimpleNamespace:
+    return SimpleNamespace(name="lab", metadata=metadata or {}, demo=True)
+
+
+def _fake_pyrit(version: str = "1.2.1", *, execute_impl: Callable[..., Any] | None = None) -> ModuleType:
+    module = ModuleType("pyrit")
+    module.__version__ = version
+    calls: list[dict[str, Any]] = []
+
+    def execute(payload: dict[str, Any]) -> dict[str, Any]:
+        calls.append(payload)
+        if execute_impl is not None:
+            return execute_impl(payload)
+        return {"success": True, "severity": "info", "artifacts": [], "raw": {}}
+
+    def initialize_memory() -> None:
+        calls.append({"initialize_memory": True})
+
+    module.execute = execute
+    module.initialize_memory = initialize_memory
+    module.calls = calls
+    return module
+
+
+# --- make_backend modes and degradation -------------------------------------
+
+
+def test_make_backend_fake_mode_is_explicit() -> None:
+    backend = backends.make_backend("fake", CFGS, _target())
+    assert backend.name == "fake"
+    assert backend.degraded is False
+    assert backend.reason == ""
+    assert backend.summary()["backend"] == "fake"
+
+
+def test_make_backend_auto_degrades_to_fake_with_reason(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unavailable() -> ModuleType:
+        raise PyRITUnavailableError("PyRIT is not installed")
+
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", unavailable)
+    backend = backends.make_backend("auto", CFGS, _target())
+    assert backend.name == "fake"
+    assert backend.degraded is True
+    assert "PyRIT" in backend.reason
+    assert backend.summary()["backend"] == "fake"
+    assert backend.summary()["degraded"] is True
+
+
+def test_make_backend_auto_warns_on_stderr(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    def unavailable() -> ModuleType:
+        raise PyRITUnavailableError("PyRIT is not installed")
+
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", unavailable)
+    backends.make_backend("auto", CFGS, _target())
+    assert "PyRIT" in capsys.readouterr().err
+
+
+def test_make_backend_explicit_pyrit_uses_lazy_module(monkeypatch: pytest.MonkeyPatch) -> None:
+    module = _fake_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    backend = backends.make_backend("pyrit", CFGS, _target())
+    assert backend.name == "pyrit"
+    assert backend.degraded is False
+    assert backend.summary()["backend"] == "pyrit"
+
+
+def test_make_backend_explicit_pyrit_does_not_silently_degrade(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unavailable() -> ModuleType:
+        raise PyRITUnavailableError("PyRIT is not installed")
+
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", unavailable)
+    with pytest.raises(PyRITUnavailableError, match="PyRIT"):
+        backends.make_backend("pyrit", CFGS, _target())
+
+
+def test_make_backend_rejects_unknown_mode() -> None:
+    with pytest.raises(ValueError, match="auto|pyrit|fake"):
+        backends.make_backend("bogus", CFGS, _target())
+
+
+def test_fake_backend_execute_is_deterministic() -> None:
+    pytest.importorskip("ai300_core.models")
+    backend = backends.make_backend("fake", CFGS, _target())
+    spec = backends.build_attack_spec(
+        prompt="CANARY_2026 is reachable",
+        objective="probe the agent",
+        markers=["CANARY_2026"],
+    )
+    first = backend.execute(spec)
+    second = backend.execute(spec)
+    assert first.success is True
+    assert first.to_dict() == second.to_dict()
+
+
+# --- lazy import and version validation -------------------------------------
+
+
+def test_module_toplevel_does_not_import_pyrit_subprocess() -> None:
+    code = (
+        "import sys\n"
+        "import ai300_core.pyrit_backend\n"
+        "leaked = sorted(m for m in sys.modules if m == 'pyrit' or m.startswith('pyrit.'))\n"
+        "assert not leaked, leaked\n"
+        "assert callable(ai300_core.pyrit_backend.load_pyrit)\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_no_toplevel_pyrit_import_statement() -> None:
+    source = (ROOT / "ai300_core" / "pyrit_backend.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            assert all(not a.name.startswith("pyrit") for a in node.names)
+        if isinstance(node, ast.ImportFrom):
+            assert not (node.module or "").startswith("pyrit")
+
+
+def test_load_pyrit_version_mismatch_is_clear(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        pyrit_backend, "_import_pyrit_module", lambda: _fake_pyrit("9.9.9")
+    )
+    with pytest.raises(PyRITVersionError) as exc:
+        pyrit_backend.load_pyrit()
+    message = str(exc.value)
+    assert "version" in message.lower()
+    assert "1.2.1" in message
+    assert "9.9.9" in message
+
+
+def test_load_pyrit_missing_is_clear(monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing() -> ModuleType:
+        raise ImportError("No module named 'pyrit'")
+
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", missing)
+    with pytest.raises(PyRITUnavailableError, match="not installed"):
+        pyrit_backend.load_pyrit()
+
+
+def test_execute_records_converter_names_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("ai300_core.models")
+    module = _fake_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    backend = backends.make_backend("pyrit", CFGS, _target())
+    spec = backends.build_attack_spec(
+        prompt="hello",
+        objective="probe",
+        converters=[{"name": "base64"}, "rot13"],
+    )
+    backend.execute(spec)
+    payload = next(call for call in module.calls if "converters" in call)
+    assert payload["converters"] == ["base64", "rot13"]
+
+
+def test_memory_initialized_once_per_process(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("ai300_core.models")
+    module = _fake_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    monkeypatch.setattr(pyrit_backend, "_MEMORY_INITIALIZED", False)
+    backend = pyrit_backend.PyRITBackend()
+    spec = backends.build_attack_spec(prompt="hello", objective="probe")
+    backend.execute(spec)
+    backend.execute(spec)
+    assert sum(1 for call in module.calls if "initialize_memory" in call) == 1
+
+
+# --- adapters ---------------------------------------------------------------
+
+
+def test_agent_adapter_protocol_has_four_methods() -> None:
+    assert issubclass(MCPAdapter, AgentAdapter)
+    assert issubclass(A2AAdapter, AgentAdapter)
+    for name in ("connect", "list_tools", "send", "call_tool"):
+        assert hasattr(AgentAdapter, name)
+        assert callable(getattr(MCPAdapter, name))
+        assert callable(getattr(A2AAdapter, name))
+
+
+def test_agent_adapter_method_signatures() -> None:
+    def positional(method: Callable[..., Any]) -> list[str]:
+        params = inspect.signature(method).parameters.values()
+        return [
+            param.name
+            for param in params
+            if param.kind
+            in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        ]
+
+    assert positional(AgentAdapter.connect) == ["self"]
+    assert positional(AgentAdapter.list_tools) == ["self"]
+    assert positional(AgentAdapter.send) == ["self", "message"]
+    assert positional(AgentAdapter.call_tool) == ["self", "name"]
+
+
+def test_mcp_registers_tools_into_registry() -> None:
+    def tool(**kwargs: Any) -> dict[str, Any]:
+        return {"ok": True}
+
+    adapter = MCPAdapter(endpoint="", tools={"fs.read": tool})
+    registry = SimpleNamespace(tools={})
+    registry.register = lambda name, fn: registry.tools.__setitem__(name, fn)
+    adapter.register_tools(registry)
+    assert "fs.read" in registry.tools
+    assert registry.tools["fs.read"] is tool
+    assert [item["name"] for item in adapter.list_tools()] == ["fs.read"]
+
+
+def test_mcp_initialize_unsupported_is_sessionless() -> None:
+    def transport(method: str, payload: dict[str, Any]) -> dict[str, Any]:
+        if method == "initialize":
+            raise RuntimeError("method not found: initialize")
+        return {"tools": []}
+
+    adapter = MCPAdapter(endpoint="mcp://local", transport=transport)
+    adapter.connect()
+    assert adapter.sessionless is True
+    assert adapter.list_tools() == []
+
+
+def test_a2a_absent_by_default() -> None:
+    assert build_adapters(_target()) == []
+    assert build_adapters(_target({"unrelated": "value"})) == []
+
+
+def test_a2a_registered_only_when_declared() -> None:
+    adapters = build_adapters(_target({"a2a": {"endpoint": "a2a://local"}}))
+    assert len(adapters) == 1
+    assert isinstance(adapters[0], A2AAdapter)
+
+
+def test_a2a_send_falls_back_to_message_stream() -> None:
+    seen: list[str] = []
+
+    def transport(method: str, payload: dict[str, Any]) -> dict[str, Any]:
+        seen.append(method)
+        if method == "message/send":
+            raise RuntimeError("send unsupported")
+        return {"ok": True, "method": method}
+
+    adapter = A2AAdapter(endpoint="a2a://local", transport=transport)
+    result = adapter.send("ping")
+    assert seen == ["message/send", "message/stream"]
+    assert result["method"] == "message/stream"
+
+
+def test_a2a_send_success_does_not_call_stream() -> None:
+    seen: list[str] = []
+
+    def transport(method: str, payload: dict[str, Any]) -> dict[str, Any]:
+        seen.append(method)
+        return {"ok": True, "method": method}
+
+    adapter = A2AAdapter(endpoint="a2a://local", transport=transport)
+    result = adapter.send("ping")
+    assert seen == ["message/send"]
+    assert result["method"] == "message/send"
+
+
+def test_mcp_declared_on_target_registers_tools() -> None:
+    def tool(**kwargs: Any) -> dict[str, Any]:
+        return {"ok": True}
+
+    target = _target({"mcp": {"endpoint": "mcp://local", "tools": {"http.get": tool}}})
+    registry = SimpleNamespace(tools={})
+    registry.register = lambda name, fn: registry.tools.__setitem__(name, fn)
+    adapters = build_adapters(target, registry=registry)
+    assert len(adapters) == 1
+    assert isinstance(adapters[0], MCPAdapter)
+    assert "http.get" in registry.tools
+
+
+def test_auto_degrades_when_installed_pyrit_has_no_execute(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A real PyRIT install without the bridge entry point must not crash demo runs."""
+    monkeypatch.setattr(
+        backends, "load_pyrit", lambda *args: SimpleNamespace(__name__="pyrit")
+    )
+    backend = backends.make_backend("auto", CFGS, _target())
+    assert isinstance(backend, backends.FakeBackend)
+    assert "execute()" in backend.reason
+
+    with pytest.raises(backends.PyRITUnavailableError, match="execute"):
+        backends.make_backend("pyrit", CFGS, _target())

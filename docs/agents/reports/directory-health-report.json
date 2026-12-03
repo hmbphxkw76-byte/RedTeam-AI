@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-03T17:46:58+08:00",
-  "scanned_files": 2609,
+  "generated_at": "2026-12-03T18:13:05+08:00",
+  "scanned_files": 2611,
   "blocking": 0,
-  "warnings": 1,
+  "warnings": 0,
   "compliance_rate": 1.0,
-  "remediation_rate": 0.0,
+  "remediation_rate": 1.0,
   "compliance_target": 1.0,
   "remediation_target": 0.9,
   "target_months": 3,
   "top_level_file_counts": {
-    "docs": 2353,
+    "docs": 2355,
     ".workbuddy": 125,
     "scripts": 36,
     "tests": 25,
@@ -21,19 +21,12 @@
     ".githooks": 3
   },
   "ledger": {
-    "created": 1,
+    "created": 0,
     "reopened": 0,
     "unchanged": 0,
+    "closed": 1,
     "total": 1
   },
   "verdict": "PASS",
-  "issues": [
-    {
-      "rule": "DIR-FILE-CAP-WARN",
-      "severity": "WARN",
-      "path": "tests/test_adapters.py",
-      "message": "目录 tests/ 含 23 个文件，超过软上限 20",
-      "remediation": "规划拆分到子目录；此提示不阻断提交但计入目录健康度"
-    }
-  ]
+  "issues": []
 }

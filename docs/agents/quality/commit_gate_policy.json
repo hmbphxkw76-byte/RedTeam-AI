@@ -59,7 +59,7 @@
   },
   "unit_test": {
     "enabled": true,
-    "command": ["python", "-m", "unittest", "discover", "-s", "tests", "-v"],
+    "command": ["python", "-m", "pytest", "-q"],
     "trigger_paths": ["scripts/", "tests/", ".workbuddy/skills/research/scripts/"]
   },
   "secret_patterns": [
@@ -85,7 +85,7 @@
     "docs/design/approval/**",
     "docs/agents/quality/commit_gate_policy.json",
     "scripts/quality/commit_gate.py",
-    "tests/test_commit_gate.py",
+    "tests/gates/test_commit_gate.py",
     "docs/agents/reports/**",
     "docs/design/alignment/reports/**",
     "docs/research/reports/**"
@@ -125,7 +125,7 @@
     "YAML-BASIC": "修正 YAML 缩进（禁止 Tab）与空键",
     "PY-ANNOTATIONS": "为新增函数补充参数与返回值类型注解（self/cls 可省略）",
     "PY-TYPE-OPTIONAL": "可选类型检查未通过；安装 mypy 后按提示修复，或设置 COMMIT_GATE_SKIP=PY-TYPE-OPTIONAL 并说明理由",
-    "UNIT-TESTS": "运行 python -m unittest discover -s tests -v 并修复失败用例",
+    "UNIT-TESTS": "运行 python -m pytest -q 并修复失败用例（tests/ 按 gates、seams、contracts 分包递归发现）",
     "SEC-SECRETS": "移除明文密钥/口令；确属示例可在该行加 @commit-gate-allow 注释",
     "SEC-DANGEROUS": "避免 eval/exec/os.system/shell=True/pickle；必要时加 @commit-gate-allow 注释并说明",
     "SEC-BINARY": "二进制或私钥文件禁止入库，改用仓库相对路径引用",

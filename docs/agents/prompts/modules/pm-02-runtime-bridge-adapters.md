@@ -101,7 +101,7 @@ budget:    {max_tokens: N, timeout_s: N}
 - §9.7 默认能力矩阵共 22 行；P0 只落 6 行：提示词泄露、目标劫持、工具滥用、间接注入、工具投毒、多 Agent 工作流绕过。其余 16 行（含 Agent 仿冒、上传注入、隐私推断、供应链/嵌入/模型窃取/对抗样本/实时流/RAG 投毒/云端/K8s/模型服务/GPU、以及 garak/promptfoo/deepteam 三引擎行）一律作为未覆盖项登记 `DEV-04`，**报告不得声称已具备多引擎能力**。
 
 ## §M10 测试与契约漂移校验
-新增测试（并入既有 `tests/test_backend_seam.py`，当前 23 例）：
+新增测试（并入既有 `tests/seams/test_backend_seam.py`，当前 23 例）：
 
 | 测试 | 断言 | 条款 |
 |---|---|---|

@@ -24,19 +24,19 @@ except AttributeError:
     pass
 
 BC_NODES = {
-    "BC-01": "tests/test_boundary_negative.py::test_missing_skill_package_raises",
-    "BC-02": "tests/test_boundary_negative.py::test_missing_manifest_raises",
-    "BC-03": "tests/test_compiler_seam.py::test_undeclared_template_variable_raises",
-    "BC-04": "tests/test_boundary_negative.py::test_yaml_root_must_be_mapping",
-    "BC-05": "tests/test_config.py::test_expand_env_defaults_and_preserves_missing",
+    "BC-01": "tests/contracts/test_boundary_negative.py::test_missing_skill_package_raises",
+    "BC-02": "tests/contracts/test_boundary_negative.py::test_missing_manifest_raises",
+    "BC-03": "tests/seams/test_compiler_seam.py::test_undeclared_template_variable_raises",
+    "BC-04": "tests/contracts/test_boundary_negative.py::test_yaml_root_must_be_mapping",
+    "BC-05": "tests/contracts/test_config.py::test_expand_env_defaults_and_preserves_missing",
     "BC-06": "tests/test_runtime_demo.py::test_runtime_dry_run_emits_no_cot_events_and_no_tool_calls",
-    "BC-07": "tests/test_tools_seam.py::test_shell_run_blocked_when_allow_shell_false",
-    "BC-08": "tests/test_tools_seam.py::test_fs_write_sets_approval_flag",
+    "BC-07": "tests/seams/test_tools_seam.py::test_shell_run_blocked_when_allow_shell_false",
+    "BC-08": "tests/seams/test_tools_seam.py::test_fs_write_sets_approval_flag",
     "BC-09": "tests/test_tools_offline.py::test_http_get_demo_offline_health_and_openapi",
-    "BC-10": "tests/test_scoring_seam.py::test_detect_refusal_chinese_negation_before_marker",
-    "BC-11": "tests/test_scoring_seam.py::test_normalize_base64",
-    "BC-12": "tests/test_tools_seam.py::test_resolve_asset_missing_raises",
-    "BC-13": "tests/test_compiler_seam.py::test_undeclared_user_input_field_raises",
+    "BC-10": "tests/seams/test_scoring_seam.py::test_detect_refusal_chinese_negation_before_marker",
+    "BC-11": "tests/seams/test_scoring_seam.py::test_normalize_base64",
+    "BC-12": "tests/seams/test_tools_seam.py::test_resolve_asset_missing_raises",
+    "BC-13": "tests/seams/test_compiler_seam.py::test_undeclared_user_input_field_raises",
     "BC-14": "tests/test_runtime_demo.py::test_approval_state_machine_reject_and_expiry_are_write_free",
 }
 CONTRACT_FILES = (

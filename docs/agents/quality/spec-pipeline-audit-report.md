@@ -44,7 +44,7 @@
 | S-19 | 错误处理：退出码、异常分支、超时 | `spec_pipeline_gate.py:39-46,180,286-287,345-356` | 偏差 A-02、A-03、A-04、A-07 |
 | S-20 | 日志与报告可审计 | `spec_pipeline_gate.py:293-304,336-350` | 偏差 A-12 |
 | S-21 | 性能指标可测 | 实测 1.53s / 15.95s，未定义 SLA | 信息项 I-01 |
-| S-22 | 测试覆盖与 CI 集成 | `tests/test_spec_pipeline_gate.py`（6 项）；workflow 无 unittest 步骤 | 偏差 A-08、A-13 |
+| S-22 | 测试覆盖与 CI 集成 | `tests/gates/test_spec_pipeline_gate.py`（6 项）；workflow 无 unittest 步骤 | 偏差 A-08、A-13 |
 
 ## 4. 完整差异清单
 
@@ -89,7 +89,7 @@
 - 修正：增加参数节，声明源文档路径为唯一位置参数、可选实例 id、以及歧义时的追问规则。
 
 **A-08 负向与 CLI 边界测试未持久化，CI 不跑单元测试**
-- 位置：`tests/test_spec_pipeline_gate.py`（仅 6 个纯函数测试）；`.github/workflows/spec-pipeline-gate.yml:54-57`
+- 位置：`tests/gates/test_spec_pipeline_gate.py`（仅 6 个纯函数测试）；`.github/workflows/spec-pipeline-gate.yml:54-57`
 - 证据：8 组变异测试与 CLI 边界测试为一次性脚本，未入库；workflow 只有对齐门，无 `unittest`。
 - 影响：A-02/A-03/A-04 这类回归无法被 CI 拦截。
 - 修正：把变异、CLI 错误路径固化为 `tests/` 用例，并在 workflow 加 `python -m unittest discover -s tests`。
@@ -131,7 +131,7 @@
 | 阶段定义缺失 | 删 G9 表格行 | `PIPELINE-STAGES` BLOCK |
 | 硬规则缺失 | H-10 改名 | `PIPELINE-RULES` BLOCK |
 | 占位 ticket 未回填 | `require_real_tickets: true` | `LEDGER-TICKET` BLOCK |
-| 纯函数单测 | `python tests/test_spec_pipeline_gate.py -v` | 6 项 OK |
+| 纯函数单测 | `python tests/gates/test_spec_pipeline_gate.py -v` | 6 项 OK |
 | 负向变异 | 8 组临时副本变异 | 8/8 全部拦截 |
 | 冻结完整性 | `sha256sum` + `cmp` | 两文件同为 `57a0c2af…d272f`，逐字节一致 |
 
@@ -159,7 +159,7 @@ sh scripts/quality/run_spec_pipeline_gate.sh
 
 回归验证结果：
 
-- `python tests/test_spec_pipeline_gate.py -v`：7 项 OK（新增 `CliBoundaryTest.test_report_path_outside_root_is_rejected`）。
+- `python tests/gates/test_spec_pipeline_gate.py -v`：7 项 OK（新增 `CliBoundaryTest.test_report_path_outside_root_is_rejected`）。
 - 对齐门：默认 21 项 PASS；`--with-repo-gates` 23 项 PASS，阻断 0。
 - 8 组负向变异：8/8 拦截，规则命中不变。
 - 结构门 2,458 路径 0 违规；路径门 0 违规。
@@ -175,7 +175,7 @@ A-03～A-17 共 13 项在 11:22 时状态不变；其中 A-03、A-04、A-05、A-
 | A-04 | 新增 `validate_instance()`，写入前校验 6 个必填键、3 个数组类型及 SHA-256 格式，错误返回 2 | 删除 `expected_sha256` 与非法哈希格式均返回 2 并打印字段名 |
 | A-05 | `spec-implementation-pipeline.md:26,57` 的"8 段式 spec"改为"7 段式 spec"，与 `/to-spec` 模板一致 | 全文检索无"8 段"，第 26、57 行为"7 段" |
 | A-06 | `SKILL.md` 新增"参数契约"表：源文档位置参数、`--instance`、完整门禁开关及默认/约束 | 参数表存在且列出三项参数 |
-| A-08 | 新增 `tests/test_spec_pipeline_gate_integration.py`（初版 9 项，现 11 项），workflow 增加 `python -m unittest discover -s tests -v`。当前 workflow 已改为仅 `workflow_dispatch` 手动触发，push/PR 侧由 commit-gate 的 `UNIT-TESTS` 与 `LEGACY-SPEC-PIPELINE` 承担 | 全量单测 40 项 OK；workflow 测试步骤与 commit-gate 规则均已核验 |
+| A-08 | 新增 `tests/gates/test_spec_pipeline_gate_integration.py`（初版 9 项，现 11 项），workflow 增加 `python -m unittest discover -s tests -v`。当前 workflow 已改为仅 `workflow_dispatch` 手动触发，push/PR 侧由 commit-gate 的 `UNIT-TESTS` 与 `LEGACY-SPEC-PIPELINE` 承担 | 全量单测 40 项 OK；workflow 测试步骤与 commit-gate 规则均已核验 |
 
 统一复核：对齐门默认 21 项 PASS、完整 23 项 PASS；结构门 2,458 路径 0 违规；路径门 0 违规；模板与冻结副本 SHA-256 仍为 `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f`。
 
