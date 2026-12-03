@@ -89,9 +89,10 @@ def priority_of(rule: str, severity: str) -> str:
 
 
 def update_ledger(
-    path: Path, issues: list[dict[str, Any]], owner: str, sla_days: int
+    path: Path, issues: list[dict[str, Any]], owner: str, sla_days: int,
+    evidence_path: str = "docs/agents/reports/directory-health-report.json",
 ) -> dict[str, int]:
-    """按指纹去重：新项追加 open，已关闭项回归则重开为 open。"""
+    """按指纹去重：新项追加 open，回归项重开，本次未复现项自动闭环。"""
     rows = load_ledger(path)
     by_fingerprint = {str(row.get("fingerprint", "")): row for row in rows}
     created = reopened = unchanged = 0
@@ -121,12 +122,30 @@ def update_ledger(
             if existing.get("detail") != detail:
                 existing.update({"detail": detail, "ts": ts})
             unchanged += 1
+    detected = {
+        fingerprint(*stable_identity(str(item.get("rule", "")), str(item.get("message", ""))))
+        for item in issues
+    }
+    closed = 0
+    for row in rows:
+        if row.get("status") == "closed":
+            continue
+        if str(row.get("fingerprint", "")) in detected:
+            continue
+        row.update({
+            "status": "closed",
+            "closed_at": ts,
+            "closed_by": owner,
+            "close_evidence": [evidence_path, "本次全量扫描未复现该违规（0 命中）"],
+        })
+        closed += 1
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
         encoding="utf-8",
     )
-    return {"created": created, "reopened": reopened, "unchanged": unchanged, "total": len(rows)}
+    return {"created": created, "reopened": reopened, "unchanged": unchanged,
+            "closed": closed, "total": len(rows)}
 
 
 def build_report(
@@ -183,7 +202,8 @@ def write_reports(root: Path, report: dict[str, Any]) -> None:
         f"- 目录结构合规率：**{report['compliance_rate']:.2%}**（目标 {report['compliance_target']:.0%}）",
         f"- 存量整改完成率：**{report['remediation_rate']:.2%}**"
         f"（目标 {report['remediation_target']:.0%}，期限 {report['target_months']} 个月）",
-        f"- 台账：新增 {report['ledger']['created']} / 重开 {report['ledger']['reopened']} / 累计 {report['ledger']['total']}",
+        f"- 台账：新增 {report['ledger']['created']} / 重开 {report['ledger']['reopened']}"
+        f" / 本次闭环 {report['ledger']['closed']} / 累计 {report['ledger']['total']}",
         "", "## 顶层目录文件数", "", "| 目录 | 入库文件数 |", "|---|---:|",
     ]
     lines += [f"| {name} | {count} |" for name, count in report["top_level_file_counts"].items()]
@@ -220,6 +240,7 @@ def main() -> int:
     ledger = update_ledger(
         root / ledger_rel, deduped,
         str(cfg.get("owner", "architecture")), int(cfg.get("sla_days", 90)),
+        f"docs/agents/reports/{HEALTH_JSON}",
     )
     report = build_report(root, files, deduped, ledger, policy)
     write_reports(root, report)

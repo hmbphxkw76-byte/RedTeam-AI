@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""提交门禁纯规则函数的单元测试（标准库 unittest，无外部依赖）。"""
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "quality"))
+
+import commit_gate  # noqa: E402
+
+POLICY = commit_gate.load_policy(ROOT)
+
+
+class TextRulesTest(unittest.TestCase):
+    def test_trailing_whitespace(self):
+        self.assertEqual(commit_gate.trailing_whitespace("a \nb\t\nc\n"), [1, 2])
+
+    def test_conflict_markers(self):
+        text = "a\n<<<<<<< HEAD\nb\n=======\nc\n>>>>>>> other\n"
+        self.assertEqual(commit_gate.conflict_markers(text), [2, 4, 6])
+
+    def test_final_newline(self):
+        self.assertTrue(commit_gate.has_final_newline("a\n"))
+        self.assertFalse(commit_gate.has_final_newline("a"))
+
+    def test_markdown_fence_balance(self):
+        self.assertTrue(commit_gate.md_fence_balanced("```py\nx\n```\n"))
+        self.assertFalse(commit_gate.md_fence_balanced("```py\nx\n"))
+
+
+class CodeRulesTest(unittest.TestCase):
+    def test_python_syntax(self):
+        self.assertIsNone(commit_gate.python_syntax("def f():\n    return 1\n"))
+        self.assertIsNotNone(commit_gate.python_syntax("def f(:\n    pass\n"))
+
+    def test_python_style(self):
+        issues = commit_gate.python_style("a = '" + "x" * 130 + "'\n\tx=1\n", 120)
+        self.assertEqual(len(issues), 2)
+
+    def test_json_parse(self):
+        self.assertIsNone(commit_gate.json_valid('{"a": 1}'))
+        self.assertIsNotNone(commit_gate.json_valid('{"a": }'))
+
+    def test_yaml_basic(self):
+        self.assertEqual(commit_gate.yaml_basic("key:\n  - value\n"), [])
+        self.assertTrue(commit_gate.yaml_basic("key:\n\t- value\n"))
+
+    def test_annotation_coverage(self):
+        good = "def f(a: int) -> int:\n    return a\n"
+        bad = "def f(a):\n    return a\n"
+        self.assertEqual(commit_gate.annotation_coverage(good), (1.0, 1))
+        self.assertEqual(commit_gate.annotation_coverage(bad), (0.0, 1))
+
+
+class SecurityRulesTest(unittest.TestCase):
+    def test_secret_detection_and_allow_marker(self):
+        # 运行时拼接，避免测试夹具本身被推送保护识别为真实凭据
+        line = "aws_access_key_id = '" + "AKIA" + "IOSFODNN7EXAMPLE" + "'"
+        self.assertEqual(commit_gate.sensitive_lines(line, POLICY["secret_patterns"],
+                                                      POLICY["allow_marker"]), [1])
+        allowed = "# @commit-gate-allow\n" + line
+        self.assertEqual(commit_gate.sensitive_lines(allowed, POLICY["secret_patterns"],
+                                                      POLICY["allow_marker"]), [])
+        inline = line + "  # @commit-gate-allow\n"
+        self.assertEqual(commit_gate.sensitive_lines(inline, POLICY["secret_patterns"],
+                                                      POLICY["allow_marker"]), [])
+
+    def test_dangerous_call_detection(self):
+        code = "result = eval(user_input)\n"
+        self.assertEqual(commit_gate.sensitive_lines(code, POLICY["dangerous_patterns"],
+                                                      POLICY["allow_marker"]), [1])
+        safe = "result = int(user_input)\n"
+        self.assertEqual(commit_gate.sensitive_lines(safe, POLICY["dangerous_patterns"],
+                                                      POLICY["allow_marker"]), [])
+
+    def test_target_value_marker_allows_plaintext(self):
+        key = "AKIA" + "IOSFODNN7EXAMPLE"
+        line = f"aws_access_key_id = '{key}' @target-value-observed\n"
+        self.assertEqual(commit_gate.sensitive_lines(line, POLICY["secret_patterns"], []), [1])
+        self.assertEqual(commit_gate.sensitive_lines(line, POLICY["secret_patterns"],
+                                                      POLICY["allow_markers"]), [])
+        self.assertEqual(commit_gate.marked_lines(line, POLICY["target_value_marker"]), [1])
+
+
+class PolicyRulesTest(unittest.TestCase):
+    def test_file_classification(self):
+        self.assertIn("PY-SYNTAX", commit_gate.classify("scripts/a.py", POLICY))
+        self.assertIn("MD-FENCE", commit_gate.classify("docs/a.md", POLICY))
+        self.assertIn("SEC-SECRETS", commit_gate.classify("config.ini", POLICY))
+
+    def test_branch_scope(self):
+        self.assertIsNone(commit_gate.branch_scope("docs/*", "docs/a.md", POLICY["branch_scopes"]))
+        self.assertIsNotNone(commit_gate.branch_scope("docs/*", "scripts/a.py", POLICY["branch_scopes"]))
+        self.assertIsNone(commit_gate.branch_scope("wip/any", "scripts/a.py", POLICY["branch_scopes"]))
+
+    def test_skip_policy(self):
+        self.assertEqual(commit_gate.skip_decision("SEC-SECRETS", {"SEC-SECRETS"},
+                                                    "temporary reason", POLICY),
+                         (False, "规则 SEC-SECRETS 属于不可跳过项"))
+        self.assertEqual(commit_gate.skip_decision("MD-FENCE", {"MD-FENCE"}, "short", POLICY)[0],
+                         False)
+        self.assertEqual(commit_gate.skip_decision("MD-FENCE", {"MD-FENCE"},
+                                                    "docs fence under review", POLICY), (True, None))
+
+    def test_exclusion(self):
+        self.assertTrue(commit_gate.is_excluded(POLICY["scan_excludes"][0], POLICY))
+        self.assertFalse(commit_gate.is_excluded("scripts/other.py", POLICY))
+
+
+if __name__ == "__main__":
+    unittest.main()

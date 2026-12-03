@@ -116,7 +116,7 @@
 - 登记：多目标全量回归与看板聚合登记 `DEV-14`，P0 只对 P0 目标跑全量，其余抽样。
 
 ## §M10 测试与契约漂移校验
-新增测试（并入 `tests/test_contract_artifacts.py` 12 例、`tests/test_render_seam.py` 31 例）：
+新增测试（并入 `tests/contracts/test_contract_artifacts.py` 12 例、`tests/seams/test_render_seam.py` 31 例）：
 
 | 测试 | 断言 | 条款 |
 |---|---|---|

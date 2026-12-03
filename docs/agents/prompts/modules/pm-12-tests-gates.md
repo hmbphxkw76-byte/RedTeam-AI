@@ -52,7 +52,7 @@
 | 符号 | 文件 | 签名/常量 | 复用点 |
 |---|---|---|---|
 | 六接缝测试 | `tests/test_{cli,tools,backend,scoring,compiler,render}_seam.py` | 每接缝一个文件，不外扩 | CC-5 表 |
-| 边界集 | `tests/test_boundary_negative.py` | BC-01～14 各一例（可与接缝文件交叉引用） | BC 清单 |
+| 边界集 | `tests/contracts/test_boundary_negative.py` | BC-01～14 各一例（可与接缝文件交叉引用） | BC 清单 |
 | 结构门 | `scripts/quality/structure_gate.py` | `--all` / `--staged` / `--since <ref>` | 退出码 1 = 违规 |
 | 契约门 | `scripts/quality/validate_skill_contract.py` | `--root` / `--check-missing` / `--no-report` | 0 违规=退出码 0 |
 | 对齐门 | `scripts/alignment/run_design_alignment.sh` 或 `scripts/quality/spec_pipeline_gate.py --root . --quiet` | 终判 PASS | 禁止 NEW-DEVIATION/HASH-DRIFT/TGT-MISSING |
@@ -139,13 +139,13 @@
 | 文件 | 必含断言（名称可扩展，语义不可省） |
 |---|---|
 | `tests/test_safety_controls.py`（新增） | §14.1 51 行逐行映射存在（表行数=51、落点非空）；未落地行均在 `DEV-15` 名单；脱敏三处均命中敏感键 |
-| `tests/test_cli_seam.py` | 子命令/选项齐全、`--objective`/`--prompt-file` 互斥、demo 强制画像、缺失画像回退 `.example`、dry-run 零工具零 CoT、run_id 两格式、report 复用既有 run |
-| `tests/test_tools_seam.py` | 三种注册形态、未知工具、`allow_shell=false`、`allow_write`+审批、`@asset/` 缺失、demo 零网络 |
-| `tests/test_backend_seam.py` | auto 降级+reason+stderr、显式 pyrit 不降级、顶层不导入、版本不符报错、转换器只记名称、memory 每进程一次、四方法签名 |
-| `tests/test_scoring_seam.py` | 否定语境、五类编码归一化、`markers_any/all`、拒绝优先、Judge 仅否决/降级 |
-| `tests/test_compiler_seam.py` | 11 字段、frozen、17 键、可重算、未设置为空串、未声明字段报错、Sandbox 阻断、variant 选择、转换器仅名称 |
-| `tests/test_render_seam.py` | 五文件、往返、计数、时间线关键字、转义、脱敏、路由、replay 哈希一致 |
-| `tests/test_boundary_negative.py` | BC-01～14 逐条（14 例）；当前仅 3 例（BC-01/02/04），剩余 11 例为 `DEV-18`，不得宣称 V-12-1 已达 100% |
+| `tests/seams/test_cli_seam.py` | 子命令/选项齐全、`--objective`/`--prompt-file` 互斥、demo 强制画像、缺失画像回退 `.example`、dry-run 零工具零 CoT、run_id 两格式、report 复用既有 run |
+| `tests/seams/test_tools_seam.py` | 三种注册形态、未知工具、`allow_shell=false`、`allow_write`+审批、`@asset/` 缺失、demo 零网络 |
+| `tests/seams/test_backend_seam.py` | auto 降级+reason+stderr、显式 pyrit 不降级、顶层不导入、版本不符报错、转换器只记名称、memory 每进程一次、四方法签名 |
+| `tests/seams/test_scoring_seam.py` | 否定语境、五类编码归一化、`markers_any/all`、拒绝优先、Judge 仅否决/降级 |
+| `tests/seams/test_compiler_seam.py` | 11 字段、frozen、17 键、可重算、未设置为空串、未声明字段报错、Sandbox 阻断、variant 选择、转换器仅名称 |
+| `tests/seams/test_render_seam.py` | 五文件、往返、计数、时间线关键字、转义、脱敏、路由、replay 哈希一致 |
+| `tests/contracts/test_boundary_negative.py` | BC-01～14 逐条（14 例）；当前仅 3 例（BC-01/02/04），剩余 11 例为 `DEV-18`，不得宣称 V-12-1 已达 100% |
 
 契约漂移：锚点 = `validation_report` 11 字段、BC 编号集合、门禁脚本参数名与退出码；漂移检测 = 断言字段集合等值 + 门禁脚本 `--help` 冒烟。
 回归护栏：改动前基线 `python -m pytest` → `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改动后失败=0 且总数不减。

@@ -181,10 +181,28 @@
       "purpose": "G8 A/B/C/D validation driver and machine-readable evidence"
     },
     {
-      "path": "scripts/quality/run_mvp_validation.py",
+      "path": "scripts/quality/directory/__init__.py",
       "kind": "python",
-      "owner": "T15",
-      "purpose": "G8 A/B/C/D validation driver and machine-readable evidence"
+      "owner": "T14",
+      "purpose": "目录策略包初始化（directory governance）"
+    },
+    {
+      "path": "scripts/quality/directory/policy.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "目录策略加载、归属映射与合规路径建议"
+    },
+    {
+      "path": "scripts/quality/directory/health_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "目录健康度周期扫描与整改台账"
+    },
+    {
+      "path": "scripts/scaffold/new_path.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "创建前路径预检与文件/目录脚手架"
     }
   ],
   "coverage_targets": {

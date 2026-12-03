@@ -19,7 +19,7 @@
 5. **编译与指纹** — `ai300_core/compiler.py:compile_detailed` / `fingerprint_from_inputs`，断言槽位严格性与 17 项指纹键。
 6. **渲染与 replay** — `ai300_core/render.py:write_outputs` / `replay`，断言五件套渲染与前后哈希一致。
 
-约定：测试通过公共属性 / 返回值断言行为，不导入并发代理尚未完成的内部结构（见 `tests/test_tools_seam.py` 的 duck-typing 策略）；`tests/test_tools_offline.py` 与 `tests/test_render.py` 复用并显式包装这些接缝用例，保证冻结基线 §5.3 规定的命名测试真实执行。
+约定：测试通过公共属性 / 返回值断言行为，不导入并发代理尚未完成的内部结构（见 `tests/seams/test_tools_seam.py` 的 duck-typing 策略）；`tests/test_tools_offline.py` 与 `tests/test_render.py` 复用并显式包装这些接缝用例，保证冻结基线 §5.3 规定的命名测试真实执行。
 
 ## 后果
 

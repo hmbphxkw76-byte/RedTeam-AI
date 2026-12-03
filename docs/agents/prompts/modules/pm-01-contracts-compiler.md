@@ -102,7 +102,7 @@
 - 模板可读变量白名单 = 四字段 ∪ params ∪ `markers_text`；设计 §7.3 的 `payload`/`fixture_meta` 命名在本仓由 `context`/params 承载，改名属契约变更，须走 spec-change。
 
 ## §M10 测试与契约漂移校验
-新增测试（并入既有 `tests/test_compiler_seam.py`，当前 26 例）：
+新增测试（并入既有 `tests/seams/test_compiler_seam.py`，当前 26 例）：
 
 | 测试 | 断言 | 条款 |
 |---|---|---|
@@ -110,7 +110,7 @@
 | `test_fingerprint_extra_key_raises` | 多一键 → `CompileError` 且消息含 `extra=` | D-19 |
 | `test_compiled_prompt_fields_frozen` | 字段名集合等值 11 项；赋值抛 `FrozenInstanceError` | D-05 |
 | `test_compile_detailed_exposes_three_hashes` | `Compilation` 三哈希非空且可重算一致 | D-06 |
-| `test_lock_fingerprint_matches_prompt_meta` | 九类产物中两处 `fingerprint` 等值（置于 `tests/test_contract_artifacts.py`） | D-19/M-19 |
+| `test_lock_fingerprint_matches_prompt_meta` | 九类产物中两处 `fingerprint` 等值（置于 `tests/contracts/test_contract_artifacts.py`） | D-19/M-19 |
 | `test_prompt_mode_slots_five` | 五 mode 映射到四槽位；`literal` 载荷不进模板、`history` 参与 `history_hash` | §7.2 |
 | `test_undeclared_user_input_raises` | `user_inputs={"evil": 1}` → `CompileError` 含 `undeclared user input field` | §7.3 |
 | `test_template_undeclared_variable_raises` | 模板写 `{{ secret }}` → `CompileError` 含 `in template` | §7.3 |

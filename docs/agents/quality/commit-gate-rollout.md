@@ -44,7 +44,7 @@ git push -u origin feature/example
 ## 5. 新增规则或调整阈值
 
 1. 修改 `docs/agents/quality/commit_gate_policy.json`；
-2. 若为可编码规则，在 `scripts/quality/commit_gate.py` 增加纯函数与分支，并在 `tests/test_commit_gate.py` 补单测；
+2. 若为可编码规则，在 `scripts/quality/commit_gate.py` 增加纯函数与分支，并在 `tests/gates/test_commit_gate.py` 补单测；
 3. 本地运行 `python -m unittest discover -s tests -v` 与沙箱验证；
 4. 通过特性分支 PR 合并，CI 全绿后生效。
 
@@ -57,7 +57,7 @@ git push -u origin feature/example
 | `CM-HOOKS` FAIL | 未设置 hooksPath 或钩子文件缺失 | 执行 `git config core.hooksPath .githooks` |
 | `CM-WORK-BRANCH` FAIL | 在公共分支/任务分支直接提交 | 用 `flow.py start` 创建 wip 分支后迁移改动 |
 | `PY-ANNOTATIONS` FAIL | 新增函数注解覆盖率不足 | 补参数与返回值注解，或走带理由的跳过 |
-| `UNIT-TESTS` FAIL | 测试套件失败 | 修复用例；门禁本身测例在 `tests/test_commit_gate.py` |
+| `UNIT-TESTS` FAIL | 测试套件失败 | 修复用例；门禁本身测例在 `tests/gates/test_commit_gate.py` |
 | `SEC-SECRETS` FAIL | 命中明文密钥模式 | 删除密钥；确属示例加 `@commit-gate-allow` |
 | `LEGACY-*` FAIL | 命中既有研究/结构/审批门 | 按 `fix_hints` 修复，或查看对应报告文件 |
 | 提交被拦截但报告未更新 | 钩子调用被中断 | 手动运行 `commit_gate.py run --stage pre-commit` |

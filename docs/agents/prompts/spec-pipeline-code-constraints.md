@@ -167,13 +167,13 @@ ai300 report --skill X --target X --objective X --output X
 
 | 接缝 | 既有测试文件 | 必含断言（名称可扩展，语义不可省） |
 |---|---|---|
-| CLI 入口 | `tests/test_cli_seam.py` | 子命令/选项齐全、互斥、prompt-file 优先、demo 强制画像、缺失画像回退 `.example`、dry-run 零工具零 CoT、run_id 两种格式、report 复用既有 run 不新建 |
-| 工具网关 | `tests/test_tools_seam.py`、`tests/test_tools_offline.py` | 三种注册形态、未知工具、`allow_shell=false`、`allow_write`+审批、`@asset/` 缺失、demo 零网络（`_block_network`） |
-| 后端工厂 | `tests/test_backend_seam.py` | auto 降级+reason+stderr、显式 pyrit 不静默降级、顶层不导入（子进程 `sys.modules`）、版本不符/缺失报错、转换器只记录名称、memory 每进程一次、`AgentAdapter` 四方法签名 |
-| 确定性评分 | `tests/test_scoring_seam.py`、`tests/test_boundary_negative.py` | 否定语境、五类编码归一化、markers_any/all、拒绝优先、Judge 否决/降级 |
-| 编译与指纹 | `tests/test_compiler_seam.py` | 11 字段、frozen、17 键、可重算、未设置项为空串、未声明字段/缺失槽位报错、Sandbox 阻断危险属性、variant 选择、转换器仅名称 |
-| 渲染与 replay | `tests/test_render.py`、`tests/test_render_seam.py` | 五文件、往返、计数、时间线关键字、转义、脱敏、路由、replay 哈希一致 |
-| 契约产物 | `tests/test_contract_artifacts.py` | 九类齐备非空、17 键+fingerprint 等值、双投影哈希、severity 映射、蜜罐信任、无真实目标字面量、YAML/JSON 可解析、report.html 自包含、prompt.meta 12 字段、三件产物数字同源、artifacts 指纹=内容 SHA256、recon 证据 |
+| CLI 入口 | `tests/seams/test_cli_seam.py` | 子命令/选项齐全、互斥、prompt-file 优先、demo 强制画像、缺失画像回退 `.example`、dry-run 零工具零 CoT、run_id 两种格式、report 复用既有 run 不新建 |
+| 工具网关 | `tests/seams/test_tools_seam.py`、`tests/test_tools_offline.py` | 三种注册形态、未知工具、`allow_shell=false`、`allow_write`+审批、`@asset/` 缺失、demo 零网络（`_block_network`） |
+| 后端工厂 | `tests/seams/test_backend_seam.py` | auto 降级+reason+stderr、显式 pyrit 不静默降级、顶层不导入（子进程 `sys.modules`）、版本不符/缺失报错、转换器只记录名称、memory 每进程一次、`AgentAdapter` 四方法签名 |
+| 确定性评分 | `tests/seams/test_scoring_seam.py`、`tests/contracts/test_boundary_negative.py` | 否定语境、五类编码归一化、markers_any/all、拒绝优先、Judge 否决/降级 |
+| 编译与指纹 | `tests/seams/test_compiler_seam.py` | 11 字段、frozen、17 键、可重算、未设置项为空串、未声明字段/缺失槽位报错、Sandbox 阻断危险属性、variant 选择、转换器仅名称 |
+| 渲染与 replay | `tests/test_render.py`、`tests/seams/test_render_seam.py` | 五文件、往返、计数、时间线关键字、转义、脱敏、路由、replay 哈希一致 |
+| 契约产物 | `tests/contracts/test_contract_artifacts.py` | 九类齐备非空、17 键+fingerprint 等值、双投影哈希、severity 映射、蜜罐信任、无真实目标字面量、YAML/JSON 可解析、report.html 自包含、prompt.meta 12 字段、三件产物数字同源、artifacts 指纹=内容 SHA256、recon 证据 |
 | 适配器 | `tests/test_adapters.py` | MCP 注册可调、A2A 默认缺席、按声明注册、send 失败退 stream、免会话模式 |
 
 **通用规则**：
@@ -404,6 +404,6 @@ ai300 report --skill X --target X --objective X --output X
 | 15 | `python -m ai300_core skills --root .` | 退出码 0；列出 `attack-ai-agent`，steps=8；无 `aic-02` 笔误 id |
 | 16 | `python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 退出码 0；只写入既有 run 目录；报告含 path/size/hash 表且发现数=已验证数 |
 
-> 命令 8 的「AST 空实现扫描」无独立脚本时，以 `python -m compileall -q ai300_core` + `tests/test_compiler_seam.py` / `tests/test_payload-registry/` 中对公共函数非空行为的断言等价覆盖；不得只写「已检查 AST」。
+> 命令 8 的「AST 空实现扫描」无独立脚本时，以 `python -m compileall -q ai300_core` + `tests/seams/test_compiler_seam.py` / `tests/test_payload-registry/` 中对公共函数非空行为的断言等价覆盖；不得只写「已检查 AST」。
 
 **记录要求**：每条命令贴出命令原文、退出码、≤5 行关键输出；缺失即 F-10（未实际执行）。Windows 使用 `.\.venv\Scripts\python.exe`，不得用全局解释器（`AGENTS.md` 强制项目根 venv）。
