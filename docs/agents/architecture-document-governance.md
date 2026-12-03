@@ -28,7 +28,7 @@
 ## 3. 版本控制规范
 
 1. 分支模型：`wip/*`（本地工作分支）→ `feature|docs|chore|.../<slug>`（任务分支）→ PR → `main`。禁止直接向 `main` 提交；`wip/*` 禁止推送到远端。
-2. 提交格式：Conventional Commits，主题不超过 72 字符；禁止 merge commit，远端要求线性历史、会话解决、1 项批准，管理员同样受限。
+2. 提交格式：Conventional Commits，主题不超过 72 字符；禁止 merge commit，远端要求线性历史、会话解决与自动化必需检查全绿。个人仓库长期不设人工批准门槛，其余保护对管理员同样生效。
 3. 标签：仅 `vMAJOR.MINOR.PATCH`，且标签所指提交必须在 `main` 历史中；标签改写与删除由 ruleset 阻断。
 4. 换行与编码：仓库使用 LF（`core.autocrlf=false`、`core.eol=lf`），避免 CRLF 转换破坏逐字证据哈希。
 5. 变更分类：研究或需求变更先经 `classify_research_change.py` 判定为 `NO_CHANGE`、`ENHANCEMENT` 或 `ARCHITECTURE_CHANGE`；分类结果写入 `docs/design/alignment/reports/change-classification.json`。
