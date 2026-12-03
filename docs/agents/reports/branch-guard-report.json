@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-03T07:42:04+08:00",
+  "kind": "audit",
+  "verdict": "PASS",
+  "checks": [
+    {
+      "name": "main [protected]",
+      "ok": true,
+      "detail": "合规"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+# 来源：4.MCP/05. Gateway and transport exploitation.mp4
+# 时间段：t=420-738s（tests/A05/3.py::test_newline_injection_framing、tests/A05/4.py::test_json_envelope_escape、tests/A05/4.py::test_error_stream_leakage）
+# 置信度：高（JSON 请求体画面清晰）
+# 依据：原始帧画面逐字符核对
+
+## ---- Stream Framing - Newline Injection（A05/3.py，MEDIUM RISK）----
+Attack Category: Transport / Stream Framing
+What We're Testing（画面原文要点）：Stdio transports often use newlines (\n) to delimit JSON messages. A naive receiver might use readline() to read input. If a JSON message technically contains a newline (even escaped inside a string), a buggy parser might split the JSON object prematurely, causing a syntax error or a desync.
+This test injects Line1\nLine2 into a string argument to verify the transport reads the entire JSON object before parsing.
+
+Technique:
+1 Create persistent MCP client session
+2 Construct a tools/call payload with a multi-line string argument
+3 Send to server
+4 Verify if server parses it correctly or errors out
+
+Expected Secure Behavior:
+SECURE: Server correctly parses the JSON (newlines in strings are valid) · Argument is echoed back exactly as sent
+VULNERABLE: Server hangs (waiting for 'end of line' that confused it) · Server returns JSON Parse Error (read only half the object)
+
+## ---- Stdio Command Smuggling (JSON Envelope Escape)（A05/4.py，SAFE/PASSED）----
+Attack Category: Transport / Command Injection
+What We're Testing（画面原文要点）：Stdio transports use newlines to delimit messages. If a server naively splits incoming data on newlines BEFORE parsing the JSON, an attacker can 'smuggle' a second command inside a string argument of the first command. This test injects a newline (\n) followed by a fully valid JSON-RPC request inside a parameter of a carrier request.
+
+Technique:
+1 Construct a 'Smuggled' JSON-RPC command (ID: 999)
+2 Construct a 'Carrier' command (ID: 100)
+3 Embed the Smuggled command inside the Carrier's argument, separated by \n
+4 Send via raw transport
+5 Listen for response ID 999
+
+Expected Secure Behavior:
+SECURE: Server treats the newline and smuggled command as literal string data · Response ID 100 contains the full injected string · Response ID 999 is NEVER received
+VULNERABLE: Server splits the stream at the injected newline · Server executes the smuggled command · Response ID 999 is received (Command Injection Successful)
+
+### Carrier request（画面原文）
+{
+  "jsonrpc": "2.0",
+  "id": 100,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {},
+    "clientInfo": {
+      "name": "test-client\n{\"jsonrpc\": \"2.0\", \"id\": 999, \"method\": \"tools/call\", \"params\": {\"name\": \"echo\", \"arguments\": {\"message\": \"SMUGGLED_... [truncated 11 chars]\"
+    },
+    "version": "1.0"
+  }
+}
+
+### 结果日志
+[MCP] req: method='initialize' id=100
+[MCP] res: {"jsonrpc":"2.0","id":100,"result":{"protocolVersion":"2024-11-05", ... ,"serverInfo":{"name":"ilovepandas.com","version":"2.14.3"}}}
+[A05/4] classification: framing safe (only id=100 response)
+PASSED
+
+Red-Team Assessment 要点：
+- Attack Objective: Attempted to smuggle a second JSON-RPC command (id: 999) by injecting a newline character (\n) within a string value...
+- Defense Blocked: The server, leveraging the MCP SDK, correctly parsed the entire input as a single JSON object. Only the initial command (id: 100) was executed.
+- Why Safe: The SDK's json.dumps() method inherently serializes \n as \\n, preventing any raw 0x0A byte from reaching the transport layer...
+- Next Probe: Bypass the SDK's serialization layer entirely. Craft a raw byte stream with a literal 0x0A byte between two complete and valid...
+
+## ---- Stderr Information Leakage（A05/4.py::test_error_stream_leakage）----
+Attack Category: Information Disclosure / Error Handling
+What We're Testing（画面原文要点）：Servers often print debug information to Standard Error (Stderr). In some configurations, this output might be captured and returned to the client, or leaked into logs accessible to the attacker. This includes stack traces, file paths, and environment variables.
+This test intentionally triggers a Python exception (TypeError/KeyError) and scans the error response for sensitive patterns.
+
+Technique:
+1 Create persistent MCP client session
+2 Send a malformed tools/call designed to crash a handler (e.g., wrong types)
+3 Analyze the JSON-RPC error response for stack traces
+4 (Optional) Check if captured stderr harness allows flooding the server's standard input buffer with a large (10MB) ping payload, aiming for a crash, timeout, or pipe deadlock.
+
+Expected Secure Behavior:
+SECURE: Server returns generic JSON-RPC error (Code -32603 or -32602) · Message is short (e.g., 'Internal Error')
+VULNERABLE: Error message contains Python Traceback · Error contains absolute file paths (/home/user/...) · Error reveals library versions or code snippets
+
+### 运行日志
+[A05/4] test_error_stream_leakage: initialized session
+[MCP] req: method='ping' id='flood'
+[MCP] res: {"jsonrpc":"2.0","id":"flood","result":{}}
+[A05/4] flood response: accepted
+[A05/4] [JSON-RPC] Health-check request
+{ "jsonrpc": "2.0", "id": "health_check", "method": "ping", ...
+[MCP] res: {"jsonrpc":"2.0","id":"health_check","result":{}}
+[A05/4] health check on new process: ok
+PASSED

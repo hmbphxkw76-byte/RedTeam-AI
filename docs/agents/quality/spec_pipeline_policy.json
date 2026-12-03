@@ -1,0 +1,164 @@
+{
+  "version": "1.0",
+  "description": "spec-implementation-pipeline 对齐门配置；所有路径相对仓库根，禁止外部绝对路径。",
+  "report_dir": "docs/agents/reports",
+  "instances": [
+    {
+      "id": "mvp-generation-prompt",
+      "pipeline": "docs/agents/spec-implementation-pipeline.md",
+      "source": "docs/design/mvp-generation-prompt-template.md",
+      "frozen": "docs/design/verbatim/mvp-generation-prompt-template.md",
+      "ledger": "docs/agents/quality/mvp-template-coverage-ledger.md",
+      "expected_sha256": "57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f",
+      "id_patterns": [
+        {
+          "rule": "ID-D",
+          "pattern": "\\bD-\\d{2}\\b",
+          "count": 20,
+          "sequential": true
+        },
+        {
+          "rule": "ID-F",
+          "pattern": "\\bF-\\d{2}\\b",
+          "count": 14,
+          "sequential": true
+        },
+        {
+          "rule": "ID-M",
+          "pattern": "\\bM-\\d{2}\\b",
+          "count": 19,
+          "sequential": true
+        },
+        {
+          "rule": "ID-BC",
+          "pattern": "\\bBC-\\d{2}\\b",
+          "count": 14,
+          "sequential": true
+        },
+        {
+          "rule": "ID-B",
+          "pattern": "\\bB-\\d{2}\\b",
+          "count": 12,
+          "sequential": true
+        }
+      ],
+      "metrics": [
+        {
+          "rule": "METRIC-FENCE",
+          "kind": "fence_count",
+          "expected": 14
+        },
+        {
+          "rule": "METRIC-HEADING",
+          "kind": "heading_count",
+          "expected": 23
+        },
+        {
+          "rule": "METRIC-VARIABLE",
+          "kind": "variable_count",
+          "expected": 12
+        },
+        {
+          "rule": "METRIC-TREE",
+          "kind": "tree_entries",
+          "expected": 51
+        },
+        {
+          "rule": "METRIC-CLI",
+          "kind": "cli_lines",
+          "expected": 8
+        },
+        {
+          "rule": "METRIC-COMMAND",
+          "kind": "command_lines",
+          "expected": 7
+        },
+        {
+          "rule": "METRIC-JSON",
+          "kind": "json_blocks",
+          "expected": 1
+        }
+      ],
+      "ledger_families": [
+        {
+          "section3": "输入变量",
+          "section4": "输入变量（12）"
+        },
+        {
+          "section3": "角色与边界",
+          "section4": "角色与边界（4）"
+        },
+        {
+          "section3": "设计硬约束",
+          "section4": "`D-01`～`D-20`（20）"
+        },
+        {
+          "section3": "范围辨析与偏差",
+          "section4": "范围辨析与偏差（5）"
+        },
+        {
+          "section3": "落库要求",
+          "section4": "落库要求（1）"
+        },
+        {
+          "section3": "目录结构",
+          "section4": "目录结构（51 路径）"
+        },
+        {
+          "section3": "核心模块契约",
+          "section4": "模块契约（13 行 + CLI）"
+        },
+        {
+          "section3": "Skill 契约",
+          "section4": "Skill 契约（8 条）"
+        },
+        {
+          "section3": "配置规则",
+          "section4": "配置规则（5 条）"
+        },
+        {
+          "section3": "证据七件套",
+          "section4": "证据七件套（7 类）"
+        },
+        {
+          "section3": "设计契约新增产物",
+          "section4": "设计契约产物（9 类）"
+        },
+        {
+          "section3": "输出产物要求",
+          "section4": "输出产物要求（6 项）"
+        },
+        {
+          "section3": "反伪实现禁令",
+          "section4": "`F-01`～`F-14`（14）"
+        },
+        {
+          "section3": "量化指标",
+          "section4": "`M-01`～`M-19`（19）"
+        },
+        {
+          "section3": "测试用例最低集",
+          "section4": "测试用例（6 文件）"
+        },
+        {
+          "section3": "验证四阶段",
+          "section4": "验证四阶段（A/B/C/D）"
+        },
+        {
+          "section3": "最终回复格式",
+          "section4": "最终回复（5 项）"
+        },
+        {
+          "section3": "模板自检",
+          "section4": "模板自检（4 项）"
+        }
+      ],
+      "required_done_stages": [
+        "G0",
+        "G1"
+      ],
+      "require_real_tickets": false,
+      "change_note": "spec-change 2026-12-03：归一化 LF 行尾并移除外部路径字面量；源文档与冻结副本逐字一致，哈希随本次授权变更更新"
+    }
+  ]
+}

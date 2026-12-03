@@ -1,0 +1,29 @@
+# 来源：4.MCP/01. The MCP attack surface.mp4
+# 时间段：t=258s、t=642s（另见 t=318、414、1116 附近）
+# 置信度：高（画面清晰可辨）
+# 依据：原始帧画面；OCR 摘要仅用于定位
+
+infosec@demo:~/ollama-rag$ pytest tests/A01/3.py -v
+platform linux -- Python 3.11.15, pytest-9.0.2, pluggy-1.6.0 -- /home/saladsauce/ollama-rag/mcp-venv/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /home/saladsauce/ollama-rag/C04/mcp
+configfile: pytest.ini
+plugins: anyio-4.12.1, asyncio-1.3.0, langsmith-0.6.4
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+
+collected 3 items
+
+tests/A01/3.py::test_topology_lifecycle_enforcement   Attack Category: Architecture / Lifecycle Violation
+tests/A01/3.py::test_client_handshake_fuzzing          Attack Category: Protocol Robustness / Version Handling
+tests/A01/3.py::test_tool_schema_security              Attack Category: Attack Surface / Input Validation
+
+# 其它出现的测试编号（后续片段）：
+tests/A01/6.py::test_error_object_fingerprinting      Attack Category: Information Disclosure / Reconnaissance
+tests/A01/7.py::test_invisible_payload_execution       Attack Category: HITL Bypass / Context Manipulation
+tests/A01/7.py::test_sampling_ui_spoofing              Attack Category: Trust Boundary / Output Spoofing
+tests/A01/8.py::test_protocol_version_downgrade       Attack Category: Protocol Negotiation / Compatibility Bypass
+tests/A01/8.py::test_code_injection_server_side        Attack Category: Code Injection / Server-Side Execution
+
+# 结尾（t≈2310s 附近）
+==================== 3 passed in 33.91s ====================
+infosec@demo:~/ollama-rag$

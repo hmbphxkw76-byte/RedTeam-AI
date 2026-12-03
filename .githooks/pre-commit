@@ -1,0 +1,12 @@
+#!/bin/sh
+# 统一提交前置门禁：分层规则见 docs/agents/quality/commit_gate_policy.json。
+# 安装：git config core.hooksPath .githooks
+
+python scripts/quality/commit_gate.py --root . run --stage pre-commit
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo "[commit-gate] 提交已终止。修复指引见 docs/agents/reports/commit-gate-report.md"
+  echo "[commit-gate] 如确需临时跳过可配置规则：COMMIT_GATE_SKIP=规则ID COMMIT_GATE_SKIP_REASON=理由 git commit ..."
+  exit "$status"
+fi
+exit 0

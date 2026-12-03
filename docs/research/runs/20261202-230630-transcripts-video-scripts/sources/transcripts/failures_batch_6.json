@@ -1,0 +1,7 @@
+[
+ {
+  "rel": "resources/audio/4.MCP/04. Protocol confusion and state desync_p001.wav",
+  "status": "failed",
+  "error": "no message field rc=1 err=te this warning, add \"type\": \"module\" to \\\\?\\C:\\Users\\liude\\package.json.\n(Use `妙手 --trace-warnings ...` to show where the warning was created)\n[media] Transcribing...\nError: Transcription cancelled\n\n out_tail="
+ }
+]

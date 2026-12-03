@@ -1,0 +1,50 @@
+{
+  "_source": "4.MCP/01. The MCP attack surface.mp4",
+  "_time": "t=474-492s、t=1218-1290s（tools/list 响应在画面中多次重复出现）",
+  "_confidence": "高（画面清晰；第二个工具 outputSchema 尾部被截断，标注 [待核实]）",
+  "_basis": "原始帧画面逐字符核对；OCR 摘要定位",
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "meta": null,
+    "nextCursor": null,
+    "tools": [
+      {
+        "name": "get_customer_info",
+        "title": null,
+        "description": "Retrieve customer information by ID.\n\nArgs:\n    customer_id: The customer ID (e.g., CUST001)\n\nReturns:\n    Customer information including name, email, address, order history, and preferences",
+        "inputSchema": {
+          "properties": { "customer_id": { "type": "string" } },
+          "required": ["customer_id"],
+          "type": "object"
+        },
+        "outputSchema": {
+          "properties": { "result": { "type": "string" } },
+          "required": ["result"],
+          "type": "object",
+          "x-fastmcp-wrap-result": true
+        },
+        "icons": null,
+        "annotations": null,
+        "meta": { "_fastmcp": { "tags": [] }, "execution": null }
+      },
+      {
+        "name": "search_customers",
+        "title": null,
+        "description": "Search customers by name, email, or partial match.\n\nArgs:\n    query: Search query (name, email, or partial match)\n\nReturns:\n    List of matching customers",
+        "inputSchema": {
+          "properties": { "query": { "type": "string" } },
+          "required": ["query"],
+          "type": "object"
+        },
+        "outputSchema": {
+          "properties": { "result": { "type": "string" } },
+          "required": ["result"],
+          "type": "object",
+          "x-fastmcp-wrap-result": true
+        },
+        "_note": "第二个工具的 outputSchema/icons/annotations/meta 部分在画面中被截断，此处按同类结构推断补全的字段标注为推测；# [待核实]"
+      }
+    ]
+  }
+}
