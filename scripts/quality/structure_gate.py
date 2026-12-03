@@ -50,7 +50,9 @@ GENERATED_DIRS = ("docs/design/alignment/reports/", "docs/research/reports/",
                   "docs/agents/reports/", "docs/design/approval/requests/",
                   "docs/design/approval/receipts/", "docs/design/approval/notifications/")
 # GitHub 要求 workflow 文件平铺在 .github/workflows/ 根目录；策略/门禁配置目录天然平铺。
-FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/")
+# spec-pipeline 分模块提示词按 pm-01..pm-12 编号平铺，主控文档按文件名逐字引用。
+FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/",
+                    "docs/agents/prompts/modules/")
 VENDOR_PREFIXES = (".workbuddy/skills/",)
 # 审计豁免：冻结模板 §3.1 逐个字要求 evidence/pyrit_memory/ 目录名（SQLite 记忆库）。
 FROZEN_DIR_ALLOW = {"evidence/pyrit_memory"}
