@@ -26,6 +26,14 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from directory.policy import (
+    cap_problem,
+    exemption_for,
+    load_policy,
+    placement_problem,
+    suggest_paths,
+)
+
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
@@ -45,7 +53,7 @@ ROOT_ALLOW = {"AGENTS.md", ".gitignore", "pyproject.toml", "requirements.txt",
 FILE_ALLOW = {"AGENTS.md", "README.md", ".gitignore", "pyproject.toml",
               "requirements.txt", "SKILL.md", "skill.manifest.yaml",
               "CONTRACT_NOTES.md", "GLOSSARY.md"}
-DOT_DIRS = {".github", ".githooks", ".workbuddy"}
+DOT_DIRS = {".github", ".githooks", ".workbuddy", ".vscode"}
 GENERATED_DIRS = ("docs/design/alignment/reports/", "docs/research/reports/",
                   "docs/agents/reports/", "docs/design/approval/requests/",
                   "docs/design/approval/receipts/", "docs/design/approval/notifications/")
@@ -56,6 +64,16 @@ FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/",
 VENDOR_PREFIXES = (".workbuddy/skills/",)
 # 审计豁免：冻结模板 §3.1 逐个字要求 evidence/pyrit_memory/ 目录名（SQLite 记忆库）。
 FROZEN_DIR_ALLOW = {"evidence/pyrit_memory"}
+
+
+_POLICY_CACHE: dict[Path, dict] = {}
+
+
+def policy_for(root: Path) -> dict:
+    """策略加载结果按仓库根缓存，避免全量扫描重复读盘。"""
+    if root not in _POLICY_CACHE:
+        _POLICY_CACHE[root] = load_policy(root)
+    return _POLICY_CACHE[root]
 
 
 def now_iso() -> str:
@@ -130,24 +148,30 @@ def check_path(root: Path, rel: str) -> list[dict]:
     name = parts[-1]
     stem, ext = Path(name).stem, Path(name).suffix.lower()
     parent = "/".join(parts[:-1]) + "/"
-    if name in FILE_ALLOW or stem.startswith("_"):
-        return problems
-    if parent.startswith(GENERATED_DIRS):
-        if not (KEBAB.match(stem) or SNAKE.match(stem)):
-            problems.append(issue("FILE-NAMING", rel,
-                                  f"生成报告文件名 '{name}' 不符合 kebab/snake 约定",
-                                  "使用小写 kebab-case 或 snake_case"))
-        return problems
-    if ext in (".py", ".sh", ".bat", ".json", ".jsonl"):
-        if not SNAKE.match(stem):
-            problems.append(issue("FILE-NAMING", rel,
-                                  f"文件名 '{name}' 不符合 snake_case 约定",
-                                  "代码与配置使用 snake_case，如 structure_gate.py"))
-    elif ext in (".md", ".yml", ".yaml"):
-        if not KEBAB.match(stem):
-            problems.append(issue("FILE-NAMING", rel,
-                                  f"文件名 '{name}' 不符合 kebab-case 约定",
-                                  "文档与工作流使用小写 kebab-case，如 directory-standards.md"))
+    if name not in FILE_ALLOW and not stem.startswith("_"):
+        if parent.startswith(GENERATED_DIRS):
+            if not (KEBAB.match(stem) or SNAKE.match(stem)):
+                problems.append(issue("FILE-NAMING", rel,
+                                      f"生成报告文件名 '{name}' 不符合 kebab/snake 约定",
+                                      "使用小写 kebab-case 或 snake_case"))
+        elif ext in (".py", ".sh", ".bat", ".json", ".jsonl"):
+            if not SNAKE.match(stem):
+                problems.append(issue("FILE-NAMING", rel,
+                                      f"文件名 '{name}' 不符合 snake_case 约定",
+                                      "代码与配置使用 snake_case，如 structure_gate.py"))
+        elif ext in (".md", ".yml", ".yaml"):
+            if not KEBAB.match(stem):
+                problems.append(issue("FILE-NAMING", rel,
+                                      f"文件名 '{name}' 不符合 kebab-case 约定",
+                                      "文档与工作流使用小写 kebab-case，如 directory-standards.md"))
+
+    # 文件类型归属映射：由 directory-policy.json 驱动，白名单文件不参与。
+    if name not in ROOT_ALLOW and name not in FILE_ALLOW:
+        policy = policy_for(root)
+        if exemption_for(policy, rel, "FILE-PLACEMENT") is None:
+            problem = placement_problem(policy, rel)
+            if problem is not None:
+                problems.append(issue(problem[0], rel, problem[1], problem[2]))
     return problems
 
 
@@ -159,18 +183,33 @@ def check_flat(root: Path, rel: str) -> list[dict]:
     target = root / rel
     parent = target.parent
     try:
-        parent.relative_to(root)
+        rel_dir = parent.relative_to(root).as_posix()
     except ValueError:
         return []
     if parent == root:
         return []
-    files = [p for p in parent.iterdir() if p.is_file()]
-    dirs = [p for p in parent.iterdir() if p.is_dir()]
+    try:
+        entries = list(parent.iterdir())
+    except OSError:
+        return []
+    files = [p for p in entries if p.is_file()]
+    dirs = [p for p in entries if p.is_dir()]
+    problems: list[dict] = []
     if len(files) > FLAT_FILE_LIMIT and not dirs:
-        return [issue("FLAT-LAYOUT", rel,
-                      f"目录 {parent.relative_to(root).as_posix()}/ 平铺 {len(files)} 个文件且无子目录",
-                      "按功能/模块建立子目录归类，例如 scripts/alignment/、scripts/research/")]
-    return []
+        problems.append(issue("FLAT-LAYOUT", rel,
+                              f"目录 {rel_dir}/ 平铺 {len(files)} 个文件且无子目录",
+                              "按功能/模块建立子目录归类，例如 scripts/alignment/、scripts/research/"))
+    policy = policy_for(root)
+    cap_exempt = (
+        exemption_for(policy, rel_dir + "/", "DIR-FILE-CAP") is not None
+        or exemption_for(policy, rel_dir + "/", "DIR-FILE-CAP-WARN") is not None
+    )
+    if not cap_exempt:
+        problem = cap_problem(policy, rel_dir, len(files), len(dirs))
+        if problem is not None:
+            severity = problem[3] if len(problem) > 3 else "BLOCK"
+            problems.append(issue(problem[0], rel, problem[1], problem[2], severity))
+    return problems
 
 
 def changed_paths(root: Path, mode: str, since: str) -> list[str]:
@@ -229,6 +268,44 @@ def write_reports(root: Path, result: dict) -> None:
         f"<tbody>{rows}</tbody></table></body></html>", encoding="utf-8")
 
 
+def run_operation(root: Path, args: argparse.Namespace) -> int:
+    """创建/移动/重命名前的预检：阻断违规并输出合规路径建议。"""
+    policy = policy_for(root)
+    pair = args.move or args.rename
+    if pair:
+        targets = [pair[0], pair[1]]
+        label = "move" if args.move else "rename"
+        kind = "dir" if any(item.endswith("/") for item in targets) else "file"
+    else:
+        targets = [args.plan or ""]
+        label = "plan"
+        kind = args.kind
+    problems: list[dict] = []
+    suggestions: dict[str, list[str]] = {}
+    for raw in targets:
+        rel = raw.replace("\\", "/").strip("/")
+        if not rel:
+            continue
+        problems.extend(check_path(root, rel))
+        suggestions[rel] = suggest_paths(policy, rel, kind)
+    blocking = [p for p in problems if p["severity"] == "BLOCK"]
+    warnings = [p for p in problems if p["severity"] == "WARN"]
+    result = {
+        "operation": label, "verdict": "BLOCK" if blocking else "PASS",
+        "blocking": len(blocking), "warnings": len(warnings),
+        "issues": problems, "suggestions": suggestions,
+    }
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"[structure-gate] 操作预检：{label} — {result['verdict']}")
+        for item in problems:
+            print(f"  {item['severity']} {item['rule']} {item['path']}: {item['message']}")
+        for path, options in suggestions.items():
+            print(f"  合规路径建议（{path}）：{'；'.join(options)}")
+    return 1 if blocking else 0
+
+
 def main() -> int:
     global MAX_DEPTH, WARN_DEPTH
     parser = argparse.ArgumentParser(description="目录结构与命名规范门禁")
@@ -237,18 +314,36 @@ def main() -> int:
     g.add_argument("--staged", action="store_true", help="校验暂存区变更（pre-commit）")
     g.add_argument("--since", help="校验 ref..HEAD 的变更（CI）")
     g.add_argument("--all", action="store_true", help="全量审计")
+    g.add_argument("--plan", metavar="PATH", help="创建前预检路径并给出合规建议")
+    g.add_argument("--move", nargs=2, metavar=("SRC", "DST"), help="移动操作预检")
+    g.add_argument("--rename", nargs=2, metavar=("SRC", "DST"), help="重命名操作预检")
+    parser.add_argument("--kind", choices=["file", "dir"], default="file", help="--plan 的目标类型")
+    parser.add_argument("--json", action="store_true", help="预检结果以 JSON 输出（供 IDE 消费）")
     parser.add_argument("--max-depth", type=int, default=MAX_DEPTH, help="硬阻断层级上限（默认 7）")
     parser.add_argument("--warn-depth", type=int, default=WARN_DEPTH, help="提示层级阈值（默认 5）")
     args = parser.parse_args()
 
     MAX_DEPTH, WARN_DEPTH = args.max_depth, args.warn_depth
     root = Path(args.root).resolve()
+    if args.plan or args.move or args.rename:
+        return run_operation(root, args)
     mode = "staged" if args.staged else ("all" if args.all else "since")
     paths = changed_paths(root, mode, args.since or "")
     problems: list[dict] = []
     for rel in paths:
         problems.extend(check_path(root, rel))
         problems.extend(check_flat(root, rel))
+    # 目录级提示按 (规则, 说明) 去重，避免同一目录每个文件重复告警。
+    deduped: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    dir_rules = {"DIR-FILE-CAP", "DIR-FILE-CAP-WARN", "FLAT-LAYOUT"}
+    for item in problems:
+        key = (item["rule"], item["message"]) if item["rule"] in dir_rules \
+            else (item["rule"], item["path"], item["message"])
+        if key not in seen:
+            seen.add(key)
+            deduped.append(item)
+    problems = deduped
     blocking = [p for p in problems if p["severity"] == "BLOCK"]
     warnings = [p for p in problems if p["severity"] == "WARN"]
     result = {

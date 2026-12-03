@@ -24,6 +24,11 @@
 | `FILE-NAMING` | 文件名不符合其扩展名对应的命名约定 | BLOCK | `.py/.sh/.bat/.json` 用 snake_case；`.md/.yml/.yaml` 用 kebab-case |
 | `FLAT-LAYOUT` | 受控目录内文件数 > 8 且无子目录 | BLOCK | 按功能域建立子目录归类 |
 | `ROOT-POLLUTION` | 新增文件平铺到仓库根目录（白名单除外） | BLOCK | 移入 `docs/`、`scripts/<域>/` 或配置目录 |
+| `DIR-FILE-CAP` | 单目录入库文件数 > 50 | BLOCK | 按功能域拆分；确需保留须在 `directory_policy.json` 登记带责任人与到期日的豁免 |
+| `DIR-FILE-CAP-WARN` | 20 < 单目录入库文件数 ≤ 50 | WARN，不阻断 | 规划拆分；计入目录健康度与整改台账 |
+| `FILE-PLACEMENT` | 文件类型命中禁止目录或未落入许可目录 | BLOCK | 按 `directory_policy.json::file_ownership` 的 `suggest` 迁移，或用 `new_path.py` 重建 |
+
+新增规则的阈值与归属映射统一由 `docs/agents/quality/directory_policy.json` 提供；`structure_gate.py` 在策略文件缺失或语法错误时退回内置最小策略，保证门禁不会整体失效。
 
 ## 3. 豁免范围（明示且不隐藏）
 
@@ -55,9 +60,10 @@
 
 ## 5. CI/CD 集成
 
+- **创建时**：`scripts/scaffold/new_path.py --file/--dir/--move/--rename` 调用 `--plan/--move/--rename` 预检，默认不写盘；IDE 任务 `.vscode/tasks.json` 提供同一入口。
 - **本地提交**：`.githooks/pre-commit` 在暂存区非空时运行 `--staged`，违规即退出非零、提交失败。
-- **CI**：`.github/workflows/structure-gate.yml` 在 push/PR 时运行 `--since <base>`，失败即阻断合并；报告作为 artifact 上传。
-- **分支保护**：将 `structure-gate` check 加入 Required status checks。
+- **CI**：`.github/workflows/structure-gate.yml` 在 PR/push 运行 `--since <base>`，作业名 `directory-structure / verify`，已加入分支保护 Required status checks；报告作为 artifact 上传。
+- **周期性**：`.github/workflows/architecture-governance.yml` 的 `directory-health` 作业按周/月执行全量扫描并刷新整改台账。
 
 ## 6. 验证记录
 
@@ -71,6 +77,9 @@
 | 临时目录 8 级深度 | `DIR-DEPTH` BLOCK | PASS |
 | 临时目录大写文件名 | `FILE-NAMING` BLOCK | PASS |
 | 目录重构后 runner 可用性 | 两个平台均可运行 | PASS（POSIX 与 Windows bat） |
+| 2026-12-03 扩展规则后全量审计 | PASS（0 BLOCK，存量不误伤） | PASS，2590 入库文件，1 条目录级 WARN（tests/ 21 文件），已入台账 |
+| 创建时预检 `docs/TestFile.md` | `FILE-NAMING` BLOCK + 规范化建议 | PASS，建议 `docs/general/test-file.md`，未写盘 |
+| 健康扫描与台账去重 | 合规率 100%，台账 1 条 P1 | PASS，期限 2027-03-03 |
 
 ## 7. 查询方式
 

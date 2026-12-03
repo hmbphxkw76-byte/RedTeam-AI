@@ -9,4 +9,15 @@ if [ "$status" -ne 0 ]; then
   echo "[commit-gate] 如确需临时跳过可配置规则：COMMIT_GATE_SKIP=规则ID COMMIT_GATE_SKIP_REASON=理由 git commit ..."
   exit "$status"
 fi
+
+# 目录结构门禁：与 CI 作业 directory-structure / verify 共用同一规则。
+# 从 L6 移出后在此显式执行，避免本地与 CI 重复跑两遍。
+if [ -n "$(git diff --cached --name-only --diff-filter=ACMR)" ]; then
+  python scripts/quality/structure_gate.py --staged --root .
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "[structure-gate] 提交已终止。修正建议见 docs/agents/reports/structure-report.md"
+    exit "$status"
+  fi
+fi
 exit 0

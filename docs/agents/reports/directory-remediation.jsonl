@@ -1,0 +1,1 @@
+{"id": "DIR-3db0ce5fe71e", "ts": "2026-12-03T17:46:58+08:00", "severity": "WARN", "status": "open", "rule": "DIR-FILE-CAP-WARN", "detail": "目录 tests/ 含 23 个文件，超过软上限 20", "path": "tests/test_adapters.py", "priority": "P1", "owner": "architecture", "sla_days": 90, "due": "2027-03-03", "fingerprint": "3db0ce5fe71e", "evidence": "docs/agents/reports/directory-health-report.json"}

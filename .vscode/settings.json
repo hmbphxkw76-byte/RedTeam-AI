@@ -1,0 +1,17 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.eol": "\n",
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true
+  },
+  "editor.formatOnSave": true,
+  "json.validate.enable": true,
+  "yaml.validate": true,
+  "markdown.validate.enabled": true,
+  "directory-gate.task.validateFile": "Directory Gate: Validate File Path",
+  "directory-gate.task.validateDir": "Directory Gate: Validate Directory Path",
+  "directory-gate.policy": "docs/agents/quality/directory_policy.json"
+}

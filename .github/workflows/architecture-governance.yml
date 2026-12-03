@@ -11,6 +11,11 @@ on:
       - 'docs/agents/architecture-document-governance.md'
       - 'docs/agents/quality/architecture*'
       - 'scripts/quality/architecture_consistency_gate.py'
+      - 'docs/agents/directory-structure-standards.md'
+      - 'docs/agents/structure-validation-rules.md'
+      - 'docs/agents/quality/directory_policy.json'
+      - 'scripts/quality/directory/**'
+      - 'scripts/quality/structure_gate.py'
       - '.github/workflows/architecture-governance.yml'
       - '.github/CODEOWNERS'
   pull_request:
@@ -19,10 +24,16 @@ on:
       - 'docs/agents/architecture-document-governance.md'
       - 'docs/agents/quality/architecture*'
       - 'scripts/quality/architecture_consistency_gate.py'
+      - 'docs/agents/directory-structure-standards.md'
+      - 'docs/agents/structure-validation-rules.md'
+      - 'docs/agents/quality/directory_policy.json'
+      - 'scripts/quality/directory/**'
+      - 'scripts/quality/structure_gate.py'
       - '.github/workflows/architecture-governance.yml'
       - '.github/CODEOWNERS'
   schedule:
     - cron: '0 3 * * 1'
+    - cron: '0 4 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -116,3 +127,38 @@ jobs:
                 labels: ['architecture-drift']
               });
             }
+
+  directory_health:
+    name: directory-health / scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Scan directory health and refresh remediation ledger
+        shell: bash
+        run: python scripts/quality/directory/health_gate.py --root .
+
+      - name: Append health summary
+        if: always()
+        shell: bash
+        run: |
+          echo '## 目录结构健康度' >> "$GITHUB_STEP_SUMMARY"
+          cat docs/agents/reports/directory-health-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload health evidence
+        if: failure() || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: directory-health-reports
+          path: |
+            docs/agents/reports/directory-health-report.json
+            docs/agents/reports/directory-health-report.md
+            docs/agents/reports/directory-remediation.jsonl
+          if-no-files-found: warn

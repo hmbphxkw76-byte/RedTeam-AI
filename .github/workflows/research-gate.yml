@@ -23,13 +23,8 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Enforce repository-local path references
-        run: |
-          python .workbuddy/skills/research/scripts/quality/check_paths.py \
-            --root . \
-            --json docs/research/reports/path-check.json
-        # 非零退出即阻断 PR/合并；报告见 artifact
-
+      # 路径引用检查由 commit-gate 的 LEGACY-PATHS 与 portability 作业承担，
+      # 此处只运行研究治理门，避免同一检查第三次执行。
       - name: Run research governance gate
         run: |
           python .workbuddy/skills/research/scripts/research/research_gate.py \
@@ -45,5 +40,4 @@ jobs:
           path: |
             docs/research/reports/gate-report.json
             docs/research/reports/gate-report.md
-            docs/research/reports/path-check.json
           if-no-files-found: warn

@@ -29,7 +29,9 @@ jobs:
       - name: Verify spec pipeline alignment
         shell: bash
         run: |
-          python scripts/quality/spec_pipeline_gate.py --root . --with-repo-gates
+          # 仓库级路径/结构子门已由 commit-gate 的 L6 与 directory-structure / verify 承担；
+          # 此处只运行规范流水线自身的对齐检查，避免重复执行。
+          python scripts/quality/spec_pipeline_gate.py --root .
 
       - name: Run unit and integration tests
         shell: bash

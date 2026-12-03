@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Directory Gate: Validate File Path",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": [
+        "${workspaceFolder}/scripts/scaffold/new_path.py",
+        "--file",
+        "${input:targetPath}"
+      ],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "detail": "创建文件前预检目录规范，输出合规路径建议（默认不写盘）"
+    },
+    {
+      "label": "Directory Gate: Validate Directory Path",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": [
+        "${workspaceFolder}/scripts/scaffold/new_path.py",
+        "--dir",
+        "${input:targetPath}"
+      ],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "detail": "创建目录前预检命名与层级，输出合规路径建议"
+    },
+    {
+      "label": "Directory Gate: Validate Staged",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": [
+        "${workspaceFolder}/scripts/quality/structure_gate.py",
+        "--staged",
+        "--root",
+        "${workspaceFolder}"
+      ],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "detail": "与 pre-commit 使用同一规则校验暂存区变更"
+    },
+    {
+      "label": "Directory Gate: Health Scan",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": [
+        "${workspaceFolder}/scripts/quality/directory/health_gate.py",
+        "--root",
+        "${workspaceFolder}"
+      ],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "detail": "全量扫描目录健康度并刷新整改台账"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "targetPath",
+      "type": "promptString",
+      "description": "输入相对仓库根的目标路径，例如 docs/general/new-guide.md",
+      "default": "docs/general/"
+    }
+  ]
+}
