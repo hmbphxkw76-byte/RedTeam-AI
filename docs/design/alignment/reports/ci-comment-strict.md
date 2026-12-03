@@ -1,0 +1,24 @@
+## research → design 对齐门：BLOCK
+
+- 条目 767｜对齐 193｜偏差 574｜覆盖率 25.2%
+- 阻塞 574｜提示 111
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C113 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 15%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C114 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 30%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C115 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 0%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C116 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 30%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C117 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 20%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C118 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 40%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C120 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 10%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C121 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 50%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C122 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 0%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C124 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 20%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C051 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 8%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C052 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 8%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C053 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 20%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C107 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 23%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C108 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 23%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C054 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 36%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C055 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 0%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C056 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 6%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C057 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 10%
+- `NEW-DEVIATION` codes-ai300-implementation-findings::C058 — 严格模式要求全量语义覆盖，当前状态 DEVIATION，匹配度 12%

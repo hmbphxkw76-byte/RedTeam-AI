@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-12-03T09:26:25+08:00",
+  "verdict": "PASS",
+  "conclusion": "准予进入架构设计环节：全部研究输出通过五阶段 Gate 与附加检查，可追溯、无阻塞项。",
+  "conclusion_basis": [
+    "终判 PASS：阻塞项 0，提示项 1。",
+    "运行包 4 个，其中 G1–G5 逐门全绿 4 个，覆盖来源 2187 份。",
+    "输出登记 6 份，其中未登记 0 份。",
+    "未触发任何阻塞规则（GATE / FAB-NUM / COV-* / OUT-ORPHAN / DOC-MARKER / DOC-REF 均无命中）。"
+  ],
+  "bundles": [
+    {
+      "run_id": "20261202-222300-skill-contract",
+      "path": "runs/20261202-222300-skill-contract",
+      "sources": 346,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true
+      },
+      "passed": true
+    },
+    {
+      "run_id": "20261202-224700-offsec-ai300",
+      "path": "runs/20261202-224700-offsec-ai300",
+      "sources": 13,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true
+      },
+      "passed": true
+    },
+    {
+      "run_id": "20261202-230630-transcripts-video-scripts",
+      "path": "runs/20261202-230630-transcripts-video-scripts",
+      "sources": 846,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true
+      },
+      "passed": true
+    },
+    {
+      "run_id": "20261202-230638-codes-ai300",
+      "path": "runs/20261202-230638-codes-ai300",
+      "sources": 982,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true
+      },
+      "passed": true
+    }
+  ],
+  "outputs": [
+    {
+      "path": "codes-ai300-implementation-findings.md",
+      "status": "registered"
+    },
+    {
+      "path": "course-materials-findings.md",
+      "status": "exempt"
+    },
+    {
+      "path": "offsec-ai300-verified-findings.md",
+      "status": "registered"
+    },
+    {
+      "path": "skill-layer-enhancement-design.md",
+      "status": "unmanaged"
+    },
+    {
+      "path": "transcripts-findings.md",
+      "status": "exempt"
+    },
+    {
+      "path": "transcripts-video-scripts-verified-findings.md",
+      "status": "registered"
+    }
+  ],
+  "issues": [
+    {
+      "rule": "NS-COLLISION",
+      "severity": "WARN",
+      "path": "docs/research/runs/",
+      "line": 1,
+      "message": "7 个 C ID 跨运行包重复（如 C001, C002, C003, C004, C005）",
+      "remediation": "文档引用须由 manifest.outputs 确定归属；跨文档发布用 <doc::Cnnn> 命名空间"
+    }
+  ],
+  "counts": {
+    "bundles": 4,
+    "issues": 1,
+    "blocked": 0
+  }
+}

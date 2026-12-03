@@ -1,0 +1,20 @@
+{
+  "id": "20261203083544-0d34bd",
+  "fingerprint": "177771418cb943b7fffefa2fd039bf41fe993faa277d1fd30373a0435a573bb0",
+  "decision": "architecture",
+  "approver": "项目开发者本人",
+  "approved_at": "2026-12-03T08:35:51+08:00",
+  "after_hashes": {
+    "docs/design/skill-layer.md": "43d3658050f4953d7b6813b995f4c0bab2ab2fd27d6c1ac85e60b1a0196fdc9a",
+    "docs/design/alignment/README.md": "9d3c4ac2430bb5047268fcf049954eee5d2e7b0374b3e261904632ae6d89307a",
+    "docs/design/alignment/baseline.json": "893cd86cb094c841c6604d351cc499ca1d414b2bd33e28ea79004a1daf5892c7",
+    "docs/design/alignment/ci-cd-examples.md": "c5e6b552a6584d76311b5bcb53ddf74bda005a452eb10fc942fb30e7fb7d3cbb",
+    "docs/design/alignment/owners.json": "72ad998faa0960809d873d7ea819e78016551ac777153de53b4ccc76a50be2cc",
+    "docs/design/alignment/policy.json": "36afc001563fd7a34faf8c81ab59877d7ae3ca7641e2eec381af1e09b2d185c5",
+    "docs/design/alignment/registry.json": "e921ea6b0560db978f39e45caeb1ccce734eecf3e526680f012a13df4b7ed800",
+    "docs/design/alignment/routing_rules.json": "c2356193a44a263af95a7805d7cafc3d6812adaf1d59e0cc0b1ec621794023f0",
+    "docs/design/alignment/validation-rules.md": "aa671dc8141fb69556641a0038255ef610eff2711428bc713059afe8c7aeefd0",
+    "docs/design/mvp-generation-prompt-template.md": "57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f",
+    "docs/design/verbatim/mvp-generation-prompt-template.md": "57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f"
+  }
+}

@@ -1,0 +1,99 @@
+name: branch-guard
+
+# 三层分支隔离的 CI 强制节点：分支命名、提交格式、冲突预检、版本标签完整性。
+# 前三项作为 main 分支保护的必需检查，无法在合并时绕过。
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: ['**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-guard-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE_REF: ${{ github.event_name == 'pull_request' && github.base_ref || 'main' }}
+  TARGET_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+
+jobs:
+  branch-name:
+    name: branch-name
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Validate source and target branches
+        shell: bash
+        run: |
+          echo "source=$TARGET_BRANCH base=$BASE_REF"
+          case "$BASE_REF" in
+            main|develop) ;;
+            *) echo "::error::PR 目标必须是受保护公共分支 main/develop"; exit 1 ;;
+          esac
+          case "$TARGET_BRANCH" in
+            main|develop) echo "::error::禁止从公共分支直接发起变更"; exit 1 ;;
+          esac
+          python scripts/branching/branch_guard.py --root . branch-name --branch "$TARGET_BRANCH"
+
+  commit-format:
+    name: commit-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Validate commits against base
+        shell: bash
+        run: |
+          git fetch --no-tags origin "$BASE_REF"
+          python scripts/branching/commit_guard.py --root . range \
+            --base "origin/$BASE_REF" --head HEAD
+
+  merge-conflict:
+    name: merge-conflict
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Detect merge conflicts before merge
+        shell: bash
+        run: |
+          git fetch --no-tags origin "$BASE_REF"
+          python scripts/branching/merge_guard.py --root . check \
+            --ours HEAD --theirs "origin/$BASE_REF" --name "$BASE_REF"
+
+  tag-integrity:
+    name: tag-integrity
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Validate release tag
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          python -c "import json,re,sys; p=json.load(open('docs/agents/branching/branch_policy.json',encoding='utf-8')); sys.exit(0 if re.fullmatch(p['release_tag_pattern'],sys.argv[1]) else 1)" "$TAG" \
+            || { echo "::error::版本标签格式非法"; exit 1; }
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$TAG" origin/main \
+            || { echo "::error::标签提交不在 main 历史中"; exit 1; }

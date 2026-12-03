@@ -1,0 +1,55 @@
+name: research-gate
+
+on:
+  push:
+    paths:
+      - 'docs/research/**'
+      - '.workbuddy/skills/research/**'
+      - '.github/workflows/research-gate.yml'
+  pull_request:
+    paths:
+      - 'docs/research/**'
+      - '.workbuddy/skills/research/**'
+      - '.github/workflows/research-gate.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Enforce repository-local path references
+        run: |
+          python .workbuddy/skills/research/scripts/quality/check_paths.py \
+            --root . \
+            --json docs/research/reports/path-check.json
+        # 非零退出即阻断 PR/合并；报告见 artifact
+
+      - name: Run research governance gate
+        run: |
+          python .workbuddy/skills/research/scripts/research/research_gate.py \
+            --root docs/research \
+            --json docs/research/reports/gate-report.json \
+            --report docs/research/reports/gate-report.md
+
+      - name: Upload gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-gate-report
+          path: |
+            docs/research/reports/gate-report.json
+            docs/research/reports/gate-report.md
+            docs/research/reports/path-check.json
+          if-no-files-found: warn
