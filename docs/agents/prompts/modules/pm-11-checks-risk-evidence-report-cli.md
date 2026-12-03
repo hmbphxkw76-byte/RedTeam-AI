@@ -139,7 +139,7 @@
 | `test_baseline_metric_not_attack_success` | 两 Check 互相独立，互不赋值 | §12.5 |
 
 契约漂移：锚点 = `SEVERITY_MAP` 五键值、九类文件名集合、`write_contract_artifacts` 签名、`submission_ready` 公式；漂移检测 = 断言等值 + `check_contract_manifest.py` 四锚点。
-回归护栏：改前 `304 passed, 1 skipped`；改后失败=0；`test_render.py`（10 例）全绿。
+回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0；`test_render.py`（10 例）全绿。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；`checks/`/`risk/`/`storage/` 已登记 manifest。

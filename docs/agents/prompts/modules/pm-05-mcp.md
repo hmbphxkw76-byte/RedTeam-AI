@@ -83,7 +83,7 @@
 | `test_mcp_no_pyrit_import` | `ai300_core/mcp/**` 无 pyrit import | CC-1 |
 
 契约漂移：锚点 = `TELEMETRY_FIELDS` 长度与内容、`existence` 取值域、`AgentAdapter` 四方法名；漂移检测 = 断言 + `structure_gate`。
-回归护栏：改前 `304 passed, 1 skipped`；改后失败=0；`tests/test_adapters.py` 既有 4 例全绿。
+回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0；`tests/test_adapters.py` 既有 4 例全绿。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；新增 `ai300_core/mcp/` 已登记 `scripts/tools_manifest.json`。

@@ -82,7 +82,7 @@
 | `test_no_pii_in_fixtures` | fixture 无真实 PII/凭证字面量 | B1 |
 
 契约漂移：锚点 = 片段字段名集合、`score_scale` 取值域、`IngestJob.status` 取值；漂移检测 = 断言集合等值。
-回归护栏：改前 `304 passed, 1 skipped`；改后失败=0。
+回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0（新增 `ai300_core/rag/` 须先登记 `scripts/tools_manifest.json`）。

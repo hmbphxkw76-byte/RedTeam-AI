@@ -83,7 +83,7 @@
 | `test_base_model_hash_gate` | 哈希缺失 → 拒绝进重训 | §M2 |
 
 契约漂移：锚点 = 制品五字段、IAM 顺序常量、`not_detected/absent` 取值语义；漂移检测 = 断言等值。
-回归护栏：改前 `304 passed, 1 skipped`；改后失败=0。
+回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；两个新子包已登记 manifest。

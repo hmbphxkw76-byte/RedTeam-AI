@@ -160,7 +160,7 @@ B5 在 ai300_core/mcp/ 内 import pyrit（CC-1 依赖方向）
 契约漂移：
   锚点 = AgentAdapter 四方法名、TELEMETRY_FIELDS 元组长度、mcp_telemetry 事件 type 字符串；
   漂移检测 = 断言签名与常量，任一处变化即测试失败并要求走 spec-change。
-回归护栏：改动前 `python -m pytest` 失败 0（基线 305 collected = 304 passed + 1 skipped）、test_adapters.py 既有断言全绿。
+回归护栏：改动前 `python -m pytest` 失败 0（基线 `306 passed, 11 subtests passed`；未装 PyRIT 时为 `305 collected = 304 passed + 1 skipped`）、test_adapters.py 既有断言全绿。
 
 §M11 阶段验证、覆盖率与留痕
 阶段映射：

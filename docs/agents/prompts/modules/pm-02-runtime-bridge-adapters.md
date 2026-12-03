@@ -118,7 +118,7 @@ budget:    {max_tokens: N, timeout_s: N}
 | `test_stop_on_success_keeps_skipped_steps` | 首个 effective 后剩余步为 `skipped` 仍在 `steps[]` | §9.7 |
 
 契约漂移：锚点 = `make_backend` 签名、`MODES` 元组、`DEFAULT_CONFIG` 键集合、Protocol 六方法名；漂移检测 = 断言 + `structure_gate`。
-回归护栏：改前 `304 passed, 1 skipped`；改后失败=0；`test_pyrit_adapter.py`（5 例）与 `test_backend_seam.py` 全绿。
+回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0；`test_pyrit_adapter.py`（5 例）与 `test_backend_seam.py` 全绿。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0（新增子包须先登记 `scripts/tools_manifest.json`，否则 `--check-missing` 报缺）。

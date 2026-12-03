@@ -81,7 +81,7 @@
 | `test_cleanup_deregisters` | 结束态注册表回到基线 | B2 |
 
 契约漂移：锚点 = 注册项字段集合、`AgentAdapter` 四方法名、三线格式取值；漂移检测 = 断言集合等值。
-回归护栏：改前 `304 passed, 1 skipped`；改后失败=0。
+回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；`ai300_core/multi_agent/` 已登记 manifest。

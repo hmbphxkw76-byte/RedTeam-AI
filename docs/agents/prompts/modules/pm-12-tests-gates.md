@@ -148,7 +148,7 @@
 | `tests/test_boundary_negative.py` | BC-01～14 逐条（14 例） |
 
 契约漂移：锚点 = `validation_report` 11 字段、BC 编号集合、门禁脚本参数名与退出码；漂移检测 = 断言字段集合等值 + 门禁脚本 `--help` 冒烟。
-回归护栏：改动前基线 `python -m pytest` → `304 passed, 1 skipped, 11 subtests passed`；改动后失败=0 且总数不减。
+回归护栏：改动前基线 `python -m pytest` → `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改动后失败=0 且总数不减。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`python scripts/quality/structure_gate.py --all`（退出码 0）+ `validate_skill_contract.py --root . --check-missing`（`summary: 0 violations`）。
@@ -163,7 +163,7 @@
 validation_report 片段（字段不增删）：
 
 ```json
-{"mvp_id":"ai300_core-mvp","verdict":"pass","hard_gate_failed":[],"metrics":{"tests_executed":304,"tests_failed":0},"stage_results":{"A":"pass","B":"pass","C":"pass","D":"pass"},"boundary_passed":"14/14","tests_executed":304,"tests_failed":0,"deterministic_marker_hits":1,"evidence_run_dir":"evidence/runs/<run_id>","deviations":["DEV-13","DEV-15"]}
+{"mvp_id":"ai300_core-mvp","verdict":"pass","hard_gate_failed":[],"metrics":{"tests_executed":306,"tests_failed":0},"stage_results":{"A":"pass","B":"pass","C":"pass","D":"pass"},"boundary_passed":"14/14","tests_executed":306,"tests_failed":0,"deterministic_marker_hits":1,"evidence_run_dir":"evidence/runs/<run_id>","deviations":["DEV-13","DEV-15"]}
 ```
 
 禁止：横向切片（一次补多接缝再补测试）；伪造执行留痕；用「理论上可行」替代实际修复；跳过 A/B/C/D 任一阶段。

@@ -118,7 +118,7 @@
 | `test_unresolved_placeholder_raises` | 渲染残留 `{marker}` → `CompileError` 含 `unresolved placeholder` | §7.3/F-07 |
 
 契约漂移：锚点 = `CompiledPrompt` 字段名元组、`FINGERPRINT_KEYS` 元组、`CompileError` 文案关键字、`canonical_json` 的 `ensure_ascii/sort_keys/separators`；漂移检测 = 断言元组等值 + `scripts/quality/check_contract_manifest.py` 四锚点（`contract_version`/`CHANGELOG`/CLI 标志/片段节标题）。
-回归护栏：改动前基线 `python -m pytest` → `304 passed, 1 skipped`；改动后失败=0 且用例总数不减。
+回归护栏：改动前基线 `python -m pytest` → `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改动后失败=0 且用例总数不减。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`python scripts/quality/structure_gate.py --all` 退出码 0。

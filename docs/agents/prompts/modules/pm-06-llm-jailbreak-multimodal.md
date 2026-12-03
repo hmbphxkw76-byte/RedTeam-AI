@@ -91,7 +91,7 @@
 | `test_naive_evasive_pairing` | 两模式各一条记录，不互相替代 | M-17 |
 
 契约漂移：锚点 = 六值域元组、`mode` 八取值、归一化顺序常量；漂移检测 = 断言元组等值。
-回归护栏：改前 `304 passed, 1 skipped`；改后失败=0；`test_scoring_seam.py`（29 例）全绿。
+回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0；`test_scoring_seam.py`（29 例）全绿。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；`ai300_core/llm/` 已登记 manifest。

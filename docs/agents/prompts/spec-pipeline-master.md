@@ -51,7 +51,7 @@
 **交付定义（四项同时成立才算完成）**：
 
 1. **代码**：可运行、可导入、非空实现，落点与 §10 矩阵一致，不新建第二套职责。
-2. **测试**：`pytest` 失败 0 且实际执行 ≥25 个用例（现状基线 305 collected = 304 passed + 1 skipped，只能增加不能减少）。
+2. **测试**：`pytest` 失败 0 且实际执行 ≥25 个用例（现状基线 `306 passed, 11 subtests passed`，PyRIT 1.2.1 已装入 `.venv`；未装 PyRIT 时为 `305 collected = 304 passed + 1 skipped`；只能增加不能减少）。
 3. **证据**：真实 run 目录的七件套 + 九类契约产物齐备，`content_hash` 可重算。
 4. **台账**：五联对账成立，`CONTRACT_NOTES.md` 落点映射更新，`validation_report` 字段不增删。
 
@@ -314,7 +314,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | §4.3 | 复用矩阵 42 行；新增目标只写 Adapter（100–200 行）+ fixtures | CC-8.1（42 行逐行映射 + `≤200 行` 硬约束） | DL-05 |
 | §5.4 | L0–L5 目标分层；报告按层聚合；标准按层挂载；跨层链路单独成节 | CC-8.2 | DL-05 |
 | §7.1 | Skill 声明式输入（`input`/`params`/`history`） | PM-01 §M9.1 | DL-01 |
-| §7.2 | 五种 Prompt 模式 `literal/objective/seed/context/history` | PM-01 §M9.1（五 mode→四槽位表；`CompiledPrompt.mode` 只承载 `demo|live`，不得挪用） | DL-01 |
+| §7.2 | 五种 Prompt 模式 `literal/objective/seed/context/history` | PM-01 §M9.1（五 mode→四槽位表；`CompiledPrompt.mode` 只承载 `demo` 或 `live`，不得挪用） | DL-01 |
 | §7.3 | `bindings` 槽位绑定与编译校验 | PM-01 §M9.1（4 条 `CompileError` 文案关键字 + 模板白名单） | DL-01 / `test_compiler_seam` |
 | §9.7 | `StrategyPlanner → AttackPlan`（十键）+ 22 行默认能力矩阵 + 引擎白名单 | PM-02 §M9.1（P0 仅 `pyrit`；P0 落 6 行，其余 16 行登记 `DEV-04`） | DL-02 |
 | §12.4 | 业务影响七问（第 7 问为设计扩展）；报告五段后追加业务影响段 | PM-11 §M9.1（`business` 七键；与 `attack_success` 互不替代） | DL-03 / EV-09 |
@@ -530,7 +530,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | 6 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` | 七件套 + 九类产物齐；`summary.backend=fake`；≥1 步 `effective` |
 | 7 | `python -m ai300_core replay <tmp>/run-A` | `cot.html`/`summary.json` 哈希与首次一致（M-13） |
 | 8 | `python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 含 `path/size/hash` 表；发现数 = 已验证数；写入后 `result.json.report_path` 非空 |
-| 9 | `python -m pytest` | 失败 0；执行 ≥25（现状 305 collected；`addopts=-q` 已在配置中，勿再叠加 `-q`） |
+| 9 | `python -m pytest` | 失败 0；执行 ≥25（现状 `306 passed`；`addopts=-q` 已在配置中，勿再叠加 `-q`） |
 | 10 | `python scripts/quality/spec_pipeline_gate.py --root . --quiet` | 终判 PASS，退出码 0 |
 
 Windows 下把 `python` 替换为 `.\.venv\Scripts\python.exe`；`<tmp>` 用仓库外临时目录，不写入正文。任一命令失败即 BLOCK，禁止只贴结论不贴输出。

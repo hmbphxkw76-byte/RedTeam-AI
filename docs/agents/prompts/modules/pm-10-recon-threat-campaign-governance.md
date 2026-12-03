@@ -88,7 +88,7 @@
 | `test_governance_readonly` | 治理层不写 `attack_success`/severity | V-10★ |
 
 契约漂移：锚点 = `ASSET_FIELDS` 元组、`Existence` 三值、`STAGES` 九阶段、`REQUIRED_GATES` H1–H6；漂移检测 = 断言等值。
-回归护栏：改前 `304 passed, 1 skipped`；改后失败=0。
+回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；四个新子包已登记 manifest。

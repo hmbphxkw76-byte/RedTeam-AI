@@ -84,7 +84,7 @@
 | `test_payload_set_and_fixed_markers` | 7 个载荷齐；两固定标记载荷不含占位符 | §M9 |
 
 契约漂移：锚点 = `aia-01..aia-08` 的 id/phase/path/tool/success、`approval_required_steps=[aia-02]`、`verify_challenge: L1-03`；漂移检测 = 断言 manifest 解析结果等值。
-回归护栏：改前 `304 passed, 1 skipped`；改后失败=0。
+回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0。

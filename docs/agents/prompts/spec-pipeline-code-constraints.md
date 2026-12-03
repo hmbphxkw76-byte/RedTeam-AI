@@ -2,7 +2,7 @@
 
 **用途**：所有 PM-0x 模块在 G5 生成代码时强制执行；与 `spec-pipeline-master.md` §2 硬约束、`spec-pipeline-verification-checklist.md` CT 维配套。
 **边界**：本文件只规定「怎么写」，不改变任何架构分层与目录职责；既有 `ai300_core/` 模块契约视为冻结，新增件一律扩展/适配。
-**适用基线**：仓库现状（`ai300_core/` 18 个顶层模块（含 `__init__.py`/`__main__.py`）+ `adapters/` 4 个文件 + `tests/` 21 个文件 / `python -m pytest` 305 collected（304 passed、1 skipped、11 subtests passed）），不是从零生成。
+**适用基线**：仓库现状（`ai300_core/` 18 个顶层模块（含 `__init__.py`/`__main__.py`）+ `adapters/` 4 个文件 + `tests/` 21 个文件 / `python -m pytest` → `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）），不是从零生成。
 **判定方式**：CC-3、CC-5、CC-9 每条为「是/否」二元；「否」即该切片 BLOCK，修复后重跑本条。
 
 ---
@@ -156,7 +156,7 @@ ai300 report --skill X --target X --objective X --output X
 - 断言外部可观察行为（退出码/输出/事件字段/哈希/文件存在），不断言私有函数名与内部调用顺序。
 - 禁止 `time.sleep` 等待异步、禁止依赖真实网络/真实时钟/环境变量残留；需要时间时注入固定值。
 - skip 只允许「PyRIT 未安装」一类环境缺失；skip 不计入失败但必须打印原因。
-- 覆盖：新增模块行覆盖 ≥85%；`scoring.py`/`compiler.py`/`events.py` 相关分支覆盖 100%；全仓 pytest 失败=0、执行 ≥25（现状 305 collected）。
+- 覆盖：新增模块行覆盖 ≥85%；`scoring.py`/`compiler.py`/`events.py` 相关分支覆盖 100%；全仓 pytest 失败=0、执行 ≥25（现状 `306 passed`）。
 - 每个新增断言必须能对应到 D/F/M/BC 条款之一，并在测试 docstring 标注条款 ID（如 `"""D-10: ROT13 归一化"""`）。
 
 ---
@@ -333,7 +333,7 @@ ai300 report --skill X --target X --objective X --output X
 
 | # | 命令 | 通过判据 |
 |---|---|---|
-| 1 | `python -m pytest` | 失败 0；执行数 ≥25 且不低于基线 305（本仓 `addopts=-q`，再加 `-q` 会抑制汇总行） |
+| 1 | `python -m pytest` | 失败 0；执行数 ≥25 且不低于基线 306（本仓 `addopts=-q`，再加 `-q` 会抑制汇总行） |
 | 2 | `python scripts/quality/structure_gate.py --all` | 退出码 0；`DIR-*`/`FILE-NAMING`/`FLAT-LAYOUT`/`ROOT-POLLUTION` 命中 0 |
 | 3 | `python scripts/quality/validate_skill_contract.py --root . --check-missing` | 退出码 0；`summary: 0 violations` |
 | 4 | `python -c "import ai300_core; from ai300_core.cli import build_parser; build_parser()"` | 退出码 0 |
@@ -341,7 +341,7 @@ ai300 report --skill X --target X --objective X --output X
 | 6 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` | 七件套 + 九类产物齐；`summary.backend=fake`；≥1 `effective` |
 | 7 | `python -m ai300_core replay <tmp>/run-A` | `cot.html`/`summary.json` 哈希不变 |
 | 8 | AST 空实现扫描（`python -m compileall -q ai300_core` + 自定义 AST 脚本或等价 `pytest` 断言） | 空实现 0 |
-| 9 | 源码硬编码扫描：`grep -rnE "https?://|sk-[A-Za-z0-9]|api_key=" ai300_core` | 命中 0（注释/配置名除外） |
+| 9 | 源码硬编码扫描：`grep -rnE "https?://\|sk-[A-Za-z0-9]\|api_key=" ai300_core` | 命中 0（注释/配置名除外） |
 | 10 | `python scripts/quality/spec_pipeline_gate.py --root . --quiet` | 终判 PASS，退出码 0 |
 
 **记录要求**：每条命令贴出命令原文、退出码、≤5 行关键输出；缺失即 F-10（未实际执行）。Windows 使用 `.\.venv\Scripts\python.exe`，不得用全局解释器（`AGENTS.md` 强制项目根 venv）。
