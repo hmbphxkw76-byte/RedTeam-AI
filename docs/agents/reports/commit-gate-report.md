@@ -1,8 +1,8 @@
 # 提交前置门禁报告
 
-- 时间：2026-12-03T14:08:22+08:00
-- 模式：pre-commit；分支：feature/mvp-development-landing
-- 检查文件：18；终判：**BLOCK**
+- 时间：2026-12-03T14:11:04+08:00
+- 模式：pre-commit；分支：wip/repo-sync-docs
+- 检查文件：18；终判：**PASS**
 
 | 状态 | 规则 | 说明 | 修复指引 |
 |---|---|---|---|
@@ -105,19 +105,18 @@ test_placeholder_ignored (test_target_values.TargetValuesTest.test_placeholder_i
 test_require_raises_with_hint (test_target_values.TargetValuesTest.test_require_raises_with_hint) ... ok
 
 ----------------------------------------------------------------------
-Ran 52 tests in 22.364s
+Ran 52 tests in 36.750s
 
 OK | 运行 python -m unittest discover -s tests -v 并修复失败用例 |
 | PASS | CM-HOOKS | core.hooksPath=.githooks；缺失钩子：无 | 执行 git config core.hooksPath .githooks 安装钩子 |
-| FAIL | CM-WORK-BRANCH | 当前分支 'feature/mvp-development-landing' 不是本地临时工作分支；仅允许在 wip/ 分支提交 | 禁止在 main/develop 等非 wip 分支提交；执行 flow.py start <type>/<slug> 后迁移改动 |
+| PASS | CM-WORK-BRANCH | 允许在当前工作分支提交 | 禁止在 main/develop 等非 wip 分支提交；执行 flow.py start <type>/<slug> 后迁移改动 |
 | PASS | LEGACY-PORTABILITY | 治理门通过 |  |
 | PASS | LEGACY-PATHS | 治理门通过 |  |
 | PASS | LEGACY-RESEARCH | 研究治理门: PASS | 运行包 4 | 阻塞项 0
   [WARN] NS-COLLISION docs/research/runs/:1 - 7 个 C ID 跨运行包重复（如 C001, C002, C003, C004, C005） |  |
 | PASS | LEGACY-DESIGN-ALIGN | [design-alignment] PASS｜条目 767｜对齐 193｜偏差 574｜阻塞 0｜覆盖率 25.2%
 [design-alignment] 报告：docs\design\alignment\reports\alignment-report.html / docs\design\alignment\reports\alignment-report.md / docs\design\alignment\reports\alignment-report.json |  |
-| PASS | LEGACY-STRUCTURE | [structure-gate] PASS｜检查 40｜阻塞 0｜提示 0｜报告 docs/agents/reports/structure-report.html |  |
-| FAIL | LEGACY-DESIGN-GUARD | [design-guard] BLOCK：docs/design/alignment/ci-cd-examples.md 无有效审批凭证，禁止提交
-[design-guard] 请先通过 submit/approve/execute 流程生成凭证 |  |
+| PASS | LEGACY-STRUCTURE | [structure-gate] PASS｜检查 45｜阻塞 0｜提示 0｜报告 docs/agents/reports/structure-report.html |  |
+| PASS | LEGACY-DESIGN-GUARD | [design-guard] 通过：1 个 design 文件均有有效凭证 |  |
 | PASS | LEGACY-SPEC-PIPELINE | [spec-pipeline] PASS | checks=42 blocking=0 | report=docs\agents\reports\spec-pipeline-report.md | 运行 python scripts/quality/spec_pipeline_gate.py --root . 查看逐条阻断原因；恢复冻结副本与台账对齐，或将源文档变更走独立 spec-change |
 | PASS | LEGACY-ARCH-CONSISTENCY | 治理门通过 | 运行 python scripts/quality/architecture_consistency_gate.py --root . 查看逐条阻断原因；按 docs/agents/quality/architecture-validation-standards.md 整改并更新告警台账 |

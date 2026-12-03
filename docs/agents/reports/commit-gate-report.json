@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-03T14:08:22+08:00",
+  "generated_at": "2026-12-03T14:11:04+08:00",
   "mode": "pre-commit",
-  "branch": "feature/mvp-development-landing",
+  "branch": "wip/repo-sync-docs",
   "files": [
     ".github/CODEOWNERS",
     ".github/workflows/architecture-governance.yml",
@@ -591,7 +591,7 @@
       "rule": "UNIT-TESTS",
       "file": "(测试套件)",
       "status": "PASS",
-      "detail": "test_mask_and_plaintext_gate (test_target_values.TargetValuesTest.test_mask_and_plaintext_gate) ... ok\ntest_placeholder_ignored (test_target_values.TargetValuesTest.test_placeholder_ignored) ... ok\ntest_require_raises_with_hint (test_target_values.TargetValuesTest.test_require_raises_with_hint) ... ok\n\n----------------------------------------------------------------------\nRan 52 tests in 22.364s\n\nOK"
+      "detail": "test_mask_and_plaintext_gate (test_target_values.TargetValuesTest.test_mask_and_plaintext_gate) ... ok\ntest_placeholder_ignored (test_target_values.TargetValuesTest.test_placeholder_ignored) ... ok\ntest_require_raises_with_hint (test_target_values.TargetValuesTest.test_require_raises_with_hint) ... ok\n\n----------------------------------------------------------------------\nRan 52 tests in 36.750s\n\nOK"
     },
     {
       "rule": "CM-HOOKS",
@@ -601,9 +601,9 @@
     },
     {
       "rule": "CM-WORK-BRANCH",
-      "file": "feature/mvp-development-landing",
-      "status": "FAIL",
-      "detail": "当前分支 'feature/mvp-development-landing' 不是本地临时工作分支；仅允许在 wip/ 分支提交"
+      "file": "wip/repo-sync-docs",
+      "status": "PASS",
+      "detail": "允许在当前工作分支提交"
     },
     {
       "rule": "LEGACY-PORTABILITY",
@@ -633,13 +633,13 @@
       "rule": "LEGACY-STRUCTURE",
       "file": "(治理门)",
       "status": "PASS",
-      "detail": "[structure-gate] PASS｜检查 40｜阻塞 0｜提示 0｜报告 docs/agents/reports/structure-report.html"
+      "detail": "[structure-gate] PASS｜检查 45｜阻塞 0｜提示 0｜报告 docs/agents/reports/structure-report.html"
     },
     {
       "rule": "LEGACY-DESIGN-GUARD",
       "file": "(治理门)",
-      "status": "FAIL",
-      "detail": "[design-guard] BLOCK：docs/design/alignment/ci-cd-examples.md 无有效审批凭证，禁止提交\n[design-guard] 请先通过 submit/approve/execute 流程生成凭证"
+      "status": "PASS",
+      "detail": "[design-guard] 通过：1 个 design 文件均有有效凭证"
     },
     {
       "rule": "LEGACY-SPEC-PIPELINE",
@@ -679,5 +679,5 @@
     "LEGACY-SPEC-PIPELINE": "运行 python scripts/quality/spec_pipeline_gate.py --root . 查看逐条阻断原因；恢复冻结副本与台账对齐，或将源文档变更走独立 spec-change",
     "LEGACY-ARCH-CONSISTENCY": "运行 python scripts/quality/architecture_consistency_gate.py --root . 查看逐条阻断原因；按 docs/agents/quality/architecture-validation-standards.md 整改并更新告警台账"
   },
-  "verdict": "BLOCK"
+  "verdict": "PASS"
 }
