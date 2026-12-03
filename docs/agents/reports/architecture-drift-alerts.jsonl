@@ -1,0 +1,1 @@
+{"id": "ALERT-BASELINE-0000", "ts": "2026-12-03T12:19:46+08:00", "severity": "INFO", "status": "closed", "rule": "BASELINE", "detail": "架构治理告警台账初始化；后续偏差由 architecture_consistency_gate.py 追加", "owner": "architecture", "sla_days": 3, "fingerprint": "BASELINE000000"}

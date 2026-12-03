@@ -1,0 +1,8 @@
+# Architecture design documents and their governance contracts.
+# Owner is the project maintainer; changes require review before merge.
+/docs/design/ @hmbphxkw76-byte
+/docs/agents/architecture-document-governance.md @hmbphxkw76-byte
+/docs/agents/quality/architecture* @hmbphxkw76-byte
+/scripts/quality/architecture_consistency_gate.py @hmbphxkw76-byte
+/.github/workflows/architecture-governance.yml @hmbphxkw76-byte
+/.github/CODEOWNERS @hmbphxkw76-byte

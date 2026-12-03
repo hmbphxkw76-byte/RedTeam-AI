@@ -1,0 +1,128 @@
+{
+  "generated_at": "2026-12-03T14:08:22+08:00",
+  "policy": "docs/agents/quality/architecture_contracts.json",
+  "verdict": "PASS",
+  "counts": {
+    "total": 23,
+    "pass": 22,
+    "fail": 0,
+    "deferred": 1
+  },
+  "checks": [
+    {
+      "rule": "AC-001",
+      "status": "PASS",
+      "detail": "工件 docs/design/approval/config.json 与 2 项标记齐备"
+    },
+    {
+      "rule": "AC-002",
+      "status": "PASS",
+      "detail": "工件 .workbuddy/skills/research/scripts/approval/design_guard.py 与 4 项标记齐备"
+    },
+    {
+      "rule": "AC-003",
+      "status": "PASS",
+      "detail": "工件 .workbuddy/skills/research/scripts/alignment/design_alignment.py 与 3 项标记齐备"
+    },
+    {
+      "rule": "AC-004",
+      "status": "PASS",
+      "detail": "工件 scripts/quality/commit_gate.py 与 2 项标记齐备"
+    },
+    {
+      "rule": "AC-005",
+      "status": "PASS",
+      "detail": "工件 .github/workflows/commit-gate.yml 与 2 项标记齐备"
+    },
+    {
+      "rule": "AC-006",
+      "status": "PASS",
+      "detail": "工件 .github/workflows/architecture-governance.yml 与 3 项标记齐备"
+    },
+    {
+      "rule": "AC-007",
+      "status": "PASS",
+      "detail": "工件 scripts/quality/architecture_consistency_gate.py 与 3 项标记齐备"
+    },
+    {
+      "rule": "AC-008",
+      "status": "PASS",
+      "detail": "工件 scripts/quality/spec_pipeline_gate.py 与 3 项标记齐备"
+    },
+    {
+      "rule": "AC-009",
+      "status": "PASS",
+      "detail": "工件 docs/agents/branching/branch_policy.json 与 2 项标记齐备"
+    },
+    {
+      "rule": "AC-010",
+      "status": "PASS",
+      "detail": "工件 docs/design/alignment/policy.json 与 3 项标记齐备"
+    },
+    {
+      "rule": "AC-011",
+      "status": "PASS",
+      "detail": "工件 .github/CODEOWNERS 与 2 项标记齐备"
+    },
+    {
+      "rule": "AC-012",
+      "status": "DEFERRED",
+      "detail": "phase=external；产品代码在独立 Gitee 仓库落地，本仓库只承载设计与治理；外部实现不作为本门阻断条件。"
+    },
+    {
+      "rule": "INV-SSOT-001",
+      "status": "PASS",
+      "detail": "design_doc = 'docs/design/skill-layer.md'"
+    },
+    {
+      "rule": "INV-SSOT-002",
+      "status": "PASS",
+      "detail": "托管标记成对且顺序正确"
+    },
+    {
+      "rule": "INV-SSOT-003",
+      "status": "PASS",
+      "detail": "enforcement.require_receipt_for_design_changes = True"
+    },
+    {
+      "rule": "INV-CI-001",
+      "status": "PASS",
+      "detail": "4 项必需检查均有对应作业"
+    },
+    {
+      "rule": "INV-CI-002",
+      "status": "PASS",
+      "detail": "触发器与权限声明齐备"
+    },
+    {
+      "rule": "INV-CI-003",
+      "status": "PASS",
+      "detail": "已登记 LEGACY-ARCH-CONSISTENCY"
+    },
+    {
+      "rule": "INV-AUDIT-001",
+      "status": "PASS",
+      "detail": "1 行字段完整"
+    },
+    {
+      "rule": "INV-AUDIT-002",
+      "status": "PASS",
+      "detail": "instances 非空"
+    },
+    {
+      "rule": "INV-NOTIFY-001",
+      "status": "PASS",
+      "detail": "notify 非空"
+    },
+    {
+      "rule": "BP-REF",
+      "status": "PASS",
+      "detail": "全部归因有效"
+    },
+    {
+      "rule": "BP-COVERAGE",
+      "status": "PASS",
+      "detail": "6 项原则均有落地契约"
+    }
+  ]
+}

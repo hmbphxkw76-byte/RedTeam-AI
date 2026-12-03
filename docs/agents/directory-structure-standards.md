@@ -18,14 +18,18 @@
 ├── .githooks/                     # Git 本地钩子
 │   └── pre-commit
 ├── .github/
+│   ├── CODEOWNERS                 # 文件级所有权（架构文档与治理工件）
 │   └── workflows/                 # CI/CD 工作流（kebab-case 文件名）
 ├── docs/
 │   ├── agents/                    # 代理流程与规范文档
+│   │   ├── quality/               # 门禁策略、校验标准与台账
 │   │   └── reports/               # 结构门禁等生成报告
 │   ├── design/
 │   │   ├── alignment/             # research→design 对齐工件
 │   │   │   └── reports/           # 对齐差异报告（生成物）
-│   │   └── approval/              # 原生人工审批状态与日志
+│   │   ├── approval/              # 原生人工审批状态与日志
+│   │   └── verbatim/              # 规范流水线冻结副本（只读）
+│   └── specs/                     # /to-spec 生成的规格文档
 │   │       ├── requests/
 │   │       ├── receipts/
 │   │       └── notifications/
@@ -53,7 +57,7 @@
 | 系统点目录 | 白名单：`.github`、`.githooks`、`.workbuddy` | `.github/workflows` |
 | 禁止 | 大写字母、空格、中文、下划线连接的目录名、无语义缩写 | `BadDir/`、`tmp/`、`foo_bar/` |
 
-`scripts/` 下禁止任何文件平铺；必须按功能域建立子目录。当前分类：`alignment/`、`research/`、`quality/`。新增功能域时先建语义明确的子目录再放入文件。
+`scripts/` 下禁止任何文件平铺；必须按功能域建立子目录。当前分类：`alignment/`、`research/`、`quality/`、`branching/`、`security/`。新增功能域时先建语义明确的子目录再放入文件。Python 包目录按 PEP 8 使用 snake_case，仅在该目录含 `__init__.py` 时豁免 kebab-case 命名检查（如 `ai300_core/`）。
 
 ## 4. 文件命名约定
 
@@ -62,8 +66,8 @@
 | Python / Shell / 配置 JSON | snake_case | `structure_gate.py`、`run_design_alignment.sh`、`routing_rules.json` |
 | Markdown 文档 / YAML 工作流 | kebab-case | `directory-structure-standards.md`、`research-to-design-sync.yml` |
 | 生成报告（reports/ 目录内） | kebab 或 snake 均可 | `alignment-report.html`、`structure-report.json` |
-| 根目录白名单 | `AGENTS.md`、`.gitignore` | — |
-| 通用白名单 | `README.md`、下划线前缀的临时文件（不入库） | `README.md` |
+| 根目录白名单 | `AGENTS.md`、`.gitignore`、`pyproject.toml`、`requirements.txt` | — |
+| 通用白名单 | `README.md`、`SKILL.md`、`skill.manifest.yaml`、下划线前缀的临时文件（不入库） | `README.md` |
 
 禁止：大写文件名（除白名单）、空格、中文文件名、含义不明的 `temp`、`new`、`final` 等。
 
@@ -87,7 +91,7 @@
 
 ## 7. 平铺目录判定
 
-受控目录内若同时满足：文件数 > 8、且没有任何子目录，则判定为平铺目录，新增/修改该目录下文件会被阻断。生成报告目录（`*/reports/`）与只读证据快照不受此规则约束。
+受控目录内若同时满足：文件数 > 8、且没有任何子目录，则判定为平铺目录，新增/修改该目录下文件会被阻断。生成报告目录（`*/reports/`）、只读证据快照、GitHub 要求平铺的 `.github/workflows/`，以及策略/门禁配置目录 `docs/agents/quality/` 不受此规则约束。
 
 ## 8. 变更流程
 

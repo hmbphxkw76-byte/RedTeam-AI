@@ -21,7 +21,8 @@
 | `CI / branch-name` | 每次 PR | PR 源/目标分支名 | 分支合规判定 | CI | ≤1 分钟 |
 | `CI / commit-format` | 每次 PR | PR 提交区间 | 提交格式与线性历史判定 | CI | ≤1 分钟 |
 | `CI / merge-conflict` | 每次 PR | PR HEAD vs `origin/main` | 冲突预检判定 | CI | ≤1 分钟 |
-| `CI / commit-gate / verify` | 每次 PR/push | 提交区间 + 策略文件 | L0–L6 全量门禁判定 | CI | ≤2 分钟 |
+| `CI / commit-gate / verify` | 每次 PR/push | 提交区间 + 策略文件 | L0–L6 全量门禁判定（含 `LEGACY-ARCH-CONSISTENCY`） | CI | ≤2 分钟 |
+| `CI / architecture-governance` | `docs/design/**` 变更、每周、手动 | 契约注册表 + 设计文档 | 一致性报告与偏差告警 Issue | CI | ≤10 分钟 |
 | `CI / portability` 三 OS 矩阵 | 平台敏感路径 PR、main 推送、每周一、手动 | 启动器/配置/工作流变更 | 三 OS 启动与编码验证报告 | CI | ≤3 分钟 |
 | 远端分支保护 | 合并前 | required checks + 批准 + 会话 | 允许 / 拒绝合并 | GitHub + 开发者 | 实时 |
 | 设计审批 `design_guard` | 设计文档变更 | 更新计划 JSON | request / receipt / 审计 | 开发者本人 | 默认 86400 秒超时 |
@@ -53,6 +54,7 @@
 9. 设计：design 文档变更必须有有效审批凭证且哈希匹配。
 10. 标签：`vMAJOR.MINOR.PATCH` 且提交在 `main` 历史中；wip 分支禁止远端推送。
 11. 考试明文：仅在 `evidence/exam/*.local.*`，不入库、不推送，封存后可校验防覆盖。
+12. 架构文档：设计契约与跨文件不变量漂移即阻断；定时审计失败生成去重告警并跟踪闭环。
 
 ## 5. 时效与异常处理
 

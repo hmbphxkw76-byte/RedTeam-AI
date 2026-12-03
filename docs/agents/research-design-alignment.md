@@ -92,9 +92,9 @@
 
 | 节点 | 触发 | 命令 | 失败后果 |
 |---|---|---|---|
-| 本地提交 | 暂存区含 `docs/research/`、`docs/design/`、对齐工具或配置 | `verify --root .` | 提交被 pre-commit 拦截 |
-| Push / PR | 路径过滤器命中 | `verify --root .` | Job 失败，分支保护阻止合并 |
-| Release | `published` | `verify --root .` | 发布流程阻断 |
+| 本地提交 | 暂存区含 `docs/research/`、`docs/design/`、对齐工具或配置 | `commit-gate` 的 `LEGACY-DESIGN-ALIGN` 调用 `verify --root .` | 提交被 pre-commit 拦截 |
+| Push / PR | 路径过滤器命中 | CI 必需检查 `commit-gate / verify` 调用同一脚本 | Job 失败，分支保护阻止合并 |
+| 定时/手动 | 每周定时或 `workflow_dispatch` | `architecture-governance.yml` 重跑并对齐验证 | 生成报告与告警 Issue，不自动写仓库 |
 
 配置见 [CI/CD 配置示例](../design/alignment/ci-cd-examples.md)。
 
@@ -112,9 +112,9 @@
 - [ ] 设计文档第 20 章包含全部条目，无孤儿行、无状态陈旧行。
 - [ ] `verify` 终判 PASS，阻塞项 0。
 - [ ] 差异报告（HTML）已生成并随提交归档；新增偏差均已在目标章节落地或经评审写入基线。
-- [ ] CI 的 `design-alignment` check 为通过状态。
+- [ ] CI 的必需检查 `commit-gate / verify` 为通过状态（含 `LEGACY-DESIGN-ALIGN`）。
 
-研究资料变更后的自动分流、审批与 design 更新机制见 [`research-design-sync-workflow.md`](research-design-sync-workflow.md)：功能增强类由 CI 自动同步，架构调整类必须经 `architecture-approval` 环境人工审批后执行。
+研究资料变更后的分流、审批与 design 更新机制见 [`research-design-sync-workflow.md`](research-design-sync-workflow.md)：CI 只做分类与通知，所有更新均由开发者在本地经 `design_guard` 审批后执行。
 
 ## 6. 标准命令
 
