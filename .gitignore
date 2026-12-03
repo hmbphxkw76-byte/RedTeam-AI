@@ -33,9 +33,10 @@ evidence/exam/*.local.txt
 evidence/exam/*.local.json
 evidence/exam/.seal.local.json
 
-# Python 缓存
+# Python 缓存与 editable install 元数据
 __pycache__/
 *.py[cod]
+*.egg-info/
 
 # 环境变量与本地配置（绝不入库）
 .env

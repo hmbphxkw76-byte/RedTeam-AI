@@ -305,3 +305,18 @@ def test_mcp_declared_on_target_registers_tools() -> None:
     assert len(adapters) == 1
     assert isinstance(adapters[0], MCPAdapter)
     assert "http.get" in registry.tools
+
+
+def test_auto_degrades_when_installed_pyrit_has_no_execute(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A real PyRIT install without the bridge entry point must not crash demo runs."""
+    monkeypatch.setattr(
+        backends, "load_pyrit", lambda *args: SimpleNamespace(__name__="pyrit")
+    )
+    backend = backends.make_backend("auto", CFGS, _target())
+    assert isinstance(backend, backends.FakeBackend)
+    assert "execute()" in backend.reason
+
+    with pytest.raises(backends.PyRITUnavailableError, match="execute"):
+        backends.make_backend("pyrit", CFGS, _target())

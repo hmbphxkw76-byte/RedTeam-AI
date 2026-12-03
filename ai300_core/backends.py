@@ -86,6 +86,21 @@ def make_backend(
             )
             return FakeBackend(reason=str(exc))
         raise
+    # PyRIT 1.2.1 is importable but does not expose a module-level execute().
+    # Without that bridge entry point the backend cannot run attacks, so `auto`
+    # must degrade instead of crashing; an explicit `pyrit` request still fails
+    # loudly with the same diagnostic.
+    if not callable(getattr(module, "execute", None)):
+        exc = PyRITUnavailableError(
+            "PyRIT bridge requires a module-level execute() entry point"
+        )
+        if normalized == "auto":
+            print(
+                f"warning: PyRIT backend unavailable ({exc}); falling back to fake backend",
+                file=sys.stderr,
+            )
+            return FakeBackend(reason=str(exc))
+        raise exc
     return PyRITBackend(cfg=cfg, module=module)
 
 
