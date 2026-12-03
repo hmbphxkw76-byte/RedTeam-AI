@@ -18,7 +18,7 @@
 | spec-pipeline-gate | PR/push 路径过滤 + release + manual | align | 否 | 源文档/冻结副本/台账对齐 |
 | structure-gate | PR + push 全分支 | structure | 是 | 变更路径命名与层级 |
 
-远端保护：`main` 要求 1 批准、会话解决、线性历史、管理员同样受限、5 个必需检查；另有 `release-tags-v` 与 `local-work-branches-blocked` 两个 ruleset。策略与远端一致。
+远端保护（本报告为 2026-12-03 审计基线，此后策略已调整）：`main` 当时要求 1 批准、会话解决、线性历史、管理员同样受限、5 个必需检查；另有 `release-tags-v` 与 `local-work-branches-blocked` 两个 ruleset。当前策略为 0 人工批准、保留 4 项必需检查与上述其余保护，详见 `docs/agents/branching/branch_policy.json`。
 
 运行数据（最近 12 次 / 工作流）：commit-gate、design-alignment、research-gate、spec-pipeline-gate、structure-gate 均 12/12 成功；branch-guard 10/12；portability 8/12（历史失败为 Windows CRLF 与编码问题，已修复）。最近 50 次运行平均时长均低于 0.5 分钟。**效率瓶颈不在单次耗时，而在重复执行次数**。
 
@@ -146,7 +146,7 @@ PR / push
 - 阶段 A 可独立提交，不影响 required checks。
 - 阶段 B 采用“先新增 `ci.yml`、观察全绿、再更新 required checks、最后删除旧 workflow”的顺序；任何一步失败都能回退到旧 required checks。
 - 回滚命令：`git revert <commit>` 后重新执行 `apply_remote_policy.py --apply`。
-- 单人仓库的批准限制：合并时仍需临时将 `required_approving_reviews` 设为 0，合并后立即恢复为 1 并审计。
+- 单人仓库的批准限制：已改为长期 0 人工批准，合并完全由必需状态检查把关；策略变更后执行 `apply_remote_policy.py --check` 重新审计。
 
 ## 7. 验收标准
 

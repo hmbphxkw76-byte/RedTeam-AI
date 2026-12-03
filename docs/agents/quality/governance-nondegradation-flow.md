@@ -45,7 +45,7 @@
 
 1. 分支：仅 `feature|bugfix|hotfix|release|docs|chore|refactor|test/<name>` 可推送；`wip/*` 仅本地。
 2. 提交：Conventional Commits，主题 ≤72，禁止 merge commit，允许 fixup。
-3. 分支保护：1 批准、会话解决、线性历史、strict、管理员同样受限；合并策略 squash/rebase。
+3. 分支保护：0 人工批准（个人仓库长期策略）、会话解决、线性历史、strict、管理员同样受限；自动化必需检查不可降级；合并策略 squash/rebase。
 4. 密钥：`SEC-SECRETS` 全量扫描；`@target-value-observed` 仅在取证报告行放行并审计位置（不含值）。
 5. 路径：禁止外部绝对路径与跨项目引用；研究来源逐字哈希校验。
 6. 结构：目录命名、层级、文件命名；生成目录有明确豁免。

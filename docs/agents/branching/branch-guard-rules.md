@@ -25,7 +25,7 @@
 
 1. `git commit` → `pre-commit`（工作分支）→ 研究/设计/结构既有门 → `commit-msg`（格式 + 工作分支）。
 2. `git push` → `pre-push`（目标分支、命名、wip 外泄、冲突、提交格式）→ 远端分支保护。
-3. PR 创建/更新 → CI 四个 job（含 `commit-gate / verify`）→ required checks 全绿 + 1 批准 → 允许合并。
+3. PR 创建/更新 → CI 四个 job（含 `commit-gate / verify`）→ required checks 全绿 → 允许合并（个人仓库不设人工批准门槛）。
 4. 标签推送 → CI `tag-integrity` → ruleset 校验。
 
 ## 3. 验证矩阵

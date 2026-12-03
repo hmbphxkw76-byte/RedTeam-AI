@@ -1,5 +1,5 @@
 # Architecture design documents and their governance contracts.
-# Owner is the project maintainer; changes require review before merge.
+# Owner is the project maintainer; reviews are advisory, merge is gated by automated checks.
 /docs/design/ @hmbphxkw76-byte
 /docs/agents/architecture-document-governance.md @hmbphxkw76-byte
 /docs/agents/quality/architecture* @hmbphxkw76-byte
