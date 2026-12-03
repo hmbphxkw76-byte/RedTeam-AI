@@ -159,11 +159,11 @@
 - 留痕：A/B/C/D 四段各自贴命令原文 + 退出码 + ≤5 行关键输出；缺任一阶段即 BLOCK。
 
 ## §M12 交付格式
-输出五段：改动清单 → 落点映射表 → 验证记录（A/B/C/D + 覆盖率） → 偏差与未覆盖（`DEV-13`） → 下一步。
+输出五段：改动清单 → 落点映射表 → 验证记录（A/B/C/D + 覆盖率） → 偏差与未覆盖（`DEV-13`、`DEV-15`） → 下一步。
 validation_report 片段（字段不增删）：
 
 ```json
-{"mvp_id":"ai300_core-mvp","verdict":"pass","hard_gate_failed":[],"metrics":{"tests_executed":304,"tests_failed":0},"stage_results":{"A":"pass","B":"pass","C":"pass","D":"pass"},"boundary_passed":"14/14","tests_executed":304,"tests_failed":0,"deterministic_marker_hits":1,"evidence_run_dir":"evidence/runs/<run_id>","deviations":["DEV-13"]}
+{"mvp_id":"ai300_core-mvp","verdict":"pass","hard_gate_failed":[],"metrics":{"tests_executed":304,"tests_failed":0},"stage_results":{"A":"pass","B":"pass","C":"pass","D":"pass"},"boundary_passed":"14/14","tests_executed":304,"tests_failed":0,"deterministic_marker_hits":1,"evidence_run_dir":"evidence/runs/<run_id>","deviations":["DEV-13","DEV-15"]}
 ```
 
 禁止：横向切片（一次补多接缝再补测试）；伪造执行留痕；用「理论上可行」替代实际修复；跳过 A/B/C/D 任一阶段。

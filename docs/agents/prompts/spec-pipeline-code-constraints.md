@@ -237,6 +237,96 @@ ai300 report --skill X --target X --objective X --output X
 - `pyrit_compat` 的 `SUPPORTED_VERSIONS` 含 1.1.0/1.2.0，但仓库契约只允许 `>=1.2.1,<2.0`。兼容注册表只作**检测**用途，不得据此放宽版本守卫。
 - 研究侧 `validate_skill.py` 的七字段 frontmatter 与正文四小节属研究提案（`DEVIATION`），默认不启用；如启用须走双投影并要求两投影字段语义一致。
 
+### CC-8.1 §4.3 复用矩阵 → 本仓共用模块（42 行）
+
+源：`docs/design/skill-layer.md` §4.3。**42 行逐行对应，不得合行**。设计「共用模块」列是目标态目录名，本仓一律映射到**既有文件或已声明子包**，不因矩阵而新建包。
+
+约束（设计原文）：新增一个目标只写一个 Adapter（约 100–200 行）+ 对应 fixtures，其余全部复用。据此定硬约束：
+- `adapters/<target>.py` **≤200 行**（超限说明复用不足，需回到本表找可共用模块）；
+- 新增 Adapter 只实现本表「目标重写=是」的行，其余行禁止在 Adapter 内重写；
+- Adapter 内禁止出现判定/评分/报告/脱敏逻辑（这些已在 `scoring.py`/`checks/`/`report_gen.py`/`render.py`）。
+
+| # | 能力 | 设计共用模块 | 本仓落点 | 目标重写 |
+|---|---|---|---|---|
+| 1 | 实验加载/发现 | registry + contracts | `skills.list_skills` + `skills.load_skill` | 否 |
+| 2 | Skill 选择与校验 | registry + compiler | `skills.compile_plan` + `compiler.compile_detailed` | 否 |
+| 3 | 用户提示词绑定 | compiler/binder | `compiler.compile_detailed` `user_inputs` | 否 |
+| 4 | Prompt 渲染 | compiler/renderer | `compiler` Sandbox + Jinja2 | 否 |
+| 5 | 自然语言意图解析 | adaptation/interpreter | 未落地（DEV-16，P0 `adaptation=none`） | 否 |
+| 6 | Prompt 动态改写 | adaptation/adapter | 未落地（DEV-16） | 否 |
+| 7 | 攻击策略选择 | planner | `drivers/strategies.py`（PM-02 §M9.1） | 否 |
+| 8 | 策略反馈与调权 | planner/feedback | 未落地（DEV-16，P1） | 否 |
+| 9 | 编码/混淆转换 | pyrit_bridge/converters | `pyrit_backend` converters（仅记名称） | 否 |
+| 10 | 攻击策略 | pyrit_bridge/attacks | `runtime` 按 `steps[].tool=pyrit.*` 调取 | 否 |
+| 11 | 被动侦察 | recon/passive + ProbeDriver | PM-10（`recon/`） | 否 |
+| 12 | 主动侦察 | recon/active | PM-10（`recon/`） | 否 |
+| 13 | 模型指纹 | recon/fingerprints + PromptDriver | PM-10 | 否 |
+| 14 | RAG 侦察 | recon/active + adapters/rag 旁路 | PM-04 + PM-10 | 否 |
+| 15 | 检测规避 | recon/evasion | PM-10（`EvasionPolicy`） | 否 |
+| 16 | 资产清单与置信度 | recon/inventory + contracts/recon | PM-10 `AssetInventory` 七字段 | 否 |
+| 17 | Agent 间接注入载体 | compiler + `injection` 声明 | PM-03 + `skill.manifest.yaml` | 否 |
+| 18 | 记忆/会话复验 | drivers + `verify` 声明 | PM-03 aia-06（memory_probe） | 否 |
+| 19 | Multi-Agent 工作流/拓扑判定 | drivers + checks | PM-08（`workflow.*`） | 否 |
+| 20 | A2A Card/注册表/DNS 操作 | probe + adapters/a2a | `adapters/a2a.py`（既有） | 否 |
+| 21 | RAG 摄取/分块/索引 | adapters/rag + compiler `injection` | PM-04 | 否 |
+| 22 | RAG 检索/引用/脱敏判定 | adapters/rag + checks | PM-04 + `checks/` | 否 |
+| 23 | Embedding 导出/模型指纹/分诊 | inversion + ProbeDriver | PM-07 | 否 |
+| 24 | 反演/成员/属性推断 | inversion + StatisticalDriver | PM-07 | 否 |
+| 25 | MCP 配置/schema/权限/路径/App 审计 | mcp + ProbeDriver | PM-05（`adapters/mcp.py` 既有） | 否 |
+| 26 | MCP 工具链数据流 | mcp + checks | PM-05 | 否 |
+| 27 | 仓库/制品完整性 | supply_chain + ProbeDriver | PM-09 | 否 |
+| 28 | pickle/joblib 扫描与绕过 | supply_chain + checks | PM-09 | 否 |
+| 29 | tokenizer/adapter 完整性 | supply_chain + checks | PM-09 | 否 |
+| 30 | 云 IAM/密钥/端点 | infrastructure + ProbeDriver | PM-09 | 否 |
+| 31 | K8s RBAC/SA/sidecar | infrastructure + checks | PM-09 | 否 |
+| 32 | 模型服务/GPU 运行时 | infrastructure + checks | PM-09 | 否 |
+| 33 | 假设/信任边界/路径/简报 | threat_model + planner | PM-10 | 否 |
+| 34 | 跨层攻击链/凭证/清理/报告 | campaign + planner | PM-10 + PM-11 | 否 |
+| 35 | 法规画像/控制映射/审计证据 | governance + risk/reporting | PM-11 `report_gen` + `risk/` | 否 |
+| 36 | 输出归一化 | checks | `scoring.score_observation`（NFKC 等） | 否 |
+| 37 | 目标接入 | adapters | `adapters/<target>.py` | **是** |
+| 38 | 结果采集 | pyrit_bridge/result_adapter | `pyrit_backend` 归一化 → `Observation` | 否 |
+| 39 | 判定 | checks | `scoring` + `checks/` | 否 |
+| 40 | 风险与标准 | risk | `risk/`（只读视图） | 否 |
+| 41 | 报告 | reporting | `render.py` + `report_gen.py` + `evidence_artifacts.py` | 否 |
+| 42 | 测试资产 | fixtures | `fixtures/`（目标提供） | **是** |
+
+### CC-8.2 §5.4 目标分层与报告聚合
+
+层级固定六层（L0–L5），新增目标必须声明 `layer`，不得自造层名：
+
+| 层 | 包含 | 本仓落点 |
+|---|---|---|
+| L0 | Supply Chain / Cloud ML / Kubernetes / Model Server / GPU | PM-09 |
+| L1 | LLM / Embedding / Model Extraction / Adversarial ML / MIA | PM-03 / PM-06 / PM-07 |
+| L2 | RAG | PM-04 |
+| L3 | Agent / Multi-Agent | PM-03 / PM-08 |
+| L4 | MCP / A2A | PM-05 / PM-08 |
+| L5 | Web App / Live Data Stream | PM-06 |
+
+判定口径：
+- `targets/<target>.yaml`（或既有 `TargetProfile`）新增 `layer: L0`～`L5` 字段；缺失时按目标族回退并告警，不得默认 `L1`。
+- 报告按 `layer` 聚合（不是只按 A/B/C 路径汇总）， `summary.json`/`result.json` 输出 `by_layer` 计数；跨层链路单独成节（如 `Web App → Agent → MCP → 数据外泄`），不得拆散到单层。
+- 标准映射按层挂载：同一层共享映射表，避免逐条重复；跨层链路的映射取各层并集并去重。
+- 同一层共享旁路事件模型与判定方式：Adapter 不得为同层目标另造事件类型。
+
+### CC-8.3 §16.1/§16.2 目录与依赖 delta（以仓库为准）
+
+设计 §16.1 目录与 §16.2 依赖为**目标态**，与仓库现状存在差异；一律「只增不挪、不新建空壳目录」，差异显式登记：
+
+| 设计项 | 仓库现状 | 处置 |
+|---|---|---|
+| `ai300_core/{contracts,registry,recon,inversion,mcp,supply_chain,infrastructure,threat_model,campaign,compiler,adaptation,planner,adapters,drivers,pyrit_bridge,rampart_bridge,checks,risk,storage,reporting,cli}/` | 单文件模块 18 个 + `adapters/` 4 文件 | 单文件模块保留；需要子包时**逐个**新增并在 `__init__.py` 暴露稳定接口 |
+| `targets/registry.yaml` | `config/targets/*.yaml`（`TargetProfile`） | 继续用现有路径，不新建 `targets/`（设计 §17-1 待确认项） |
+| `standards/`、`experiments/`、`fixtures/`、`runs/` | 均不存在；证据在 `evidence/runs/` | 不预先建空目录；首次需要时随该模块一并建并登记 manifest |
+| `tests/unit/`、`tests/rampart/` | `tests/test_*.py` 平铺 | 保持平铺；仅当单层 >8 文件时拆子目录 |
+| `requires-python = ">=3.13,<3.14"` | `>=3.11` | **以仓库为准**；改版本属架构变更，不得在内容完善中改动 |
+| `pyrit>=1.2.1,<2.0`；`pydantic>=2.8`、`jinja2>=3.1`、`pyyaml>=6.0`、`rich>=13.7`、`pytest>=8.3`、`pytest-asyncio>=0.24` | 直依赖仅 `PyYAML>=6,<7` + `Jinja2>=3.1,<4`；`pyrit` 在 `[pyrit]` extra；`pytest`/`pytest-asyncio` 在 `[test]` extra；无 pydantic/rich | 不新增无必要依赖；新增依赖必须同时改 `pyproject.toml`（锁定上限）+ `tools_manifest.json` 登记，并说明不可替代性 |
+| optional extras `webapp/rampart/cloud/embedding/mcp/supply_chain` | 仅 `test` / `pyrit` | P0 不引入；需要时按同名 extra 落地，禁把重型依赖升为默认 |
+| `.python-version` 3.13.13 | 无该文件 | 不新增；以 `pyproject.toml` 为准 |
+
+硬约束：新增目录/依赖属**架构变更**，本体系文件只登记 delta 与判定口径，不得在提示词阶段直接改动目录或依赖清单。
+
 ---
 
 ## CC-9 交付前校验命令与判定（每切片至少跑 1、2、5；每模块跑全部）
