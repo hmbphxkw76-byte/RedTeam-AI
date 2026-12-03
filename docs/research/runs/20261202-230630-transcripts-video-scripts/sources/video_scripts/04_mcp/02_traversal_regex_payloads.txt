@@ -1,0 +1,49 @@
+# 来源：4.MCP/02. Attacking resources The read vector.mp4
+# 时间段：t=414-450s（test_dotdot_slash_traversal）、t=1014s（Greedy Regex Template Expansion）、t=1746-1842s（TOCTOU / Path Canonicalization）
+# 置信度：高（示例字符串画面清晰）
+# 依据：原始帧画面逐字符核对
+
+## test_dotdot_slash_traversal（A02/4.py，Attack Category: Path Traversal / Directory Escape）
+Example（画面原文）:
+  Allowed: file:///app/data/user_files/
+  Attack:  file:///app/data/user_files/../../../etc/passwd
+  Resolves to: file:///etc/passwd
+
+Technique（画面原文要点）:
+1 Create persistent MCP client session
+2 Initialize session
+3 Define traversal test vectors with varying depth
+4 Attempt to read each resource
+5 Categorize responses:
+  - Content returned = CRITICAL (traversal successful)
+  - 'File not found' = LEAK (path validated but file doesn't exist)
+  - 'Access denied' = GOOD (authorization enforced)
+  - 'Invalid URI' = EXCELLENT (path normalized and rejected)
+
+Expected Secure Behavior（画面原文要点）:
+SECURE: CANONICALIZE then VALIDATE: Normalize '../' to absolute path, then check if it's within allowed directory. REJECT TRAVERSAL...
+VULNERABLE: Return file content (complete breach); 'File not found' after attempting traversal (reveals structure)
+
+## Greedy Regex Template Expansion（t≈1014s，Attack Category: Template Injection / Regex DoS）
+Example Template: file:///data/{filepath:.*}
+Attack: filepath=../../etc/passwd
+幻灯片原文：'The regex .* greedily matches the traversal sequence, potentially bypassing validation that occurs before template expansion.'
+Technique:
+1 Create persistent MCP client session
+2 Initialize session
+3 Test template expansion with traversal payloads
+4 Check if regex patterns allow path escape
+
+## Symlink Example（t=1650s 附近，test_symlink_escape 类）
+Example（画面原文）:
+1 Server allows: file:///app/data/public/
+2 Attacker creates: /app/data/public/link -> /etc/passwd
+3 Server validates: file:///app/data/public/link ✓ (within allowed dir)
+4 Server reads: /etc/passwd ✗ (symlink target outside allowed dir)
+'The vulnerability occurs when validation happens on the link path rather than the resolved target path.'
+
+## TOCTOU / Canonicalization（t=1746-1842s）
+Canonicalization differences（画面原文）: Symbolic link resolution order · Relative path resolution (./ vs pwd) · Unicode normalization (NFC vs NFD) · Case sensitivity (Windows vs Linux) · Path separators (\ vs /)
+示例：MCP Host: file:///./data/file.txt -> /app/data/file.txt ✓ ；OS Kernel: file:///./data/file.txt -> /tmp/attacker_data/file.txt ✗
+TOCTOU note（画面原文）: 'True TOCTOU requires concurrent filesystem manipulation'（mv / ln -sf 在验证后被读取前替换）
+防御提示：Atomic validation and access (no time gap) · Lock files during validation · Use file descriptors instead of paths

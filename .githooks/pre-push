@@ -1,0 +1,49 @@
+#!/bin/sh
+# 推送前强制校验：公共分支直推、wip 分支外泄、分支命名、提交格式、合并冲突。
+# 安装：git config core.hooksPath .githooks
+
+ZERO="0000000000000000000000000000000000000000"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  echo "[branch-guard] 推送校验：$local_ref -> $remote_ref"
+  python scripts/branching/branch_guard.py --root . --no-report push \
+    --local-ref "$local_ref" --remote-ref "$remote_ref"
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "[branch-guard] 拦截推送：远端保护规则不满足"
+    exit "$status"
+  fi
+
+  case "$local_ref" in
+    refs/heads/*)
+      # 与远端同分支最新提交做冲突预检
+      if [ "$remote_sha" != "$ZERO" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+        python scripts/branching/merge_guard.py --root . --no-report check \
+          --ours "$local_sha" --theirs "$remote_sha" --name "$remote_ref"
+        status=$?
+        if [ "$status" -ne 0 ]; then
+          echo "[branch-guard] 拦截推送：与远端分支存在合并冲突"
+          exit "$status"
+        fi
+
+        python scripts/branching/commit_guard.py --root . --no-report range \
+          --base "$remote_sha" --head "$local_sha"
+        status=$?
+        if [ "$status" -ne 0 ]; then
+          echo "[branch-guard] 拦截推送：新增提交格式不合规"
+          exit "$status"
+        fi
+      fi
+      ;;
+  esac
+done
+
+# 兜底：即使本地提交时使用 --no-verify，推送前仍重跑全部分层门禁。
+echo "[commit-gate] 推送前重跑提交门禁（含绕过提交的兜底检测）..."
+python scripts/quality/commit_gate.py --root . run --range origin/main..HEAD
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo "[commit-gate] 拦截推送：报告见 docs/agents/reports/commit-gate-report.md"
+  exit "$status"
+fi
+exit 0

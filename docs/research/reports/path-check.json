@@ -1,0 +1,11 @@
+{
+  "verdict": "PASS",
+  "scanned_files": 2397,
+  "issues": [],
+  "exemptions": {
+    "source_snapshot_files": 2198,
+    "attack_files": {},
+    "attack_lines": 0,
+    "memory_log_files": 2
+  }
+}

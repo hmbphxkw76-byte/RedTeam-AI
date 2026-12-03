@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-12-03T09:25:43+08:00",
+  "mode": "since",
+  "checked": 2445,
+  "max_depth": 7,
+  "warn_depth": 5,
+  "verdict": "PASS",
+  "blocking": 0,
+  "warnings": 0,
+  "issues": []
+}
