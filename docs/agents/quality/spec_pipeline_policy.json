@@ -159,6 +159,155 @@
       ],
       "require_real_tickets": false,
       "change_note": "基线登记于会话整合提交 c6102e6（可用 git log 核验）；源文档与冻结副本逐字一致，哈希未变更；后续变更须独立 spec-change 并在本字段记录提交 ID"
+    },
+    {
+      "id": "mvp-development-instruction-set",
+      "pipeline": "docs/agents/spec-implementation-pipeline.md",
+      "source": "docs/design/mvp-development-instruction-set.md",
+      "frozen": "docs/design/verbatim/mvp-development-instruction-set.md",
+      "ledger": "docs/agents/quality/mvp-development/coverage-ledger.md",
+      "expected_sha256": "5147dba0f9ca738384842df14ad231815db35cce6339c19190e8d9b24f272f41",
+      "id_patterns": [
+        {
+          "rule": "ID-H",
+          "pattern": "\\bH-\\d{2}\\b",
+          "count": 10,
+          "sequential": true
+        },
+        {
+          "rule": "ID-T",
+          "pattern": "\\bT\\d{2}\\b",
+          "count": 16,
+          "sequential": false
+        },
+        {
+          "rule": "ID-G",
+          "pattern": "\\bG\\d\\b",
+          "count": 10,
+          "sequential": false
+        },
+        {
+          "rule": "ID-M",
+          "pattern": "\\bM-\\d{2}\\b",
+          "count": 15,
+          "sequential": false
+        },
+        {
+          "rule": "ID-BC",
+          "pattern": "\\bBC-\\d{2}\\b",
+          "count": 9,
+          "sequential": false
+        }
+      ],
+      "metrics": [
+        {
+          "rule": "METRIC-FENCE",
+          "kind": "fence_count",
+          "expected": 10
+        },
+        {
+          "rule": "METRIC-HEADING",
+          "kind": "heading_count",
+          "expected": 24
+        },
+        {
+          "rule": "METRIC-VARIABLE",
+          "kind": "variable_count",
+          "expected": 12
+        },
+        {
+          "rule": "METRIC-TREE",
+          "kind": "tree_entries",
+          "expected": 0
+        },
+        {
+          "rule": "METRIC-CLI",
+          "kind": "cli_lines",
+          "expected": 0
+        },
+        {
+          "rule": "METRIC-COMMAND",
+          "kind": "command_lines",
+          "expected": 2
+        },
+        {
+          "rule": "METRIC-JSON",
+          "kind": "json_blocks",
+          "expected": 0
+        }
+      ],
+      "ledger_families": [
+        {
+          "section3": "固定输入变量",
+          "section4": "固定输入变量"
+        },
+        {
+          "section3": "技术栈与依赖约束",
+          "section4": "技术栈与依赖约束"
+        },
+        {
+          "section3": "命名与目录规范",
+          "section4": "命名与目录规范"
+        },
+        {
+          "section3": "依赖引入规则",
+          "section4": "依赖引入规则"
+        },
+        {
+          "section3": "代码编写规范",
+          "section4": "代码编写规范"
+        },
+        {
+          "section3": "根目录与配置文件",
+          "section4": "根目录与配置文件"
+        },
+        {
+          "section3": "核心运行时模块",
+          "section4": "核心运行时模块"
+        },
+        {
+          "section3": "技能包与脚手架",
+          "section4": "技能包与脚手架"
+        },
+        {
+          "section3": "测试与证据文件",
+          "section4": "测试与证据文件"
+        },
+        {
+          "section3": "优先级任务流水线",
+          "section4": "优先级任务流水线"
+        },
+        {
+          "section3": "逐模块验收标准",
+          "section4": "逐模块验收标准"
+        },
+        {
+          "section3": "MVP 最小可交付条件",
+          "section4": "MVP 最小可交付条件"
+        },
+        {
+          "section3": "G0-G9 流程阶段",
+          "section4": "G0-G9 流程阶段"
+        },
+        {
+          "section3": "五联追溯与硬失败规则",
+          "section4": "五联追溯与硬失败规则"
+        },
+        {
+          "section3": "外部写入与收口门禁",
+          "section4": "外部写入与收口门禁"
+        },
+        {
+          "section3": "执行协议与自检清单",
+          "section4": "执行协议与自检清单"
+        }
+      ],
+      "required_done_stages": [
+        "G0",
+        "G1"
+      ],
+      "require_real_tickets": false,
+      "change_note": "按 G1 冻结并登记于本次规范落地执行；源文档与冻结副本逐字一致，哈希 5147dba0f9ca738384842df14ad231815db35cce6339c19190e8d9b24f272f41；后续变更须独立 spec-change 并在本字段记录提交 ID"
     }
   ]
 }

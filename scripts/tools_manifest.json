@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "description": "编译清单与覆盖率目标的单一来源（D-20）；新增包/脚本必须先登记。",
+  "packages": [
+    {
+      "name": "ai300_core",
+      "path": "ai300_core",
+      "kind": "python-package",
+      "owner": "T01",
+      "purpose": "核心运行时与全局数据契约"
+    },
+    {
+      "name": "skill-attack-ai-agent",
+      "path": "skills/attack-ai-agent",
+      "kind": "skill-bundle",
+      "owner": "T02",
+      "purpose": "五阶段 AI Agent 注入实验技能包"
+    }
+  ],
+  "scripts": [
+    {
+      "path": "scripts/alignment/run_design_alignment.bat",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "Windows 对齐门入口"
+    },
+    {
+      "path": "scripts/alignment/run_design_alignment.sh",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "POSIX 对齐门入口"
+    },
+    {
+      "path": "scripts/branching/apply_remote_policy.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "远端分支策略应用"
+    },
+    {
+      "path": "scripts/branching/branch_guard.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "分支保护校验"
+    },
+    {
+      "path": "scripts/branching/commit_guard.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "提交门禁校验"
+    },
+    {
+      "path": "scripts/branching/flow.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "分支流程辅助"
+    },
+    {
+      "path": "scripts/branching/merge_guard.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "合并门禁校验"
+    },
+    {
+      "path": "scripts/branching/rollback.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "分支回退辅助"
+    },
+    {
+      "path": "scripts/branching/runners/run_branch_checks.bat",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "Windows 分支检查入口"
+    },
+    {
+      "path": "scripts/branching/runners/run_branch_checks.sh",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "POSIX 分支检查入口"
+    },
+    {
+      "path": "scripts/build_success_report.py",
+      "kind": "python",
+      "owner": "T10",
+      "purpose": "成功发现过滤与报告生成"
+    },
+    {
+      "path": "scripts/demo.ps1",
+      "kind": "launcher",
+      "owner": "T10",
+      "purpose": "一键离线演示入口（T10 交付）"
+    },
+    {
+      "path": "scripts/quality/architecture_consistency_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "架构一致性门禁"
+    },
+    {
+      "path": "scripts/quality/commit_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "提交一致性门禁"
+    },
+    {
+      "path": "scripts/quality/run_spec_pipeline_gate.bat",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "Windows 流水线收口门禁入口"
+    },
+    {
+      "path": "scripts/quality/run_spec_pipeline_gate.sh",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "POSIX 流水线收口门禁入口"
+    },
+    {
+      "path": "scripts/quality/spec_pipeline_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "spec-pipeline 预检门禁"
+    },
+    {
+      "path": "scripts/quality/structure_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "目录与命名结构门禁"
+    },
+    {
+      "path": "scripts/quality/validate_skill_contract.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "技能契约双投影与脚本登记门禁"
+    },
+    {
+      "path": "scripts/research/run_research_design_sync.bat",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "Windows 研究同步入口"
+    },
+    {
+      "path": "scripts/research/run_research_design_sync.sh",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "POSIX 研究同步入口"
+    },
+    {
+      "path": "scripts/security/seal_exam_evidence.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "考试证据封存"
+    },
+    {
+      "path": "scripts/security/target_values.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "目标值脱敏辅助"
+    },
+    {
+      "path": "scripts/quality/run_mvp_validation.py",
+      "kind": "python",
+      "owner": "T15",
+      "purpose": "G8 A/B/C/D validation driver and machine-readable evidence"
+    },
+    {
+      "path": "scripts/quality/run_mvp_validation.py",
+      "kind": "python",
+      "owner": "T15",
+      "purpose": "G8 A/B/C/D validation driver and machine-readable evidence"
+    }
+  ],
+  "coverage_targets": {
+    "structure_gate_violations": 0,
+    "skill_contract_complete_rate": 1.0,
+    "tests_minimum": 25
+  }
+}

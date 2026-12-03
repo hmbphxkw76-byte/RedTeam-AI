@@ -1,0 +1,11 @@
+{
+  "id": "20261203121351-4398fe",
+  "fingerprint": "6c55f9b479c3597936f4116b3540b9f14d049c2a87cdced405ba9fee75a9174c",
+  "decision": "architecture",
+  "approver": "开发者本人",
+  "approved_at": "2026-12-03T12:13:58+08:00",
+  "after_hashes": {
+    "docs/design/mvp-development-instruction-set.md": "5147dba0f9ca738384842df14ad231815db35cce6339c19190e8d9b24f272f41",
+    "docs/design/verbatim/mvp-development-instruction-set.md": "5147dba0f9ca738384842df14ad231815db35cce6339c19190e8d9b24f272f41"
+  }
+}

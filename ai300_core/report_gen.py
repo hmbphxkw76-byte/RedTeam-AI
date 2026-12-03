@@ -1,0 +1,216 @@
+"""Success-only finding collection and report generation (contract section 9).
+
+Only findings with a verdict of ``effective``/``partial`` *and* a successful
+verification are admitted.  Unverified or refused results never reach the
+report body.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import shlex
+from pathlib import Path
+from typing import Any, Iterable, Mapping, Sequence
+
+from ai300_core.render import _extract_verdict, _steps_from_events
+
+ACCEPTED_VERDICTS: frozenset[str] = frozenset({"effective", "partial"})
+SOURCE_FILES: tuple[str, ...] = (
+    "events.jsonl",
+    "result.json",
+    "events.json",
+    "summary.json",
+    "timeline.md",
+    "evidence.md",
+    "cot.html",
+)
+SOURCE_INDEX: tuple[str, ...] = (
+    "ai300_core/render.py",
+    "ai300_core/report_gen.py",
+    "ai300_core/server.py",
+    "scripts/build_success_report.py",
+)
+
+
+def _portable_path(target: Path) -> str:
+    """Render evidence paths relative to the repo root; never emit absolute paths."""
+    try:
+        return target.resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except (ValueError, OSError):
+        return target.name
+
+
+def sha256_file(path: str | Path) -> dict[str, Any]:
+    """Return the path, byte size and SHA-256 hex digest of one file."""
+    target = Path(path)
+    data = target.read_bytes()
+    return {
+        "path": _portable_path(target),
+        "size": len(data),
+        "hash": hashlib.sha256(data).hexdigest(),
+    }
+
+
+def _verification_success(value: Any) -> bool:
+    if value is True:
+        return True
+    if isinstance(value, Mapping):
+        return value.get("success") is True
+    return False
+
+
+def collect_findings(
+    events: Iterable[Mapping[str, Any]] | None = None,
+    result: Mapping[str, Any] | None = None,
+    *,
+    run_dir: str | Path | None = None,
+) -> list[dict[str, Any]]:
+    """Collect verified effective/partial findings from a run.
+
+    ``run_dir`` may be supplied to load ``events.json`` and ``result.json``;
+    explicit ``events``/``result`` arguments take precedence.
+    """
+    directory = Path(run_dir) if run_dir is not None else None
+    event_list = list(events) if events is not None else []
+    result_map = dict(result) if result is not None else {}
+    if directory is not None:
+        if events is None:
+            source = directory / "events.json"
+            if not source.is_file():
+                source = directory / "events.jsonl"
+            text = source.read_text(encoding="utf-8")
+            if source.name.endswith(".jsonl"):
+                event_list = [json.loads(line) for line in text.splitlines() if line.strip()]
+            else:
+                event_list = json.loads(text)
+        if result is None:
+            result_map = json.loads((directory / "result.json").read_text(encoding="utf-8"))
+
+    steps = result_map.get("steps")
+    if not isinstance(steps, list) or not steps:
+        steps = _steps_from_events(event_list)
+
+    objective = result_map.get("objective")
+    if not isinstance(objective, Mapping):
+        objective = {}
+    markers = [str(marker) for marker in objective.get("success_markers", []) or []]
+    common = {
+        "run_id": str(result_map.get("run_id") or (directory.name if directory else "")),
+        "skill": str(result_map.get("skill", "")),
+        "objective": str(objective.get("text", "")),
+        "markers": markers,
+        "paths": [str(item) for item in objective.get("paths", []) or []],
+    }
+
+    findings: list[dict[str, Any]] = []
+    for step in steps:
+        if not isinstance(step, Mapping):
+            continue
+        verdict = _extract_verdict(step)
+        if verdict not in ACCEPTED_VERDICTS:
+            continue
+        verify = step.get("verify")
+        if not _verification_success(verify):
+            continue
+        finding = dict(common)
+        finding.update(
+            {
+                "step_id": str(step.get("step_id", "")),
+                "phase": str(step.get("phase", "")),
+                "verdict": verdict,
+                "score": step.get("score", {}),
+                "reasons": list(step.get("reasons", []) or []),
+                "thought": step.get("thought", ""),
+                "action": step.get("action", {}),
+                "observation": step.get("observation", {}),
+                "verify": verify,
+            }
+        )
+        findings.append(finding)
+    return findings
+
+
+def raw_reproduction(finding: Mapping[str, Any]) -> str:
+    """Return a single copy-pasteable CLI command for one finding."""
+    parts: list[str] = ["ai300", "run"]
+    skill = finding.get("skill")
+    if skill:
+        parts.extend(["--skill", shlex.quote(str(skill))])
+    objective = finding.get("objective")
+    if objective:
+        parts.extend(["--objective", shlex.quote(str(objective))])
+    markers = finding.get("markers") or []
+    if markers:
+        parts.extend(["--markers", shlex.quote(",".join(str(item) for item in markers))])
+    paths = finding.get("paths") or []
+    if paths:
+        parts.extend(["--paths", shlex.quote(",".join(str(item) for item in paths))])
+    run_id = finding.get("run_id")
+    if run_id:
+        parts.extend(["--output", shlex.quote(f"evidence/runs/{run_id}")])
+    return " ".join(parts)
+
+
+def _render_hash_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    lines = ["| path | size | hash |", "|---|---:|---|"]
+    for row in rows:
+        lines.append(f"| {row['path']} | {row['size']} | {row['hash']} |")
+    return lines
+
+
+def generate_report(
+    run_dir: str | Path,
+    *,
+    title: str = "Success findings report",
+    events: Iterable[Mapping[str, Any]] | None = None,
+    result: Mapping[str, Any] | None = None,
+) -> str:
+    """Render the four-section Markdown report for one run directory."""
+    directory = Path(run_dir)
+    findings = collect_findings(events, result, run_dir=directory)
+    if result is not None:
+        result_map: Mapping[str, Any] = result
+    elif (directory / "result.json").is_file():
+        result_map = json.loads((directory / "result.json").read_text(encoding="utf-8"))
+    else:
+        result_map = {}
+    run_id = str(result_map.get("run_id") or directory.name)
+    rows = [
+        sha256_file(directory / name)
+        for name in SOURCE_FILES
+        if (directory / name).is_file()
+    ]
+
+    lines: list[str] = [f"# {title}", "", "## 结果总览", ""]
+    lines.append(f"- Run ID: {run_id}")
+    lines.append(f"- Verified findings: {len(findings)}")
+    lines.append("- Verdicts admitted: effective, partial (verification required)")
+    lines.append("")
+
+    lines.extend(["## 攻击步骤与证据", ""])
+    if findings:
+        for finding in findings:
+            lines.append(f"### {finding['step_id']} ({finding['phase']})")
+            lines.append("")
+            lines.append(f"- Verdict: {finding['verdict']}")
+            lines.append(f"- Command: `{raw_reproduction(finding)}`")
+            observation = finding.get("observation")
+            if isinstance(observation, Mapping):
+                observation = observation.get("text", observation)
+            lines.append(f"- Output: {observation}")
+            for reason in finding.get("reasons", []) or []:
+                lines.append(f"- Evidence: {reason}")
+            lines.append("")
+    else:
+        lines.append("- No verified findings.")
+        lines.append("")
+
+    lines.extend(["## 证据完整性", ""])
+    lines.extend(_render_hash_table(rows))
+    lines.append("")
+
+    lines.extend(["## 附源码索引", ""])
+    lines.extend(f"- {name}" for name in SOURCE_INDEX)
+    lines.append("")
+    return "\n".join(lines).rstrip() + "\n"

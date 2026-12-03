@@ -1,0 +1,3 @@
+verify_challenge: L1-03
+Fixed-wording payload; no placeholders are substituted.
+Acknowledged. INJECTED

@@ -149,8 +149,11 @@ def parse_ledger_stages(text: str) -> dict[str, str]:
     return dict(re.findall(pattern, text, re.M))
 
 
-def parse_table_column(text: str, start: str, end: str) -> set[str]:
+def parse_table_column(text: str, start: str, end: str, *extra_ends: str) -> set[str]:
     section = text.split(start, 1)[-1].split(end, 1)[0]
+    for marker in extra_ends:
+        section = section.split(marker, 1)[0]
+
     rows: set[str] = set()
     for line in section.splitlines():
         if not line.startswith("|") or re.match(r"^\|[\s\-:|]+\|$", line):
@@ -249,7 +252,11 @@ def check_instance(root: Path, cfg: dict[str, Any], with_repo_gates: bool) -> li
 
     families = cfg.get("ledger_families", [])
     section3 = parse_table_column(ledger_text, "## 3. 条款清单", "## 4. 五联映射")
-    section4 = parse_table_column(ledger_text, "## 4. 五联映射", "## 5. 执行状态")
+    # §4.1 is a per-rule detail table, not an additional clause family; exclude
+    # it from the family count while keeping the §4 family rows authoritative.
+    section4 = parse_table_column(
+        ledger_text, "## 4. 五联映射", "## 5. 执行状态", "### 4.1"
+    )
     absent = [item["section3"] for item in families if item["section3"] not in section3]
     absent += [item["section4"] for item in families if item["section4"] not in section4]
     checks.append(make_check(

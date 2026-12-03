@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """目录结构与命名规范门禁。
 
@@ -39,9 +38,13 @@ DIR_KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 RUN_ID = re.compile(r"^\d{14}-[a-z0-9-]+$")
 SNAKE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-ROOT_ALLOW = {"AGENTS.md", ".gitignore", "pyproject.toml", "requirements.txt"}
+# 审计豁免：冻结模板 docs/design/verbatim/mvp-generation-prompt-template.md §3.1
+# 明确要求 README.md、CONTRACT_NOTES.md 与 GLOSSARY.md 位于仓库根目录，故纳入白名单。
+ROOT_ALLOW = {"AGENTS.md", ".gitignore", "pyproject.toml", "requirements.txt",
+              "README.md", "CONTRACT_NOTES.md", "GLOSSARY.md"}
 FILE_ALLOW = {"AGENTS.md", "README.md", ".gitignore", "pyproject.toml",
-              "requirements.txt", "SKILL.md", "skill.manifest.yaml"}
+              "requirements.txt", "SKILL.md", "skill.manifest.yaml",
+              "CONTRACT_NOTES.md", "GLOSSARY.md"}
 DOT_DIRS = {".github", ".githooks", ".workbuddy"}
 GENERATED_DIRS = ("docs/design/alignment/reports/", "docs/research/reports/",
                   "docs/agents/reports/", "docs/design/approval/requests/",
@@ -49,6 +52,8 @@ GENERATED_DIRS = ("docs/design/alignment/reports/", "docs/research/reports/",
 # GitHub 要求 workflow 文件平铺在 .github/workflows/ 根目录；策略/门禁配置目录天然平铺。
 FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/")
 VENDOR_PREFIXES = (".workbuddy/skills/",)
+# 审计豁免：冻结模板 §3.1 逐个字要求 evidence/pyrit_memory/ 目录名（SQLite 记忆库）。
+FROZEN_DIR_ALLOW = {"evidence/pyrit_memory"}
 
 
 def now_iso() -> str:
@@ -106,6 +111,8 @@ def check_path(root: Path, rel: str) -> list[dict]:
         if seg in DOT_DIRS:
             continue
         if DIR_KEBAB.match(seg) or RUN_ID.match(seg):
+            continue
+        if "/".join(parts[:index + 1]) in FROZEN_DIR_ALLOW:
             continue
         # Python 包名按 PEP 8 使用 snake_case；仅当该目录确为包（含 __init__.py）时豁免。
         if SNAKE.match(seg) and (root.joinpath(*parts[:index + 1]) / "__init__.py").is_file():
