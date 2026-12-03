@@ -1,5 +1,40 @@
 # AGENTS.md
 
+## Interaction protocol (mandatory for every session)
+
+The following rules apply to every conversation in this repository and take precedence over default assistant behavior. They are mirrored in user-level long-term memory so they remain effective across IDEs and model platforms.
+
+### 1. Default path — prompt polishing / optimization
+
+For any user input that is an **instruction-type command** and does **not** match an exemption in §2, the final output is the **optimized prompt**; the original task is not executed. Apply industry-standard prompt-engineering best practices and satisfy all of the following:
+
+- **Full intent parsing (100%)**: identify the core goal, implicit needs and constraint boundaries from the original input; retain all information with zero omission.
+- **Task decomposition**: split complex tasks at independently executable granularity; state each subtask's dependencies and execution order explicitly; form a complete, clear execution chain.
+- **Implementation path and standards**: add a concrete implementation route, actionable execution standards and technical requirements; define the operating specification and quality acceptance criteria for every step.
+- **Verification and alignment**: add multi-dimensional post-completion verification rules, quantifiable acceptance criteria and a result-alignment mechanism; specify the concrete method for checking output against expectations, with quantifiable validation rules.
+- **Ambiguity elimination**: remove ambiguous wording, missed requirements, execution drift and fuzzy boundaries; the optimized instruction must contain no vague expressions and no room for divergent interpretation.
+- **Self-sufficiency**: the final optimized prompt must be explicit, complete and actionable enough that the receiving agent can understand the intent exactly and start work immediately without any additional information.
+
+### 2. Exemptions — execute directly, no prompt polishing
+
+- Inputs beginning with `/` (slash or skill commands such as `/spec-pipeline`): skip the polishing flow entirely; execute the corresponding task directly.
+- Inputs containing a question mark (`?` or `？`): give the complete answer directly; no prompt polishing.
+- Merge, commit, push and all wake-word instructions (e.g. `仓库同清`, `规范落地`): perform the corresponding operation directly; no prompt polishing.
+- Explicit confirmation, e.g. `确认`: execute the most recently output optimized prompt directly; the confirmation itself is never polished.
+
+### 3. Confirmation-driven execution
+
+- The polished prompt is a deliverable only. The underlying task is executed **only after** the user replies with `确认`.
+- On `确认`, execute the most recently output optimized prompt in full: honor its decomposition, implementation standards, verification rules and quantifiable acceptance criteria. Do not re-polish, restate or ask for further input.
+- If a confirmation message also carries new or modified requirements, treat those parts as a new instruction-type input: polish them, output the revised prompt, and wait for a further `确认` before executing.
+- If no optimized prompt precedes a `确认`, ask the user to identify the target prompt before executing.
+
+### 4. Persistence and precedence
+
+- These rules take effect automatically in every subsequent conversation.
+- They are stored both here (project-level, cross-IDE via the `AGENTS.md` convention) and in user-level long-term memory (cross-project).
+- Any change to these rules must be applied to all copies together.
+
 ## Agent skills
 
 ### Issue tracker

@@ -143,5 +143,38 @@ class UnitTestTriggerTest(unittest.TestCase):
         self.assertEqual(results[0]["status"], "PASS")
 
 
+class OptionalTypeToolTest(unittest.TestCase):
+    """mypy 可选工具的声明与失败语义。"""
+
+    TARGET = ["scripts/branching/commit_guard.py"]
+
+    def test_policy_declares_warn_only(self):
+        self.assertIs(POLICY["optional_tools"]["mypy"]["warn_only"], True)
+
+    def test_missing_mypy_reports_warn(self):
+        results = []
+        with patch.object(commit_gate.shutil, "which", return_value=None):
+            commit_gate.run_optional_type(ROOT, self.TARGET, POLICY, results)
+        self.assertEqual(results[0]["status"], "WARN")
+
+    def test_failing_mypy_is_warn_when_warn_only(self):
+        results = []
+        fake = SimpleNamespace(returncode=1, stdout="error: incompatible type", stderr="")
+        with patch.object(commit_gate.shutil, "which", return_value="/usr/bin/mypy"), \
+                patch.object(commit_gate.subprocess, "run", return_value=fake):
+            commit_gate.run_optional_type(ROOT, self.TARGET, POLICY, results)
+        self.assertEqual(results[0]["status"], "WARN")
+
+    def test_failing_mypy_blocks_when_strict(self):
+        policy = json.loads(json.dumps(POLICY))
+        policy["optional_tools"]["mypy"]["warn_only"] = False
+        results = []
+        fake = SimpleNamespace(returncode=1, stdout="error: incompatible type", stderr="")
+        with patch.object(commit_gate.shutil, "which", return_value="/usr/bin/mypy"), \
+                patch.object(commit_gate.subprocess, "run", return_value=fake):
+            commit_gate.run_optional_type(ROOT, self.TARGET, policy, results)
+        self.assertEqual(results[0]["status"], "FAIL")
+
+
 if __name__ == "__main__":
     unittest.main()

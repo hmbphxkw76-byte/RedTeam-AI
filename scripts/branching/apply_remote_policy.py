@@ -7,6 +7,11 @@
 用法：
   python scripts/branching/apply_remote_policy.py --root . --check
   python scripts/branching/apply_remote_policy.py --root . --apply
+  python scripts/branching/apply_remote_policy.py --root . --fixture <path>
+
+`--fixture` 为离线审计模式：从本地 JSON 读取远端现状，不调用 gh、不写远端。
+文件结构：{"branch": <分支保护响应或 null>, "rulesets": [<ruleset 详情>, ...]}。
+与 `--apply` 互斥，退出码语义与 `--check` 一致。
 """
 from __future__ import annotations
 
@@ -215,16 +220,62 @@ def emit(root: Path, verdict: str, checks: list[dict]) -> None:
     (out / "remote-policy-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def finish(root: Path, policy: dict, actual_branch: dict | None,
+           tag_match: dict | None, wip_match: dict | None) -> int:
+    """对已取得的远端现状做判定、落报告并返回退出码。"""
+    branch_issues = check_branch(actual_branch, branch_body(policy))
+    tag_issues = check_ruleset(tag_match, ruleset_body(policy))
+    wip_issues = check_wip_ruleset(wip_match, wip_ruleset_body(policy))
+    checks = [
+        {"name": f"branch-protection:{policy['default_branch']}", "ok": not branch_issues,
+         "detail": "；".join(branch_issues) or "仅 PR 合并、必需检查、禁强推/删除、含管理员"},
+        {"name": f"tag-ruleset:{policy['ruleset_name']}", "ok": not tag_issues,
+         "detail": "；".join(tag_issues) or "版本标签禁删除、禁改写，无绕过主体"},
+        {"name": f"wip-ruleset:{policy['wip_ruleset_name']}", "ok": not wip_issues,
+         "detail": "；".join(wip_issues) or "wip/* 远端创建被阻断，无绕过主体"},
+    ]
+    verdict = "PASS" if all(c["ok"] for c in checks) else "BLOCK"
+    emit(root, verdict, checks)
+    for c in checks:
+        print(f"[remote-policy] {c['name']}: {'PASS' if c['ok'] else c['detail']}")
+    return 0 if verdict == "PASS" else 1
+
+
+def run_fixture(root: Path, policy: dict, path: Path) -> int:
+    """离线判定：不触碰远端，仅按本地快照审计。"""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("顶层必须是 JSON 对象")
+    except Exception as exc:
+        print(f"[remote-policy] fixture 读取失败：{exc}", file=sys.stderr)
+        return 2
+    rulesets = data.get("rulesets") or []
+    if not isinstance(rulesets, list):
+        print("[remote-policy] fixture 的 rulesets 必须是数组", file=sys.stderr)
+        return 2
+    rulesets = [r for r in rulesets if isinstance(r, dict)]
+    tag_match = next((r for r in rulesets if r.get("name") == policy["ruleset_name"]), None)
+    wip_match = next((r for r in rulesets if r.get("name") == policy["wip_ruleset_name"]), None)
+    branch = data.get("branch")
+    print(f"[remote-policy] fixture 模式（离线，不访问远端）：{path}")
+    return finish(root, policy, branch, tag_match, wip_match)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default=".", help="仓库根目录")
     grp = ap.add_mutually_exclusive_group(required=True)
     grp.add_argument("--check", action="store_true", help="只审计，不修改远端")
     grp.add_argument("--apply", action="store_true", help="幂等应用后再审计")
+    grp.add_argument("--fixture", metavar="PATH",
+                     help="离线审计：从本地 JSON 读取远端现状，不调用 gh")
     args = ap.parse_args()
 
     root = Path(args.root).resolve()
     policy = load_policy(root)
+    if args.fixture:
+        return run_fixture(root, policy, Path(args.fixture))
     if gh("--version").returncode != 0:
         print("[remote-policy] 需要 GitHub CLI（gh）并完成认证", file=sys.stderr)
         return 2
@@ -254,7 +305,6 @@ def main() -> int:
         return 1
     if code != 0:
         actual_branch = None
-    branch_issues = check_branch(actual_branch, desired_branch)
 
     sets, err, code = gh_json("api", f"repos/{slug}/rulesets")
     if code != 0:
@@ -286,7 +336,6 @@ def main() -> int:
         else:
             print(f"[remote-policy] ruleset 详情读取失败：{detail_err}", file=sys.stderr)
             return 1
-    tag_issues = check_ruleset(match, desired_ruleset)
 
     wip_match = next((r for r in rulesets if r.get("name") == policy["wip_ruleset_name"]), None)
     if wip_match and wip_match.get("id"):
@@ -297,20 +346,7 @@ def main() -> int:
         else:
             print(f"[remote-policy] wip ruleset 详情读取失败：{detail_err}", file=sys.stderr)
             return 1
-    wip_issues = check_wip_ruleset(wip_match, desired_wip)
-    checks = [
-        {"name": f"branch-protection:{branch}", "ok": not branch_issues,
-         "detail": "；".join(branch_issues) or "仅 PR 合并、必需检查、禁强推/删除、含管理员"},
-        {"name": f"tag-ruleset:{policy['ruleset_name']}", "ok": not tag_issues,
-         "detail": "；".join(tag_issues) or "版本标签禁删除、禁改写，无绕过主体"},
-        {"name": f"wip-ruleset:{policy['wip_ruleset_name']}", "ok": not wip_issues,
-         "detail": "；".join(wip_issues) or "wip/* 远端创建被阻断，无绕过主体"},
-    ]
-    verdict = "PASS" if all(c["ok"] for c in checks) else "BLOCK"
-    emit(root, verdict, checks)
-    for c in checks:
-        print(f"[remote-policy] {c['name']}: {'PASS' if c['ok'] else c['detail']}")
-    return 0 if verdict == "PASS" else 1
+    return finish(root, policy, actual_branch, match, wip_match)
 
 
 if __name__ == "__main__":

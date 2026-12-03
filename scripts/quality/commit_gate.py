@@ -400,8 +400,9 @@ def run_optional_type(root: Path, files: list[str], policy: dict, results: list[
         return
     proc = subprocess.run(["mypy", *cfg["args"], *py_files], cwd=str(root),
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+    failed_status = "WARN" if cfg.get("warn_only") else "FAIL"
     results.append({"rule": "PY-TYPE-OPTIONAL", "file": "(mypy)",
-                    "status": "PASS" if proc.returncode == 0 else "WARN",
+                    "status": "PASS" if proc.returncode == 0 else failed_status,
                     "detail": (proc.stdout + proc.stderr).strip()[-500:] or "类型检查通过"})
 
 

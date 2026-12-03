@@ -308,6 +308,66 @@
       ],
       "require_real_tickets": false,
       "change_note": "按 G1 冻结并登记于本次规范落地执行；源文档与冻结副本逐字一致，哈希 5147dba0f9ca738384842df14ad231815db35cce6339c19190e8d9b24f272f41；后续变更须独立 spec-change 并在本字段记录提交 ID"
+    },
+    {
+      "id": "cicd-governance-assessment",
+      "pipeline": "docs/agents/spec-implementation-pipeline.md",
+      "source": "docs/agents/reports/ci-cd-governance-assessment-20261203.md",
+      "frozen": "docs/agents/quality/ci-cd-governance-assessment-20261203-frozen.md",
+      "ledger": "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
+      "expected_sha256": "da7c0d5791ab1fabe1455edea48ddd205e544d810a03e63d3c2c23c95ec595e4",
+      "id_patterns": [
+        {
+          "rule": "ID-H",
+          "pattern": "\\bH-\\d{2}\\b",
+          "count": 4,
+          "sequential": true
+        },
+        {
+          "rule": "ID-B",
+          "pattern": "\\bB-\\d{2}\\b",
+          "count": 12,
+          "sequential": true
+        },
+        {
+          "rule": "ID-A",
+          "pattern": "\\bA-\\d{2}\\b",
+          "count": 10,
+          "sequential": true
+        }
+      ],
+      "metrics": [
+        {
+          "rule": "METRIC-FENCE",
+          "kind": "fence_count",
+          "expected": 2
+        },
+        {
+          "rule": "METRIC-HEADING",
+          "kind": "heading_count",
+          "expected": 27
+        }
+      ],
+      "ledger_families": [
+        {
+          "section3": "高风险问题（H-01～H-04）",
+          "section4": "高风险问题（4）"
+        },
+        {
+          "section3": "待优化项（B-01～B-12）",
+          "section4": "待优化项（12）"
+        },
+        {
+          "section3": "保留项（A-01～A-10）",
+          "section4": "保留项（10）"
+        }
+      ],
+      "required_done_stages": [
+        "G0",
+        "G1"
+      ],
+      "require_real_tickets": false,
+      "change_note": "按 G0/G1 登记，停在输入冻结；源文档与冻结副本逐字节一致，哈希 da7c0d5791ab1fabe1455edea48ddd205e544d810a03e63d3c2c23c95ec595e4；G2 及之后需独立授权；源文档变更须走 spec-change 并同步本字段"
     }
   ]
 }

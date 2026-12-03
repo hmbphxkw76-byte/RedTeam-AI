@@ -23,6 +23,9 @@ ARTIFACTS = [
     "docs/design/mvp-development-instruction-set.md",
     "docs/design/verbatim/mvp-development-instruction-set.md",
     "docs/agents/quality/mvp-development/coverage-ledger.md",
+    "docs/agents/reports/ci-cd-governance-assessment-20261203.md",
+    "docs/agents/quality/ci-cd-governance-assessment-20261203-frozen.md",
+    "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
 ]
 LEDGER = "docs/agents/quality/mvp-template-coverage-ledger.md"
 FROZEN = "docs/design/verbatim/mvp-generation-prompt-template.md"
