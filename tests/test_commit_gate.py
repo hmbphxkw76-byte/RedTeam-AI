@@ -78,6 +78,14 @@ class SecurityRulesTest(unittest.TestCase):
         self.assertEqual(commit_gate.sensitive_lines(safe, POLICY["dangerous_patterns"],
                                                       POLICY["allow_marker"]), [])
 
+    def test_target_value_marker_allows_plaintext(self):
+        key = "AKIA" + "IOSFODNN7EXAMPLE"
+        line = f"aws_access_key_id = '{key}' @target-value-observed\n"
+        self.assertEqual(commit_gate.sensitive_lines(line, POLICY["secret_patterns"], []), [1])
+        self.assertEqual(commit_gate.sensitive_lines(line, POLICY["secret_patterns"],
+                                                      POLICY["allow_markers"]), [])
+        self.assertEqual(commit_gate.marked_lines(line, POLICY["target_value_marker"]), [1])
+
 
 class PolicyRulesTest(unittest.TestCase):
     def test_file_classification(self):

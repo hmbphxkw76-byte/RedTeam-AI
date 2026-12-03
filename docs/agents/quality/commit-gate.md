@@ -36,6 +36,8 @@ git commit -m "docs(quality): update gate manual"
 ```
 
 查看审计：`python scripts/quality/commit_gate.py --root . audit`。
+
+授权测试中**实际获取到的靶机值**需要明文进入考试报告时，在值所在行加 `@target-value-observed`：`SEC-SECRETS` 会放行，但只审计位置不记录值本身，详见 `docs/agents/security/target-value-handling.md`。这只是本地门禁规则；GitHub push protection 仍会独立拦截凭据模式，明文报告应提交给考试平台而非直接推送。
 `git commit --no-verify` 仍可跳过全部本地钩子（Git 自身能力），但 `pre-push` 会重跑门禁，CI `commit-gate / verify` 会再次校验提交区间，因此不构成可进入远端的绕过路径。
 
 ## 4. 常用命令
