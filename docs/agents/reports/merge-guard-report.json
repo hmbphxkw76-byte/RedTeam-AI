@@ -1,0 +1,9 @@
+{
+  "generated_at": "2026-12-03T07:42:05+08:00",
+  "kind": "merge-conflict",
+  "verdict": "PASS",
+  "ours": "HEAD",
+  "theirs": "main",
+  "conflict_files": [],
+  "detail": "三方合并无冲突"
+}

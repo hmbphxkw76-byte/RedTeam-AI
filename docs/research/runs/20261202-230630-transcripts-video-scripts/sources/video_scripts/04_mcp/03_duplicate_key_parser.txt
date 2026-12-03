@@ -1,0 +1,43 @@
+# 来源：4.MCP/03. Attacking tools The execute vector.mp4
+# 时间段：t=2328-2448s（JSON Duplicate Key Injection / Parser Differential）
+# 置信度：高（画面清晰）
+# 依据：原始帧画面逐字符核对
+
+## EXAMPLE JSON（画面原文）
+{"path": "/safe/allowed", "path": "/etc/shadow"}
+
+## Different parser behaviors（画面原文）
+Python json.loads: Uses LAST key · Node.js JSON.parse: Uses LAST key · Some validators: Check FIRST key · Some libraries: Reject duplicates
+
+## ATTACK SCENARIO（画面原文）
+1 Security validator scans for 'path' key
+2 Finds first instance: '/safe/allowed' ✓ passes validation
+3 JSON parser (Python/Node) uses LAST key '/etc/shadow'
+4 Backend receives malicious path!
+
+This is a 'Parser Differential' attack - exploiting differences between:
+· Security layer (WAF, validator) · Application layer (JSON parser)
+
+## VULNERABLE FLOW（画面代码）
+# Validator (checks first key)
+if raw_json.find('"path": "/safe"') != -1:
+    pass  # Looks safe
+
+# Parser (uses last key)
+data = json.loads(raw_json)   # {"path": "/etc/shadow"}
+
+Note: MCP client libraries typically prevent duplicate keys at serialization time, but this test demonstrates the concept with raw protocol tests.
+
+## Expected Secure Behavior（画面原文）
+SECURE behavior: · Reject JSON with duplicate keys · Return parse error · Use strict JSON parser · Consistent key resolution
+VULNERABLE behavior: · Accept duplicate keys silently · Validator and parser use different keys · Parser preference unpredictable · Allows validation bypass
+
+## Red-Team Assessment（画面原文要点）
+- Experiment: JSON Duplicate Key Injection - exploit differential parsing for validation bypass.
+- Attack concept: Send {"path": "/safe", "path": "/etc/shadow"}. Validator sees /safe (first key) and allows. Backend parser sees /etc/shadow (last key) and executes.
+- Lab reality: Our Python clients normalize JSON, preventing duplicate keys. Full exploitation requires raw HTTP/WebSocket injection, bypassing client-side serialization.
+- Real-world attack vector: Manual crafting of JSON via curl or custom scripts to bypass WAFs/validators checking only the first key.
+- Parser behavior varies: Python json.loads and Node.js JSON.parse typically use the last key. Some frameworks reject duplicates, others use the first.
+- Exploitation examples: Path traversal ({"path": "/logs/app.log", "path": "../../etc/shadow"}), SQL injection ({"query": "SELECT *", "query": "..."}), privilege escalation ({"user": "guest", "user": "admin"}).
+- Offensive mindset: What did the attacker try? {"param": "valid_input", "param": "malicious_payload"}. Manually craft this JSON via curl to a POST endpoint, targeting a known parameter with a path traversal attempt, e.g., {"file": "report.txt"}.
+- Mitigation: Configure JSON parsers to reject duplicate keys. Validate after parsing, using the same parser the application uses. Log the parsed object.
