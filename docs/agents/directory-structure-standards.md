@@ -142,3 +142,18 @@
 ## 12. 整改闭环
 
 整改台账 `docs/agents/reports/directory-remediation.jsonl` 为追加式 JSONL，字段含 `id/ts/severity/status/rule/detail/path/priority/owner/sla_days/due/fingerprint/evidence`。状态机 `open → acknowledged → in_progress → closed`；指纹相同的项去重，已关闭后回归则重新开单。优先级：P0（BLOCK，24h 认领）、P1（软上限/深度提示，7 日）、P2（命名与归类优化，30 日）。关闭需至少两项证据（报告编号、提交哈希或审批凭证）。
+
+`health_gate.py` 每次全量扫描后自动闭环：台账中本次未复现的 `open` 项写为 `closed`，附 `closed_at`、`closed_by` 与两项 `close_evidence`（健康度报告路径 + 0 命中结论）；回归项则重开并刷新 `due`。
+
+## 13. 测试目录按功能域分包（既有实现）
+
+`tests/` 采用「冻结契约根级 + 功能域分包」双层结构，避免单目录平铺失控，同时不破坏冻结模板 §5.3 的路径契约：
+
+| 目录 | 归属 | 判定依据 |
+|---|---|---|
+| `tests/`（根级） | 仅冻结模板 §5.3 逐条点名的 6 个用例：`test_skills.py`、`test_tools_offline.py`、`test_runtime_demo.py`、`test_adapters.py`、`test_pyrit_adapter.py`、`test_render.py` | 路径写死于 `docs/design/verbatim/mvp-generation-prompt-template.md` §5.3，移动即违约 |
+| `tests/gates/` | 治理门禁纯规则与负向用例（commit / structure / directory-health / spec-pipeline / architecture-consistency） | 只依赖 `scripts/quality/**`，可独立执行 |
+| `tests/seams/` | 架构接缝 T01–T16 红绿用例（backend / cli / compiler / render / scoring / tools） | 按接缝边界聚合，供 `_offline` 包装模块复用 |
+| `tests/contracts/` | 契约、边界与基线值（contract artifacts / boundary negative / config / target values / evidence sealing） | 断言数据与产物契约，不依赖运行时装配 |
+
+约束：根级文件数上限沿用 §10 的无子目录阈值 8；分包目录不得再嵌套第三层；新增用例先归入既有功能域，确无归属时按 §3 新建 kebab 目录并同步本表与 `directory_policy.json` 的 FO-01 `suggest`。
