@@ -741,6 +741,8 @@ def _artifact_payloads(
     skill_dir: Path | None,
     fingerprint_inputs: Mapping[str, str],
     prompt_text: str,
+    payload_overrides: Mapping[str, str] | None = None,
+    payload_provenance: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
     references: list[tuple[str, str, str]] = []
     for step in skill.get("steps") or []:
@@ -757,8 +759,12 @@ def _artifact_payloads(
 
     payloads: dict[str, dict[str, Any]] = {}
     used: set[str] = set()
+    overrides = dict(payload_overrides or {})
+    provenance = dict(payload_provenance or {})
     for step_id, key, reference in references:
         name, content = _payload_reference(step_id, reference, skill_dir)
+        if step_id in overrides:
+            content = overrides[step_id]
         if not content:
             content = prompt_text
         stored = _scrub_scalar(content)
@@ -769,17 +775,29 @@ def _artifact_payloads(
             filename = f"{stem}-{suffix}.json"
             suffix += 1
         used.add(filename)
+        metadata: dict[str, Any] = {
+            "source": _scrub(reference),
+            "step_id": step_id,
+            "skill": _scrub(str(skill.get("name") or "")),
+            "size": len(stored.encode("utf-8")),
+        }
+        record = provenance.get(step_id)
+        if isinstance(record, Mapping):
+            metadata["payload_registry"] = {
+                "core_id": _scrub(str(record.get("core_id") or "")),
+                "core_sha256": _scrub(str(record.get("core_sha256") or "")),
+                "variant_id": _scrub(str(record.get("variant_id") or "")),
+                "variant_sha256": _scrub(str(record.get("variant_sha256") or "")),
+                "rendered_sha256": _scrub(str(record.get("rendered_sha256") or "")),
+                "params_hash": _scrub(str(record.get("params_hash") or "")),
+                "scenario_tags": _scrub(list(record.get("scenario_tags") or [])),
+            }
         payloads[filename] = {
             "role": _role_for(name, key),
             "carrier": fingerprint_inputs.get("carrier") or "prompt",
             "placement": fingerprint_inputs.get("placement") or "inline",
             "content": stored,
-            "metadata": {
-                "source": _scrub(reference),
-                "step_id": step_id,
-                "skill": _scrub(str(skill.get("name") or "")),
-                "size": len(stored.encode("utf-8")),
-            },
+            "metadata": metadata,
             "fingerprint": _sha256(stored),
         }
     return payloads, {name: item["content"] for name, item in payloads.items()}
@@ -911,6 +929,8 @@ def write_contract_artifacts(
     events: Iterable[Mapping[str, Any]],
     result: Mapping[str, Any],
     target: Any = None,
+    payload_overrides: Mapping[str, str] | None = None,
+    payload_provenance: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Path]:
     """Write the nine design artifacts plus ``report.html`` into ``run_dir``."""
 
@@ -946,6 +966,8 @@ def write_contract_artifacts(
         skill_dir=skill_dir,
         fingerprint_inputs=inputs,
         prompt_text=str(prompt_fields.get("text") or ""),
+        payload_overrides=payload_overrides,
+        payload_provenance=payload_provenance,
     )
     artifacts_dir = directory / "artifacts"
     for name, payload in artifact_payloads.items():
