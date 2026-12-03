@@ -3,11 +3,23 @@ name: skill-alignment-gate
 # 所有技能包必须遵循 skills/templates/skill-architecture-prompt.md 的冻结核心 +
 # 变体注册架构；本 workflow 在 PR 与 push 上强制校验，失败即阻断合并。
 
+# PR/push 仅在技能相关路径变更时运行；常规校验由 commit-gate 的 LEGACY-SKILL-ALIGNMENT 承担。
+# 本作业补充 pytest 契约测试与可下载报告，避免无关 PR 重复启动完整矩阵。
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'skills/**'
+      - 'ai300_core/payload_registry.py'
+      - 'scripts/quality/skill-alignment/**'
+      - 'tests/skill-alignment/**'
   push:
     branches: ['**']
+    paths:
+      - 'skills/**'
+      - 'ai300_core/payload_registry.py'
+      - 'scripts/quality/skill-alignment/**'
+      - 'tests/skill-alignment/**'
   workflow_dispatch:
 
 permissions:

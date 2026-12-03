@@ -52,3 +52,7 @@ when it is absent.
 ### Architecture document governance
 
 SSOT, version control, permissions, approval and drift closure: `docs/agents/architecture-document-governance.md`. Validation rules: `docs/agents/quality/architecture-validation-standards.md`. CI/CD configuration: `docs/agents/quality/architecture-ci-cd.md`. Machine-readable contracts: `docs/agents/quality/architecture_contracts.json`; gate: `scripts/quality/architecture_consistency_gate.py`.
+
+### Directory structure governance (mandatory for every new path)
+
+Before creating, moving or renaming any file or directory, run `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>` (preflight only; add `--apply` to write). Standards: `docs/agents/directory-structure-standards.md`; executable rules: `docs/agents/structure-validation-rules.md`; machine-readable thresholds and ownership map: `docs/agents/quality/directory_policy.json`. The same rules run in `.githooks/pre-commit`, in CI job `directory-structure / verify`, and in the periodic health scan `scripts/quality/directory/health_gate.py`. IDE entrypoints are in `.vscode/tasks.json`.

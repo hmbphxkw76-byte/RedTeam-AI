@@ -56,7 +56,7 @@
 |---|---|---|
 | 普通目录 | 小写 kebab-case：`^[a-z0-9]+(?:-[a-z0-9]+)*$` | `docs/design/alignment`、`scripts/quality` |
 | 研究运行包 | 14 位时间戳 + kebab 后缀：`^\d{14}-[a-z0-9-]+$` | `20261202-230638-codes-ai300` |
-| 系统点目录 | 白名单：`.github`、`.githooks`、`.workbuddy` | `.github/workflows` |
+| 系统点目录 | 白名单：`.github`、`.githooks`、`.workbuddy`、`.vscode` | `.github/workflows`、`.vscode/tasks.json` |
 | 禁止 | 大写字母、空格、中文、下划线连接的目录名、无语义缩写 | `BadDir/`、`tmp/`、`foo_bar/` |
 
 `scripts/` 下禁止任何文件平铺；必须按功能域建立子目录。当前分类：`alignment/`、`research/`、`quality/`、`branching/`、`security/`。新增功能域时先建语义明确的子目录再放入文件。Python 包目录按 PEP 8 使用 snake_case，仅在该目录含 `__init__.py` 时豁免 kebab-case 命名检查（如 `ai300_core/`）。
@@ -68,7 +68,7 @@
 | Python / Shell / 配置 JSON | snake_case | `structure_gate.py`、`run_design_alignment.sh`、`routing_rules.json` |
 | Markdown 文档 / YAML 工作流 | kebab-case | `directory-structure-standards.md`、`research-to-design-sync.yml` |
 | 生成报告（reports/ 目录内） | kebab 或 snake 均可 | `alignment-report.html`、`structure-report.json` |
-| 根目录白名单 | `AGENTS.md`、`.gitignore`、`pyproject.toml`、`requirements.txt` | — |
+| 根目录白名单 | `AGENTS.md`、`.gitignore`、`pyproject.toml`、`requirements.txt`、`README.md`、`CONTRACT_NOTES.md`、`GLOSSARY.md` | — |
 | 通用白名单 | `README.md`、`SKILL.md`、`skill.manifest.yaml`、下划线前缀的临时文件（不入库） | `README.md` |
 
 禁止：大写文件名（除白名单）、空格、中文文件名、含义不明的 `temp`、`new`、`final` 等。
@@ -98,6 +98,47 @@
 ## 8. 变更流程
 
 1. 新建功能前先确认目标目录是否属于既有功能域；不存在则按 §3 新建子目录。
-2. 按 §4 命名文件，按 §5 控制层级。
-3. 提交前 pre-commit 自动运行结构门禁；CI 在合并前再次校验。
-4. 违规时按报告中的修正建议调整路径后重新提交。
+2. 按 §4 命名文件，按 §5 控制层级，按 §9 确认文件类型归属。
+3. 创建/移动/重命名必须经 `scripts/scaffold/new_path.py` 预检（默认不写盘，`--apply` 才执行）。
+4. 提交前 pre-commit 自动运行结构门禁；CI 在合并前再次校验。
+5. 违规时按报告中的修正建议调整路径后重新提交。
+
+## 9. 文件类型归属映射（强制）
+
+机器可读策略唯一来源：`docs/agents/quality/directory_policy.json` 的 `file_ownership` 数组。规则按数组顺序匹配，取**第一个**命中项；命中 `deny` 或不在 `allowed` 即触发 `FILE-PLACEMENT` 阻断。
+
+| 规则 | 匹配 | 许可目录 | 禁止目录 |
+|---|---|---|---|
+| FO-01 | `test_*.py` | `tests/**`、`scripts/**/tests/**`、`.workbuddy/skills/**/tests/**` | — |
+| FO-02 | `*.py` | `scripts/**`、`ai300_core/**`、`tests/**`、技能脚本目录 | `docs/**`、`.github/**`、`.githooks/**` |
+| FO-03 | `*.md` | `docs/**`、`skills/**`、`.workbuddy/**`、根目录白名单 | — |
+| FO-04 | `*.yml` | `.github/workflows/**`、`config/**`、`docs/**` | — |
+| FO-05 | `*.yaml` | `config/**`、`docs/**`、`skills/**`、`evidence/**` | — |
+| FO-06 | `*.json` | `config/**`、`docs/**`、`scripts/**`、`evidence/**`、`.vscode/**` | — |
+| FO-07/08 | `*.sh` / `*.bat` | `scripts/**`、`.githooks/**`、`tests/**` | — |
+| FO-09 | `*.txt` | `docs/**`、`config/**`、`skills/**`、`evidence/**` | — |
+| FO-10 | `*.jsonl` | `docs/**`、`config/**`、`evidence/**` | — |
+
+根目录白名单文件不参与归属判定。新增类型或修改映射必须同时更新策略文件、本表与 `structure-validation-rules.md`。
+
+## 10. 单目录文件数上限与健康度指标
+
+| 指标 | 软上限 | 硬上限 | 规则 |
+|---|---:|---:|---|
+| 单目录文件数（含子目录的目录） | 20（WARN） | 50（BLOCK） | `DIR-FILE-CAP-WARN` / `DIR-FILE-CAP` |
+| 单目录文件数（无子目录） | 8（BLOCK） | — | `FLAT-LAYOUT` |
+
+- 目录级提示按 `(规则, 说明)` 去重，每个目录只报一次；
+- 合规率 = `(入库文件数 − 存在 BLOCK 的文件数) / 入库文件数`，目标 **100%**；
+- 存量整改完成率 = `closed 台账项 / 台账项总数`，目标 **≥90%**，期限 **3 个月**；
+- 全量扫描命令：`python scripts/quality/directory/health_gate.py --root .`，报告写入 `docs/agents/reports/directory-health-report.{json,md}`。
+
+## 11. 创建时校验与合规路径建议
+
+- **脚手架**：`scripts/scaffold/new_path.py --file/--dir/--move/--rename <路径>`，默认只预检；`--apply` 才写盘，拒绝覆盖已有目标。模板位于 `scripts/scaffold/templates/`。
+- **IDE 工作区**：`.vscode/tasks.json` 提供 `Directory Gate: Validate File Path / Validate Directory Path / Validate Staged / Health Scan` 四个任务；`.vscode/settings.json` 登记任务与策略路径；`.editorconfig` 统一编码与换行。
+- 预检输出含 `FILE-NAMING` / `FILE-PLACEMENT` / `DIR-*` 判定与 1–3 条**已规范化**的合规路径建议，开发者无需记忆规范。
+
+## 12. 整改闭环
+
+整改台账 `docs/agents/reports/directory-remediation.jsonl` 为追加式 JSONL，字段含 `id/ts/severity/status/rule/detail/path/priority/owner/sla_days/due/fingerprint/evidence`。状态机 `open → acknowledged → in_progress → closed`；指纹相同的项去重，已关闭后回归则重新开单。优先级：P0（BLOCK，24h 认领）、P1（软上限/深度提示，7 日）、P2（命名与归类优化，30 日）。关闭需至少两项证据（报告编号、提交哈希或审批凭证）。

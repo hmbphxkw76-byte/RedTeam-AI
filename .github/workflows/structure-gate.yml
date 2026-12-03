@@ -1,11 +1,13 @@
 name: structure-gate
 
-# 结构报告手动入口：检查新增/修改路径是否符合目录组织与命名规范。
-# PR/push 的强制校验由 commit-gate 的 LEGACY-STRUCTURE 承担。
+# 目录结构合规门禁：PR 合并阶段显式阻断不合规的文件创建/移动/重命名。
+# 本地由 .githooks/pre-commit 执行同一规则（不再经 L6 重复执行）。
 
-# PR/push 校验已由 commit-gate 的 LEGACY-STRUCTURE 承担；
-# 本 workflow 仅保留手动入口，用于按需生成/下载结构报告。
 on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
@@ -16,7 +18,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  structure:
+  verify:
+    name: directory-structure / verify
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -31,12 +34,20 @@ jobs:
       - name: Validate changed paths
         shell: bash
         run: |
-          BASE="${{ github.event.before }}"
+          BASE="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$BASE" ]; then BASE="${{ github.event.before }}"; fi
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
+            BASE="HEAD~1"
           fi
-          if [ -z "$BASE" ]; then BASE="HEAD~1"; fi
           python scripts/quality/structure_gate.py --since "$BASE" --root .
+
+      - name: Print remediation guidance
+        if: failure()
+        shell: bash
+        run: |
+          echo '## 目录结构整改指引' >> "$GITHUB_STEP_SUMMARY"
+          cat docs/agents/reports/structure-report.md >> "$GITHUB_STEP_SUMMARY" || true
+          echo '按报告中的“修正”列调整路径；可运行 python scripts/scaffold/new_path.py --plan <路径> 获取合规建议。' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload structure report
         if: failure() || github.event_name == 'workflow_dispatch'

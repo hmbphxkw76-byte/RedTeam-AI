@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-03T16:52:19+08:00",
+  "generated_at": "2026-12-03T17:47:21+08:00",
   "policy": "docs/agents/quality/architecture_contracts.json",
   "verdict": "PASS",
   "counts": {
-    "total": 23,
-    "pass": 22,
+    "total": 27,
+    "pass": 26,
     "fail": 0,
     "deferred": 1
   },
@@ -70,6 +70,11 @@
       "detail": "phase=external；产品代码在独立 Gitee 仓库落地，本仓库只承载设计与治理；外部实现不作为本门阻断条件。"
     },
     {
+      "rule": "AC-013",
+      "status": "PASS",
+      "detail": "工件 scripts/quality/directory/health_gate.py 与 3 项标记齐备"
+    },
+    {
       "rule": "INV-SSOT-001",
       "status": "PASS",
       "detail": "design_doc = 'docs/design/skill-layer.md'"
@@ -87,7 +92,7 @@
     {
       "rule": "INV-CI-001",
       "status": "PASS",
-      "detail": "4 项必需检查均有对应作业"
+      "detail": "5 项必需检查均有对应作业"
     },
     {
       "rule": "INV-CI-002",
@@ -113,6 +118,21 @@
       "rule": "INV-NOTIFY-001",
       "status": "PASS",
       "detail": "notify 非空"
+    },
+    {
+      "rule": "INV-CI-004",
+      "status": "PASS",
+      "detail": "触发器与权限声明齐备"
+    },
+    {
+      "rule": "INV-AUDIT-003",
+      "status": "PASS",
+      "detail": "1 行字段完整"
+    },
+    {
+      "rule": "INV-POLICY-001",
+      "status": "PASS",
+      "detail": "thresholds.max_depth = 7"
     },
     {
       "rule": "BP-REF",

@@ -163,6 +163,16 @@
       "best_practice": "BP-01",
       "severity": "INFO",
       "rationale": "产品代码在独立 Gitee 仓库落地，本仓库只承载设计与治理；外部实现不作为本门阻断条件。"
+    },
+    {
+      "id": "AC-013",
+      "title": "目录结构全链路治理",
+      "design_ref": "docs/agents/directory-structure-standards.md §9-§12",
+      "phase": "landed",
+      "artifact": "scripts/quality/directory/health_gate.py",
+      "markers": ["def main", "def update_ledger", "directory-health"],
+      "best_practice": "BP-06",
+      "severity": "BLOCK"
     }
   ],
   "invariants": [
@@ -241,6 +251,31 @@
       "description": "设计对齐必须登记通知对象",
       "artifact": "docs/design/alignment/owners.json",
       "path": "notify"
+    },
+    {
+      "id": "INV-CI-004",
+      "kind": "workflow_contains",
+      "severity": "BLOCK",
+      "description": "目录结构门禁必须在 PR 阶段以必需检查名执行",
+      "artifact": ".github/workflows/structure-gate.yml",
+      "markers": ["pull_request:", "directory-structure / verify"]
+    },
+    {
+      "id": "INV-AUDIT-003",
+      "kind": "jsonl_schema",
+      "severity": "BLOCK",
+      "description": "目录整改台账必须含责任人、优先级与截止时间",
+      "artifact": "docs/agents/reports/directory-remediation.jsonl",
+      "required_keys": ["id", "ts", "severity", "status", "rule", "detail", "owner", "sla_days", "due", "priority", "fingerprint"]
+    },
+    {
+      "id": "INV-POLICY-001",
+      "kind": "json_equals",
+      "severity": "BLOCK",
+      "description": "目录深度硬上限必须与规范一致",
+      "artifact": "docs/agents/quality/directory_policy.json",
+      "path": "thresholds.max_depth",
+      "value": 7
     }
   ]
 }

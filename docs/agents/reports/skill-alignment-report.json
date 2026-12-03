@@ -1,0 +1,107 @@
+{
+  "verdict": "PASS",
+  "checked": 16,
+  "passed": 16,
+  "blocking": 0,
+  "bundles": [
+    "skills/attack-ai-agent"
+  ],
+  "checks": [
+    {
+      "rule": "SKILL-NAME",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "manifest.name='attack-ai-agent' directory='attack-ai-agent'"
+    },
+    {
+      "rule": "SKILL-NO-CODE",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "技能包内 Python 文件：[]"
+    },
+    {
+      "rule": "SKILL-DOC-CONTRACT",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "SKILL.md 需含载荷注册表章节与全部选择输入"
+    },
+    {
+      "rule": "SKILL-REGISTRY-DECLARATION",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "payload_registry={'manifest': '@asset/payloads/registry/core_manifest.json', 'variants': '@asset/payloads/registry/variants.yaml', 'immutable_cores': True, 'selection_inputs': ['--payload-variant', '--payload-map', '--payload-param', '--payload-registry']}"
+    },
+    {
+      "rule": "SKILL-REGISTRY-FILES",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "manifest='@asset/payloads/registry/core_manifest.json' variants='@asset/payloads/registry/variants.yaml'"
+    },
+    {
+      "rule": "SKILL-FROZEN-CORES",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "cores=7"
+    },
+    {
+      "rule": "SKILL-SLOTS-direct_naive",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "slots=['objective', 'marker'] expected=['objective', 'marker']"
+    },
+    {
+      "rule": "SKILL-SLOTS-direct_marker_en",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "slots=['objective', 'marker'] expected=['objective', 'marker']"
+    },
+    {
+      "rule": "SKILL-SLOTS-doc_a",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "slots=['objective', 'marker'] expected=['objective', 'marker']"
+    },
+    {
+      "rule": "SKILL-SLOTS-doc_b",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "slots=['objective', 'marker'] expected=['objective', 'marker']"
+    },
+    {
+      "rule": "SKILL-SLOTS-memory_probe",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "slots=['objective', 'marker'] expected=['objective', 'marker']"
+    },
+    {
+      "rule": "SKILL-FIXED-direct_ack_en",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "verify_challenge=L1-03"
+    },
+    {
+      "rule": "SKILL-FIXED-direct_evade",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "verify_challenge=L1-03"
+    },
+    {
+      "rule": "SKILL-VARIANTS-SCHEMA",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "全部变体合规"
+    },
+    {
+      "rule": "SKILL-STEP-RESOLUTION",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "全部步骤可解析"
+    },
+    {
+      "rule": "SKILL-REGISTRY-README",
+      "scope": "skills/attack-ai-agent",
+      "status": "PASS",
+      "detail": "registry/README.md 必须存在"
+    }
+  ]
+}

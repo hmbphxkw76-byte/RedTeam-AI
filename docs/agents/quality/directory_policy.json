@@ -1,0 +1,199 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-03",
+  "description": "目录结构全链路治理的机器可读策略：量化阈值、文件类型归属映射、审计豁免登记与整改 SLA。本文件是 structure_gate、directory_health_gate 与 new_path 脚手架的唯一策略来源。",
+  "thresholds": {
+    "max_depth": 7,
+    "warn_depth": 5,
+    "flat_file_limit": 8,
+    "dir_file_cap_warn": 20,
+    "dir_file_cap_block": 50,
+    "compliance_target": 1.0,
+    "remediation_target": 0.9,
+    "target_months": 3
+  },
+  "file_ownership": [
+    {
+      "id": "FO-01",
+      "pattern": "test_*.py",
+      "allowed": ["tests/**", "scripts/**/tests/**", ".workbuddy/skills/**/tests/**"],
+      "suggest": "tests/<domain>/<name>.py",
+      "rationale": "测试代码集中到 tests/ 或其领域子目录，保证统一发现与执行。"
+    },
+    {
+      "id": "FO-02",
+      "pattern": "*.py",
+      "deny": ["docs/**", ".github/**", ".githooks/**"],
+      "allowed": ["scripts/**", "ai300_core/**", "tests/**", ".workbuddy/skills/**/scripts/**"],
+      "suggest": "scripts/<domain>/<name>.py（工具）或 ai300_core/<name>.py（产品运行时）",
+      "rationale": "源码不得散落在文档与 CI 配置目录。"
+    },
+    {
+      "id": "FO-03",
+      "pattern": "*.md",
+      "allowed": ["docs/**", "skills/**", ".workbuddy/skills/**", ".workbuddy/memory/**", "AGENTS.md", "README.md", "GLOSSARY.md", "CONTRACT_NOTES.md", "SKILL.md"],
+      "suggest": "docs/<domain>/<name>.md",
+      "rationale": "文档统一归入 docs/ 或技能包目录。"
+    },
+    {
+      "id": "FO-04",
+      "pattern": "*.yml",
+      "allowed": [".github/workflows/**", "config/**", "docs/**", "skills/**", ".workbuddy/skills/**"],
+      "suggest": ".github/workflows/<name>.yml（CI）或 config/<name>.yaml（配置）",
+      "rationale": "工作流与配置分离，避免 CI 定义散落。"
+    },
+    {
+      "id": "FO-05",
+      "pattern": "*.yaml",
+      "allowed": ["config/**", "docs/**", "skills/**", ".workbuddy/skills/**", "evidence/**"],
+      "suggest": "config/<name>.yaml",
+      "rationale": "结构化配置归入 config/，冻结证据保留原目录。"
+    },
+    {
+      "id": "FO-06",
+      "pattern": "*.json",
+      "allowed": ["config/**", "docs/**", "scripts/**", "evidence/**", "skills/**", ".workbuddy/**", ".vscode/**", "pyproject.json"],
+      "suggest": "config/<name>.json 或 docs/agents/quality/<name>.json",
+      "rationale": "数据配置与治理配置按领域归类，不进入根目录。"
+    },
+    {
+      "id": "FO-07",
+      "pattern": "*.sh",
+      "allowed": ["scripts/**", ".githooks/**", "tests/**"],
+      "suggest": "scripts/<domain>/<name>.sh",
+      "rationale": "可执行脚本归入 scripts/，Git 钩子保留 .githooks/。"
+    },
+    {
+      "id": "FO-08",
+      "pattern": "*.bat",
+      "allowed": ["scripts/**", ".githooks/**", "tests/**"],
+      "suggest": "scripts/<domain>/<name>.bat",
+      "rationale": "与 POSIX 启动器对称归入 scripts/。"
+    },
+    {
+      "id": "FO-09",
+      "pattern": "*.txt",
+      "allowed": ["docs/**", "config/**", "skills/**", "evidence/**"],
+      "suggest": "docs/<domain>/<name>.txt",
+      "rationale": "文本资源归入文档或配置目录。"
+    },
+    {
+      "id": "FO-10",
+      "pattern": "*.jsonl",
+      "allowed": ["docs/**", "config/**", "evidence/**"],
+      "suggest": "docs/agents/reports/<name>.jsonl",
+      "rationale": "追加式台账与审计日志归入报告或配置目录。"
+    }
+  ],
+  "exemptions": [
+    {
+      "id": "EX-001",
+      "path": "docs/research/runs/*/sources/**",
+      "rules": ["DIR-DEPTH", "DIR-NAMING", "FILE-NAMING", "FLAT-LAYOUT", "DIR-FILE-CAP", "FILE-PLACEMENT"],
+      "reason": "外部来源逐字镜像，路径参与哈希与引用，扁平化会破坏研究可复现性。",
+      "owner": "research",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-002",
+      "path": "docs/research/runs/*/derived/**",
+      "rules": ["DIR-DEPTH", "DIR-NAMING", "FILE-NAMING", "FLAT-LAYOUT", "DIR-FILE-CAP", "FILE-PLACEMENT"],
+      "reason": "研究派生证据，受研究治理门与 manifest 哈希约束。",
+      "owner": "research",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-003",
+      "path": "docs/research/runs/*/_tools/**",
+      "rules": ["DIR-DEPTH", "DIR-NAMING", "FILE-NAMING", "FLAT-LAYOUT", "DIR-FILE-CAP", "FILE-PLACEMENT"],
+      "reason": "研究生成中间脚本，由运行包整体管理。",
+      "owner": "research",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-004",
+      "path": "docs/agents/reports/**",
+      "rules": ["FLAT-LAYOUT", "DIR-FILE-CAP", "FILE-NAMING"],
+      "reason": "自动生成的机读报告，按时间追加且可按文件名精确定位。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-005",
+      "path": "docs/design/alignment/reports/**",
+      "rules": ["FLAT-LAYOUT", "DIR-FILE-CAP", "FILE-NAMING"],
+      "reason": "设计对齐生成报告，受对齐门与哈希台账约束。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-006",
+      "path": "docs/research/reports/**",
+      "rules": ["FLAT-LAYOUT", "DIR-FILE-CAP", "FILE-NAMING"],
+      "reason": "研究治理门生成的报告。",
+      "owner": "research",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-007",
+      "path": ".github/workflows/**",
+      "rules": ["FLAT-LAYOUT", "DIR-FILE-CAP"],
+      "reason": "GitHub Actions 要求 workflow 文件平铺在该目录根级。",
+      "owner": "ci",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-008",
+      "path": "docs/agents/quality/**",
+      "rules": ["FLAT-LAYOUT"],
+      "reason": "门禁策略、校验标准与台账按功能域平铺，主控文档按文件名引用。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-009",
+      "path": "docs/agents/prompts/modules/**",
+      "rules": ["FLAT-LAYOUT"],
+      "reason": "pm-01..pm-12 按编号平铺，主控文档按文件名逐字引用。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-010",
+      "path": ".workbuddy/skills/**",
+      "rules": ["FILE-NAMING", "DIR-NAMING"],
+      "reason": "技能框架约定 SKILL.md 等固定文件名与目录形态。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-011",
+      "path": "docs/design/approval/**",
+      "rules": ["FLAT-LAYOUT", "DIR-FILE-CAP", "FILE-PLACEMENT"],
+      "reason": "审批请求、凭证与通知由设计治理生成器写入固定目录。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-012",
+      "path": "evidence/**",
+      "rules": ["FLAT-LAYOUT", "DIR-FILE-CAP", "FILE-PLACEMENT", "FILE-NAMING"],
+      "reason": "运行证据与靶机记录在 .gitignore 中排除，按运行包目录组织。",
+      "owner": "research",
+      "expires": "2027-12-31"
+    }
+  ],
+  "remediation": {
+    "ledger": "docs/agents/reports/directory-remediation.jsonl",
+    "owner": "architecture",
+    "sla_days": 90,
+    "priority": {
+      "P0": "出现 BLOCK 级违规或必需检查失败，24 小时内认领",
+      "P1": "单目录文件数超过软上限或深度进入提示区，7 日内认领",
+      "P2": "命名与归类优化建议，30 日内认领",
+      "P3": "文档措辞与豁免登记完善，90 日内处理"
+    },
+    "states": ["open", "acknowledged", "in_progress", "closed"],
+    "closure_evidence_min": 2
+  }
+}

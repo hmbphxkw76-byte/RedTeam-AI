@@ -1,6 +1,6 @@
 {
   "verdict": "PASS",
-  "scanned_files": 43,
+  "scanned_files": 51,
   "blocking_issues": [],
   "warnings": [],
   "launchers": {
@@ -13,6 +13,10 @@
       "sh"
     ],
     "run_research_design_sync": [
+      "bat",
+      "sh"
+    ],
+    "run_skill_alignment_gate": [
       "bat",
       "sh"
     ],
