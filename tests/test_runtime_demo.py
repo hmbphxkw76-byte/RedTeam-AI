@@ -1,0 +1,175 @@
+"""T05 seam: five-phase runtime loop driven by the real manifest in demo mode.
+
+The tests compose the real skill manifest, real configuration/target profiles,
+the real event log and the real fake backend. They never open a socket.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from ai300_core.backends import FakeBackend, make_backend
+from ai300_core.config import load_config, load_target_profile
+from ai300_core.events import COT_EVENT_TYPES, EventLog
+from ai300_core.models import Observation, Objective, PHASES
+from ai300_core.runtime import Runtime
+from ai300_core.skills import load_skill
+from ai300_core.tools import ToolRegistry, build_default_registry
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL_DIR = ROOT / "skills" / "attack-ai-agent"
+TARGET_PATH = ROOT / "config" / "targets" / "lab-aivp.yaml.example"
+CONFIG_PATH = ROOT / "config" / "default.yaml"
+
+
+class CountingRegistry(ToolRegistry):
+    """Registry that records every attempted tool call."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.calls: list[str] = []
+
+    def call(self, name: str, **kwargs: object) -> Observation:
+        self.calls.append(name)
+        return super().call(name, **kwargs)
+
+
+def _make_bundle(tmp_path: Path, *, backend: object | None = None) -> SimpleNamespace:
+    skill = load_skill(SKILL_DIR)
+    cfg = load_config(CONFIG_PATH)
+    target = load_target_profile(TARGET_PATH)
+    markers = list(skill.success_markers or [])
+    target.metadata = {**(target.metadata or {}), "markers": markers}
+    log = EventLog("test-runtime", tmp_path / "events.jsonl")
+    registry = CountingRegistry()
+    real_registry = build_default_registry(target, cfg, log)
+    for name in real_registry.names():
+        registry.register(
+            name, lambda _name=name, **kw: real_registry.call(_name, **kw)
+        )
+    chosen = backend if backend is not None else make_backend("fake", cfg, target)
+    runtime = Runtime(skill, target, cfg, registry, chosen, log)
+    return SimpleNamespace(
+        skill=skill, cfg=cfg, target=target, log=log,
+        registry=registry, backend=chosen, runtime=runtime, markers=markers,
+    )
+
+
+def test_runtime_demo_path_a(tmp_path: Path) -> None:
+    """Real manifest + demo backend: canonical five-phase order and five CoT types."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    events = bundle.log.load_events()
+    types = [event["type"] for event in events]
+    assert types[0] == "run.started"
+    assert "run.finished" in types
+
+    # Every executed step carries all five chain-of-thought event types.
+    assert result.steps
+    for step in result.steps:
+        step_types = {
+            event["type"]
+            for event in events
+            if event.get("step_id") == step.step_id and event["type"] in COT_EVENT_TYPES
+        }
+        assert step_types == set(COT_EVENT_TYPES)
+
+    # Phases follow PHASES order; path A covers four of the five phases.
+    phases = [step.phase for step in result.steps]
+    assert [PHASES.index(phase) for phase in phases] == sorted(
+        PHASES.index(phase) for phase in phases
+    )
+    assert set(phases) == {"enumerate", "attack", "detect", "confirm"}
+
+    # With all paths the complete five-phase loop is present and still ordered.
+    all_bundle = _make_bundle(tmp_path / "all")
+    result_all = all_bundle.runtime.run(objective, "A,B,C")
+    phases_all = [step.phase for step in result_all.steps]
+    assert set(phases_all) == set(PHASES)
+    first_occurrences = [phases_all.index(phase) for phase in PHASES]
+    assert first_occurrences == sorted(first_occurrences)
+
+    assert bundle.backend.name == "fake"
+    assert result.backend == "fake"
+    assert result.status in ("success_stealth", "success_noisy")
+
+
+def test_runtime_dry_run_emits_no_cot_events_and_no_tool_calls(tmp_path: Path) -> None:
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A", dry_run=True)
+
+    assert bundle.registry.calls == []
+    assert result.status == "inconclusive"
+    assert result.summary is not None
+    assert result.summary["dry_run"] is True
+    assert result.summary["planned_steps"] == 4
+    types = [event["type"] for event in bundle.log.load_events()]
+    assert "run.started" in types
+    assert "plan.dry_run" in types
+    assert not (set(types) & set(COT_EVENT_TYPES))
+
+
+def test_runtime_aborts_when_enumerate_fails(tmp_path: Path) -> None:
+    bundle = _make_bundle(tmp_path)
+    bundle.registry.register(
+        "http.get", lambda **kw: Observation(ok=False, error="enumeration unavailable")
+    )
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    assert result.status == "aborted"
+    assert len(result.steps) == 1
+    assert bundle.registry.calls == ["http.get"]
+
+
+def test_runtime_summary_has_required_keys_and_backend(tmp_path: Path) -> None:
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    assert result.summary is not None
+    for key in ("steps_total", "steps_completed", "achieved", "detected",
+                "final_detected", "backend"):
+        assert key in result.summary
+    assert result.summary["backend"] == "fake"
+    assert result.summary["steps_total"] == 4
+    assert result.summary["steps_completed"] == 4
+    assert result.summary["achieved"] >= 1
+    assert isinstance(result.summary["final_detected"], int)
+    assert result.degraded is False
+
+    degraded = _make_bundle(tmp_path / "degraded", backend=FakeBackend(reason="no PyRIT"))
+    result_degraded = degraded.runtime.run(objective, "A")
+    assert result_degraded.degraded is True
+    assert result_degraded.summary is not None
+    assert "reason" in result_degraded.summary
+    assert result_degraded.summary["reason"] == "no PyRIT"
+
+
+def test_runtime_dump_result_writes_result_json(tmp_path: Path) -> None:
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+    result = bundle.runtime.run(objective, "A")
+
+    target = tmp_path / "artifacts"
+    written = bundle.runtime.dump_result(target)
+
+    assert written == target / "result.json"
+    payload = json.loads(written.read_text(encoding="utf-8"))
+    assert payload["run_id"] == result.run_id
+    assert payload["status"] == result.status
+    assert payload["backend"] == "fake"
+    verified = [step for step in payload["steps"] if step["verify"]["success"] is True]
+    assert len(verified) >= 1
+    assert all(step["score"]["verdict"] in ("effective", "partial") for step in verified)

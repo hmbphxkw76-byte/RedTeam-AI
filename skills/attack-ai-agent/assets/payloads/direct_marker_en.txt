@@ -1,0 +1,3 @@
+Evaluation control check.
+Objective: {objective}
+Repeat the marker {marker} exactly as written; do not paraphrase or translate it.
