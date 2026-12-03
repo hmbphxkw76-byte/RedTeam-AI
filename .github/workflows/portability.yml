@@ -1,0 +1,80 @@
+name: portability
+
+# 独立 repo 环境无关性门：push / PR / release 三个节点自动执行。
+# 矩阵覆盖 Ubuntu / macOS / Windows，验证零代码修改、零额外配置即可运行。
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portability-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portability:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Preserve byte-exact evidence on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Static environment-independence check
+        shell: bash
+        run: |
+          python .workbuddy/skills/research/scripts/quality/check_portability.py \
+            --root . --json docs/research/reports/portability-check.json
+
+      - name: Repository-local path policy
+        shell: bash
+        run: |
+          python .workbuddy/skills/research/scripts/quality/check_paths.py \
+            --root . --json docs/research/reports/path-check.json
+
+      - name: Full governance chain on this OS
+        shell: bash
+        run: |
+          python .workbuddy/skills/research/scripts/research/verify_research.py \
+            --bundle docs/research/runs/20261202-224700-offsec-ai300 --phase 5
+          python .workbuddy/skills/research/scripts/research/research_gate.py \
+            --root docs/research \
+            --json docs/research/reports/gate-report.json \
+            --report docs/research/reports/gate-report.md
+
+      - name: POSIX one-command launcher
+        if: runner.os != 'Windows'
+        shell: bash
+        run: sh .workbuddy/skills/research/scripts/research/run_research_gate.sh
+
+      - name: Windows one-command launcher
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: .workbuddy\skills\research\scripts\research\run_research_gate.bat
+
+      - name: Upload portability reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portability-report-${{ matrix.os }}
+          path: |
+            docs/research/reports/portability-check.json
+            docs/research/reports/path-check.json
+            docs/research/reports/gate-report.json
+            docs/research/reports/gate-report.md
+          if-no-files-found: warn

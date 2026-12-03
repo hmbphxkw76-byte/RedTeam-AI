@@ -1,0 +1,69 @@
+{
+  "version": "1.0",
+  "default_branch": "main",
+  "protected_branches": [
+    "main",
+    "develop"
+  ],
+  "task_prefixes": [
+    "feature",
+    "bugfix",
+    "hotfix",
+    "release",
+    "docs",
+    "chore",
+    "refactor",
+    "test"
+  ],
+  "local_work_prefixes": [
+    "wip"
+  ],
+  "branch_name_pattern": "^(feature|bugfix|hotfix|release|docs|chore|refactor|test)/[a-z0-9][a-z0-9._-]*$",
+  "local_work_pattern": "^wip/[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)?$",
+  "commit_allowed_pattern": "^wip/[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)?$",
+  "branch_max_length": 64,
+  "commit_message_pattern": "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\\([a-z0-9._/-]+\\))?!?: .{1,72}$",
+  "commit_types": [
+    "feat",
+    "fix",
+    "docs",
+    "style",
+    "refactor",
+    "perf",
+    "test",
+    "build",
+    "ci",
+    "chore",
+    "revert"
+  ],
+  "commit_subject_max": 72,
+  "allow_fixup_commits": true,
+  "allow_merge_commits": false,
+  "release_tag_pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+  "release_tag_glob": "v*",
+  "backup_tag_prefix": "backup/",
+  "required_checks": [
+    "branch-guard / branch-name",
+    "branch-guard / commit-format",
+    "branch-guard / merge-conflict",
+    "commit-gate / verify",
+    "structure"
+  ],
+  "required_approving_reviews": 1,
+  "enforce_admins": true,
+  "required_linear_history": true,
+  "required_conversation_resolution": true,
+  "block_force_pushes": true,
+  "block_branch_deletion": true,
+  "block_wip_push": true,
+  "auto_delete_merged_branches": true,
+  "ruleset_name": "release-tags-v",
+  "wip_ruleset_name": "local-work-branches-blocked",
+  "remote_policy": {
+    "default_merge_strategy": "squash",
+    "allowed_merge_strategies": [
+      "squash",
+      "rebase"
+    ]
+  }
+}

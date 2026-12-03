@@ -1,0 +1,201 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-02",
+  "purpose": "research 文档中每一条 [Cnnn] 主张到 design 文档章节的确定性路由规则。规则按顺序求值，首条命中即生效。",
+  "item_contract": {
+    "id_format": "<doc_stem>::Cnnn",
+    "marker_regex": "\\[(C\\d{3})\\]",
+    "scope": "docs/research 顶层 *.md（排除 runs/ 与 reports/）， skipping fenced code blocks",
+    "granularity": "每个 [Cnnn] 标记为其所在行的一个对齐项；同一标记多次出现时保留首次实质行作为主项，其余记为引用",
+    "required_fields": ["id", "doc", "claim", "line", "heading", "category", "summary", "targets", "evidence"]
+  },
+  "categories": [
+    {
+      "id": "RISK",
+      "label": "风险点",
+      "patterns": ["风险", "误报", "假阳", "假阴", "失败", "漏洞", "缺口", "冲突", "不确定", "不可验证", "绕过", "规避", "作弊", "失真", "假绿"]
+    },
+    {
+      "id": "CONSTRAINT",
+      "label": "约束条件",
+      "patterns": ["必须", "不得", "禁止", "仅能", "仅限", "前提", "限制", "授权", "合规", "RoE", "不应", "需先", "不得为", "硬约束"]
+    },
+    {
+      "id": "NFR",
+      "label": "非功能指标",
+      "patterns": ["超时", "延迟", "并发", "吞吐", "覆盖率", "阈值", "重复", "次数", "百分比", "秒", "毫秒", "上限", "下限", "性能", "成本", "准确率", "精度"]
+    },
+    {
+      "id": "BOUNDARY",
+      "label": "需求边界",
+      "patterns": ["需求", "目标", "范围", "交付", "认证", "考试", "模块", "支持", "不支持", "纳入", "不纳入", "边界", "适用", "不适用"]
+    },
+    {
+      "id": "SELECTION",
+      "label": "技术选型",
+      "patterns": ["选型", "采用", "使用", "框架", "工具", "技术", "选择", "依赖", "PyRIT", "Garak", "Promptfoo", "Deepteam", "Weaviate", "OpenSearch", "PostgreSQL", "Chroma", "Kubernetes"]
+    },
+    {
+      "id": "SOLUTION",
+      "label": "核心技术方案",
+      "patterns": ["架构", "模型", "机制", "流程", "实现", "接口", "字段", "协议", "门禁", "校验", "状态机", "映射", "流水线", "归一化", "编排", "证据"]
+    },
+    {
+      "id": "FACT",
+      "label": "证据事实",
+      "patterns": []
+    }
+  ],
+  "section_reference_regex": "§(\\d+(?:\\.\\d+)*)",
+  "evidence_extraction": {
+    "backtick_regex": "`([^`\\n]{2,64})`",
+    "acronym_regex": "\\b[A-Z][A-Z0-9_]{2,}\\b",
+    "number_unit_regex": "\\b\\d+(?:\\.\\d+)?\\s*(?:ms|s|%|次|条|份|层|个|轮|类|项|KB|MB|GB|token|tokens)?\\b",
+    "word_regex": "[A-Za-z][A-Za-z0-9_-]{3,}",
+    "stopwords": ["this", "that", "with", "from", "into", "have", "been", "were", "will", "would", "should", "could", "arch", "design", "based", "following", "which", "their", "there", "here", "docs", "research", "claim", "support", "using", "used", "架构", "设计", "研究", "主张", "支持", "以下", "其中", "可以", "通过", "进行", "相关", "此外", "以及", "因此", "其他", "目前", "已经", "需要", "确保", "采用", "表明", "说明", "给出", "存在", "形成", "作为"],
+    "max_terms": 10
+  },
+  "rules": [
+    {
+      "id": "R-EXP-CLAIM-REF",
+      "priority": 10,
+      "description": "主张行自带 §章节引用：按作者显式映射路由（最高优先级）",
+      "match": {"claim_regex": "§\\d+(?:\\.\\d+)*"},
+      "targets_from": "claim_section_refs",
+      "confidence": "explicit"
+    },
+    {
+      "id": "R-EXP-HEADING-REF",
+      "priority": 20,
+      "description": "研究小标题自带 §章节引用（转录核验报告等逐章对照）",
+      "match": {"heading_regex": "§\\d+(?:\\.\\d+)*"},
+      "targets_from": "heading_section_refs",
+      "confidence": "explicit"
+    },
+    {
+      "id": "R-CODES-MAP",
+      "priority": 30,
+      "description": "Codes 研究 §6.2 已给出台账→架构落点的显式映射",
+      "match": {"doc_regex": "codes-ai300-implementation-findings"},
+      "targets_from": "embedded_mapping_table",
+      "confidence": "explicit"
+    },
+    {
+      "id": "R-CODES-TOPIC",
+      "priority": 35,
+      "description": "Codes 研究按来源目录与机制主题路由到对应设计章节",
+      "match": {"doc_regex": "codes-ai300-implementation-findings"},
+      "targets_by_keyword": [
+        {"pattern": "report/|报告|evidence-review|考试|certification", "targets": ["18.4", "18.5"]},
+        {"pattern": "scripts/|门禁|校验|coverage|覆盖率|token|预算|清理", "targets": ["16.4", "11"]},
+        {"pattern": "skills/|SKILL\\.md|front-matter|元信息|role|skill 解剖", "targets": ["6.16", "6.2"]},
+        {"pattern": "tests/|测试|断言", "targets": ["16.1", "4.2"]},
+        {"pattern": "osai_orchestrator|阶段|交接|状态机", "targets": ["13", "9.11"]},
+        {"pattern": "pyrit_compat|PyRIT|执行桥|版本", "targets": ["9.1", "9.7"]},
+        {"pattern": "report_exam", "targets": ["18.4"]},
+        {"pattern": "交叉验证|冲突", "targets": ["17"]},
+        {"pattern": "未决项|研究边界|无法核验|快照", "targets": ["17", "10.2"]},
+        {"pattern": "门禁矩阵|可落地输入|术语|一致性", "targets": ["16.4", "14.2"]}
+      ],
+      "confidence": "topic"
+    },
+    {
+      "id": "R-ENHANCE-E",
+      "priority": 40,
+      "description": "增强设计 E1–E11 标题声明目标章节；未落地的章节回退到最近存在的父章节",
+      "match": {"doc_regex": "skill-layer-enhancement-design", "heading_regex": "^E\\d+"},
+      "targets_from": "heading_section_refs",
+      "fallback_parent": true,
+      "confidence": "explicit"
+    },
+    {
+      "id": "R-COURSE-K",
+      "priority": 50,
+      "description": "课程概念 K1–K29 按章节主题路由；标题含 Ch 章节号",
+      "match": {"doc_regex": "course-materials-findings", "heading_regex": "^K\\d+"},
+      "targets_by_keyword": [
+        {"pattern": "Ch1|框架|生命周期|业务影响", "targets": ["1.4", "12.4", "18.1"]},
+        {"pattern": "Ch2|侦察|Recon", "targets": ["5.17.1", "6.5"]},
+        {"pattern": "Ch3|Agent|记忆|拒绝", "targets": ["5.6", "5.17.2"]},
+        {"pattern": "Ch4|A2A|协调|拓扑", "targets": ["5.7", "6.7"]},
+        {"pattern": "Ch5|RAG|检索|投毒", "targets": ["5.8", "6.8"]},
+        {"pattern": "Ch6|嵌入|Embedding|向量", "targets": ["5.9", "6.9"]},
+        {"pattern": "Ch7|MCP|工具", "targets": ["5.10", "6.10"]},
+        {"pattern": "Ch8|供应链|pickle|LoRA", "targets": ["5.11", "6.11"]},
+        {"pattern": "Ch9|基础设施|云|K8s", "targets": ["5.12", "6.12"]},
+        {"pattern": "Ch10|威胁建模|RoE|置信度", "targets": ["9.10", "6.13"]},
+        {"pattern": "Ch11|Capstone|考试|认证", "targets": ["9.11", "18.4"]}
+      ],
+      "confidence": "topic"
+    },
+    {
+      "id": "R-OFFSEC-S",
+      "priority": 60,
+      "description": "讲义全量精读 S01–S13 按章路由",
+      "match": {"doc_regex": "offsec-ai300-verified-findings", "heading_regex": "^S\\d+"},
+      "targets_by_keyword": [
+        {"pattern": "Ch1|Syllabus|导论", "targets": ["1.4", "18.2"]},
+        {"pattern": "Ch2|侦察", "targets": ["5.17.1", "6.5"]},
+        {"pattern": "Ch3|单 Agent", "targets": ["5.6", "5.17.2", "6.6"]},
+        {"pattern": "Ch4|A2A|多 Agent", "targets": ["5.7", "6.7"]},
+        {"pattern": "Ch5|RAG", "targets": ["5.8", "6.8"]},
+        {"pattern": "Ch6|嵌入", "targets": ["5.9", "6.9"]},
+        {"pattern": "Ch7|MCP", "targets": ["5.10", "6.10"]},
+        {"pattern": "Ch8|供应链", "targets": ["5.11", "6.11"]},
+        {"pattern": "Ch9|基础设施", "targets": ["5.12", "6.12"]},
+        {"pattern": "Ch10|威胁建模", "targets": ["9.10", "6.13"]},
+        {"pattern": "Ch11|Capstone", "targets": ["9.11", "6.14"]},
+        {"pattern": "考试报告", "targets": ["18.4", "18.5"]}
+      ],
+      "confidence": "topic"
+    },
+    {
+      "id": "R-VIDEO-S",
+      "priority": 70,
+      "description": "transcripts + video_scripts 核验 S01–S10 按主题路由",
+      "match": {"doc_regex": "transcripts-video-scripts-verified-findings"},
+      "targets_by_keyword": [
+        {"pattern": "来源结构|可验证性|转录", "targets": ["19.10", "18.5"]},
+        {"pattern": "MCP|信任边界", "targets": ["5.10", "6.10"]},
+        {"pattern": "RAG|注入|投毒", "targets": ["5.8", "6.8"]},
+        {"pattern": "Agent|规划|工具滥用", "targets": ["5.6", "6.6"]},
+        {"pattern": "自动化|认证|限流|隔离", "targets": ["9.12", "16.4"]},
+        {"pattern": "工具链|Garak|PyRIT|Promptfoo|Deepteam", "targets": ["4.2", "16.1"]},
+        {"pattern": "量化|评估", "targets": ["11", "12.5"]},
+        {"pattern": "多模态|外泄", "targets": ["5.14", "5.15"]},
+        {"pattern": "冲突|待确认|一致性", "targets": ["17", "19.2"]}
+      ],
+      "confidence": "topic"
+    },
+    {
+      "id": "R-TRANS-FALLBACK",
+      "priority": 80,
+      "description": "转录独立核验报告按主题路由",
+      "match": {"doc_regex": "transcripts-findings"},
+      "targets_by_keyword": [
+        {"pattern": "非确定|重复", "targets": ["9.7", "12.5"]},
+        {"pattern": "判定双通道|假阳|假阴", "targets": ["11", "10.2"]},
+        {"pattern": "工具选择", "targets": ["4.2", "9.12"]},
+        {"pattern": "认证态|限流", "targets": ["9.12"]},
+        {"pattern": "基线|漂移", "targets": ["12.5"]},
+        {"pattern": "合规|治理", "targets": ["14.2"]},
+        {"pattern": "Playbook", "targets": ["5.16"]}
+      ],
+      "confidence": "topic"
+    }
+  ],
+  "doc_defaults": {
+    "codes-ai300-implementation-findings": ["16.4", "18.5"],
+    "course-materials-findings": ["5.17", "18.2"],
+    "offsec-ai300-verified-findings": ["18.2", "5.17"],
+    "skill-layer-enhancement-design": ["3.1", "19"],
+    "transcripts-findings": ["19.10", "11"],
+    "transcripts-video-scripts-verified-findings": ["19.10", "16.4"]
+  },
+  "target_resolution": {
+    "exact_required": false,
+    "fallback": "longest_existing_prefix_then_doc_default",
+    "record_exact_target": true,
+    "reserved_sections": ["20"]
+  }
+}

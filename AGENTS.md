@@ -13,3 +13,15 @@ The five canonical triage roles map 1:1 to their canonical label names. See `doc
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Branch isolation
+
+Three-layer protected branch workflow: `docs/agents/branching/branch-management.md`. Rule catalog and verification matrix: `docs/agents/branching/branch-guard-rules.md`.
+
+### Commit gate
+
+Shift-left pre-commit checks: `docs/agents/quality/commit-gate.md`. Local setup and team rollout: `docs/agents/quality/commit-gate-rollout.md`.
+
+### Spec implementation pipeline
+
+All `docs/**` spec/template landing follows the standard skill pipeline: `docs/agents/spec-implementation-pipeline.md`. Per-document clause coverage ledgers live under `docs/agents/quality/`. Wake word "规范落地" (also `/规范落地`, `/spec-pipeline`) triggers the full flow via `.workbuddy/skills/spec-pipeline/SKILL.md`; the alignment gate runs in CI via `.github/workflows/spec-pipeline-gate.yml`.

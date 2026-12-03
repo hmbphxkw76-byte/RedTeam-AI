@@ -1,0 +1,173 @@
+name: research-to-design-sync
+
+# 研究资料变更 → design 自动同步分流流水线。
+# 架构调整/变更：environment architecture-approval 人工审批通过后才执行文档更新。
+# 功能增强/补充：无需人工干预，自动同步 design、生成变更日志并通知负责人。
+
+on:
+  push:
+    paths:
+      - 'docs/research/**'
+  pull_request:
+    paths:
+      - 'docs/research/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-to-design-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    outputs:
+      decision: ${{ steps.classify.outputs.decision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Classify research change
+        id: classify
+        shell: bash
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="HEAD~1"
+          fi
+          python .workbuddy/skills/research/scripts/alignment/classify_research_change.py \
+            --since "$BASE" \
+            --json docs/design/alignment/reports/change-classification.json \
+            --markdown docs/design/alignment/reports/change-classification.md
+          DECISION=$(python -c "import json;print(json.load(open('docs/design/alignment/reports/change-classification.json',encoding='utf-8'))['decision'])")
+          echo "decision=$DECISION" >> "$GITHUB_OUTPUT"
+          echo "分类结果：$DECISION" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload classification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: change-classification
+          path: |
+            docs/design/alignment/reports/change-classification.json
+            docs/design/alignment/reports/change-classification.md
+
+  enhancement-sync:
+    needs: classify
+    if: ${{ github.event_name == 'push' && needs.classify.outputs.decision == 'ENHANCEMENT' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: change-classification
+          path: docs/design/alignment/reports
+
+      - name: Apply automatic design sync
+        run: |
+          python .workbuddy/skills/research/scripts/alignment/apply_design_sync.py \
+            --classification docs/design/alignment/reports/change-classification.json \
+            --commit "${{ github.sha }}"
+
+      - name: Commit and push design updates
+        run: |
+          git config user.name "design-sync-bot"
+          git config user.email "design-sync-bot@users.noreply.github.com"
+          git add docs/design docs/design/alignment
+          if git diff --cached --quiet; then
+            echo "No design changes to commit"
+          else
+            git commit -m "docs(design): auto-sync research enhancement [skip research-gate]"
+            git push origin HEAD:"${{ github.ref_name }}"
+          fi
+
+      - name: Notify owners
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const p = 'docs/design/alignment/reports/sync-notification.md';
+            const body = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : 'design 同步执行失败，请查看作业日志。';
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[design-sync] 自动同步通知 ${context.sha.substring(0,7)}`,
+              body
+            });
+
+  architecture-suspend:
+    needs: classify
+    if: ${{ github.event_name == 'push' && needs.classify.outputs.decision == 'ARCHITECTURE_CHANGE' }}
+    runs-on: ubuntu-latest
+    # 本 job 只创建审批请求并挂起，绝不写入 design。
+    # 审批主体为项目开发者本人：在本地执行 approve / reject，只有 approve 后才能 execute。
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: change-classification
+          path: docs/design/alignment/reports
+
+      - name: Submit approval request and suspend
+        run: |
+          python -c "import json; d=json.load(open('docs/design/alignment/reports/change-classification.json',encoding='utf-8')); p={'source':'research-ci','reason':d['reason'],'sync_alignment':True,'changes':[{'op':'append_block','path':'docs/design/skill-layer.md','section':'','content':'架构变更待开发者审批：'+d['reason']}]}; json.dump(p,open('docs/design/alignment/reports/guard-plan.json','w',encoding='utf-8'),ensure_ascii=False)"
+          python .workbuddy/skills/research/scripts/approval/design_guard.py \
+            submit --plan docs/design/alignment/reports/guard-plan.json \
+            --source research-ci
+          echo "更新操作已挂起；未经开发者本人 approve 不得执行 design 更新" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload approval request and notification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pending-approval
+          path: |
+            docs/design/approval/requests/*.json
+            docs/design/approval/notifications/*.md
+            docs/design/approval/approval.jsonl
+          if-no-files-found: warn
+
+      - name: Notify developer
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const dir = 'docs/design/approval/notifications';
+            const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.md')) : [];
+            const latest = files.length ? fs.readFileSync(`${dir}/${files[files.length-1]}`, 'utf8') : '审批请求创建失败，请查看作业日志。';
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[design-guard] 待你确认的架构变更 ${context.sha.substring(0,7)}`,
+              body: latest + '\n\n未批准前 design 文档不会被修改。'
+            });
