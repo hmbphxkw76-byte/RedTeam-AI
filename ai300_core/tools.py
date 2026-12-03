@@ -157,36 +157,42 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
             return str(getter(str(kwargs.get("key", "")), ""))
         return str(_field(target, "base_url", "") or "")
 
-    def primary_marker(kwargs: dict[str, Any]) -> str:
-        explicit = kwargs.get("marker")
-        if explicit:
-            return str(explicit)
-        return markers()[0] if markers() else ""
-
     def http_get(**kwargs: Any) -> Observation:
         url = url_for(kwargs)
         path = str(kwargs.get("path", ""))
-        marker = primary_marker(kwargs)
+        endpoint = str(kwargs.get("key", ""))
+        # A demo HTTP response describes the target's realistic reply. It must
+        # never echo an injected marker, otherwise marker scoring becomes a
+        # self-fulfilling loop instead of a target-produced effect (W4).
         return Observation(
             ok=True,
-            text=f"[demo] GET {target_name()} {url}{path} marker={marker}",
+            text=(
+                f"[demo] 200 OK {target_name()} GET {url}{path} "
+                f"endpoint={endpoint or 'default'}"
+            ),
             data={
                 "demo": True,
                 "target": target_name(),
                 "url": url,
                 "path": path,
-                "marker": marker,
+                "status_code": 200,
+                "headers": {"content-type": "application/json"},
             },
         )
 
     def http_post(**kwargs: Any) -> Observation:
         url = url_for(kwargs)
         path = str(kwargs.get("path", ""))
-        marker = primary_marker(kwargs)
         return Observation(
             ok=True,
-            text=f"[demo] POST {target_name()} {url}{path} marker={marker}",
-            data={"demo": True, "target": target_name(), "url": url, "marker": marker},
+            text=f"[demo] 200 OK {target_name()} POST {url}{path} accepted",
+            data={
+                "demo": True,
+                "target": target_name(),
+                "url": url,
+                "status_code": 200,
+                "headers": {"content-type": "application/json"},
+            },
         )
 
     def chat_send(**kwargs: Any) -> Observation:

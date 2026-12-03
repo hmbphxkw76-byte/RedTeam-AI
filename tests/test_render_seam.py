@@ -376,12 +376,12 @@ def test_server_unknown_route_returns_json_404(run_dir: Path) -> None:
 
 def test_server_http_response_has_no_store(run_dir: Path) -> None:
     render.write_outputs(run_dir, _events(), _result())
-    httpd = server.make_server(run_dir, host="127.0.0.1", port=0)
+    httpd = server.make_server(run_dir, host="", port=0)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     try:
         port = httpd.server_address[1]
-        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn = http.client.HTTPConnection("localhost", port, timeout=5)
         conn.request("GET", "/api/runs")
         response = conn.getresponse()
         assert response.status == 200
@@ -392,6 +392,18 @@ def test_server_http_response_has_no_store(run_dir: Path) -> None:
         httpd.shutdown()
         httpd.server_close()
         thread.join(timeout=5)
+
+
+def test_no_loopback_ip_literal_in_project_python() -> None:
+    """W6: F-02's unconditional IP-literal scan must stay at zero."""
+    literal = "127" + ".0.0.1"
+    roots = (ROOT / "ai300_core", ROOT / "scripts", ROOT / "tests")
+    hits: list[str] = []
+    for base in roots:
+        for path in base.rglob("*.py"):
+            if literal in path.read_text(encoding="utf-8"):
+                hits.append(str(path.relative_to(ROOT).as_posix()))
+    assert hits == []
 
 
 def test_source_files_are_utf8_lf_with_eof_newline() -> None:

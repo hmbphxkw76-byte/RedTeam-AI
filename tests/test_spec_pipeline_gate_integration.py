@@ -20,6 +20,9 @@ ARTIFACTS = [
     "docs/agents/spec-implementation-pipeline.md",
     "docs/design/mvp-generation-prompt-template.md",
     "docs/design/verbatim/mvp-generation-prompt-template.md",
+    "docs/design/mvp-development-instruction-set.md",
+    "docs/design/verbatim/mvp-development-instruction-set.md",
+    "docs/agents/quality/mvp-development/coverage-ledger.md",
 ]
 LEDGER = "docs/agents/quality/mvp-template-coverage-ledger.md"
 FROZEN = "docs/design/verbatim/mvp-generation-prompt-template.md"

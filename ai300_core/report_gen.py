@@ -169,6 +169,13 @@ def generate_report(
     """Render the four-section Markdown report for one run directory."""
     directory = Path(run_dir)
     findings = collect_findings(events, result, run_dir=directory)
+    if result is not None:
+        result_map: Mapping[str, Any] = result
+    elif (directory / "result.json").is_file():
+        result_map = json.loads((directory / "result.json").read_text(encoding="utf-8"))
+    else:
+        result_map = {}
+    run_id = str(result_map.get("run_id") or directory.name)
     rows = [
         sha256_file(directory / name)
         for name in SOURCE_FILES
@@ -176,7 +183,7 @@ def generate_report(
     ]
 
     lines: list[str] = [f"# {title}", "", "## 结果总览", ""]
-    lines.append(f"- Run ID: {directory.name}")
+    lines.append(f"- Run ID: {run_id}")
     lines.append(f"- Verified findings: {len(findings)}")
     lines.append("- Verdicts admitted: effective, partial (verification required)")
     lines.append("")

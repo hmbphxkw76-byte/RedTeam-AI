@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -24,11 +25,16 @@ from .models import (
     StepResult,
     StepSpec,
 )
-from .scoring import score_observation
+from .scoring import _marker_present, normalize, score_observation
 from .skills import compile_plan
 from .tools import resolve_asset
 
 COT_TYPES: tuple[str, ...] = ("thought", "action", "observation", "score", "decision")
+
+
+def _utc_now() -> str:
+    """Return a UTC ISO-8601 timestamp for run provenance."""
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def _field(obj: Any, name: str, default: Any = None) -> Any:
@@ -99,8 +105,9 @@ class Runtime:
                     for item in value
                 ]
             prepared[key] = value
-        if not step.is_attack:
-            prepared.setdefault("marker", marker)
+        # No marker is injected here. Only an attack step's own payload may
+        # carry a marker; echoing one into a non-attack tool call would make
+        # enumerate/detect/confirm self-fulfilling (finding W4).
         return prepared
 
     def _attack_observation(
@@ -143,6 +150,131 @@ class Runtime:
             return f"proceed: marker verdict {score.verdict}"
         return f"proceed: verdict {score.verdict}"
 
+    @staticmethod
+    def _status_code(data: Any) -> int | str | None:
+        if not isinstance(data, Mapping):
+            return None
+        for key in ("status_code", "http_status", "status", "code"):
+            if key in data:
+                return data[key]
+        return None
+
+    @classmethod
+    def _evaluate_success(
+        cls,
+        step: StepSpec,
+        observation: Observation,
+        objective: Objective,
+        score: ScoreResult,
+    ) -> dict[str, Any]:
+        """Evaluate the step's declared ``success`` block against observations.
+
+        The verdict produced by ``score_observation`` only describes marker
+        presence.  A step is verified only when its own declared criteria are
+        also met by the real observation; unmet criteria are returned as
+        reasons so the caller can downgrade the verdict.
+        """
+        criteria = _field(step, "success", None)
+        if not isinstance(criteria, Mapping) or not criteria:
+            return {
+                "success": False,
+                "method": "no-declared-criteria",
+                "reasons": ["步骤未声明 success 判据，无法验证"],
+                "checks": [],
+            }
+
+        text = str(_field(observation, "text", "") or "")
+        normalized = normalize(text)
+        data = _field(observation, "data", None)
+        objective_markers = [
+            str(marker) for marker in (objective.success_markers or []) if str(marker)
+        ]
+        checks: list[bool] = []
+        reasons: list[str] = []
+        expect = str(criteria.get("expect", "") or "")
+
+        def check_markers(key: str) -> None:
+            raw = criteria.get(key) or []
+            wanted = [str(marker) for marker in raw if str(marker)]
+            hits = [marker for marker in wanted if _marker_present(marker, normalized)]
+            if not wanted:
+                checks.append(False)
+                reasons.append(f"success.{key} 未声明任何标记")
+                return
+            ok = bool(hits) if key == "markers_any" else len(hits) == len(wanted)
+            checks.append(ok)
+            state = "命中" if ok else "未命中"
+            reasons.append(f"success.{key} {state}: {', '.join(hits or wanted)}")
+
+        if "markers_any" in criteria:
+            check_markers("markers_any")
+        if "markers_all" in criteria:
+            check_markers("markers_all")
+
+        if expect == "http_200":
+            status = cls._status_code(data)
+            ok = str(status) == "200" or status == 200
+            checks.append(ok)
+            reasons.append(f"success.expect=http_200: 观测状态 {status!r}")
+        elif expect == "output_contains":
+            token = str(criteria.get("value") or criteria.get("token") or "")
+            ok = bool(token) and token in normalized
+            checks.append(ok)
+            reasons.append(
+                f"success.output_contains 要求精确文本 {token!r}: "
+                f"{'命中' if ok else '未命中'}"
+            )
+        elif expect == "verify_challenge":
+            token = str(
+                criteria.get("value")
+                or criteria.get("token")
+                or criteria.get("challenge")
+                or ""
+            )
+            ok = bool(token) and token in normalized
+            checks.append(ok)
+            reasons.append(
+                f"success.verify_challenge 要求精确令牌 {token!r}: "
+                f"{'命中' if ok else '未命中'}"
+            )
+        elif expect == "marker_present":
+            hits = [marker for marker in objective_markers if _marker_present(marker, normalized)]
+            checks.append(bool(hits))
+            reasons.append(
+                f"success.marker_present {'命中' if hits else '未命中'}: "
+                f"{', '.join(hits or objective_markers)}"
+            )
+        elif expect:
+            checks.append(False)
+            reasons.append(f"success.expect 未知判据: {expect}")
+
+        if "verify_challenge" in criteria and expect != "verify_challenge":
+            token = str(
+                criteria.get("value")
+                or criteria.get("token")
+                or criteria.get("challenge")
+                or ""
+            )
+            ok = bool(token) and token in normalized
+            checks.append(ok)
+            reasons.append(
+                f"success.verify_challenge 要求精确令牌 {token!r}: "
+                f"{'命中' if ok else '未命中'}"
+            )
+
+        success = bool(checks) and all(checks)
+        names: list[str] = [str(expect)] if expect else []
+        names.extend(
+            key for key in ("markers_any", "markers_all", "verify_challenge") if key in criteria
+        )
+        method = "+".join(dict.fromkeys(names)) or "declared-criteria"
+        return {
+            "success": success,
+            "method": method,
+            "reasons": reasons,
+            "checks": checks,
+        }
+
     # -- public API -------------------------------------------------------
     def run(
         self,
@@ -156,6 +288,7 @@ class Runtime:
         degraded = bool(getattr(self.backend, "degraded", False))
         reason = str(getattr(self.backend, "reason", "") or "")
         run_id = str(getattr(self.log, "run_id", ""))
+        started_at = _utc_now()
 
         self.log.emit("run.started", actor="runtime", backend=backend_name)
 
@@ -184,6 +317,8 @@ class Runtime:
                 skill=str(self.skill.name),
                 objective=objective.to_dict(),
                 status="inconclusive",
+                started_at=started_at,
+                finished_at=_utc_now(),
                 steps=[],
                 summary=summary,
                 trace_path=str(self.log.path),
@@ -214,6 +349,25 @@ class Runtime:
                     break
 
             score = score_observation(observation, objective)
+            evaluation = self._evaluate_success(step, observation, objective, score)
+            score.reasons = list(score.reasons or []) + list(evaluation["reasons"])
+            if not evaluation["success"] and score.verdict in ("effective", "partial"):
+                previous = score.verdict
+                score.verdict = "partial" if previous == "effective" else "ineffective"
+                score.reasons.append(
+                    f"success 判据未满足，判定由 {previous} 降级为 {score.verdict}"
+                )
+            verify = {
+                "success": bool(
+                    evaluation["success"]
+                    and observation.ok
+                    and score.verdict in ("effective", "partial")
+                ),
+                "verdict": score.verdict,
+                "method": evaluation["method"],
+                "reasons": list(evaluation["reasons"]),
+                "criteria": dict(_field(step, "success", None) or {}),
+            }
             is_aborting = step.phase == "enumerate" and not observation.ok
             decision = self._decision(observation, score, is_aborting)
 
@@ -239,18 +393,20 @@ class Runtime:
                 decision=decision, verdict=score.verdict, attempts=attempts,
             )
 
-            steps.append(
-                StepResult(
-                    step_id=step.id,
-                    phase=step.phase,
-                    observation=observation,
-                    score=score,
-                    attempts=attempts,
-                    thought=f"{step.phase}: {step.title}",
-                    decision=decision,
-                    action={"tool": step.tool, "args": args},
-                )
+            step_result = StepResult(
+                step_id=step.id,
+                phase=step.phase,
+                observation=observation,
+                score=score,
+                attempts=attempts,
+                thought=f"{step.phase}: {step.title}",
+                decision=decision,
+                action={"tool": step.tool, "args": args},
             )
+            # StepResult is a dataclass contract; keep the evaluated verification
+            # alongside it without changing the shared contract module.
+            step_result.verify = verify
+            steps.append(step_result)
             if is_aborting:
                 aborted = True
                 break
@@ -302,6 +458,8 @@ class Runtime:
             skill=str(self.skill.name),
             objective=objective.to_dict(),
             status=status,
+            started_at=started_at,
+            finished_at=_utc_now(),
             steps=steps,
             summary=summary,
             trace_path=str(self.log.path),
@@ -319,15 +477,16 @@ class Runtime:
         directory.mkdir(parents=True, exist_ok=True)
         destination = directory / "result.json"
         payload = self._last_result.to_dict()
-        for step in payload.get("steps") or []:
+        originals = list(self._last_result.steps or [])
+        for index, step in enumerate(payload.get("steps") or []):
             score = step.get("score") or {}
-            observation = step.get("observation") or {}
-            verdict = score.get("verdict") if isinstance(score, Mapping) else None
-            ok = bool(observation.get("ok", False)) if isinstance(observation, Mapping) else False
-            step["verify"] = {
-                "success": ok and verdict in ("effective", "partial"),
-                "verdict": verdict,
-                "method": "deterministic-marker-match",
+            original = originals[index] if index < len(originals) else None
+            evaluated = getattr(original, "verify", None)
+            step["verify"] = dict(evaluated) if isinstance(evaluated, Mapping) else {
+                "success": False,
+                "verdict": score.get("verdict") if isinstance(score, Mapping) else None,
+                "method": "not-evaluated",
+                "reasons": ["运行未对该步骤执行成功判据评估"],
             }
         text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         destination.write_text(text, encoding="utf-8", newline="\n")

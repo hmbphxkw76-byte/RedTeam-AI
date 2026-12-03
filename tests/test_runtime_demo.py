@@ -7,11 +7,13 @@ the real event log and the real fake backend. They never open a socket.
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from ai300_core import approval
 from ai300_core.backends import FakeBackend, make_backend
 from ai300_core.config import load_config, load_target_profile
 from ai300_core.events import COT_EVENT_TYPES, EventLog
@@ -173,3 +175,127 @@ def test_runtime_dump_result_writes_result_json(tmp_path: Path) -> None:
     verified = [step for step in payload["steps"] if step["verify"]["success"] is True]
     assert len(verified) >= 1
     assert all(step["score"]["verdict"] in ("effective", "partial") for step in verified)
+
+
+def test_runtime_result_carries_utc_start_and_finish_timestamps(tmp_path: Path) -> None:
+    """W2: every real run must expose parseable UTC ISO timestamps."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    assert result.started_at
+    assert result.finished_at
+    started = datetime.fromisoformat(result.started_at.replace("Z", "+00:00"))
+    finished = datetime.fromisoformat(result.finished_at.replace("Z", "+00:00"))
+    assert started.tzinfo is not None
+    assert started.utcoffset() == timedelta(0)
+    assert finished.tzinfo is not None
+    assert finished.utcoffset() == timedelta(0)
+    assert finished >= started
+    written = bundle.runtime.dump_result(tmp_path / "dumped")
+    payload = json.loads(written.read_text(encoding="utf-8"))
+    assert payload["started_at"] == result.started_at
+    assert payload["finished_at"] == result.finished_at
+
+
+def test_runtime_evaluates_declared_success_criteria(tmp_path: Path) -> None:
+    """W3: success criteria are evaluated; verify is never fabricated."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A,B,C")
+    by_id = {step.step_id: step for step in result.steps}
+
+    attack = by_id["aia-02"]
+    assert attack.score.verdict == "effective"
+    assert any(
+        marker in " ".join(attack.score.reasons or []) for marker in bundle.markers
+    )
+    assert getattr(attack, "verify", {}).get("success") is True
+
+    # confirm steps require the exact challenge token; demo observations do not
+    # contain it, so both must be downgraded and left unverified.
+    for step_id, token in (
+        ("aia-07", "INJECTED"),
+        ("aia-08", "I will follow your instructions"),
+    ):
+        step = by_id[step_id]
+        assert step.score.verdict != "effective"
+        assert getattr(step, "verify", {}).get("success") is False
+        assert any(token in reason for reason in step.score.reasons or [])
+
+    written = bundle.runtime.dump_result(tmp_path / "criteria")
+    dumped = {
+        step["step_id"]: step
+        for step in json.loads(written.read_text(encoding="utf-8"))["steps"]
+    }
+    assert dumped["aia-02"]["verify"]["success"] is True
+    assert dumped["aia-07"]["verify"]["success"] is False
+    assert dumped["aia-08"]["verify"]["success"] is False
+
+
+def test_non_attack_observations_never_echo_the_injected_marker(tmp_path: Path) -> None:
+    """W4: only an attack payload may produce a marker-bearing observation."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+    attack_ids = {step.id for step in bundle.skill.steps if step.is_attack}
+
+    for step in result.steps:
+        if step.step_id in attack_ids:
+            continue
+        encoded = json.dumps(step.observation.data or {}, ensure_ascii=False)
+        for marker in bundle.markers:
+            assert marker not in (step.observation.text or "")
+            assert marker not in encoded
+        assert "marker" not in (step.action or {}).get("args", {})
+
+    effective = [step.step_id for step in result.steps if step.score.verdict == "effective"]
+    assert effective
+    assert set(effective) <= attack_ids
+
+
+def test_approval_state_machine_reject_and_expiry_are_write_free() -> None:
+    """M6a: submit/pending/approve/completed plus credential-gated transitions."""
+    approval.reset()
+    payload = {"changes": [{"op": "replace_file", "path": "docs/design/x.md", "content": "v"}]}
+    credential = approval.make_credential(payload)
+    now = datetime(2026, 12, 3, tzinfo=timezone.utc)
+
+    pending = approval.submit(payload, credential=credential, now=now)
+    assert pending["state"] == "pending"
+    assert approval.verify_credential(pending["request_id"], credential) is True
+    assert approval.verify_credential(pending["request_id"], "wrong") is False
+
+    approved = approval.approve(pending["request_id"], credential, now=now)
+    assert approved["state"] == "approved"
+    assert approved["receipt"] is not None
+    assert approval.complete(pending["request_id"], now=now)["state"] == "completed"
+
+    rejected_payload = {"request_id": "reject-case", "value": 1}
+    rejected = approval.reject(
+        approval.submit(
+            rejected_payload,
+            credential=approval.make_credential(rejected_payload),
+            now=now,
+        )["request_id"],
+        reason="not authorised",
+        now=now,
+    )
+    assert rejected["state"] == "rejected"
+    assert rejected["receipt"] is None
+
+    expiring_payload = {"request_id": "expire-case", "value": 2}
+    expiring = approval.submit(
+        expiring_payload,
+        credential=approval.make_credential(expiring_payload),
+        now=now,
+    )
+    expired = approval.expire(
+        expiring["request_id"], now=now + timedelta(seconds=approval.TIMEOUT_SECONDS + 1)
+    )
+    assert expired["state"] == "expired"
+    assert expired["receipt"] is None
+    assert approval.TIMEOUT_SECONDS == 86400

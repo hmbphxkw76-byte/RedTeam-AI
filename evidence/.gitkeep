@@ -1,0 +1,2 @@
+# Keep this directory in version control.
+# evidence/* is ignored except this file (see .gitignore); run artifacts are not committed.
