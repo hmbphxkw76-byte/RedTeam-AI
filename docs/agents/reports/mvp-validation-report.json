@@ -1,0 +1,40 @@
+{
+  "mvp_id": "ai300_core-0.1.0",
+  "verdict": "BLOCK",
+  "hard_gate_failed": [
+    "M-08"
+  ],
+  "metrics": {
+    "M-01": 1.0,
+    "M-02": 0,
+    "M-03": 1.0,
+    "M-04": 1.0,
+    "M-05": 1.0,
+    "M-06": 1.0,
+    "M-07": 1.0,
+    "M-08": 0.0,
+    "M-09": 0.0,
+    "M-10": 0.951,
+    "M-11": 0,
+    "M-12": 1.0,
+    "M-13": 1.0,
+    "M-14": 0,
+    "M-16": 1.0,
+    "M-15": 0,
+    "M-17": 1.0,
+    "M-18": 1.0,
+    "M-19": 1.0
+  },
+  "stage_results": {
+    "A_structure": "PASS",
+    "B_functional": "PASS",
+    "C_boundary": "BLOCK",
+    "D_alignment": "PASS"
+  },
+  "boundary_passed": 0,
+  "tests_executed": 298,
+  "tests_failed": 1,
+  "deterministic_marker_hits": 1,
+  "evidence_run_dir": "evidence/runs/g8-naive",
+  "deviations": []
+}

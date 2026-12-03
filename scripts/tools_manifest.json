@@ -155,6 +155,18 @@
       "kind": "python",
       "owner": "T14",
       "purpose": "目标值脱敏辅助"
+    },
+    {
+      "path": "scripts/quality/run_mvp_validation.py",
+      "kind": "python",
+      "owner": "T15",
+      "purpose": "G8 A/B/C/D validation driver and machine-readable evidence"
+    },
+    {
+      "path": "scripts/quality/run_mvp_validation.py",
+      "kind": "python",
+      "owner": "T15",
+      "purpose": "G8 A/B/C/D validation driver and machine-readable evidence"
     }
   ],
   "coverage_targets": {
