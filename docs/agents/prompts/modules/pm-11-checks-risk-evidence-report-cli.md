@@ -35,7 +35,7 @@
 | ★ | 七件套不被宣称为完整 13 类；report_path 非空且哈希齐 | 诚实性核对 |
 
 ## §M6 交付物清单
-- D1 checks/risk/storage/reporting 子包+CLI 六类命令（必交）；D2 单测（DSL 全类型抽样+归一化顺序+哈希链）（必交）；D3 集成（真实 run 端到端+replay 复现）（必交）。
+- D1 `checks/`/`risk/`/`storage/` 子包 + CLI 五子命令（`skills/run/replay/serve/report`，不新建 `reporting/`；必交）；D2 单测（DSL 全类型抽样+归一化顺序+哈希链）（必交）；D3 集成（真实 run 端到端+replay 复现）（必交）。
 
 ## §M7 模块禁止行为
 - B1 解析终端输出当结果；B2 report_path 为空声称报告已生成；B3 可疑全绿不回查后端/载荷/哈希；B4 Judge 提升 severity。
@@ -116,7 +116,7 @@
 - 登记：多目标全量回归与看板聚合登记 `DEV-14`，P0 只对 P0 目标跑全量，其余抽样。
 
 ## §M10 测试与契约漂移校验
-新增测试（并入 `tests/test_contract_artifacts.py` 12 例、`tests/test_render_seam.py` 28 例）：
+新增测试（并入 `tests/test_contract_artifacts.py` 12 例、`tests/test_render_seam.py` 31 例）：
 
 | 测试 | 断言 | 条款 |
 |---|---|---|
@@ -125,7 +125,7 @@
 | `test_severity_map_exact` | 五档映射逐条等值 | §M2 |
 | `test_report_only_verified_findings` | 未验证结论不进入报告 | F-14 |
 | `test_evidence_tristate_blocks_submission` | `pending` → `submission_ready=false` | §M9 三态 |
-| `test_shot_status_validates_magic_bytes` | 截断 PNG 被拒且提示含 `IEND` | `collect_evidence.py::_is_real_screenshot` |
+| `test_shot_status_validates_magic_bytes` | 截断 PNG 被拒且提示含 `IEND`；hook 命令只写 `shot_cmd` 时 `shot_status=待补录` | 研究侧 `docs/research/runs/20261202-230638-codes-ai300/sources/tools/collect_evidence.py`（`_is_real_screenshot`，目标态契约，按 RA-6 移植为本地断言） |
 | `test_archive_size_limit` | 超 100MiB 报错 | §M9 |
 | `test_cot_five_types_count_matches_steps` | 五类计数 = `steps_total` | M-05★ |
 | `test_content_hash_recomputable` | 逐事件重算一致率 100% | M-18★ |
@@ -139,7 +139,7 @@
 | `test_baseline_metric_not_attack_success` | 两 Check 互相独立，互不赋值 | §12.5 |
 
 契约漂移：锚点 = `SEVERITY_MAP` 五键值、九类文件名集合、`write_contract_artifacts` 签名、`submission_ready` 公式；漂移检测 = 断言等值 + `check_contract_manifest.py` 四锚点。
-回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0；`test_render.py`（10 例）全绿。
+回归护栏：改前 `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改后失败=0；`test_render.py`（40 例）全绿。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；`checks/`/`risk/`/`storage/` 已登记 manifest。
@@ -150,10 +150,19 @@
 
 ## §M12 交付格式
 输出五段：改动清单 → 落点映射表 → 验证记录（七命令） → 偏差与未覆盖（`DEV-12`、`DEV-14`） → 下一步。
-validation_report 片段：
+validation_report 贡献片段（不是最终 11 字段报告；收口按 TP-00 §12.2 输出）：
 
 ```json
-{"id":"PM-11","status":"pass","checks":[{"id":"V-11-1","ok":true},{"id":"V-11-2","ok":true},{"id":"V-11-3","ok":true},{"id":"V-11-5","ok":true}],"deviations":["DEV-12","DEV-14"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths A","python -m ai300_core replay <tmp>/run-A"]}
+{"id":"PM-11","status":"PASS","checks":[{"id":"V-11-1","ok":true},{"id":"V-11-2","ok":true},{"id":"V-11-3","ok":true},{"id":"V-11-5","ok":true}],"deviations":["DEV-12","DEV-14"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths A","python -m ai300_core replay <tmp>/run-A"]}
 ```
 
 禁止：绕过 `write_contract_artifacts` 直写产物；用事件 `content_hash` 冒充指纹；`report_path` 为空仍宣称已生成；业务影响段编造金额/监管条款；用 `baseline_metric` 代替 `attack_success` 或反向推导。
+
+## §M13 SSOT 对齐与代码落地
+- **P0 优先**：`skill-layer.md` §10/§11/§12/§13/§18 为唯一真实来源；Check DSL 全集、六维评分公式/七级标签、标准映射数据模型与 kill-chain 矩阵按设计正文落地，P0 最小集之外的类型显式登记，不得压扁为布尔。
+- **代码事实**：研究侧 `verify_evidence.py` 的 `blocking/missing/pending` 三态与 `has_shot` 假阳性根因、`_evidence_contract.py` 的 `describe/fragment_path/emit` Protocol、`report_exam/index.py` 的逐字比对与真实目录约束，按 RA-1～RA-8 适配；`vrf-01..09/proof-single` 与 `-real` 目录是**研究期形态，禁止照搬**。
+- **Playbook 五点**：`business.*` 七问、`baseline_metric`/`drift` 四元组、`severity` 五档映射、`exfil`/`output_channel` → `result.json`/`summary.json` → Check → `report.html` → `experiment.yaml`；`attack_success` 与业务影响/基线偏离互不推导。
+- **实验绑定**：报告只收 `verdict∈{effective,partial}` 且 `verify_challenge.success=true`；侦察类只写 `findings`；未声明快照/复验的实验不得产出结论。
+- **载荷约束**：产物保存**实际渲染文本**与 core/variant/rendered 三哈希；`_scrub` 先于任何写盘；脱敏保留前 4 位，固定令牌不丢。
+- **门禁复用**：TP-00 §14 #1/#2/#6/#7/#8/#9/#11/#12/#13/#14。
+- **交叉验证**：§11 Check → `scoring.py`/`checks/` → `test_contract_artifacts.py`/`test_render_seam.py` → `checks.json`/`report.html`；任一环缺失即 BLOCK。

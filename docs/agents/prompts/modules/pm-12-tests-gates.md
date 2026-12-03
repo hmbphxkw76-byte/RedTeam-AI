@@ -131,10 +131,10 @@
 | 50 | 对抗测试 | 沙箱、扰动预算；禁生产分类器 | PM-06（扰动预算入 `budget`） | PM-06 V-06 |
 | 51 | 实时流 | 仅测试 topic/stream；禁污染生产事件流 | PM-06（realtime，P1） | PM-06 V-06 |
 
-统计口径（S8 时逐行填写）：已落地 = ? / 模块委托 = ? / 未落地 = ?；未落地行必须与 `DEV-15` 文案一一对应，**不得**把未落地行标成「已覆盖」。
+统计口径（S8 时逐行填写并留存实数，禁止 `?` 占位）：已落地 = 45 / 模块委托 = 0 / 未落地 = 6（第 10/26/35/36/37/42 行，与 `DEV-15` 一一对应）；未落地行**不得**标成「已覆盖」，新增未落地行必须另开 `DEV-xx`。
 
 ## §M10 测试最低集与契约漂移校验
-最低集为 6 个接缝文件 + 1 个边界文件，断言下限：
+最低集为下表 8 个接缝/边界文件（与 CC-5 取并集），断言下限：
 
 | 文件 | 必含断言（名称可扩展，语义不可省） |
 |---|---|
@@ -145,17 +145,17 @@
 | `tests/test_scoring_seam.py` | 否定语境、五类编码归一化、`markers_any/all`、拒绝优先、Judge 仅否决/降级 |
 | `tests/test_compiler_seam.py` | 11 字段、frozen、17 键、可重算、未设置为空串、未声明字段报错、Sandbox 阻断、variant 选择、转换器仅名称 |
 | `tests/test_render_seam.py` | 五文件、往返、计数、时间线关键字、转义、脱敏、路由、replay 哈希一致 |
-| `tests/test_boundary_negative.py` | BC-01～14 逐条（14 例） |
+| `tests/test_boundary_negative.py` | BC-01～14 逐条（14 例）；当前仅 3 例（BC-01/02/04），剩余 11 例为 `DEV-18`，不得宣称 V-12-1 已达 100% |
 
 契约漂移：锚点 = `validation_report` 11 字段、BC 编号集合、门禁脚本参数名与退出码；漂移检测 = 断言字段集合等值 + 门禁脚本 `--help` 冒烟。
-回归护栏：改动前基线 `python -m pytest` → `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改动后失败=0 且总数不减。
+回归护栏：改动前基线 `python -m pytest` → `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改动后失败=0 且总数不减。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`python scripts/quality/structure_gate.py --all`（退出码 0）+ `validate_skill_contract.py --root . --check-missing`（`summary: 0 violations`）。
 - 阶段 B：附录 1 七条命令逐条执行并留痕，特别是 `run`（七件套+九类产物齐、`summary.backend=fake`、≥1 `effective`）、`replay`（哈希不变）、`serve`（路径穿越 404/403）、`report`（path/size/hash 表）。
-- 阶段 C：BC-01～14 全过，逐条贴编号与结论。
+- 阶段 C：BC-01～14 全过才可判 PASS，逐条贴编号与结论；`DEV-18` 未闭合时阶段 C 判 BLOCK，不得用「已登记的缺口」替代实测。
 - 阶段 D：`spec_pipeline_gate --root . --quiet` 终判 PASS；确定性标记命中 ≥1 且能追到载荷原文行。
-- 覆盖率：`python scripts/quality/measure_coverage.py --min 85`（若脚本不存在，用等价实现并写明命令），必须含 `threading.settrace`。
+- 覆盖率：`scripts/quality/measure_coverage.py` 研究期脚本已不在仓库；改用等价命令 `python -m pytest --cov=ai300_core --cov-report=term-missing`（若装 coverage 插件），或 `python -m pytest` + `python -m compileall -q ai300_core` + 模块级断言；必须说明所用命令，并在多线程路径使用 `threading.settrace` 等价计入。未给出可复制命令即 BLOCK。
 - 留痕：A/B/C/D 四段各自贴命令原文 + 退出码 + ≤5 行关键输出；缺任一阶段即 BLOCK。
 
 ## §M12 交付格式
@@ -163,7 +163,18 @@
 validation_report 片段（字段不增删）：
 
 ```json
-{"mvp_id":"ai300_core-mvp","verdict":"pass","hard_gate_failed":[],"metrics":{"tests_executed":306,"tests_failed":0},"stage_results":{"A":"pass","B":"pass","C":"pass","D":"pass"},"boundary_passed":"14/14","tests_executed":306,"tests_failed":0,"deterministic_marker_hits":1,"evidence_run_dir":"evidence/runs/<run_id>","deviations":["DEV-13","DEV-15"]}
+{"mvp_id":"ai300_core-0.1.0","verdict":"PASS","hard_gate_failed":[],"metrics":{"M-01":1.0,"M-02":0,"M-03":1.0,"M-04":1.0,"M-05":1.0,"M-06":1.0,"M-07":1.0,"M-08":1.0,"M-09":1.0,"M-10":1.0,"M-11":0,"M-12":1.0,"M-13":1.0,"M-14":0,"M-15":75,"M-16":1.0,"M-17":1.0,"M-18":1.0,"M-19":1.0},"stage_results":{"A_structure":"PASS","B_functional":"PASS","C_boundary":"PASS","D_alignment":"PASS"},"boundary_passed":14,"tests_executed":315,"tests_failed":0,"deterministic_marker_hits":1,"evidence_run_dir":"evidence/runs/<run_id>","deviations":["DEV-13","DEV-15","DEV-18"]}
 ```
 
+> `DEV-18`（BC-01～14 仅实现 3 例）未闭合时，`verdict` 必须为 `BLOCK`、`stage_results.C_boundary` 必须为 `BLOCK`；上例仅示范字段形态，不得当作已达状态的声明。
+
 禁止：横向切片（一次补多接缝再补测试）；伪造执行留痕；用「理论上可行」替代实际修复；跳过 A/B/C/D 任一阶段。
+
+## §M13 SSOT 对齐与代码落地
+- **P0 优先**：`skill-layer.md` §1–§19 全量章节为唯一真实来源，§20 非规范性；本模块负责逐条对账，不负责改写设计。冲突一律登记 `DEV-xx`/`NEEDS-DECISION`（见 TP-00 §0.0）。
+- **代码事实**：所有目标资产限定 `ai300_core/`、`skills/attack-ai-agent/`、`scripts/quality/`、`scripts/branching/`、`config/`；研究侧 `tools/` 包、9 阶段 H1–H6、`vrf-*`、`-real` 目录一律不生成。
+- **Playbook 五点**：§5.16/§5.17 每个字段族逐项核对「攻击面 → Trace → Check → Skill → experiment」，缺项计入 `DEV-15`/`DEV-18`，不得在总账写「已覆盖」。
+- **实验绑定**：逐实验核对 `verify` 四方式、`evasion` 双跑、`workflow` 三字段、A2A/RAG 快照与 cleanup；缺省视为未验证。
+- **载荷约束**：7 核心文件字节冻结；注册表变体/参数只接受已注册键；固定措辞载荷覆盖必须失败；产物三哈希与参数摘要齐备。
+- **门禁复用**：TP-00 §14 全部 14 项；逐项记录命令、退出码、≤5 行输出；`deviations` 与 `validation_report.deviations` 一一对应。
+- **交叉验证**：§1–§19 章节索引（TP-00 §9 补充二）→ 代码落点 → `tests/**` → 七件套/九类产物；任一环缺失即 BLOCK。

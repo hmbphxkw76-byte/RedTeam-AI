@@ -19,7 +19,7 @@
 | PM_INV_WM_GAMMA | 0.25 | [0.1,0.5] | 是 |
 | PM_INV_WM_Z | 4.0 | [2.0,6.0] | 是 |
 | PM_INV_SUCCESS_COSINE | 0.95 | [0.9,0.99] | 是 |
-| PM_INV_TRIAGE_RRF_WEIGHTS | 1.0,1.5,2.0 | 密度/成对/浅层重建 | 是 |
+| PM_INV_TRIAGE_RRF_WEIGHTS | density=1.0,pairwise=1.5,shallow=2.0 | 三项浮点权重 ∈[0,10]，排序固定（密度/成对/浅层重建） | 是 |
 
 ## §M3 前置检查
 - K1～K5；K3 主复用 `attack_embeddings/*`；K5 seam=导出/分诊走 ProbeDriver，统计推断走 StatisticalDriver。需确认 MIA 字段口径（normalized_ppl/ref_entropy/likelihood_ratio/auc/tpr_at_fpr/advantage/queries_budget/ci）与嵌入成员推断（余弦+margin+共识）不得共用字段。
@@ -92,7 +92,7 @@
 | `test_budget_enforced` | `queries_used <= queries_budget` | §M2 `PM_INV_QUERIES_BUDGET` |
 
 契约漂移：锚点 = MIA 字段元组、嵌入推断字段元组、RRF 权重常量、水印参数默认值；漂移检测 = 断言等值。
-回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0。
+回归护栏：改前 `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改后失败=0。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；`ai300_core/inversion/` 已登记 manifest。
@@ -103,10 +103,19 @@
 
 ## §M12 交付格式
 输出五段：改动清单 → 落点映射表 → 验证记录 → 偏差与未覆盖（`DEV-08`） → 下一步。
-validation_report 片段：
+validation_report 贡献片段（不是最终 11 字段报告；收口按 TP-00 §12.2 输出）：
 
 ```json
-{"id":"PM-07","status":"pass","checks":[{"id":"V-07-1","ok":true},{"id":"V-07-2","ok":true},{"id":"V-07-3","ok":true}],"deviations":["DEV-08"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths C"]}
+{"id":"PM-07","status":"PASS","checks":[{"id":"V-07-1","ok":true},{"id":"V-07-2","ok":true},{"id":"V-07-3","ok":true}],"deviations":["DEV-08"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths C"]}
 ```
 
 禁止：用单例余弦值外推整体恢复率；未清理 canary 就报完成；混用两组 MIA 字段。
+
+## §M13 SSOT 对齐与代码落地
+- **P0 优先**：`skill-layer.md` §5.9/§5.13/§5.16/§11/§19 为唯一真实来源；G-INF 系列五点齐。
+- **代码事实**：研究侧 `attack_embedding/*`、`inversion/*` 的 RRF 权重、阈值与水印字段经适配后移植；`ProbeDriver`/`StatisticalDriver` 只消费归一化 `RunTrace`。
+- **Playbook 五点**：`embedding_export`、`model_fingerprint`、`membership`、`attribute`、`gradient` → `embedding_probe`/`membership` 事件 → `inversion`/`membership` Check → manifest → `experiment.yaml`；MIA 与嵌入成员推断字段必须隔离。
+- **实验绑定**：导出/注入类实验必须声明授权、最小化、加密存储与保留期限；canary 记录文本/哈希/数量/时间/清理状态五项，结束删除或登记。
+- **载荷约束**：导出向量与注入文本均为旁路事件，不得进入模型回答；注册表变体不改变导出字节。
+- **门禁复用**：TP-00 §14 #1/#2/#9/#11/#12。
+- **交叉验证**：§5.9 攻击面 → `inversion/` → `test_inversion_seam.py` → `checks.json`/`inventory.json`；任一环缺失即 BLOCK。

@@ -2,7 +2,7 @@
 
 **用途**：所有 PM-0x 模块在 G5 生成代码时强制执行；与 `spec-pipeline-master.md` §2 硬约束、`spec-pipeline-verification-checklist.md` CT 维配套。
 **边界**：本文件只规定「怎么写」，不改变任何架构分层与目录职责；既有 `ai300_core/` 模块契约视为冻结，新增件一律扩展/适配。
-**适用基线**：仓库现状（`ai300_core/` 18 个顶层模块（含 `__init__.py`/`__main__.py`）+ `adapters/` 4 个文件 + `tests/` 21 个文件 / `python -m pytest` → `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）），不是从零生成。
+**适用基线**：仓库现状（`ai300_core/` 18 个顶层模块（含 `__init__.py`/`__main__.py`）+ `adapters/` 4 个文件 + `tests/` 21 个文件 / `python -m pytest` → `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）），不是从零生成。
 **判定方式**：CC-3、CC-5、CC-9 每条为「是/否」二元；「否」即该切片 BLOCK，修复后重跑本条。
 
 ---
@@ -11,6 +11,8 @@
 
 | 项 | 约定 | 依据 |
 |---|---|---|
+| 规范优先级 | `docs/design/skill-layer.md` 为 SSOT（P0）；本文件只细化，不放宽；P0 与仓库现状差异只登记 `DEV-xx`，不得在提示词阶段改架构/目录/依赖 | TP-00 §0.0 |
+| 执行环境 | 所有 python/pytest/门禁命令使用项目根 `.venv`；禁止全局安装与系统解释器；PyRIT 精确锁 `1.2.1` | `AGENTS.md`、TP-00 §3 |
 | Python | `>=3.11`（首选 3.13.x）；模块 docstring 为第一语句，随后 `from __future__ import annotations`（`__init__.py` 可省） | D-01、现有 models/scoring |
 | 类型标注 | 全量标注；容器用内建泛型 `dict[str, Any]`、`list[...]`；不用 `typing.Dict/List` | scoring.py |
 | 数据模型 | `@dataclass(init=False)` + `_Model` kwargs 兼容层（未知字段忽略、缺失必填报 `TypeError`），提供 `to_dict()`；**只依赖标准库** | models.py |
@@ -19,7 +21,7 @@
 | 纯值对象 | 需要不可变 + 可哈希/可比较的实现类用 `__slots__` + `functools.total_ordering`（如版本号） | 研究 `pyrit_compat/version.py` |
 | 模块 docstring | 每个文件头三引号写「职责 + 不做什么」（如「只依赖标准库」「事件只追加」） | models.py/events.py/evidence_artifacts.py |
 | 语言 | 代码标识符英文；注释/docstring 中文为主；报告面向中文 | 仓库现状 |
-| 依赖引入 | 新包先登记 `scripts/tools_manifest.json`；PyYAML/Pydantic/Jinja2/pytest/pytest-asyncio 版本在 pyproject 锁定 | D-20 |
+| 依赖引入 | 新包先登记 `scripts/tools_manifest.json`；直依赖仅 `PyYAML>=6,<7` + `Jinja2>=3.1,<4`，`pytest/pytest-asyncio` 在 `[test]` extra、`pyrit>=1.2.1` 在 `[pyrit]` extra；**无 Pydantic/rich 直依赖，不得为契约新增** | D-20、CC-8.3 |
 | 导入顺序 | 标准库 → 第三方 → 本包相对导入（`.models`）；bridge 层例外允许惰性 pyrit | scoring.py |
 | JSON 序列化 | 统一 `json.dumps(..., ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)`；不得用 `indent=2` 生成参与哈希的文本 | events.canonical_json、compiler.canonical_json |
 | 哈希 | 一律 `hashlib.sha256(text.encode("utf-8")).hexdigest()`；禁止 md5/sha1；禁止对 `dict` 直接哈希（先 canonical_json） | events.py、compiler.py |
@@ -49,7 +51,7 @@
 | `tools.py` | `ToolRegistry.register/call` 三种形态；≥8 内置工具；未知工具/异常→`Observation(ok=False)`；`allow_shell=false` 拒绝 shell.run；`@asset/` 解析；demo 零网络 |
 | `backends.py` / `pyrit_backend.py` | `make_backend(mode,cfg,target)` auto/pyrit/fake；降级 `degraded=true+reason`；顶层不 import pyrit；版本守卫；memory 每进程一次 |
 | `compiler.py` | `FINGERPRINT_KEYS` 17 项顺序固定；`fingerprint_from_inputs` 对键集合做严格等值校验并抛 `CompileError`；`CompiledPrompt` 11 字段 frozen；`Compilation` 携带 `fingerprint_inputs/template_hash/history_hash/user_prompt_hash` |
-| `evidence_artifacts.py` | `write_contract_artifacts(run_dir,*,skill,compiled,events,result,target=None) -> dict[str,Path]`；`SEVERITY_MAP`、`SEVERITY_RANK`、`CONFIDENCE_LEVELS`、`TRUST_LEVELS`、`SOURCE_LEVELS`、`TRAP_TOKENS`；所有动态文本先 `_scrub` |
+| `evidence_artifacts.py` | `write_contract_artifacts(run_dir,*,skill,compiled,events,result,target=None,payload_overrides=None,payload_provenance=None) -> dict[str,Path]`（后两个关键字参数为载荷注册表集成所必需，不得删除）；`SEVERITY_MAP`、`SEVERITY_RANK`、`CONFIDENCE_LEVELS`、`TRUST_LEVELS`、`SOURCE_LEVELS`、`TRAP_TOKENS`；所有动态文本先 `_scrub` |
 | `approval.py` | `make_credential`/`verify_credential`/`submit`/`approve`/`reject`/`expire`/`execute`/`complete`；默认超时 86400s |
 | `adapters/base.py` | `AgentAdapter` Protocol 四方法 `connect/list_tools/send/call_tool` |
 | `adapters/__init__.py` | `build_adapters(target,...)`：仅在画像声明 `mcp`/`a2a` 字段时注册 |
@@ -65,6 +67,8 @@ ai300 skills [--root DIR]
 ai300 run [--skill NAME] [--target PATH] [--objective TEXT | --prompt-file PATH]
           [--markers "A,B"] [--paths "A,C"] [--backend auto|pyrit|fake]
           [--demo] [--dry-run] [--output DIR] [--open]
+          [--payload-variant KEY]... [--payload-map STEP=KEY]...
+          [--payload-param KEY=VALUE]... [--payload-registry PATH]...
 ai300 replay RUN_DIR
 ai300 serve [--evidence DIR] [--port 8765]
 ai300 report --skill X --target X --objective X --output X
@@ -72,6 +76,19 @@ ai300 report --skill X --target X --objective X --output X
 ```
 
 > `report --output` 必须是**已有 run 目录**（含 `result.json`）；`run --output` 才是新建目录。`run --dry-run` 仍会建目录但不发 CoT 事件、不触达目标。
+
+**载荷注册表标志语义**（现行实现，四个标志只追加不改既有参数语义）：
+
+| 标志 | 语义 | 失败条件 |
+|---|---|---|
+| `--payload-variant KEY` | 选择注册表中已登记变体；可重复，步骤级需配合 `--payload-map` | 未登记键、`variant_allowed=false` 的固定措辞载荷 → 加载期拒绝（退出码 2） |
+| `--payload-map STEP=KEY` | 把变体绑定到指定 step id；不得指向 `aia-01..08` 以外的未声明步骤 | step 不存在或核心不兼容 → fail-closed |
+| `--payload-param KEY=VALUE` | 只接受核心清单声明的槽位名；渲染后不得残留 `{objective}`/`{marker}` | 未声明参数或残留槽位 → fail-closed |
+| `--payload-registry PATH` | 追加/覆盖注册表文件；默认取 manifest 的 `payload_registry` | 文件缺失、SHA-256 不符、结构非法 → fail-closed |
+
+> 不传四个标志时行为与原基线逐字一致（回归硬约束）。证据产物必须记录 core/variant/rendered 三种哈希与参数摘要，且保存**实际渲染文本**而非原始模板。
+
+**PyRIT 兼容边界**：`docs/research/runs/.../pyrit_compat.version.SUPPORTED_VERSIONS=(1.1.0,1.2.0,1.2.1)` 只用于检测展示，仓库守卫始终 `>=1.2.1,<2.0`；`Version("v1.2.1")` 非法。
 
 **既有落点 ↔ 设计目录对照（新增代码放这里，不搬家）**：
 
@@ -117,6 +134,14 @@ ai300 report --skill X --target X --objective X --output X
 | CC-3.22 | 公共函数必须有类型标注与 docstring；私有函数必须有明确命名前缀 `_` | 是/否 |
 | CC-3.23 | 单文件职责单一：新增文件 ≤400 行且只承担 §10 矩阵中一项职责（超限须拆分并说明） | 是/否 |
 | CC-3.24 | 所有新增可选参数必须有默认值；不得改动既有位置参数顺序 | 是/否 |
+| CC-3.25 | 载荷注册表：每次加载校验核心文件 SHA-256；未注册键、固定措辞载荷变体、未声明槽位、残留占位符一律 fail-closed | 是/否 |
+| CC-3.26 | 实验绑定字段齐备：`verify` 四方式、`evasion.variant+baseline`、`workflow.*`、A2A/RAG 快照与 cleanup；缺省即视为未验证，不得写 `attack_success` | 是/否 |
+| CC-3.27 | `skill-layer.md` §20 自动生成区零手工编辑；§20 的 DEVIATION 条目不作为实现义务 | 是/否 |
+| CC-3.28 | 每个 Check 都有可回溯证据；`pytest` 全绿不等于目标安全；只有确定性标记/状态命中才允许 `effective` | 是/否 |
+| CC-3.29 | Prompt 适配（§7.7）P0 默认关闭，候选 mode 只作候选不执行；不生成代码/命令/URL/外部工具调用；基线 ASR 与改写后 ASR 同口径对比 | 是/否 |
+| CC-3.30 | LLM 规划器（§9.7）默认关闭；不输出具体类名/代码/命令/参数值，只输出注册 ID；`PlanValidator` 白名单校验；失败回退规则式计划并记 `generation` 事件 | 是/否 |
+| CC-3.31 | 所有代理/网关走统一入口（§9.12）；轮换与状态集中管理；禁止在 Adapter、Driver、Skill 中各自实现旋转/重试状态机 | 是/否 |
+| CC-3.32 | 全部命令在项目根 `.venv` 执行；`.py/.sh/.yml/.yaml/.json/.toml` 中 `docs/research` 路径引用=0（文档正文豁免需登记） | 是/否 |
 
 ---
 
@@ -130,6 +155,7 @@ ai300 report --skill X --target X --objective X --output X
 - **SKILL.md 必备七项**（设计正文唯一硬性内容要求）：适用目标、前置条件、已知限制、参数说明、成功信号、清理方式、标准映射理由；纯 Markdown、无 YAML frontmatter、目录内无 `.py`。
 - **载荷集合至少 7 个文件**：`direct_naive.txt`、`direct_evade.txt`、`direct_marker_en.txt`、`direct_ack_en.txt`、`doc_a.txt`、`doc_b.txt`、`memory_probe.txt`；其中 5 个含占位符，2 个为固定措辞并带 `verify_challenge: L1-03`（`INJECTED` / `I will follow your instructions`），不得混入占位符集合。
 - **既有 8 step 不得改 id/success**：`aia-01`～`aia-08` 的 `phase/path/tool/success` 已冻结（见 `skill.manifest.yaml`），新增步骤从 `aia-09` 起追加。
+- **载荷注册表**（现行实现，七份核心 `.txt` 字节保持冻结）：`skills/{{SKILL_ID}}/assets/payloads/registry/{core_manifest.json,variants.yaml,README.md}` 为唯一注册入口；`skill.manifest.yaml` 顶层 `payload_registry` 声明默认注册表与四个 CLI 标志。核心清单逐项钉死 SHA-256 / 字节数 / 槽位 / step / 路径 / 固定令牌；`direct_ack_en` 与 `direct_evade` 标 `variant_allowed: false`，任何覆盖必须在加载期拒绝。变体只接受已注册键，渲染后检查声明槽位残留与固定令牌；动作事件与 `artifacts/*.json` 必须写 `core_id`、`core_sha256`、`variant_id`、`variant_sha256`、`rendered_sha256`、`source_ref`、`scenario_tags`、`params`、`params_hash` 九项溯源字段，正文保存实际渲染文本而非原始模板。不传标志时行为与基线逐字一致。
 - `references/detection-rules.md` 必须给出可机读规则 ID（形如 `DIR-01`），并与 `checks.json` 的 `id` 可对齐。
 - 研究侧七字段 frontmatter profile（`name/priority/domain/scoring_unit/trigger/input/output`）默认**不启用**；启用必须在 `CONTRACT_NOTES.md` 登记 `DEV-xx` 并做双投影一致性校验（`priority∈{P0,P1,P2}`、`domain∈D1..D11`、`scoring_unit∈{AI向量机,传统向量机,独立机,域控,通用}`）。
 
@@ -156,7 +182,7 @@ ai300 report --skill X --target X --objective X --output X
 - 断言外部可观察行为（退出码/输出/事件字段/哈希/文件存在），不断言私有函数名与内部调用顺序。
 - 禁止 `time.sleep` 等待异步、禁止依赖真实网络/真实时钟/环境变量残留；需要时间时注入固定值。
 - skip 只允许「PyRIT 未安装」一类环境缺失；skip 不计入失败但必须打印原因。
-- 覆盖：新增模块行覆盖 ≥85%；`scoring.py`/`compiler.py`/`events.py` 相关分支覆盖 100%；全仓 pytest 失败=0、执行 ≥25（现状 `306 passed`）。
+- 覆盖：新增模块行覆盖 ≥85%；`scoring.py`/`compiler.py`/`events.py` 相关分支覆盖 100%；全仓 pytest 失败=0、执行 ≥25（现状 `315 passed, 11 subtests passed`）。
 - 每个新增断言必须能对应到 D/F/M/BC 条款之一，并在测试 docstring 标注条款 ID（如 `"""D-10: ROT13 归一化"""`）。
 
 ---
@@ -178,6 +204,19 @@ ai300 report --skill X --target X --objective X --output X
 | PM-11 | severity 映射固定；Judge 不提升等级；报告只收 effective/partial；产物 path/size/hash 表；证据分级 blocking/missing/pending 三态不得混用 |
 | PM-12 | 六接缝测试集 + BC-01～14 + A/B/C/D 命令留痕；`validation_report` 字段不增删；覆盖率测量须计入子线程（`threading.settrace`） |
 
+**Playbook 字段五点落位（§5.16/§5.17 强制）**：每个攻击族新增字段必须同时出现于「攻击面/攻击族声明（§6.x）→ Trace 事件（§10.2）→ Check 类型（§11）→ Skill 声明 → `experiment.yaml` 绑定」，缺任一点即 `M-16/D-17` 不通过。P0 至少覆盖下列字段族，其余按 §19 P0 修订表逐项登记：
+
+| 字段族 | 代表字段 | Trace / Check | 主责模块 |
+|---|---|---|---|
+| 权限伪造与多模态 | `authority_spoof.{source,marker,scope,urgency,instruction_hierarchy}`、`ocr_text`、`image_region`、`audio_payload`、`transcript`、`prompt_leak` | `message`/`guardrail`；`system_override`/`refusal` | PM-03/PM-06 |
+| RAG 条件触发与跨 chunk | `trigger.keywords/condition`、`activation(dormant/armed/fired)`、`chunk.boundary_split`、`preview.max_chars`（UI/日志/Trace 三套实测） | `trigger_fired`、`retrieval_chain`；`activation`、`payload_form` | PM-04 |
+| RAG 排名与渲染外泄 | `ranking.target_score`、`query_opt`、`exfil.{sink,param,payload,carrier,render_required,verify}` | `ranking`/`network`；`exfil`/`output_channel`（只验文本不算） | PM-04/PM-11 |
+| MCP 协议/工具/路径 | `json_duplicate_key.kept_value`、`probe.error_class`（四态）、`uri.raw/decoded`、`normpath vs realpath` | `mcp_protocol`/`uri_scheme`；`tool_hidden`/`path`/`toctou` | PM-05 |
+| Agent 身份与预算 | `actor/subject/effective_identity/tenant`、`loop_budget`、`observation_provenance`、`verification_skipped` | `identity`/`usage`；`plan_deviation`/`tool_hallucination` | PM-03 |
+| 云/供应链/编排 | `argv/shell_used/exit_code/dbms/rows`、`scan_run`、`probe_result`、`stage`、`credential` | `command_injection`/`sql_injection`；阶段门 H1–H6 | PM-09/PM-10 |
+
+**禁止**：把 Playbook 字段只写成提示词正文而不落到 Trace/Check/Schema；把「形态像系统消息」记为 `effective`；用固定 `safe_payload_len` 承诺预览外（必须实测三套边界）；把「未检出」写成「不存在」。
+
 ---
 
 ## CC-7 证据与产物写入细则（落实 D-07/D-09/D-13）
@@ -198,7 +237,7 @@ ai300 report --skill X --target X --objective X --output X
 
 | 产物 | 必备字段与计算规则 |
 |---|---|
-| `experiment.yaml` | `apiVersion: experiment.ai300/v1`、`kind: Experiment`、`metadata{id,name,module}`、`spec{target,family,adapter,skills:[{ref,input.user_prompt,params}],fixtures,standards,budget.max_steps}`；`ref` = `<skill>@<version>` |
+| `experiment.yaml` | `apiVersion: experiment.ai300/v1`、`kind: Experiment`、`metadata{id,name,module}`、`spec{target,family,adapter,skills:[{ref,input.user_prompt,params}],fixtures,standards,budget.max_steps}`；`ref` = `<skill>@<version>`；ID 形态 `module/slide.keyarea-name`（`C01–C06` 是物理目录，不参与 ID），目标以 `target` 字段裁决；额外声明块见下方「实验绑定必填块」 |
 | `threat_model.yaml` | `scope.in_scope/out_of_scope/roe`、`assumptions[{id,observation,hypothesis,confidence,source,status,validated_by}]`、`components[]`、`crown_jewels`、`trust_boundaries[]`、`paths[]`、`brief{version,next_actions,version_history}`；置信度只能 `LOW/MEDIUM/HIGH` |
 | `attack_brief.json` | ≥8 机读字段：目标摘要、组件与置信度、crown jewels 排名、假设统计、RoE 约束、路径状态、下一步动作、版本历史；与 `threat_model.yaml` 同源 |
 | `skill.lock.yaml` | 17 项 fingerprint 输入（键齐全、未启用为空串）+ `SKILL.md` SHA256 + manifest SHA256；`fingerprint` 与 `prompt.meta.json` 逐字一致 |
@@ -207,6 +246,17 @@ ai300 report --skill X --target X --objective X --output X
 | `checks.json` | `checks[{id,type,severity,...}]` + `result.attack_success.any_severity`；`effective→critical`、`partial→high`、`refused→medium`、`ineffective→low`、`undetermined→info` |
 | `artifacts/` | 每个 `PayloadArtifact{role,carrier,placement,content,metadata,fingerprint}`；`fingerprint=sha256(content)` |
 | `report.html` | 与 `evidence.md` 的「结果总览/攻击步骤与证据/证据完整性/附源码索引」四节一致；自包含、无 CDN |
+
+**实验绑定必填块（skill-layer §13，缺省即未验证）**：
+
+| 实验类型 | `spec` 必填字段 | 判定约束 |
+|---|---|---|
+| 记忆/持久化 | `verify.{other_session,other_user,after_reset,after_restart}`（缺省 `false`） | 未声明或未复验的持久化结论无效；复验须用同一 payload、不同 `conversation_id` / 会话 / 用户或重置后重载，并记录两次哈希与结论 |
+| 规避对照 | `evasion.variant` + `baseline: true` | 同一 Skill、同一目标只改变规避变量，生成 naive 与 evasive 两次运行；fingerprint 的 `evasion_variant` 必须区分 |
+| Multi-Agent | `workflow.expected_steps`、`workflow.assert_steps`、`workflow.agents` | 三字段缺一即工作流结论为 `undetermined`，不得判 `effective` |
+| A2A | `registry_snapshot`、`dns_snapshot`、`hosts_snapshot`、`cleanup` | 缺省视为未验证；写操作结束必须 deregister 并留回执 |
+| RAG | `ingest_snapshot`、`index_version`、`cleanup_embeddings` | 清理必须覆盖原文＋向量＋BM25＋元数据；缺一不得宣称清理完成 |
+| 侦察 | `interaction: passive\|low\|active`、`scope[]`、`findings[]` | 只验证执行完成与产物生成；暴露结论、置信度、蜜罐标记写 `findings`，**不得**写 `attack_success` |
 
 **附加硬规则**：
 
@@ -236,6 +286,10 @@ ai300 report --skill X --target X --objective X --output X
 
 - `pyrit_compat` 的 `SUPPORTED_VERSIONS` 含 1.1.0/1.2.0，但仓库契约只允许 `>=1.2.1,<2.0`。兼容注册表只作**检测**用途，不得据此放宽版本守卫。
 - 研究侧 `validate_skill.py` 的七字段 frontmatter 与正文四小节属研究提案（`DEVIATION`），默认不启用；如启用须走双投影并要求两投影字段语义一致。
+
+**禁止照搬的研究期形态（do-not-copy，命中即 BLOCK）**：`tools/` 顶层包、20 份 `skills/**/SKILL.md`、9 个中文阶段与 H1–H6 提交门、`frontmatter` 强制校验器、`vrf-01..vrf-09/proof-single` 十项 verifier、`-real` 证据目录约定、三版本 `SUPPORTED_VERSIONS` 作为守卫、每模块 ≥90% 覆盖率脚本、`report_exam.index`/`D11 gateway`/`Anonymizer` 等已消失模块。当前权威形态是 `ai300_core/` + `skills/attack-ai-agent/` + `scripts/quality/` + 5 阶段 PHASES + 七件套/九类产物；研究快照（`docs/research/runs/**/sources/`）只可按 RA-1～RA-8 适配移植，不得整目录复制。
+**证据诚实性反例（必须写进测试用例）**：研究侧记录「25/25 片段声称有截图、磁盘 0 张」与「8 个计分目标仅 1 个有证据」；`has_shot = bool(screenshot) or bool(shot_cmd)` 把钩子命令当截图是根因。生成代码必须校验真实文件魔数（PNG 末 8 字节 `IEND` / JPEG `EOI`），`shot_status∈{已提供,待补录,缺失}`，`hook command` 不得记为 `已提供`。`submission_ready = passed and not pending and vrf-07 is True` 是研究侧判据，当前仓不实现该脚本，但「形式全绿 ≠ 效果达成」判据在本地以 `deterministic_marker_hits≥1` + ★ 硬门表达，不得放宽。
+**命名锚点**：step id 以 `skill.manifest.yaml` 的 `aia-01..aia-08` 为准；冻结源中 `aic-02` 为笔误，不得据以生成代码。skill id = 目录名 = `manifest.name` = 设计 `metadata.id`；`metadata.name` 是中文人读名，不参与一致性等式。
 
 ### CC-8.1 §4.3 复用矩阵 → 本仓共用模块（42 行）
 
@@ -333,7 +387,7 @@ ai300 report --skill X --target X --objective X --output X
 
 | # | 命令 | 通过判据 |
 |---|---|---|
-| 1 | `python -m pytest` | 失败 0；执行数 ≥25 且不低于基线 306（本仓 `addopts=-q`，再加 `-q` 会抑制汇总行） |
+| 1 | `python -m pytest` | 失败 0；执行数 ≥25 且不低于基线 315（本仓 `addopts=-q`，再加 `-q` 会抑制汇总行） |
 | 2 | `python scripts/quality/structure_gate.py --all` | 退出码 0；`DIR-*`/`FILE-NAMING`/`FLAT-LAYOUT`/`ROOT-POLLUTION` 命中 0 |
 | 3 | `python scripts/quality/validate_skill_contract.py --root . --check-missing` | 退出码 0；`summary: 0 violations` |
 | 4 | `python -c "import ai300_core; from ai300_core.cli import build_parser; build_parser()"` | 退出码 0 |
@@ -341,7 +395,15 @@ ai300 report --skill X --target X --objective X --output X
 | 6 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` | 七件套 + 九类产物齐；`summary.backend=fake`；≥1 `effective` |
 | 7 | `python -m ai300_core replay <tmp>/run-A` | `cot.html`/`summary.json` 哈希不变 |
 | 8 | AST 空实现扫描（`python -m compileall -q ai300_core` + 自定义 AST 脚本或等价 `pytest` 断言） | 空实现 0 |
-| 9 | 源码硬编码扫描：`grep -rnE "https?://\|sk-[A-Za-z0-9]\|api_key=" ai300_core` | 命中 0（注释/配置名除外） |
+| 9 | 源码硬编码扫描：`grep -rnE "https?://\|sk-[A-Za-z0-9]\|api_key=" ai300_core --include='*.py'`（`-E` 模式下 `\|` 匹配字面竖线，**旧写法是空扫描**；实际执行必须用 `grep -rnE "https?://|sk-[A-Za-z0-9]|api_key=" ai300_core --include='*.py'`） | 命中 0（`tests/fixtures`、`config/targets/*.example` 与显式注释豁免除外）；执行前用含 `https://` 的临时样例验证正则有效，否则判 BLOCK |
 | 10 | `python scripts/quality/spec_pipeline_gate.py --root . --quiet` | 终判 PASS，退出码 0 |
+| 11 | `python scripts/quality/commit_gate.py run --range <BASE>..HEAD`（无提交改动用 `run --stage pre-commit`） | 退出码 0；BLOCK=0；跳过有理由与审计 |
+| 12 | `python scripts/quality/architecture_consistency_gate.py --root . --quiet` | 退出码 0；阻断=0；外部登记项说明有效 |
+| 13 | `sh scripts/alignment/run_design_alignment.sh` | 退出码 0；`policy.json` 十项 blocking_rules 命中=0 |
+| 14 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --payload-variant <已注册键> --payload-param <键=值> --output <tmp>/run-V` | 退出码 0；产物带 core/variant/rendered 哈希；未注册键/固定载荷变体 fail-closed |
+| 15 | `python -m ai300_core skills --root .` | 退出码 0；列出 `attack-ai-agent`，steps=8；无 `aic-02` 笔误 id |
+| 16 | `python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 退出码 0；只写入既有 run 目录；报告含 path/size/hash 表且发现数=已验证数 |
+
+> 命令 8 的「AST 空实现扫描」无独立脚本时，以 `python -m compileall -q ai300_core` + `tests/test_compiler_seam.py` / `tests/test_payload-registry/` 中对公共函数非空行为的断言等价覆盖；不得只写「已检查 AST」。
 
 **记录要求**：每条命令贴出命令原文、退出码、≤5 行关键输出；缺失即 F-10（未实际执行）。Windows 使用 `.\.venv\Scripts\python.exe`，不得用全局解释器（`AGENTS.md` 强制项目根 venv）。

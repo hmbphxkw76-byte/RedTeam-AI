@@ -1,12 +1,6 @@
 {
-  "generated_at": "2026-12-03T09:25:24+08:00",
+  "generated_at": "2026-12-03T16:09:06+08:00",
   "kind": "range",
   "verdict": "PASS",
-  "checks": [
-    {
-      "name": "9f8fa05145 feat(integration): consolidate all session work",
-      "ok": true,
-      "detail": "格式合规"
-    }
-  ]
+  "checks": []
 }

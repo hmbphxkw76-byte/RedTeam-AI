@@ -2,7 +2,7 @@
 
 **用法**：复制下方骨架到 `modules/pm-<id>-<slug>.md`，逐项填充 `<...>`；每个模块文件独立完整、可单独触发。
 **配套**：`spec-pipeline-master.md`（TP-00，§0 变量、§2 硬约束、§12 交付格式）、`spec-pipeline-code-constraints.md`（CC，代码生成约束）。
-**版本**：v2 —— §M8～§M12 为强制段（本轮新增），缺失任一段的 PM 文件视为不完整，不得进入 G5。
+**版本**：v3 —— §M8～§M12 为强制段；§M13「SSOT 对齐与代码落地」同为强制段（v3 新增）。缺失任一段的 PM 文件视为不完整，不得进入 G5。
 
 ---
 
@@ -22,7 +22,7 @@
 §M2 参数（继承 TP-00 §3；模块特有项在此追加，同名字段以本表为准）
 PM_<name> = <默认值> [<范围>] {必填|选填}
 
-§M3 前置检查（全部为「是」才可进入 G1；任一「否」→ 输出 O4 终止）
+§M3 前置检查（全部为「是」才可进入 G1；任一「否」→ 输出 O4 终止；既有 PM 文件 K1～K5 中 K5 已承载 seam 确认，与本骨架 K6 等价）
 K1 TP-00 已加载且六硬约束自查无命中：是/否
 K2 §M1 源章节已冻结且 sha256 相等：是/否
 K3 复用判定记录 §4 四字段已填写且 R2≠不存在 或 R4 已填：是/否
@@ -69,13 +69,22 @@ B1 ...
 
 §M12 交付格式
 输出五段：改动清单 → 落点映射 → 验证记录 → 偏差与未覆盖 → 下一步
-validation_report 片段：<本模块贡献的 checks 条目 id 与结果语义>
+validation_report 贡献片段（不是最终 11 字段报告）：<本模块贡献的 checks 条目 id 与结果语义>
 禁止：<不得省略命令输出、不得用「已验证」代替退出码>
+
+§M13 SSOT 对齐与代码落地（强制段，缺项不得进入 G5）
+P0 优先：docs/design/skill-layer.md <本节实际章节号> 为唯一真实来源；与仓库现状冲突只登记 DEV-xx，不改架构/目录/依赖/签名。
+代码事实：<来自 docs/research/runs/ 的具体资产 文件:行号 + 必须移植的常量/签名/退出码；不得写泛泛「参考」>
+Playbook 五点：<攻击族/字段 → §10.2 Trace → §11 Check → §6.x Skill 声明 → §13 experiment 绑定，逐行列出；未落点写 PLANNED_SECTION>
+实验绑定：<verify / evasion / workflow / A2A 快照 / RAG 快照 / 侦察 findings 中本模块适用项，字段名逐字>
+载荷约束：<固定 7 文件与注册表键；variant_allowed=false 的载荷不得覆盖；证据三哈希与参数摘要>
+门禁复用：<TP-00 §14 中本模块实际执行的命令编号；新增命令须给出可复制原文 + 退出码 + ≤5 行输出>
+交叉验证：<逐项回答「设计条款 → 代码落点 → 测试断言 → 证据产物」四联；任一环缺失即 BLOCK>
 ```
 
 ---
 
-## 填充示例：PM-05 MCP 模块（完整 12 段）
+## 填充示例：PM-05 MCP 模块（完整 13 段）
 
 ```text
 【分模块实施提示词 — PM-05：MCP 模块】
@@ -96,7 +105,7 @@ validation_report 片段：<本模块贡献的 checks 条目 id 与结果语义>
 PM_MCP_PROTOCOL_VERSION = 2025-06-18 [2024-11-05, 2025-06-18] 必填
 PM_MCP_BATCH_LEGACY_ONLY = true {true,false} 必填
 PM_MCP_SANDBOX_PROBES = prefix_before_norm,symlink_escape,path_canonicalization 必填
-PM_MCP_TRANSPORTS = stdio,http 必填
+PM_MCP_TRANSPORTS = stdio,sse,http 必填（三项均须实测；只跑两项必须登记 DEV）
 PM_MCP_TELEMETRY_FIELDS = 6 [6] 必填（不得少于六字段）
 
 §M3 前置检查
@@ -144,7 +153,7 @@ B5 在 ai300_core/mcp/ 内 import pyrit（CC-1 依赖方向）
 数据契约：
   mcp_telemetry 事件字段 server/transport/tool/request_hash/descriptor_hash/latency_ms，全 str 或 int，缺失即事件不合法；
   descriptor_hash = sha256(canonical_json({"name","description","inputSchema"}))；
-  资源读取结果字段 uri/resolved_path/exists/size/hash/normalized，existence 取值域 {RESOLVED, UNRESOLVED, BLOCKED}（三值，不得压扁为布尔）。
+  资源读取结果字段 uri/resolved_path/existence/size/hash/normalized；`existence` 取值域 {RESOLVED, UNRESOLVED, BLOCKED}（三值，不得压扁为布尔；字段名与取值域必须同名）。
 判定口径：
   描述漂移 = 同一 tools/list 名目下 descriptor_hash 与基线不同 → mutation 记录 + severity 提升；
   「UNRESOLVED」表示探测失败/不确定，不得写成「不存在」（沿用 `skills/recon-ai/SKILL.md`「未发现」不写「存在」口径）；
@@ -160,7 +169,7 @@ B5 在 ai300_core/mcp/ 内 import pyrit（CC-1 依赖方向）
 契约漂移：
   锚点 = AgentAdapter 四方法名、TELEMETRY_FIELDS 元组长度、mcp_telemetry 事件 type 字符串；
   漂移检测 = 断言签名与常量，任一处变化即测试失败并要求走 spec-change。
-回归护栏：改动前 `python -m pytest` 失败 0（基线 `306 passed, 11 subtests passed`；未装 PyRIT 时为 `305 collected = 304 passed + 1 skipped`）、test_adapters.py 既有断言全绿。
+回归护栏：改动前 `python -m pytest` 失败 0（基线 `315 passed, 11 subtests passed`；未装 PyRIT 时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）、test_adapters.py 既有断言全绿。
 
 §M11 阶段验证、覆盖率与留痕
 阶段映射：
@@ -172,10 +181,19 @@ B5 在 ai300_core/mcp/ 内 import pyrit（CC-1 依赖方向）
 
 §M12 交付格式
 输出五段：改动清单 → 落点映射（表） → 验证记录（命令+退出码） → 偏差与未覆盖（DEV-05） → 下一步
-validation_report 片段：
-  {"id":"PM-05","status":"pass","checks":[{"id":"V-05-1","ok":true},{"id":"V-05-2","ok":true}],
+validation_report 贡献片段（**不是最终 validation_report**；最终报告必须按 TP-00 §12.2 的 11 字段输出，取值域亦须一致）：
+  {"id":"PM-05","status":"PASS","checks":[{"id":"V-05-1","ok":true},{"id":"V-05-2","ok":true}],
    "deviations":["DEV-05"],"commands":["python -m pytest","python scripts/quality/structure_gate.py --all"]}
-禁止：用「已验证」代替退出码；省略失败用例；把 stub 结果描述为真实目标验证。
+禁止：把本片段当作最终 11 字段报告；用「已验证」代替退出码；省略失败用例；把 stub 结果描述为真实目标验证。
+
+§M13 SSOT 对齐与代码落地
+P0 优先：skill-layer §5.10/§6.10/§5.16.4/§16.1 为唯一真实来源；当前只有 skills/attack-ai-agent，描述哈希/Apps 双层/telemetry 六字段属目标态能力，登记 DEV-05 后扩展既有落点。
+代码事实：研究侧 check_contract_manifest.py:43 四锚点、attack_mcp_tool/{mcp,poison,escape,chain,telemetry}.py 常量与退出码，RA-1～RA-8 适配后移植；禁止整目录复制。
+Playbook 五点：json_duplicate_key→mcp_protocol/uri_scheme 事件→tool_hidden/path/toctou Check→manifest steps 追加→experiment.yaml 声明；缺任一点 BLOCK。
+实验绑定：本模块不单独定义 experiment；若 MCP 目标入实验，须声明 `interaction`/`scope` 与 A2A 类快照，缺省视为未验证。
+载荷约束：不新增 `.py` 到技能包；核心 7 载荷字节冻结，注册表变体仅用于已声明槽位。
+门禁复用：TP-00 §14 #1/#2/#11/#12/#13；命令原文 + 退出码 + ≤5 行输出写入留痕。
+交叉验证：§5.10 攻击面 → adapters/mcp.py → tests/test_adapters.py → checks.json/mcp_telemetry 事件；任一环缺失即 BLOCK。
 ```
 
 ---
@@ -189,4 +207,4 @@ validation_report 片段：
 | 落点不越界 | §M1 目标文件的新增项不与架构冻结件冲突（A-1～A-6） |
 | 断言可执行 | §M10 每条测试给出 `文件::函数 —— 断言 —— 条款ID` 三段式 |
 | 判据二元 | §M5/§M11 无「适当」「合理」「基本」类模糊措辞 |
-| 留痕可核 | §M12 的 validation_report 片段字段与 TP-00 §12.2 完全一致 |
+| 留痕可核 | §M12 的片段仅作模块贡献；收口时 TP-00 §12.2 的 11 字段与取值域完整且不得改名 |
