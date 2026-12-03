@@ -23,7 +23,7 @@ G0 前置配置 → G1 输入冻结 → G2 规格合成 → G3 工单图 → G4 
 |---|---|---|---|---|---|---|
 | G0 | 前置配置 | `/setup-matt-pocock-skills`（仅在配置缺失时执行） | 仓库现状、`AGENTS.md` | `docs/agents/issue-tracker.md`、`triage-labels.md`、`domain.md` | tracker 可达；五个分诊标签齐备；`GLOSSARY.md`/`docs/adr/` 存在则读取、不存在则静默继续 | 缺配置先补齐，不进入 G1 |
 | G1 | 输入冻结 | 无（机械操作） | 源文档路径 | 逐字冻结副本 + 哈希清单 + 条款清单 | 源与副本 `cmp` 一致、SHA-256 相等；条款清单计数与源文档一致 | 哈希不等即从头重做，禁止在副本上"修正" |
-| G2 | 规格合成 | `/to-spec`（用户点名） | 冻结副本、仓库现状、术语表、ADR、测试接缝 | 8 段式 spec（Problem/Solution/User Stories/Implementation Decisions/Testing Decisions/Out of Scope/Further Notes） | 接缝与用户确认一次；每条条款至少落入一个 user story；spec 发布到 tracker 并打 `ready-for-agent` | 条款未被 spec 覆盖 → 回 G2 补写，不改源文档 |
+| G2 | 规格合成 | `/to-spec`（用户点名） | 冻结副本、仓库现状、术语表、ADR、测试接缝 | 7 段式 spec（Problem/Solution/User Stories/Implementation Decisions/Testing Decisions/Out of Scope/Further Notes） | 接缝与用户确认一次；每条条款至少落入一个 user story；spec 发布到 tracker 并打 `ready-for-agent` | 条款未被 spec 覆盖 → 回 G2 补写，不改源文档 |
 | G3 | 工单图 | `/to-tickets`（implement-spec 前置） | spec | 垂直切片 ticket 图，含 blocking edges | 用户批准粒度与阻塞边；图无环、frontier 非空；条款→ticket 100% 覆盖；发布后真实编号回填台账 | 未批准不得进入 G4；边错误回 G3 重画 |
 | G4 | 集成分支 | `/implement-spec` 步骤 3 | 已批准 ticket 图 | 集成分支（必要时 draft PR） | 分支基于正确基线；符合三层分支隔离策略；ticket 与分支可互查 | 基线错误回 G4 重建 |
 | G5 | 逐票实现 | fresh implementer subagent + `/tdd` | 单个 frontier ticket + spec/ research notes 指针 | 代码、测试、运行证据 | 每个 subagent 新上下文；开工前确认 worktree 基于集成分支；先红后绿、一个 seam 一个测试一个最小实现；只在已确认 seam 测试；未完成前合并集成分支 tip | 违反 red→green 或擅改 seam → 该票重做 |
@@ -54,7 +54,7 @@ G0 前置配置 → G1 输入冻结 → G2 规格合成 → G3 工单图 → G4 
 - 使用仓库术语表词汇，遵循相关 ADR；
 - 优先复用既有 seam，新增 seam 放在尽可能高的层级，理想数量为 1；
 - 就 seam 与用户确认一次（这是本流程唯一强制人工确认点，来自 `/to-spec` 步骤 2）；
-- 按 8 段模板写 spec，user stories 必须详尽到覆盖 G1 抽取的全部条款；
+- 按 7 段模板写 spec，user stories 必须详尽到覆盖 G1 抽取的全部条款；
 - 不在 spec 中写具体文件路径与代码片段（原型编码的决策除外，需标注来源）。
 
 **Gate G2**：seam 已确认；每条条款至少映射到一个 user story；spec 已发布并带 `ready-for-agent`。

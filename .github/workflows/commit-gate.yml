@@ -19,12 +19,13 @@ concurrency:
 env:
   BASE_REF: ${{ github.event_name == 'pull_request' && github.base_ref || 'main' }}
   TARGET_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
-  CHECK_HEAD: ${{ github.event_name == 'pull_request' && 'HEAD^2' || 'HEAD' }}
+  CHECK_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   verify:
     name: commit-gate / verify
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +40,7 @@ jobs:
           python scripts/quality/commit_gate.py --root . run \
             --range "origin/$BASE_REF..$CHECK_HEAD" --branch "$TARGET_BRANCH"
       - name: Upload gate reports
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: commit-gate-report

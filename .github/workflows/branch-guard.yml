@@ -20,12 +20,13 @@ concurrency:
 env:
   BASE_REF: ${{ github.event_name == 'pull_request' && github.base_ref || 'main' }}
   TARGET_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
-  CHECK_HEAD: ${{ github.event_name == 'pull_request' && 'HEAD^2' || 'HEAD' }}
+  CHECK_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   branch-name:
     name: branch-guard / branch-name
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,6 +48,7 @@ jobs:
   commit-format:
     name: branch-guard / commit-format
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,6 +66,7 @@ jobs:
   merge-conflict:
     name: branch-guard / merge-conflict
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -81,6 +84,7 @@ jobs:
   tag-integrity:
     name: tag-integrity
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@v4

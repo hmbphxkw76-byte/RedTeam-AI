@@ -1,16 +1,9 @@
 name: research-gate
 
+# PR/push 校验已由 commit-gate 的 LEGACY-PATHS + LEGACY-RESEARCH 承担；
+# 本 workflow 仅保留手动入口，用于按需生成/下载治理报告。
 on:
-  push:
-    paths:
-      - 'docs/research/**'
-      - '.workbuddy/skills/research/**'
-      - '.github/workflows/research-gate.yml'
-  pull_request:
-    paths:
-      - 'docs/research/**'
-      - '.workbuddy/skills/research/**'
-      - '.github/workflows/research-gate.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,6 +15,7 @@ concurrency:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -44,7 +38,7 @@ jobs:
             --report docs/research/reports/gate-report.md
 
       - name: Upload gate report
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: research-gate-report

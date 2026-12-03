@@ -1,8 +1,8 @@
 # spec-implementation-pipeline 对齐门报告
 
-- 时间：2026-12-03T09:25:45+08:00
+- 时间：2026-12-03T11:32:49+08:00
 - 终判：PASS
-- 校验数：21，阻断数：0
+- 校验数：23，阻断数：0
 
 | 规则 | 状态 | 说明 | 修正指引 |
 |---|---|---|---|
@@ -23,7 +23,9 @@
 | mvp-generation-prompt/METRIC-JSON | PASS | json_blocks=1 expected=1 | 源文档结构计数漂移：确认是否为未授权的模板修订 |
 | mvp-generation-prompt/METRIC-JSON-PARSE | PASS | JSON 示例块解析 | 修复示例 JSON 语法；模板不得因示例错误被改写 |
 | mvp-generation-prompt/LEDGER-FAMILY | PASS | families=18 section3=18 section4=18 missing=[] | 台账第 3 节条款清单与第 4 节五联映射必须逐族一致，补齐缺失行 |
-| mvp-generation-prompt/LEDGER-COVERAGE | PASS | uncovered_rows=0 | 存在未覆盖条款：回到产生缺项的 Gate 补齐 spec/ticket/测试 |
+| mvp-generation-prompt/LEDGER-COVERAGE | PASS | uncovered_cells=0 examples=[] | 存在未覆盖条款：回到产生缺项的 Gate 补齐 spec/ticket/测试 |
 | mvp-generation-prompt/LEDGER-STAGE | PASS | stages=10 | 阶段状态必须单调且前置阶段已完成，修正台账执行状态 |
 | mvp-generation-prompt/PIPELINE-STAGES | PASS | stages_found=10 | 流水线文档缺少 G0-G9 阶段定义 |
 | mvp-generation-prompt/PIPELINE-RULES | PASS | rules_found=10 | 流水线文档缺少 H-01-H-10 硬失败规则 |
+| mvp-generation-prompt/REPO-PATHS | PASS |  | 移除仓库外路径引用或按规定声明可审计豁免 |
+| mvp-generation-prompt/REPO-STRUCTURE | PASS | [structure-gate] PASS｜检查 2460｜阻塞 0｜提示 0｜报告 docs/agents/reports/structure-report.html | 按目录/命名规范调整路径 |

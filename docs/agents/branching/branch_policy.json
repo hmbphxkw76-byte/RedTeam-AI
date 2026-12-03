@@ -46,8 +46,7 @@
     "branch-guard / branch-name",
     "branch-guard / commit-format",
     "branch-guard / merge-conflict",
-    "commit-gate / verify",
-    "structure"
+    "commit-gate / verify"
   ],
   "required_approving_reviews": 1,
   "enforce_admins": true,
