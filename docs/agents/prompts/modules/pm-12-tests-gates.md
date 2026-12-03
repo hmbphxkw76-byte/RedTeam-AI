@@ -145,10 +145,10 @@
 | `tests/seams/test_scoring_seam.py` | 否定语境、五类编码归一化、`markers_any/all`、拒绝优先、Judge 仅否决/降级 |
 | `tests/seams/test_compiler_seam.py` | 11 字段、frozen、17 键、可重算、未设置为空串、未声明字段报错、Sandbox 阻断、variant 选择、转换器仅名称 |
 | `tests/seams/test_render_seam.py` | 五文件、往返、计数、时间线关键字、转义、脱敏、路由、replay 哈希一致 |
-| `tests/contracts/test_boundary_negative.py` | BC-01～14 共 14 例：本文件集中 BC-01/02/04 三例，其余由 `tests/contracts/`、`tests/seams/`、`tests/test_runtime_demo.py` 跨文件承载；实测 14/14 通过（`docs/agents/reports/mvp-boundary-report.md`），`DEV-18` 已于 `CONTRACT_NOTES.md` §2.1 回写闭合 |
+| `tests/contracts/test_boundary_negative.py` | BC-01～14 共 14 例全部在本文件收集（BC-01/02/04 本地实现，BC-03/05～14 为同一可执行测试的显式 re-export）；实测 14/14 通过（`docs/agents/reports/mvp-boundary-report.md`），`DEV-18` 已在 `CONTRACT_NOTES.md` §2.1 回写闭合 |
 
 契约漂移：锚点 = `validation_report` 11 字段、BC 编号集合、门禁脚本参数名与退出码；漂移检测 = 断言字段集合等值 + 门禁脚本 `--help` 冒烟。
-回归护栏：改动前基线 `python -m pytest` → `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改动后失败=0 且总数不减。
+回归护栏：DEV-18 闭合后基线 `python -m pytest` → `354 passed, 11 subtests passed`（`tests/contracts/test_boundary_negative.py` 收集 14 例，其中 11 例为同一可执行测试的显式 re-export；PyRIT 1.2.1 已装入 `.venv`）；历史基线为 `315 passed`；改动后失败=0 且总数不减。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`python scripts/quality/structure_gate.py --all`（退出码 0）+ `validate_skill_contract.py --root . --check-missing`（`summary: 0 violations`）。
