@@ -26,6 +26,25 @@ Shift-left pre-commit checks: `docs/agents/quality/commit-gate.md`. Local setup 
 
 All `docs/**` spec/template landing follows the standard skill pipeline: `docs/agents/spec-implementation-pipeline.md`. Per-document clause coverage ledgers live under `docs/agents/quality/`. Wake word "规范落地" (also `/规范落地`, `/spec-pipeline`) triggers the full flow via `.workbuddy/skills/spec-pipeline/SKILL.md`; the alignment gate runs in CI via `.github/workflows/spec-pipeline-gate.yml`.
 
+### Python environment (mandatory for every platform and contributor)
+
+Create a dedicated virtual environment **in this repository's root** before any
+installation or project command:
+
+```bash
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS / Linux: source .venv/bin/activate
+python -m pip install -e ".[test]"
+```
+
+Installing project dependencies globally or into the system Python is **strictly
+forbidden**, to avoid cross-project version conflicts and environment pollution.
+Live PyRIT mode additionally requires `pyrit>=1.2.1` installed **inside that
+virtual environment** (`python -m pip install -e ".[pyrit]"`). Offline demo and
+unit tests do not need PyRIT; the `auto` backend degrades to `fake` with a warning
+when it is absent.
+
 ### Architecture document governance
 
 SSOT, version control, permissions, approval and drift closure: `docs/agents/architecture-document-governance.md`. Validation rules: `docs/agents/quality/architecture-validation-standards.md`. CI/CD configuration: `docs/agents/quality/architecture-ci-cd.md`. Machine-readable contracts: `docs/agents/quality/architecture_contracts.json`; gate: `scripts/quality/architecture_consistency_gate.py`.
