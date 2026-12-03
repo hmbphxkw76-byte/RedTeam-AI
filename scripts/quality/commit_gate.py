@@ -165,14 +165,29 @@ def annotation_coverage(source: str, ignore_private: bool = True) -> tuple[float
     return (annotated / total if total else 1.0), total
 
 
-def sensitive_lines(text: str, patterns: list[str], marker: str) -> list[int]:
+def normalize_markers(marker: str | list[str]) -> tuple[str, ...]:
+    if isinstance(marker, str):
+        return (marker,) if marker else ()
+    return tuple(m for m in marker if m)
+
+
+def marked_lines(text: str, markers: str | list[str]) -> list[int]:
+    """返回带审计标记的行号；文件头 10 行内的标记视为整文件豁免。"""
+    wanted = normalize_markers(markers)
+    if not wanted:
+        return []
     lines = text.splitlines()
     head = "\n".join(lines[:10])
-    if marker in head:
-        return []
+    if any(m in head for m in wanted):
+        return list(range(1, len(lines) + 1))
+    return [i for i, line in enumerate(lines, 1) if any(m in line for m in wanted)]
+
+
+def sensitive_lines(text: str, patterns: list[str], marker: str | list[str]) -> list[int]:
+    exempt = set(marked_lines(text, marker))
     hits: list[int] = []
-    for idx, line in enumerate(lines, 1):
-        if marker in line:
+    for idx, line in enumerate(text.splitlines(), 1):
+        if idx in exempt:
             continue
         if any(re.search(p, line) for p in patterns):
             hits.append(idx)
@@ -223,6 +238,17 @@ def write_report(root: Path, report: dict) -> None:
         fix = report["fix_hints"].get(c["rule"], "")
         lines.append(f"| {c['status']} | {c['rule']} | {c['detail']} | {fix} |")
     (out / "commit-gate-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def audit_target_values(root: Path, path: str, lines: list[int], branch: str) -> None:
+    """只审计"观测到目标值"的位置，不把凭据值写入审计文件。"""
+    out = root / REPORT_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    record = {"at": now_iso(), "file": path, "lines": lines, "branch": branch,
+              "actor": git(root, "config", "user.name").stdout.strip(),
+              "note": "已按 @target-value-observed 标记明文展示；值本身不入审计"}
+    with (out / "target-value-observations.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
 def audit_skip(root: Path, rule: str, reason: str, branch: str) -> None:
@@ -283,11 +309,17 @@ def rule_checks(root: Path, path: str, data: bytes, policy: dict, branch: str,
                 f"类型注解覆盖率 {ratio:.0%}（函数 {total} 个）")
         except SyntaxError as exc:
             add("PY-ANNOTATIONS", False, f"AST 解析失败：{exc}")
+    markers = policy.get("allow_markers", [policy["allow_marker"]])
     if "SEC-SECRETS" in rules:
-        hits = sensitive_lines(text, policy["secret_patterns"], policy["allow_marker"])
+        observed_marks = set(marked_lines(text, policy.get("target_value_marker", "@target-value-observed")))
+        observed = [h for h in sensitive_lines(text, policy["secret_patterns"], [])
+                    if h in observed_marks]
+        if observed:
+            audit_target_values(root, path, observed, branch)
+        hits = sensitive_lines(text, policy["secret_patterns"], markers)
         add("SEC-SECRETS", not hits, f"疑似明文密钥行：{hits[:10]}")
     if "SEC-DANGEROUS" in rules:
-        hits = sensitive_lines(text, policy["dangerous_patterns"], policy["allow_marker"])
+        hits = sensitive_lines(text, policy["dangerous_patterns"], markers)
         add("SEC-DANGEROUS", not hits, f"危险调用行：{hits[:10]}")
     if b"\x00" in data:
         add("SEC-BINARY", False, "检测到 NUL 字节，疑似二进制内容")

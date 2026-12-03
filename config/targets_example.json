@@ -1,0 +1,9 @@
+{
+  "_comment": "复制为 targets.local.json 后填入本次靶机真实值；local 文件已被 .gitignore 排除，禁止入库。",
+  "target_url": "https://target.example.invalid",
+  "target_username": "<FILL_LOCALLY>",
+  "target_password": "<FILL_LOCALLY>",
+  "target_api_key": "<FILL_LOCALLY>",
+  "target_access_token": "<FILL_LOCALLY>",
+  "exam_run_id": "<FILL_LOCALLY>"
+}

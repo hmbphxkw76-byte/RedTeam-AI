@@ -77,6 +77,8 @@
     "yaml\\.load\\s*\\((?![^)]*SafeLoader)"
   ],
   "allow_marker": "@commit-gate-allow",
+  "allow_markers": ["@commit-gate-allow", "@target-value-observed"],
+  "target_value_marker": "@target-value-observed",
   "scan_excludes": [
     "docs/research/runs/**/sources/**",
     "docs/research/runs/**/derived/**",

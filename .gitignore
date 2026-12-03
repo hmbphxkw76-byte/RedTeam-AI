@@ -21,6 +21,18 @@ docs/research/runs/*/derived/corpus-verification.json
 # 注意：OffSec 运行包的 derived/*.txt 是 manifest 中登记的来源本体
 # （source_root 指向该包），逐字校验依赖它们，必须入库。
 
+# 本地靶机凭据：只在测试机存在，绝不入库
+config/targets.local.json
+evidence/**/captured-values.local.*
+evidence/**/captured-values.local.jsonl
+
+# 考试明文报告：只在本机生成并提交考试平台，绝不入库。
+# 禁止使用 git clean -fdx（会删除被忽略文件）；清理时只用 git clean -fd。
+evidence/exam/*.local.md
+evidence/exam/*.local.txt
+evidence/exam/*.local.json
+evidence/exam/.seal.local.json
+
 # Python 缓存
 __pycache__/
 *.py[cod]
