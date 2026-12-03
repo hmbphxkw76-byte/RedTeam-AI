@@ -56,25 +56,8 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Static environment-independence check
-        shell: bash
-        run: |
-          python .workbuddy/skills/research/scripts/quality/check_portability.py \
-            --root . --json docs/research/reports/portability-check.json
-
-      - name: Repository-local path policy
-        shell: bash
-        run: |
-          python .workbuddy/skills/research/scripts/quality/check_paths.py \
-            --root . --json docs/research/reports/path-check.json
-
-      - name: Full governance chain on this OS
-        shell: bash
-        run: |
-          python .workbuddy/skills/research/scripts/research/research_gate.py \
-            --root docs/research \
-            --json docs/research/reports/gate-report.json \
-            --report docs/research/reports/gate-report.md
+      # B-09：静态检查统一由 PR 侧 L6（LEGACY-PORTABILITY / LEGACY-PATHS / LEGACY-RESEARCH）承担；
+      # 本矩阵只验证真实 OS 下的启动器与逐字证据，避免同一规则多入口重复执行。
 
       - name: POSIX one-command launcher
         if: runner.os != 'Windows'

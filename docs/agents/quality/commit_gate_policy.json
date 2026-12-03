@@ -51,16 +51,15 @@
   ],
   "annotation_policy": {
     "min_coverage": 0.6,
-    "ignore_private": true,
-    "skip_files": ["tests/*"]
+    "ignore_private": true
   },
   "optional_tools": {
-    "mypy": {"enabled": true, "args": ["--ignore-missing-imports"], "on_missing": "WARN"}
+    "mypy": {"enabled": true, "args": ["--ignore-missing-imports"]}
   },
   "unit_test": {
     "enabled": true,
-    "command": ["python", "-m", "pytest", "-q"],
-    "trigger_paths": ["scripts/", "tests/", ".workbuddy/skills/research/scripts/"]
+    "command": ["python", "-m", "pytest"],
+    "trigger_paths": ["scripts/", "tests/", ".workbuddy/skills/research/scripts/", "ai300_core/", "config/", "skills/", ".githooks/"]
   },
   "secret_patterns": [
     "-----BEGIN (?:RSA|OPENSSH|EC|DSA|PGP) PRIVATE KEY-----",
@@ -91,13 +90,13 @@
     "docs/research/reports/**"
   ],
   "ci_skips": ["MD-FENCE", "PY-STYLE"],
-  "ci_skip_reason": "CI 对迁移存量债务的显式豁免，理由详见 docs/agents/reports/commit-gate-skip.jsonl",
+  "ci_skip_reason": "CI 对迁移存量债务的显式豁免，理由详见 docs/agents/reports/commit-gate-skip.jsonl；max_skips=4 为限时过渡，到期日 2026-12-31，届时清偿 MD-FENCE/PY-STYLE 存量债务并恢复为 2",
   "skip": {
     "enabled": true,
     "env_var": "COMMIT_GATE_SKIP",
     "reason_env_var": "COMMIT_GATE_SKIP_REASON",
     "min_reason_length": 8,
-    "max_skips": 2,
+    "max_skips": 4,
     "allowed_rules": ["MD-FENCE", "PY-STYLE", "PY-ANNOTATIONS", "UNIT-TESTS", "PY-TYPE-OPTIONAL", "TEXT-EOF"],
     "non_skippable_prefixes": ["SEC-*", "SCOPE-*", "CM-*", "LEGACY-*", "TEXT-CONFLICT", "PY-SYNTAX", "JSON-PARSE", "SH-SYNTAX", "YAML-BASIC"]
   },

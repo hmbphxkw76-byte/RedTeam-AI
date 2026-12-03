@@ -123,5 +123,41 @@ class ContractTest(unittest.TestCase):
             gate.load_policy(self.root, "bad.json")
 
 
+class WorkflowCommandInvariantTest(unittest.TestCase):
+    """H-02：手动门必须使用 pytest 且不得残留 unittest discover。"""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def params(self) -> dict:
+        return {
+            "artifact": "workflow.yml",
+            "required_markers": ["python -m pytest"],
+            "forbidden_markers": ["unittest discover"],
+        }
+
+    def test_pytest_command_passes(self) -> None:
+        (self.root / "workflow.yml").write_text("run: python -m pytest\n", encoding="utf-8")
+        ok, detail = gate.inv_workflow_excludes(self.root, self.params())
+        self.assertTrue(ok, detail)
+
+    def test_unittest_command_blocks(self) -> None:
+        (self.root / "workflow.yml").write_text(
+            "run: python -m unittest discover -s tests\n", encoding="utf-8")
+        ok, detail = gate.inv_workflow_excludes(self.root, self.params())
+        self.assertFalse(ok)
+        self.assertIn("unittest discover", detail)
+
+    def test_missing_pytest_blocks(self) -> None:
+        (self.root / "workflow.yml").write_text("run: echo skip\n", encoding="utf-8")
+        ok, detail = gate.inv_workflow_excludes(self.root, self.params())
+        self.assertFalse(ok)
+        self.assertIn("python -m pytest", detail)
+
+
 if __name__ == "__main__":
     unittest.main()

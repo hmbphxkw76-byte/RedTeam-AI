@@ -63,7 +63,13 @@
 ## 5. 验证
 
 - `INV-CI-001`：新增必需检查 `directory-structure / verify` 必须映射到工作流作业——由架构一致性门自动验证。
-- `INV-CI-004`：新增不变量，锁定 PR 触发与作业名。
+- `INV-CI-004`：锁定规范流水线手动门必须使用 `python -m pytest` 且不得残留 `unittest discover`（H-02）。
+
+## 6. 本轮决策记录（2026-12-03）
+
+- **H-04 周期策略审计**：`architecture-governance.yml` 新增 `policy_audit` 与 `policy_alert` 两个作业，复用已有每周 cron（`0 3 * * 1`）；只执行 `apply_remote_policy.py --check`，禁止自动 `--apply`，不授予 `contents: write`。远端实触发验收需用户明确授权，未授权时仅完成本地静态验证。
+- **B-11 action SHA 固定**：个人仓库暂缓固定 SHA 与 Dependabot 接入，理由是当前无部署目标、无外部写授权；供应链加固触发条件为出现真实发布目标或与外部仓库协同时，作为独立 PR 实施。
+- **H-03 第二步**：覆盖率阈值 `fail_under` 与 `pip-audit` 阻断属于证据前置项，须先完成连续 2 周报告型基线采集；当前仅落地报告型作业，未设置任何无依据阈值。
 - `INV-AUDIT-003`：锁定整改台账字段（责任人、优先级、截止时间）。
 - `INV-POLICY-001`：锁定深度硬上限与规范文档一致。
 - 本地复核命令：`python scripts/quality/architecture_consistency_gate.py --root . --quiet`。

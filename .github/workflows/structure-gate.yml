@@ -58,4 +58,4 @@ jobs:
             docs/agents/reports/structure-report.html
             docs/agents/reports/structure-report.md
             docs/agents/reports/structure-report.json
-          if-no-files-found: warn
+          if-no-files-found: error

@@ -24,7 +24,7 @@
 | `CI / commit-gate / verify` | 每次 PR/push | 提交区间 + 策略文件 | L0–L6 全量门禁判定（含 `LEGACY-ARCH-CONSISTENCY`） | CI | ≤2 分钟 |
 | `CI / architecture-governance` | `docs/design/**` 变更、每周、手动 | 契约注册表 + 设计文档 | 一致性报告与偏差告警 Issue | CI | ≤10 分钟 |
 | `CI / portability` 三 OS 矩阵 | 平台敏感路径 PR、main 推送、每周一、手动 | 启动器/配置/工作流变更 | 三 OS 启动与编码验证报告 | CI | ≤3 分钟 |
-| 远端分支保护 | 合并前 | required checks + 批准 + 会话 | 允许 / 拒绝合并 | GitHub + 开发者 | 实时 |
+| 远端分支保护 | 合并前 | 5 项 required checks + 0 人工批准 + 会话解决 + 周期策略审计 | 允许 / 拒绝合并 | GitHub 自动化门禁 | 实时 / 每周审计 |
 | 设计审批 `design_guard` | 设计文档变更 | 更新计划 JSON | request / receipt / 审计 | 开发者本人 | 默认 86400 秒超时 |
 | 本地明文报告封存 | 考试报告生成后 | `evidence/exam/*.local.*` | 哈希封存 + verify 结论 | 开发者 | 按需 |
 
@@ -40,6 +40,16 @@
 | `research-to-design-sync` 的 PR `classify` | 删除 PR 触发 | 无（原 PR 下就是空 job） | 下游均要求 push | 无治理损失 |
 | `enhancement-sync` 自动写 design 并 push | 删除 job | 本地 `design_guard` 审批链 + `commit-gate` 对齐门 | 更严格 | **治理增强** |
 | CI 内 `design_guard submit` | 删除 | 本地 `submit/approve/execute` 单一入口 | 审批凭证可本地验证 | **治理增强** |
+
+### 3.1 本次优化承接登记（2026-12-03）
+
+| 变更 | 原阻断入口 | 唯一主执行点 | 承接证据 | 结论 |
+|---|---|---|---|---|
+| B-03 设计对齐 | `design-alignment.yml` PR/push | L6 `LEGACY-DESIGN-ALIGN` | 专项门仅手动运行；PR 侧仍阻断 | 不降级 |
+| B-03 研究治理 | `research-gate.yml` PR/push | L6 `LEGACY-PATHS` + `LEGACY-RESEARCH` | 专项门仅手动运行；PR 侧仍阻断 | 不降级 |
+| B-03 架构一致性 | `architecture-governance.yml` consistency 在 PR 运行 | L6 `LEGACY-ARCH-CONSISTENCY` | 作业增加 `if: github.event_name != 'pull_request'`，仅周期/手动报告 | 不降级 |
+| B-03/B-09 可移植性静态检查 | `portability.yml` 矩阵内三个静态步骤 | L6 `LEGACY-PORTABILITY` / `LEGACY-PATHS` / `LEGACY-RESEARCH` | 三 OS 矩阵仅保留真实启动器 smoke | 不降级 |
+| B-04 跳过上限 | `max_skips=2` | 过渡 `max_skips=4` + 强制理由 | 到期日 2026-12-31，清偿 MD-FENCE/PY-STYLE 存量债务后恢复 2 | 限时例外，非永久降级 |
 
 ## 4. 保留的核心规则条款
 
@@ -72,14 +82,14 @@
 | 指标 | 精简前 | 精简后 |
 |---|---:|---:|
 | 常规 PR 触发 workflow | 8 | 2 |
-| 必需 check context | 5 | 4 |
+| 必需 check context | 5 | 5 |
 | research/structure/spec/design 重复执行 | 2–3 次 | 1 次 |
 | CI 写仓库权限 | 1 个 job | 0 |
 | 无超时 job | 全部 | 0 |
 
 ## 7. 验证清单
 
-- [ ] 8 个 workflow 均已核对 trigger、permissions、timeout、artifact 条件
+- [ ] 10 条 workflow 均已核对 trigger、permissions、timeout、artifact 条件
 - [ ] 4 个手动 workflow 不再在 PR/push 触发
 - [ ] `commit-gate` 的 legacy 门 `when` 条件与原独立 workflow 路径过滤一致
 - [ ] `branch_policy.required_checks` 与远端保护一致

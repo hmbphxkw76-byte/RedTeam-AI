@@ -67,7 +67,7 @@ def check_subject(subject: str, policy: dict) -> list[str]:
         errors.append(
             f"'{subject}' 不符合格式；应为 {types}(scope)!: 简述（scope 可省略，最多 "
             f"{policy['commit_subject_max']} 字）")
-    if len(subject) > policy["commit_subject_max"] + 12:
+    if len(subject) > policy["commit_subject_max"]:
         errors.append(f"提交主题长度 {len(subject)} 超限")
     if subject.endswith("."):
         errors.append("提交主题不应以句点结尾")

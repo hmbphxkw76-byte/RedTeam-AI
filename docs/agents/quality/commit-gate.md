@@ -10,7 +10,7 @@
 | L0 | 变更范围 | `SCOPE-LIMITS` / `SCOPE-BRANCH` / `SCOPE-FORBIDDEN` | 全部暂存文件；按分支前缀限制可改路径，限制文件数、新增行、单文件大小，禁止二进制/私钥 |
 | L1 | 代码规范 | `TEXT-TRAILING` / `TEXT-CONFLICT` / `TEXT-EOF` / `PY-SYNTAX` / `PY-STYLE` / `SH-SYNTAX` / `JSON-PARSE` / `YAML-BASIC` / `MD-FENCE` | 按文件后缀分派：Python 编译、shell `sh -n`、JSON 解析、YAML Tab/空键、Markdown 围栏配对 |
 | L2 | 类型校验 | `PY-ANNOTATIONS` / `PY-TYPE-OPTIONAL` | 代码路径下 Python 文件；AST 统计函数注解覆盖率（默认 ≥60%），检测到 mypy 时自动追加可选类型检查 |
-| L3 | 单元测试 | `UNIT-TESTS` | 触及 `scripts/`、`tests/`、research 脚本目录时运行 `python -m unittest discover -s tests -v` |
+| L3 | 单元测试 | `UNIT-TESTS` | 触及 `scripts/`、`tests/`、research 脚本目录、`ai300_core/`、`config/`、`skills/`、`.githooks/` 时运行 `python -m pytest` |
 | L4 | 安全扫描 | `SEC-SECRETS` / `SEC-DANGEROUS` / `SEC-BINARY` | 明文密钥/口令、eval/exec/os.system/shell=True/pickle、NUL 字节；可用 `@commit-gate-allow` 作可审计例外 |
 | L5 | 提交规范 | `CM-HOOKS` / `CM-WORK-BRANCH` / `CM-FORMAT` | 钩子安装状态、仅允许 `wip/*` 提交、Conventional Commits 格式 |
 | L6 | 既有治理门 | `LEGACY-*` | 按路径条件触发环境无关性、路径约束、研究治理、研究→设计对齐、结构命名、设计审批 |
@@ -47,7 +47,7 @@ python scripts/quality/commit_gate.py --root . run --stage pre-commit
 python scripts/quality/commit_gate.py --root . run --range origin/main..HEAD --branch feature/example
 python scripts/quality/commit_gate.py --root . commit-message --file .git/COMMIT_EDITMSG
 python scripts/quality/commit_gate.py --root . explain SEC-SECRETS
-python -m unittest discover -s tests -v
+python -m pytest
 ```
 
 违规时钩子直接返回非零，提交终止；终端输出规则 ID、具体位置与修复指引，完整结果写入 Markdown 报告。

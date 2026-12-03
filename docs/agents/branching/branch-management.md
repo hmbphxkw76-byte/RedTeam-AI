@@ -24,7 +24,7 @@ python scripts/branching/apply_remote_policy.py --root . --check
 
 远端策略内容：
 
-- `main`：要求 PR 且至少 1 个批准；启用 strict（合并前分支必须最新）；必需检查为 `branch-guard / branch-name`、`branch-guard / commit-format`、`branch-guard / merge-conflict`、`structure-gate / structure`；启用线性历史与会话解决；禁止强推、删除分支；包含管理员。
+- `main`：要求 PR，长期 0 人工批准；启用 strict（合并前分支必须最新）；必需检查为 `branch-guard / branch-name`、`branch-guard / commit-format`、`branch-guard / merge-conflict`、`commit-gate / verify`、`directory-structure / verify`；启用线性历史与会话解决；禁止强推、删除分支；管理员同样受限。
 - 仓库：禁用普通 merge commit，保留 squash / rebase，合并后自动删除源分支。
 - 版本标签：`refs/tags/v*` 受 ruleset `release-tags-v` 保护，禁止删除与非快进改写，无绕过主体。
 - 本地分支：`refs/heads/wip/*` 受 ruleset `local-work-branches-blocked` 保护，远端禁止创建/删除/强推，无绕过主体；即使本地使用 `--no-verify` 也无法把 wip 分支推到远端。
@@ -67,7 +67,7 @@ python scripts/branching/apply_remote_policy.py --root . --check
    ```
 
    推送钩子会校验目标分支、wip 外泄、分支命名、新增提交格式与冲突；CI 在 PR 上重复全部检查。
-6. PR 获得至少 1 个批准且四项 required checks 全绿后合并（推荐 squash）。合并后源分支自动删除。
+6. PR 保持 0 人工批准且 5 项必需检查全绿后合并（推荐 squash）；合并由自动化门禁判定。合并后源分支自动删除。
 
 ## 4. 合并触发条件
 
@@ -78,7 +78,7 @@ python scripts/branching/apply_remote_policy.py --root . --check
 | 工作区分支 | 提交必须发生在 `wip/*`，不允许公共分支或任务分支直接提交 | `pre-commit`、`commit-msg` |
 | 提交格式 | 区间内全部提交合规，无合并提交 | `commit-msg`、`pre-push`、CI `commit-format` |
 | 冲突状态 | 与目标分支三方合并无冲突 | `pre-push`、CI `merge-conflict` |
-| 审核 | 至少 1 个批准，过期批准自动失效，会话解决 | GitHub 分支保护 |
+| 审核 | 长期 0 人工批准，自动化门禁 + 会话解决，变更后重新审计远端保护 | GitHub 分支保护 |
 | 历史形态 | 线性历史；禁用普通 merge commit | 分支保护 + 仓库设置 |
 | 标签 | 仅 `main` 上、工作区干净、标签不存在时创建 `vX.Y.Z` | `rollback.py tag` + ruleset |
 
