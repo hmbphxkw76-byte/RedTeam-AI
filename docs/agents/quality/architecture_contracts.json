@@ -1,0 +1,246 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-03",
+  "description": "架构设计文档治理契约注册表。contracts 描述设计条款与仓库落地工件之间的可机读映射；invariants 描述跨文件一致性不变量；best_practices 是每条契约必须归因的行业实践原则。",
+  "scope": {
+    "ssot_prefix": "docs/design/",
+    "governance_prefix": "docs/agents/",
+    "note": "phase=landed 的契约参与阻断；phase=planned/external 的契约只登记不阻断，且必须给出 rationale。设计文档 §16.1 的产品目标目录属于外部产品实现，不在本治理仓库落地。",
+    "external_reference": "独立参考实现仓库（仅作实现参考，不是设计 SSOT）",
+    "alert_owner": "architecture",
+    "alert_sla_days": 3
+  },
+  "best_practices": [
+    {
+      "id": "BP-01",
+      "title": "单一事实来源",
+      "principle": "规范性内容只在一处维护；派生副本必须冻结、哈希登记并可逐字节比对。"
+    },
+    {
+      "id": "BP-02",
+      "title": "可重复审计",
+      "principle": "治理判定由确定性脚本在任意环境重跑得到同一结论，报告机器可读。"
+    },
+    {
+      "id": "BP-03",
+      "title": "全链路可追溯",
+      "principle": "研究主张、设计条款、实现工件、验证证据之间保持双向可追溯标识。"
+    },
+    {
+      "id": "BP-04",
+      "title": "变更审批与最小权限",
+      "principle": "架构变更须经授权主体批准并取得凭证；CI 默认只读，外部写权限单独授权。"
+    },
+    {
+      "id": "BP-05",
+      "title": "门禁左移且不可绕过",
+      "principle": "同一规则在本地提交与 CI 双端执行；远端保护与必需检查兜底。"
+    },
+    {
+      "id": "BP-06",
+      "title": "异常闭环",
+      "principle": "偏差生成唯一告警标识、责任人、整改期限与关闭证据，重复偏差去重。"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "AC-001",
+      "title": "设计文档审批强制开关",
+      "design_ref": "docs/design/approval/README.md §3/§6",
+      "phase": "landed",
+      "artifact": "docs/design/approval/config.json",
+      "markers": ["require_receipt_for_design_changes", "docs/design/"],
+      "best_practice": "BP-04",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-002",
+      "title": "原生审批状态机与强制校验",
+      "design_ref": "docs/design/approval/README.md §2/§3",
+      "phase": "landed",
+      "artifact": ".workbuddy/skills/research/scripts/approval/design_guard.py",
+      "markers": ["def submit", "def approve", "def execute", "def enforce"],
+      "best_practice": "BP-04",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-003",
+      "title": "研究到设计对齐验证器",
+      "design_ref": "docs/agents/research-design-alignment.md S0-S7",
+      "phase": "landed",
+      "artifact": ".workbuddy/skills/research/scripts/alignment/design_alignment.py",
+      "markers": ["RESEARCH-ALIGNMENT", "def main", "verify"],
+      "best_practice": "BP-03",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-004",
+      "title": "提交门禁的治理门分发",
+      "design_ref": "docs/agents/quality/commit-gate.md L6",
+      "phase": "landed",
+      "artifact": "scripts/quality/commit_gate.py",
+      "markers": ["def run_legacy", "legacy_checks"],
+      "best_practice": "BP-05",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-005",
+      "title": "CI 必需检查上下文",
+      "design_ref": "docs/agents/branching/branch_policy.json required_checks",
+      "phase": "landed",
+      "artifact": ".github/workflows/commit-gate.yml",
+      "markers": ["name: commit-gate", "verify"],
+      "best_practice": "BP-05",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-006",
+      "title": "架构治理定时审计与告警入口",
+      "design_ref": "docs/agents/architecture-document-governance.md §6",
+      "phase": "landed",
+      "artifact": ".github/workflows/architecture-governance.yml",
+      "markers": ["schedule:", "docs/design/**", "issues: write"],
+      "best_practice": "BP-06",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-007",
+      "title": "架构一致性门禁自身实现",
+      "design_ref": "docs/agents/quality/architecture-validation-standards.md §4",
+      "phase": "landed",
+      "artifact": "scripts/quality/architecture_consistency_gate.py",
+      "markers": ["check_contracts", "check_invariants", "check_best_practices"],
+      "best_practice": "BP-02",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-008",
+      "title": "冻结副本哈希对账",
+      "design_ref": "docs/agents/spec-implementation-pipeline.md G1/G8",
+      "phase": "landed",
+      "artifact": "scripts/quality/spec_pipeline_gate.py",
+      "markers": ["SRC-HASH", "FROZEN-HASH", "BYTE-EQUAL"],
+      "best_practice": "BP-01",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-009",
+      "title": "分支保护配置",
+      "design_ref": "docs/agents/branching/branch-guard-rules.md CI-001",
+      "phase": "landed",
+      "artifact": "docs/agents/branching/branch_policy.json",
+      "markers": ["required_checks", "enforce_admins"],
+      "best_practice": "BP-05",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-010",
+      "title": "对齐策略与阻断规则",
+      "design_ref": "docs/design/alignment/validation-rules.md",
+      "phase": "landed",
+      "artifact": "docs/design/alignment/policy.json",
+      "markers": ["design_doc", "blocking_rules", "baseline"],
+      "best_practice": "BP-03",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-011",
+      "title": "文件级所有权规则",
+      "design_ref": "docs/agents/architecture-document-governance.md §4",
+      "phase": "landed",
+      "artifact": ".github/CODEOWNERS",
+      "markers": ["docs/design/", "architecture"],
+      "best_practice": "BP-04",
+      "severity": "BLOCK"
+    },
+    {
+      "id": "AC-012",
+      "title": "产品运行时目标目录",
+      "design_ref": "docs/design/skill-layer.md §16.1",
+      "phase": "external",
+      "artifact": "ai300_core/",
+      "markers": [],
+      "best_practice": "BP-01",
+      "severity": "INFO",
+      "rationale": "产品代码在独立 Gitee 仓库落地，本仓库只承载设计与治理；外部实现不作为本门阻断条件。"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-SSOT-001",
+      "kind": "json_equals",
+      "severity": "BLOCK",
+      "description": "对齐策略必须指向唯一架构设计文档",
+      "artifact": "docs/design/alignment/policy.json",
+      "path": "design_doc",
+      "value": "docs/design/skill-layer.md"
+    },
+    {
+      "id": "INV-SSOT-002",
+      "kind": "file_pair_markers",
+      "severity": "BLOCK",
+      "description": "设计文档必须包含成对的托管区块标记",
+      "artifact": "docs/design/skill-layer.md",
+      "start": "<!-- RESEARCH-ALIGNMENT:START -->",
+      "end": "<!-- RESEARCH-ALIGNMENT:END -->"
+    },
+    {
+      "id": "INV-SSOT-003",
+      "kind": "json_equals",
+      "severity": "BLOCK",
+      "description": "设计文档变更必须强制审批凭证",
+      "artifact": "docs/design/approval/config.json",
+      "path": "enforcement.require_receipt_for_design_changes",
+      "value": true
+    },
+    {
+      "id": "INV-CI-001",
+      "kind": "workflow_jobs",
+      "severity": "BLOCK",
+      "description": "分支保护要求的每个检查必须对应至少一个工作流作业",
+      "artifact": "docs/agents/branching/branch_policy.json",
+      "path": "required_checks"
+    },
+    {
+      "id": "INV-CI-002",
+      "kind": "workflow_contains",
+      "severity": "BLOCK",
+      "description": "架构治理工作流必须同时具备定时审计与设计文档变更触发",
+      "artifact": ".github/workflows/architecture-governance.yml",
+      "markers": ["schedule:", "docs/design/**", "issues: write"]
+    },
+    {
+      "id": "INV-CI-003",
+      "kind": "policy_has_item",
+      "severity": "BLOCK",
+      "description": "提交门禁必须登记架构一致性门",
+      "artifact": "docs/agents/quality/commit_gate_policy.json",
+      "array_path": "legacy_checks",
+      "item_id": "LEGACY-ARCH-CONSISTENCY"
+    },
+    {
+      "id": "INV-AUDIT-001",
+      "kind": "jsonl_schema",
+      "severity": "BLOCK",
+      "description": "偏差告警台账必须可解析且字段完整",
+      "artifact": "docs/agents/reports/architecture-drift-alerts.jsonl",
+      "required_keys": ["id", "ts", "severity", "status", "rule", "detail"]
+    },
+    {
+      "id": "INV-AUDIT-002",
+      "kind": "json_nonempty",
+      "severity": "BLOCK",
+      "description": "规范流水线策略必须至少登记一个实例",
+      "artifact": "docs/agents/quality/spec_pipeline_policy.json",
+      "path": "instances"
+    },
+    {
+      "id": "INV-NOTIFY-001",
+      "kind": "json_nonempty",
+      "severity": "BLOCK",
+      "description": "设计对齐必须登记通知对象",
+      "artifact": "docs/design/alignment/owners.json",
+      "path": "notify"
+    }
+  ]
+}

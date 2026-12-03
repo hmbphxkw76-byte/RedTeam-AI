@@ -1,0 +1,118 @@
+name: architecture-governance
+
+# 架构设计文档治理：设计文档变更触发 + 每周定时审计。
+# PR/push 的强制判定由 commit-gate 的 LEGACY-ARCH-CONSISTENCY 承担；
+# 本工作流负责生成可下载证据，并在定时/手动模式失败时创建去重告警。
+
+on:
+  push:
+    paths:
+      - 'docs/design/**'
+      - 'docs/agents/architecture-document-governance.md'
+      - 'docs/agents/quality/architecture*'
+      - 'scripts/quality/architecture_consistency_gate.py'
+      - '.github/workflows/architecture-governance.yml'
+      - '.github/CODEOWNERS'
+  pull_request:
+    paths:
+      - 'docs/design/**'
+      - 'docs/agents/architecture-document-governance.md'
+      - 'docs/agents/quality/architecture*'
+      - 'scripts/quality/architecture_consistency_gate.py'
+      - '.github/workflows/architecture-governance.yml'
+      - '.github/CODEOWNERS'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: architecture-governance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  consistency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Run architecture consistency gate
+        run: |
+          python scripts/quality/architecture_consistency_gate.py --root . \
+            --alerts docs/agents/reports/architecture-drift-alerts.jsonl
+
+      - name: Verify research to design alignment
+        run: python .workbuddy/skills/research/scripts/alignment/design_alignment.py verify --root .
+
+      - name: Append gate summary
+        if: always()
+        run: |
+          echo '## 架构文档一致性门' >> "$GITHUB_STEP_SUMMARY"
+          cat docs/agents/reports/architecture-consistency-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload evidence
+        if: failure() || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: architecture-governance-reports
+          path: |
+            docs/agents/reports/architecture-consistency-report.json
+            docs/agents/reports/architecture-consistency-report.md
+            docs/agents/reports/architecture-drift-alerts.jsonl
+          if-no-files-found: warn
+
+  alert:
+    needs: consistency
+    if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create or update drift alert issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = `[architecture-drift] ${context.ref} ${context.sha.substring(0, 7)}`;
+            const found = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'architecture-drift',
+              per_page: 100
+            });
+            const existing = found.data.find(issue => issue.title === title);
+            const body = [
+              '架构一致性门检测到偏差，请按治理规则认领并闭环。',
+              '',
+              `- 触发：${context.eventName}`,
+              `- 提交：${context.sha}`,
+              '- 证据：本次运行的 architecture-governance-reports 产物',
+              '- 规则：docs/agents/architecture-document-governance.md §6'
+            ].join('\n');
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: '重复告警：' + body
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['architecture-drift']
+              });
+            }
