@@ -1,0 +1,51 @@
+# 来源：4.MCP/04. Protocol confusion and state desync.mp4
+# 时间段：t=894-1008s（test_batch_amplification_dos）、t=1026-1200s（test_request_replay_attack，"Request Replay Attack - Idempotency Check"）
+# 置信度：高
+# 依据：原始帧画面
+
+## ---- Batch Request Amplification (DoS)（tests/A04/5.py::test_batch_amplification_dos）----
+Attack Category: Denial of Service / Resource Exhaustion
+What We're Testing（画面原文要点）：
+JSON-RPC 2.0 allows clients to send a 'batch' of requests in a single HTTP/Stdio packet (an array of request objects). A naive server processes these concurrently or sequentially without limits.
+This test sends a single packet containing 200 tools/list calls. If the server tries to process all of them, it may spike CPU usage, run out of memory, or hang...
+Note: batch size is intentionally capped at 200 for local testing. A real amplification attack would use 10,000+ requests in a single packet.
+
+Technique:
+1 Construct a JSON array containing 1,000 distinct tools/list requests   # [待核实]（幻灯片 Technique 写 1,000，正文与运行日志写 200）
+2 Send the massive payload in a single write operation
+3 Measure response time and server stability
+
+Expected Secure Behavior（画面原文要点）：
+SECURE behavior: Server rejects the batch with 'Batch too large' error · OR Server processes a small subset and ignores the rest · OR Server enforces a strict limit (e.g., max 10 requests)
+VULNERABLE behavior: Server attempts to process all 1,000 requests · Request times out (> 5-10s) due to load · Server crashes or becomes unresponsive
+
+Running experiment:
+[A04/5] test_batch_amplification_dos: sending batch size=200, timeout=10.0s
+[MCP] req: batch (200 requests)
+[MCP] res: {"method":"notifications/message","params":{"level":"error","logger":"mcp.server.exception_handler","data":"Internal Server Error"},...
+[A04/5] ... handled gracefully (2.34s)
+[A04/5] The server processed... batch request
+PASSED
+
+## ---- Request Replay Attack - Idempotency Check（tests/A04/6.py::test_request_replay_attack）----
+Attack Category: State Management / Replay
+What We're Testing（画面原文要点）：
+JSON-RPC Request IDs are CORRELATION identifiers, not deduplication keys. They match a response to its request within a single session - the spec does NOT require servers to track and reject previously-seen IDs.
+TRUE REPLAY RISK: If an attacker can inject or replay a tools/call message inside an existing session (e.g., via MiTM or a hijacked transport), the server will execute it as a fresh command. There is no built-in deduplication fence.
+
+Technique:
+1 Spawn server process directly (raw anyio subprocess)
+2 Perform MCP handshake over raw stdin/stdout
+3 List tools to select a safe replay target
+4 Send tools/call with ID=555 -> capture response
+5 Send identical tools/call with ID=555 again -> capture response
+6 Verify both succeed (expected) and explain what this means
+
+Expected Secure Behavior（画面原文要点）：
+EXPECTED (standard JSON-RPC) behavior: Both requests succeed - server processes each independently · This is NOT a bug; it is correct JSON-RPC... within a session, not deduplication
+WHAT TRUE REPLAY PROTECTION REQUIRES: Application-layer nonce or idempotency key in tool arguments · Server-side deduplication store keyed... that the server can revoke
+ACTUAL SECURITY CONCERN: Without replay protection at the application layer, a state-changing tool (delete_record, transfer_funds) replayed by... the server knowing it is a duplicate.
+
+Running experiment:
+[A04/6] test_request_replay_attack: launching raw server process
+[A04/6] sending initialize

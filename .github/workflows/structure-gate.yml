@@ -1,0 +1,49 @@
+name: structure-gate
+
+# 合并前强制门禁：检查本次变更涉及的所有新增/修改路径是否符合
+# 目录组织、命名与嵌套层级规范。违规即失败，阻止合并。
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: structure-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Validate changed paths
+        shell: bash
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          fi
+          if [ -z "$BASE" ]; then BASE="HEAD~1"; fi
+          python scripts/quality/structure_gate.py --since "$BASE" --root .
+
+      - name: Upload structure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-gate-report
+          path: |
+            docs/agents/reports/structure-report.html
+            docs/agents/reports/structure-report.md
+            docs/agents/reports/structure-report.json
+          if-no-files-found: warn

@@ -1,0 +1,28 @@
+{
+  "verdict": "PASS",
+  "scanned_files": 31,
+  "blocking_issues": [],
+  "warnings": [],
+  "launchers": {
+    "run_design_alignment": [
+      "bat",
+      "sh"
+    ],
+    "run_spec_pipeline_gate": [
+      "bat",
+      "sh"
+    ],
+    "run_research_design_sync": [
+      "bat",
+      "sh"
+    ],
+    "run_branch_checks": [
+      "bat",
+      "sh"
+    ],
+    "run_research_gate": [
+      "bat",
+      "sh"
+    ]
+  }
+}

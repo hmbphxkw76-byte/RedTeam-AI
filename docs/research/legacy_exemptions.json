@@ -1,0 +1,15 @@
+{
+  "note": "治理门上线前已存在的研究输出。豁免仅表示无需补建运行包，不免除内容忠实性要求；如需复用这些结论进入架构设计，仍须新开运行包重新核验。",
+  "exemptions": [
+    {
+      "path": "course-materials-findings.md",
+      "reason": "v5.10 架构增强前由课程材料研究路产出，早于五阶段治理流程",
+      "generated_at": "2026-12-02"
+    },
+    {
+      "path": "transcripts-findings.md",
+      "reason": "v5.10 架构增强前由转录研究路产出，早于五阶段治理流程",
+      "generated_at": "2026-12-02"
+    }
+  ]
+}

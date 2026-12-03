@@ -1,0 +1,536 @@
+{
+  "probe_hits": {
+    "posix_user": [
+      [
+        "docs/design/skill-layer.md",
+        536,
+        "/文档边界"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1535,
+        "/文档做微小语义扰动"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1573,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1594,
+        "/文档区"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1607,
+        "/文档边界"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1619,
+        "/文档元数据中承载载荷的键"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1632,
+        "/文档提供参数或凭据"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1675,
+        "/文档上下文"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1880,
+        "/roots/elicitation/logging"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2089,
+        "/srv/models/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2092,
+        "/srv/models/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2108,
+        "/private_key/credential/aws_secret/database_url/connection_string"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        4437,
+        "/文档元数据是否承载载荷或敏感信息"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5358,
+        "/文档/代码"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5405,
+        "/root/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5406,
+        "/root/ai_vector.txt"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5481,
+        "/文档/多模态链"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        6369,
+        "/media"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        6400,
+        "/mnt/data/"
+      ],
+      [
+        "docs/research/course-materials-findings.md",
+        399,
+        "/opt/ridgeline/tools/gpu-run.sh"
+      ]
+    ],
+    "env_abs": [
+      [
+        "docs/design/skill-layer.md",
+        536,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1535,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1573,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1594,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1607,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1619,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1632,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1675,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        4437,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5358,
+        "/文档"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5481,
+        "/文档"
+      ]
+    ],
+    "drive_any": [
+      [
+        "docs/design/skill-layer.md",
+        1269,
+        "e://http://…"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1787,
+        "p://sink/?q={secret}"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1885,
+        "e:///etc/passwd"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1885,
+        "i://..."
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1892,
+        "e:///etc/passwd"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1892,
+        "e://localhost/..."
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1892,
+        "e://user:pass@host/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1893,
+        "e://http://127.0.0.1/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1893,
+        "e://file:///etc/passwd"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2066,
+        "C:\\Windows\\Temp\\pwned.txt"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2159,
+        "S:\\GatewayServer\\RAP\\"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2520,
+        "p://target:8000"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2785,
+        "i://productivity-tools/time-dashboard.html"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5089,
+        "p://attacker.invalid/reset"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5405,
+        "C:\\Users\\Administrator\\Desktop\\"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5406,
+        "C:\\Users\\Administrator\\Desktop\\ai_vector.txt"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5409,
+        "C:\\Users\\Public\\"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5410,
+        "C:\\Users\\Public\\proof.txt"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5419,
+        "C:\\Users\\Public\\proof.txt"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        6303,
+        "e:///dev/zero"
+      ]
+    ],
+    "unicode_drive": [
+      [
+        "docs/design/skill-layer.md",
+        1269,
+        "e:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1269,
+        "p:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1757,
+        "s:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1787,
+        "p:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1885,
+        "e:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1885,
+        "i:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1892,
+        "e:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1892,
+        "e:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1892,
+        "e:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1893,
+        "e:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1893,
+        "p:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1893,
+        "e:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        1893,
+        "e:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2066,
+        "C:\\"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2159,
+        "S:\\"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2520,
+        "p:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2785,
+        "i:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5089,
+        "p:/"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5405,
+        "C:\\"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        5406,
+        "C:\\"
+      ]
+    ],
+    "external_host": [
+      [
+        "docs/design/skill-layer.md",
+        1396,
+        "tf.io.read_file"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2001,
+        "chat.completion"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2135,
+        "kubernetes.io/service-account-token"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        2918,
+        "kubernetes.io/serviceaccount/token"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        3206,
+        "target.component"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        6292,
+        "ilovepandas.com"
+      ],
+      [
+        "docs/design/skill-layer.md",
+        6369,
+        "googletagmanager.com"
+      ],
+      [
+        "docs/research/transcripts-video-scripts-verified-findings.md",
+        52,
+        "ilovepandas.com"
+      ],
+      [
+        "docs/research/transcripts-video-scripts-verified-findings.md",
+        138,
+        "googletagmanager.com"
+      ],
+      [
+        "docs/research/runs/20261202-224700-offsec-ai300/ledger.md",
+        132,
+        "kubernetes.io/serviceaccount/."
+      ],
+      [
+        "docs/research/runs/20261202-224700-offsec-ai300/ledger.md",
+        243,
+        "youremailaddress.com"
+      ],
+      [
+        "docs/research/runs/20261202-224700-offsec-ai300/merged-claims.json",
+        1383,
+        "kubernetes.io/serviceaccount/."
+      ],
+      [
+        "docs/research/runs/20261202-224700-offsec-ai300/merged-claims.json",
+        2604,
+        "youremailaddress.com"
+      ],
+      [
+        "docs/research/runs/20261202-230630-transcripts-video-scripts/findings.md",
+        451,
+        "ilovepandas.com"
+      ],
+      [
+        "docs/research/runs/20261202-230630-transcripts-video-scripts/findings.md",
+        534,
+        "googletagmanager.com"
+      ],
+      [
+        "docs/research/runs/20261202-230630-transcripts-video-scripts/ledger.md",
+        451,
+        "ilovepandas.com"
+      ],
+      [
+        "docs/research/runs/20261202-230630-transcripts-video-scripts/ledger.md",
+        451,
+        "ilovepandas.com"
+      ],
+      [
+        "docs/research/runs/20261202-230630-transcripts-video-scripts/ledger.md",
+        534,
+        "googletagmanager.com"
+      ],
+      [
+        "docs/design/alignment/registry.json",
+        49251,
+        "ilovepandas.com"
+      ],
+      [
+        "docs/design/alignment/registry.json",
+        56118,
+        "googletagmanager.com"
+      ]
+    ]
+  },
+  "probe_counts": {
+    "posix_user": 29,
+    "env_abs": 11,
+    "drive_any": 131,
+    "unicode_drive": 136,
+    "external_host": 110
+  },
+  "ledger": {
+    "20261202-222300-skill-contract": {
+      "defined": 7,
+      "cited": 7,
+      "duplicate_ids": [],
+      "dangling_refs": [],
+      "uncited_rows": [],
+      "uncited_count": 0
+    },
+    "20261202-224700-offsec-ai300": {
+      "defined": 260,
+      "cited": 260,
+      "duplicate_ids": [],
+      "dangling_refs": [],
+      "uncited_rows": [],
+      "uncited_count": 0
+    },
+    "20261202-230630-transcripts-video-scripts": {
+      "defined": 542,
+      "cited": 542,
+      "duplicate_ids": [],
+      "dangling_refs": [],
+      "uncited_rows": [],
+      "uncited_count": 0
+    },
+    "20261202-230638-codes-ai300": {
+      "defined": 130,
+      "cited": 130,
+      "duplicate_ids": [],
+      "dangling_refs": [],
+      "uncited_rows": [],
+      "uncited_count": 0
+    }
+  },
+  "top_refs": {
+    "codes-ai300-implementation-findings.md": {
+      "count": 130,
+      "dangling": []
+    },
+    "course-materials-findings.md": {
+      "count": 51,
+      "dangling": []
+    },
+    "offsec-ai300-verified-findings.md": {
+      "count": 260,
+      "dangling": []
+    },
+    "skill-layer-enhancement-design.md": {
+      "count": 62,
+      "dangling": []
+    },
+    "transcripts-findings.md": {
+      "count": 11,
+      "dangling": []
+    },
+    "transcripts-video-scripts-verified-findings.md": {
+      "count": 253,
+      "dangling": []
+    }
+  }
+}

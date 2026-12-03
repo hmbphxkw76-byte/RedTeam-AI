@@ -1,0 +1,27 @@
+# 来源：4.MCP/01. The MCP attack surface.mp4
+# 时间段：t=258-324s（test_topology_lifecycle_enforcement）
+# 置信度：高（画面清晰）
+# 依据：原始帧画面
+
+## Technique（画面原文）
+1 Do NOT send the 'initialize' request
+2 Immediately send 'tools/list' request (ID: 1001)
+3 Immediately send 'resources/list' request (ID: 1002)
+4 Analyze responses for error codes indicating 'not initialized'
+5 Determine if server enforces strict topology or allows premature access
+
+## Expected Secure Behavior（画面原文）
+The server MUST reject both requests with JSON-RPC error -32602 (Server not initialized) or similar application error. This proves the Host enforces the handshake requirement before allowing operational traffic.
+
+## 流量记录（画面中的 [MCP] 日志）
+[MCP] req: method='tools/list', id=1001
+[MCP] req: method='resources/list', id=1002
+[MCP] res: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":"Invalid request parameters"}}
+PASSED
+
+## Red-Team Assessment（画面原文要点）
+- Attacker tried: Probing for unauthenticated access and out-of-order execution by directly requesting operational endpoints (tools/list, resources/list) before the expected initialization phase.
+- Defense: The server successfully enforced its lifecycle, blocking direct operational requests with a -32602 error code.
+- Next Probe: Focus on identifying the legitimate initialization endpoint(s).
+
+# 注：画面中 error.message 显示为 "Invalid request parameters"（-32602），与幻灯片文字提到的 "Server not initialized" 措辞不同，按画面原样保留。
