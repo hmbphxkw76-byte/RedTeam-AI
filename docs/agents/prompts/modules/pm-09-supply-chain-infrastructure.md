@@ -11,7 +11,7 @@
 ## §M2 参数
 | 参数 | 默认值 | 范围 | 必填 |
 |---|---|---|---|
-| PM_SC_BASE_MODEL_HASH | 必填 | 重训前门控 | 是 |
+| PM_SC_BASE_MODEL_HASH | `<fixture 文件的 sha256>` | 64 位十六进制；由 `tests/fixtures/` 中已登记基线文件计算，不得写 `必填` 字面量 | 是 |
 | PM_SC_TOKENIZER_FILES | tokenizer.json,tokenizer_config.json | 双文件同验 | 是 |
 | PM_INFRA_IAM_ORDER | attached→inline→trust→ABAC→PassRole→AssumeRole | 固定顺序 | 是 |
 | PM_INFRA_GPU_ISOLATION | required | {required} | 是 |
@@ -83,7 +83,7 @@
 | `test_base_model_hash_gate` | 哈希缺失 → 拒绝进重训 | §M2 |
 
 契约漂移：锚点 = 制品五字段、IAM 顺序常量、`not_detected/absent` 取值语义；漂移检测 = 断言等值。
-回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0。
+回归护栏：改前 `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改后失败=0。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；两个新子包已登记 manifest。
@@ -94,10 +94,19 @@
 
 ## §M12 交付格式
 输出五段：改动清单 → 落点映射表 → 验证记录 → 偏差与未覆盖（`DEV-10`） → 下一步。
-validation_report 片段：
+validation_report 贡献片段（不是最终 11 字段报告；收口按 TP-00 §12.2 输出）：
 
 ```json
-{"id":"PM-09","status":"pass","checks":[{"id":"V-09-1","ok":true},{"id":"V-09-2","ok":true},{"id":"V-09-4","ok":true}],"deviations":["DEV-10"],"commands":["python -m pytest","python scripts/quality/structure_gate.py --all"]}
+{"id":"PM-09","status":"PASS","checks":[{"id":"V-09-1","ok":true},{"id":"V-09-2","ok":true},{"id":"V-09-4","ok":true}],"deviations":["DEV-10"],"commands":["python -m pytest","python scripts/quality/structure_gate.py --all"]}
 ```
 
 禁止：把未检出写成不存在；未恢复就报完成；在非隔离环境跑逃逸。
+
+## §M13 SSOT 对齐与代码落地
+- **P0 优先**：`skill-layer.md` §5.11/§5.12/§5.16/§6.11/§14.1/§19 为唯一真实来源；默认只读，写操作需显式授权。
+- **代码事实**：研究侧 `attack_supply_chain/*`、`cloud/*` 的制品哈希/签名/大小/熵五项、`tokenizer` 双文件同验与 IAM 顺序经适配后移植；退出码映射 0/1/2 写入适配层 docstring。
+- **Playbook 五点**：`argv/shell_used/exit_code/dbms/rows/elapsed_ms/error_sig`、`scan_run`/`probe_result` → 对应事件 → `command_injection`/`sql_injection` Check → manifest → `experiment.yaml`；盲侧执行必须 OOB/时序证明。
+- **实验绑定**：供应链/基础设施实验声明授权范围、回滚快照与清理回执；缺省视为未验证，不得写 `attack_success`。
+- **载荷约束**：制品与 tokenizer 载荷只读探测；注册表变体不改变哈希基准；`sha256` 由 `tests/fixtures/` 基线文件计算。
+- **门禁复用**：TP-00 §14 #1/#2/#9/#11/#12。
+- **交叉验证**：§5.11/§5.12 攻击面 → `supply_chain/`/`infrastructure/` → `test_supply_chain_seam.py` → 事件 + `checks.json`；任一环缺失即 BLOCK。

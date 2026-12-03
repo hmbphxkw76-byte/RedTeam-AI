@@ -1,139 +1,14 @@
 {
-  "generated_at": "2026-12-03T15:45:00+08:00",
+  "generated_at": "2026-12-03T17:04:10+08:00",
   "mode": "pre-commit",
-  "branch": "wip/spec-pipeline-docs",
-  "files": [
-    "docs/agents/prompts/modules/pm-12-tests-gates.md",
-    "docs/agents/prompts/spec-pipeline-code-constraints.md",
-    "docs/agents/prompts/spec-pipeline-master.md",
-    "docs/agents/quality/spec-pipeline-verification-checklist.md"
-  ],
+  "branch": "wip/prompt-template-alignment",
+  "files": [],
   "checks": [
     {
       "rule": "SCOPE-LIMITS",
       "file": "(所有变更)",
       "status": "PASS",
-      "detail": "文件 4 个，新增 126 行"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "MD-FENCE",
-      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
-      "status": "PASS",
-      "detail": "代码围栏未配对"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "MD-FENCE",
-      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
-      "status": "PASS",
-      "detail": "代码围栏未配对"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "docs/agents/prompts/spec-pipeline-master.md",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "docs/agents/prompts/spec-pipeline-master.md",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "docs/agents/prompts/spec-pipeline-master.md",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "MD-FENCE",
-      "file": "docs/agents/prompts/spec-pipeline-master.md",
-      "status": "PASS",
-      "detail": "代码围栏未配对"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "docs/agents/prompts/spec-pipeline-master.md",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "MD-FENCE",
-      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
-      "status": "PASS",
-      "detail": "代码围栏未配对"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
+      "detail": "文件 0 个，新增 0 行"
     },
     {
       "rule": "UNIT-TESTS",
@@ -149,33 +24,9 @@
     },
     {
       "rule": "CM-WORK-BRANCH",
-      "file": "wip/spec-pipeline-docs",
+      "file": "wip/prompt-template-alignment",
       "status": "PASS",
       "detail": "允许在当前工作分支提交"
-    },
-    {
-      "rule": "LEGACY-PORTABILITY",
-      "file": "(治理门)",
-      "status": "PASS",
-      "detail": "治理门通过"
-    },
-    {
-      "rule": "LEGACY-PATHS",
-      "file": "(治理门)",
-      "status": "PASS",
-      "detail": "治理门通过"
-    },
-    {
-      "rule": "LEGACY-STRUCTURE",
-      "file": "(治理门)",
-      "status": "PASS",
-      "detail": "[structure-gate] PASS｜检查 11｜阻塞 0｜提示 0｜报告 docs/agents/reports/structure-report.html"
-    },
-    {
-      "rule": "LEGACY-SPEC-PIPELINE",
-      "file": "(治理门)",
-      "status": "PASS",
-      "detail": "[spec-pipeline] PASS | checks=42 blocking=0 | report=docs\\agents\\reports\\spec-pipeline-report.md"
     }
   ],
   "fix_hints": {
@@ -201,7 +52,8 @@
     "CM-FORMAT": "提交信息改为 type(scope)!: 简述，类型见 branch_policy.json",
     "MD-FENCE": "修正 Markdown 代码围栏配对（``` 数量必须为偶数）",
     "LEGACY-SPEC-PIPELINE": "运行 python scripts/quality/spec_pipeline_gate.py --root . 查看逐条阻断原因；恢复冻结副本与台账对齐，或将源文档变更走独立 spec-change",
-    "LEGACY-ARCH-CONSISTENCY": "运行 python scripts/quality/architecture_consistency_gate.py --root . 查看逐条阻断原因；按 docs/agents/quality/architecture-validation-standards.md 整改并更新告警台账"
+    "LEGACY-ARCH-CONSISTENCY": "运行 python scripts/quality/architecture_consistency_gate.py --root . 查看逐条阻断原因；按 docs/agents/quality/architecture-validation-standards.md 整改并更新告警台账",
+    "LEGACY-SKILL-ALIGNMENT": "运行 python scripts/quality/skill-alignment/skill_alignment_gate.py --root . 查看逐条阻断原因；按 skills/templates/skill-architecture-prompt.md 整改后重新提交"
   },
   "verdict": "PASS"
 }

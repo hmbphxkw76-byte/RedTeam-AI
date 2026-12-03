@@ -22,6 +22,8 @@
 │   └── workflows/                 # CI/CD 工作流（kebab-case 文件名）
 ├── docs/
 │   ├── agents/                    # 代理流程与规范文档
+│   │   ├── prompts/               # 代理执行提示词与模块模板
+│   │   │   └── modules/           # pm-01..pm-12 编号平铺，主控按文件名逐字引用
 │   │   ├── quality/               # 门禁策略、校验标准与台账
 │   │   └── reports/               # 结构门禁等生成报告
 │   ├── design/

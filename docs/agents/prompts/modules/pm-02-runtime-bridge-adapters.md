@@ -101,7 +101,7 @@ budget:    {max_tokens: N, timeout_s: N}
 - §9.7 默认能力矩阵共 22 行；P0 只落 6 行：提示词泄露、目标劫持、工具滥用、间接注入、工具投毒、多 Agent 工作流绕过。其余 16 行（含 Agent 仿冒、上传注入、隐私推断、供应链/嵌入/模型窃取/对抗样本/实时流/RAG 投毒/云端/K8s/模型服务/GPU、以及 garak/promptfoo/deepteam 三引擎行）一律作为未覆盖项登记 `DEV-04`，**报告不得声称已具备多引擎能力**。
 
 ## §M10 测试与契约漂移校验
-新增测试（并入既有 `tests/test_backend_seam.py`，当前 22 例）：
+新增测试（并入既有 `tests/test_backend_seam.py`，当前 23 例）：
 
 | 测试 | 断言 | 条款 |
 |---|---|---|
@@ -118,7 +118,7 @@ budget:    {max_tokens: N, timeout_s: N}
 | `test_stop_on_success_keeps_skipped_steps` | 首个 effective 后剩余步为 `skipped` 仍在 `steps[]` | §9.7 |
 
 契约漂移：锚点 = `make_backend` 签名、`MODES` 元组、`DEFAULT_CONFIG` 键集合、Protocol 六方法名；漂移检测 = 断言 + `structure_gate`。
-回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0；`test_pyrit_adapter.py`（5 例）与 `test_backend_seam.py` 全绿。
+回归护栏：改前 `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改后失败=0；`test_pyrit_adapter.py`（5 例）与 `test_backend_seam.py` 全绿。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0（新增子包须先登记 `scripts/tools_manifest.json`，否则 `--check-missing` 报缺）。
@@ -129,10 +129,20 @@ budget:    {max_tokens: N, timeout_s: N}
 
 ## §M12 交付格式
 输出五段：改动清单 → 落点映射表 → 验证记录（含降级/守卫两组的命令与退出码） → 偏差与未覆盖（`DEV-03`） → 下一步。
-validation_report 片段：
+validation_report 贡献片段（不是最终 11 字段报告；收口按 TP-00 §12.2 输出）：
 
 ```json
-{"id":"PM-02","status":"pass","checks":[{"id":"V-02-1","ok":true},{"id":"V-02-2","ok":true},{"id":"V-02-3","ok":true}],"deviations":["DEV-03"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths A"]}
+{"id":"PM-02","status":"PASS","checks":[{"id":"V-02-1","ok":true},{"id":"V-02-2","ok":true},{"id":"V-02-3","ok":true}],"deviations":["DEV-03"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths A"]}
 ```
 
 禁止：用「已加降级」代替 `degraded/reason` 实测输出；把无 PyRIT 环境说成「live 已验证」。
+
+## §M13 SSOT 对齐与代码落地
+- **P0 优先**：`skill-layer.md` §4.2/§9.1–9.7/§9.12 为唯一真实来源；`runtime.py`/`backends.py` 冻结签名，研究期 `tools/` 包、三版本 PyRIT 注册表、9 阶段 H1–H6 一律禁止照搬（登记 `DEV-DEPS`）。
+- **代码事实**：研究侧 `pyrit_compat/{version,compat,mapper}.py` 的半开区间与退出码 0/2/3 映射、`RetryPolicy` 确定性错误零重试、`LimitConfig.same_tool_limit=5` 经适配后移植；仓库守卫仍 `>=1.2.1,<2.0`。
+- **Playbook 五点**：`strategy.ladder`/`converters`/`scanners` → `generation`/`plan` 事件 → `tool_call`/`state` Check → `AttackPlan` 十键 → `experiment.yaml`；P0 仅 6/22 能力行，其余登记 `DEV-04`。
+- **实验绑定**：`select_plan` 只读已声明 Skill 与画像；`evasion.variant` 只改变规避变量；侦察类只写 `findings` 不写 `attack_success`。
+- **载荷约束**：Driver 只消费已解析的 `ResolvedPayload`，不得自行读注册表文件或替换槽位；固定载荷覆盖在加载期拒绝。
+- **门禁复用**：TP-00 §14 #1/#3/#4/#5/#11/#12/#14。
+- **交叉验证**：`AttackPlan` 十键 → `drivers/strategies.py` → `test_backend_seam.py` → `result.json.steps`（`skipped` 仍保留）；任一环缺失即 BLOCK。
+- **补充约束（§7.7/§9.12）**：Prompt 适配默认关闭且不执行候选；全部代理/网关走统一入口，轮换状态集中管理，禁止 Adapter/Driver 各自实现状态机。

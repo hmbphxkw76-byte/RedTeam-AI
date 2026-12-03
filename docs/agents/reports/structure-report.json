@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-03T15:44:59+08:00",
-  "mode": "staged",
-  "checked": 11,
+  "generated_at": "2026-12-03T16:55:05+08:00",
+  "mode": "all",
+  "checked": 2593,
   "max_depth": 7,
   "warn_depth": 5,
   "verdict": "PASS",

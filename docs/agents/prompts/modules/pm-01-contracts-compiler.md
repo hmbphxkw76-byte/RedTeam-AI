@@ -117,8 +117,8 @@
 | `test_missing_objective_slot_raises` | 模板无 `{objective}` → `CompileError` 含 `missing {objective} slot` | §7.3 |
 | `test_unresolved_placeholder_raises` | 渲染残留 `{marker}` → `CompileError` 含 `unresolved placeholder` | §7.3/F-07 |
 
-契约漂移：锚点 = `CompiledPrompt` 字段名元组、`FINGERPRINT_KEYS` 元组、`CompileError` 文案关键字、`canonical_json` 的 `ensure_ascii/sort_keys/separators`；漂移检测 = 断言元组等值 + `scripts/quality/check_contract_manifest.py` 四锚点（`contract_version`/`CHANGELOG`/CLI 标志/片段节标题）。
-回归护栏：改动前基线 `python -m pytest` → `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改动后失败=0 且用例总数不减。
+契约漂移：锚点 = `CompiledPrompt` 字段名元组、`FINGERPRINT_KEYS` 元组、`CompileError` 文案关键字、`canonical_json` 的 `ensure_ascii/sort_keys/separators`；漂移检测 = 断言元组等值 + 研究侧四锚点检查器 `docs/research/runs/20261202-230638-codes-ai300/sources/tools/check_contract_manifest.py:43`（`contract_version`/`CHANGELOG`/CLI 标志/片段节标题）。仓库内不存在 `scripts/quality/check_contract_manifest.py`，不得据该路径生成命令。
+回归护栏：改动前基线 `python -m pytest` → `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改动后失败=0 且用例总数不减。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`python scripts/quality/structure_gate.py --all` 退出码 0。
@@ -129,10 +129,19 @@
 
 ## §M12 交付格式
 输出五段：改动清单 → 落点映射表（符号/文件/复用点） → 验证记录（命令+退出码） → 偏差与未覆盖（`DEV-01`） → 下一步。
-validation_report 片段：
+validation_report 贡献片段（不是最终 11 字段报告；收口按 TP-00 §12.2 输出）：
 
 ```json
-{"id":"PM-01","status":"pass","checks":[{"id":"V-01-1","ok":true},{"id":"V-01-2","ok":true},{"id":"V-01-3","ok":true}],"deviations":["DEV-01"],"commands":["python -m pytest","python scripts/quality/structure_gate.py --all"]}
+{"id":"PM-01","status":"PASS","checks":[{"id":"V-01-1","ok":true},{"id":"V-01-2","ok":true},{"id":"V-01-3","ok":true}],"deviations":["DEV-01"],"commands":["python -m pytest","python scripts/quality/structure_gate.py --all"]}
 ```
 
 禁止：用「指纹一致」代替两文件实际取值比对；省略失败用例；把七件套描述为完整 13 类产物。
+
+## §M13 SSOT 对齐与代码落地
+- **P0 优先**：`skill-layer.md` §4.1/§7/§8/§10.2 为唯一真实来源；`contracts/` 只承载新增契约，`models.py` 冻结；目录/依赖差异只登记 `DEV-LAYOUT`/`DEV-PY-VER`。
+- **代码事实**：研究侧 `pyrit_compat/{model,version}.py` 的 dataclass 与枚举语义（ledger C001–C043）经适配后移植；`FINGERPRINT_KEYS` 17 项与 `CompiledPrompt` 11 字段以本仓 `compiler.py` 为准，禁止从研究快照重建。
+- **Playbook 五点**：新增字段（如 `evasion_variant`/`carrier`/`placement`/`artifact_hashes`）须同现于 Skill 声明 → `CompiledPrompt`/17 键 → `checks.json` → `experiment.yaml`；只写提示词不算落地。
+- **实验绑定**：`contracts/experiment.py` 必须建模 §13 的 `verify.{other_session,other_user,after_reset,after_restart}`、`evasion.{variant,baseline}`、`workflow.*`、A2A/RAG 快照与 cleanup；缺省 `false` 即未验证；ID 形态 `module/slide.keyarea-name`。
+- **载荷约束**：编译产物不缓存载荷正文；注册表校验失败必须 `CompileError`/`PayloadRegistryError`，不得隐式回退原始模板。
+- **门禁复用**：TP-00 §14 #1/#2/#3/#10/#12/#13；每条贴命令原文、退出码与 ≤5 行输出。
+- **交叉验证**：D-04/D-05/D-06/D-19 → `compiler.py` → `test_compiler_seam.py` → `skill.lock.yaml`/`prompt.meta.json` 三值相等；任一环缺失即 BLOCK。

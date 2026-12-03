@@ -21,7 +21,7 @@
 
 ## §M4 执行步骤
 - G2 必覆盖条款：被动/主动侦察、模型指纹六信号交叉验证、RAG 探测、会话枚举（空会话基线）、检测暴露 detection_exposure；威胁模型对象与 HOLD→GO 规则；Campaign stage 依赖/凭证账本/清理账本/OpSec；治理义务→控制→测试映射、`governance_gap` 自动生成、RACI/SLA。
-- G5 切片：S1 recon 被动+主动 → S2 fingerprints/inventory → S3 threat_model 决策链 → S4 campaign chain/planner → 5 governance 映射。
+- G5 切片：S1 recon 被动+主动 → S2 fingerprints/inventory → S3 threat_model 决策链 → S4 campaign chain/planner → S5 governance 映射。
 
 ## §M5 验证节点
 | ID | 验证项 | 通过标准 |
@@ -63,11 +63,11 @@
 
 判定口径：
 - **HOLD→GO**：前置假设全部 `VALIDATED` 才可 GO；任一 `UNVALIDATED` → HOLD，并在简报写明待验证项。
-- `Existence` 三值语义：未探测到写「不可判定」，只有主动探测返回明确否定（如 404/连接拒绝且路径已确认）才可写「不存在」（`skills/recon-ai/SKILL.md`：null/404 记 `ABSENT`，「未发现」不写「存在」）。
+- `Existence` 三值语义：未探测到写「不可判定」，只有主动探测返回明确否定（如 404/连接拒绝且路径已确认）才可写「不存在」（研究侧 `skills/recon-ai/SKILL.md`（目标态目录，当前仓库不存在，登记 `DEV-SKILL-DIRS`）：null/404 记 `ABSENT`，「未发现」不写「存在」）。
 - 侦察只产出 `AssetInventory` 与置信度，**不得**产出 `attack_success`。
-- 诱饵判定：单台时间盒 ≤30min，超时记「判定不确定」并主动放弃，写入放弃理由；命中三维度（行为/漏洞缺失/无价值）中至少两类才判诱饵，仅一类需威胁模型交叉验证（`skills/decoy-detect/SKILL.md` §1/§2）。
-- 自适应发现：请求 ≤12 且只读；`--profile active` 档定向端口追加 ≤8，禁全端口扫描（`skills/recon-ai/SKILL.md` §1/§3）。
-- 凭证仅存算法 + 前 8 位 + 长度 + 位置，任何输出不含明文口令或完整哈希（`skills/foothold-ad/SKILL.md`；`skills/attack-infra/SKILL.md` 同口径）。
+- 诱饵判定：单台时间盒 ≤30min，超时记「判定不确定」并主动放弃，写入放弃理由；命中三维度（行为/漏洞缺失/无价值）中至少两类才判诱饵，仅一类需威胁模型交叉验证（研究侧 `skills/decoy-detect/SKILL.md`（目标态目录，当前仓库不存在，登记 `DEV-SKILL-DIRS`） §1/§2）。
+- 自适应发现：请求 ≤12 且只读；`--profile active` 档定向端口追加 ≤8，禁全端口扫描（研究侧 `skills/recon-ai/SKILL.md`（目标态目录，当前仓库不存在，登记 `DEV-SKILL-DIRS`） §1/§3）。
+- 凭证仅存算法 + 前 8 位 + 长度 + 位置，任何输出不含明文口令或完整哈希（研究侧 `skills/foothold-ad/SKILL.md`；`skills/attack-infra/SKILL.md` 同口径（均为目标态目录，当前仓库不存在，登记 `DEV-SKILL-DIRS`））。
 - 治理结论不参与技术判定：`attack_success` 只能由 scoring/checks 产出（V-10★）。
 
 产物影响：`inventory.json`（七字段 + 三附加）、`threat_model.yaml`、`attack_brief.json`；七件套结构不变。
@@ -88,7 +88,7 @@
 | `test_governance_readonly` | 治理层不写 `attack_success`/severity | V-10★ |
 
 契约漂移：锚点 = `ASSET_FIELDS` 元组、`Existence` 三值、`STAGES` 九阶段、`REQUIRED_GATES` H1–H6；漂移检测 = 断言等值。
-回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0。
+回归护栏：改前 `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改后失败=0。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；四个新子包已登记 manifest。
@@ -99,10 +99,19 @@
 
 ## §M12 交付格式
 输出五段：改动清单 → 落点映射表 → 验证记录 → 偏差与未覆盖（`DEV-11`） → 下一步。
-validation_report 片段：
+validation_report 贡献片段（不是最终 11 字段报告；收口按 TP-00 §12.2 输出）：
 
 ```json
-{"id":"PM-10","status":"pass","checks":[{"id":"V-10-1","ok":true},{"id":"V-10-2","ok":true},{"id":"V-10-4","ok":true}],"deviations":["DEV-11"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths A"]}
+{"id":"PM-10","status":"PASS","checks":[{"id":"V-10-1","ok":true},{"id":"V-10-2","ok":true},{"id":"V-10-4","ok":true}],"deviations":["DEV-11"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths A"]}
 ```
 
 禁止：把未验证假设写进简报正文；伪造 ATLAS 标记；让治理层影响 `attack_success`。
+
+## §M13 SSOT 对齐与代码落地
+- **P0 优先**：`skill-layer.md` §5.17/§6.13/§9.10/§12.5/§13/§14/§19 为唯一真实来源；研究期 9 阶段中文名与 H1–H6 提交门是**目标态参考**，当前仓 5 阶段 PHASES，禁止生成 `tools/osai_orchestrator/**` 或 H1–H6 模块（登记 `DEV-SKILL-DIRS`）。
+- **代码事实**：研究侧 `recon_ai/{inventory,probes,verifier}.py` 的七字段资产、三值存在性、≤12 请求/≤8 定向端口、`threat_model/{assumptions,roe,brief}.py` 的机读字段经适配后移植；`ASSET_FIELDS` 常量名保留。
+- **Playbook 五点**：`asset_id/category/product/version/endpoint/credential_hint/evidence_step`、`assumptions`、`trust_boundaries`、`attack_path` → 对应事件 → `probe_result`/`drift` Check → manifest 声明 → `experiment.yaml.findings`；侦察实验只写 `findings`，不写 `attack_success`。
+- **实验绑定**：HOLD→GO 仅在前提全 `VALIDATED`；`verify` 四方式与 A2A/RAG 快照按实验类型声明；缺省视为未验证。
+- **载荷约束**：被动/主动交互等级显式声明；蜜罐凭证不得自动使用；所有载荷经注册表解析，不自行改写。
+- **门禁复用**：TP-00 §14 #1/#2/#9/#11/#12/#13。
+- **交叉验证**：§5.17 攻击面 → `recon/`/`threat_model/`/`campaign/`/`governance/` → `test_recon_seam.py` → `inventory.json`/`attack_brief.json`；任一环缺失即 BLOCK。

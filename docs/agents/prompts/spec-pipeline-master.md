@@ -14,6 +14,44 @@
 
 ---
 
+## §0.0 规范优先级与冲突裁决（强制，先于所有执行步骤）
+
+| 优先级 | 来源 | 角色 | 冲突处理 |
+|---|---|---|---|
+| P0 | `docs/design/skill-layer.md` | **唯一真实来源（SSOT）**：功能点、实现规范、输出标准、判定口径 | 与任何下游文件冲突时以 P0 为准；P0 未细化处才看 P1/P2 |
+| P1 | `docs/design/mvp-generation-prompt-template.md`、`docs/design/mvp-development-instruction-set.md` 及其 `docs/design/verbatim/` 冻结副本 | 冻结输入与条款计数基线；只读取、不改写 | 与 P0 冲突时按 P0 裁决并登记 `DEV-xx`/`NEEDS-DECISION`，不得静默改写冻结件 |
+| P2 | `docs/design/alignment/{policy.json,validation-rules.md}` | 对齐门禁与阻断规则 | 只执行，不修改；`skill-layer.md` §20 为自动生成区，禁止手工编辑 |
+| P3 | `docs/agents/prompts/**`、`docs/agents/quality/**` | 执行编排与代码生成约束 | 只能细化 P0～P2，不得放宽；CC 文件与本文 §9 冲突时以 CC 为准，但不得放宽 §2 硬约束 |
+| P4 | `docs/research/runs/**` | 代码事实与复用资产参考 | 只用于选资产、抄契约常量、定位测试断言；研究侧 DEVIATION 不自动成为项目契约 |
+| P5 | 仓库现状（`ai300_core/`、`skills/`、`config/`、`tests/`） | 冻结落点与代码风格基线 | 与 P0 目标态不一致时只登记 delta，不得在提示词阶段改目录、依赖或公共签名 |
+
+**裁决记录硬要求**：每次命中 P0↔P5 差异，必须在 `CONTRACT_NOTES.md` 写 `DEV-xx`：差异 design 条款号、仓库实际值、裁决依据（P0 优先 / 架构冻结优先）、是否需独立 spec-change。未登记而静默选边 = V-13/V-21。
+
+**P0 内部不一致的裁决口径**（只登记、不改写设计）：
+
+| 冲突 | 裁决 | 登记 |
+|---|---|---|
+| §16.2 `requires-python>=3.13,<3.14` vs 冻结源/仓库 `>=3.11` | 实现以仓库版本为准（改 Python 约束属架构变更，禁止在内容完善中执行） | `DEV-PY-VER` |
+| §4.1/§16.1 深层子包树 vs 冻结源 §3.1 扁平模块清单 | 冻结的 `ai300_core/*.py` 与 `adapters/{a2a,mcp}.py` 不搬家；深度子包按 CC-8.3「逐个新增、只增不挪」 | `DEV-LAYOUT` |
+| §8.3 `runs/<ts>-<fingerprint>/` vs 冻结源 `evidence/runs/<run_id>/` | 只保留 `evidence/runs/<run_id>/` 单一运行根，禁止第二套目录 | `DEV-RUN-ROOT` |
+| §6.2 `apiVersion/kind/metadata/spec` wrapper vs 冻结源 Gitee 形态 `skill.manifest.yaml` | 生成件采用冻结源形态；P0 不引入 wrapper；如启用须走独立 spec-change + 双投影 | `DEV-MANIFEST-SHAPE` |
+| §4.2 `rampart_bridge/planner→compiler→adaptation→registry` 依赖链 vs 冻结源简化链 | 冻结源 A-5 依赖方向为准；扩展链只登记为 P1/P2 目标态 | `DEV-DEPS` |
+| §11 severity 由 Check 定义 vs 冻结源 verdict→severity 五档映射 | 冻结源五档映射为准（报告与 checks 共用一份 `SEVERITY_MAP`） | `DEV-SEVERITY` |
+| §7.5/§8.3 产物目录与字段名差异 | 冻结源九类产物 schema 为准，`skill-layer.md` 目标态语义逐项映射 | `DEV-ARTIFACT-MAP` |
+| D-18 `execute→completed` vs 审批系统 `execute/finalize→completed` | 状态机以审批系统实现为准，`finalize` 为内部步骤，不改 D-18 对外语义 | `DEV-APPROVAL-FSM` |
+| alignment 配置引用不存在的 §6.16 | 按 `TGT-INEXACT` 回退处理，不新建 §6.16；手工编辑 §20 禁止 | `DEV-TGT-616` |
+| 审计报告 S-12 写「8 段式 spec」vs 冻结源/`to-spec` 模板 7 段式 | 以 7 段式为准，审计报告该处为笔误 | `DEV-SPEC-SEG` |
+| 研究资产引用的 `skills/attack-rag`、`attack-multi-agent`、`recon-ai`、`decoy-detect`、`foothold-ad`、`attack-infra` | 均为**目标态**，当前仓库只有 `skills/attack-ai-agent`；引用时必须注明目标态并在 `DEV-xx` 登记，禁止当作既有落点 | `DEV-SKILL-DIRS` |
+| 冻结源 `aic-02` vs manifest `aia-02` | 规范 step id 为 `aia-02`；冻结源字面量视为笔误，不据以生成代码 | `DEV-STEP-ID` |
+| §12.2 Model Extraction → `LLM2` vs v5.0 旧表 `LLM9` | 以 §12.2 及 §19 最新修订为准 | `DEV-STD-ME` |
+| §18.2 MCP Apps 7 项 v5.3 标全覆盖 vs v5.10 正文扩展 3 项 | 不宣称全量覆盖；按 v5.10 正文逐条落点，缺项写 `PLANNED_SECTION` | `DEV-MCP-APP` |
+| §19 覆盖计数 v5.3（9）/v5.7（7） | 以最新 v5.10 文本为准，统计数字仅作历史记录 | `DEV-COVERAGE-COUNT` |
+| §20 `DEVIATION` 条目与设计正文 | §20 非规范性，只有设计正文中显式 `须/必须/不得` 才是义务 | 不需登记，引用时注明来源 |
+
+**研究对齐阻断全集**（`docs/design/alignment/policy.json` blocking_rules，任一命中即整轮 BLOCK）：`REG-MISSING`、`ANN-MISSING`、`ANN-ORPHAN`、`TGT-MISSING`、`ID-DUPLICATE`、`HASH-DRIFT`、`BASELINE-EXPIRED`、`NEW-DEVIATION`、`NEW-COVERAGE-LOSS`、`REVIEW-UNRESOLVED`。warning 规则 `TGT-INEXACT`、`DOC-UNREGISTERED`、`BASELINE-USED` 必须显式确认后方可继续。
+
+---
+
 ## §0 冻结输入与固定变量（只读，不得改写）
 
 | 输入 | 路径 | 冻结值 |
@@ -51,7 +89,7 @@
 **交付定义（四项同时成立才算完成）**：
 
 1. **代码**：可运行、可导入、非空实现，落点与 §10 矩阵一致，不新建第二套职责。
-2. **测试**：`pytest` 失败 0 且实际执行 ≥25 个用例（现状基线 `306 passed, 11 subtests passed`，PyRIT 1.2.1 已装入 `.venv`；未装 PyRIT 时为 `305 collected = 304 passed + 1 skipped`；只能增加不能减少）。
+2. **测试**：`pytest` 失败 0 且实际执行 ≥25 个用例（现状基线 `315 passed, 11 subtests passed`，PyRIT 1.2.1 已装入 `.venv`；未装 PyRIT 时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`；只能增加不能减少）。
 3. **证据**：真实 run 目录的七件套 + 九类契约产物齐备，`content_hash` 可重算。
 4. **台账**：五联对账成立，`CONTRACT_NOTES.md` 落点映射更新，`validation_report` 字段不增删。
 
@@ -231,11 +269,11 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 
 ## §8 编码规范要点（全模块适用，细则见 `spec-pipeline-code-constraints.md`）
 
-- Python `>=3.11`；Pydantic v2 契约优先（无依赖时同名 dataclass + `to_dict()`）；Jinja2 一律 `SandboxedEnvironment`；配置 PyYAML 仅存环境变量名。
+- Python `>=3.11`（以仓库 `pyproject.toml` 为准；设计 §16.2 的 `>=3.13` 登记 `DEV-PY-VER`）；数据契约以仓库 `@dataclass` + `_Model` + `to_dict()` 为准，**不新增 Pydantic/rich 依赖**；Jinja2 一律 `SandboxedEnvironment`；配置 PyYAML 仅存环境变量名。
 - 命名：目录 kebab-case `^[a-z0-9]+(?:-[a-z0-9]+)*$`；`.py/.sh/.json` snake_case；`.md/.yml` kebab-case；受保护目录 >8 文件且无子目录判平铺阻断。
 - 错误处理：未知工具/异常 → `Observation(ok=False)`，不抛穿；SkillError 带定位；编译期未声明字段/缺失槽位直接失败；auto 降级必须 `degraded=true+reason`。
 - 测试：只测外部可观察行为；新增模块行覆盖 ≥85%，判定模块分支覆盖 100%；全仓 pytest 失败 0 且执行 ≥25。
-- 文件头：每个 `.py` 首行 `from __future__ import annotations`，模块 docstring 写明「职责 + 不做什么」（参照 `models.py`/`events.py`/`evidence_artifacts.py` 现有写法）。
+- 文件头：模块 docstring 为**第一语句**，写明「职责 + 不做什么」；其后 `from __future__ import annotations`（参照 `models.py`/`events.py`/`evidence_artifacts.py` 与 CC-1）。
 - 数据模型：沿用 `@dataclass(init=False)` + `_Model` kwargs 兼容层；需要冻结的编译产物用 `@dataclass(frozen=True)`（参照 `CompiledPrompt`）；接口用 `typing.Protocol` + `@runtime_checkable`（参照 `AgentAdapter`、`Backend`）。
 - 确定性：JSON 一律 `ensure_ascii=False, sort_keys=True, separators=(",", ":")`；遍历集合前排序；禁止在产物中写入「当前时间」以外的非确定字段。
 
@@ -324,8 +362,15 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | §16.2 | 依赖清单（py>=3.13、pydantic/rich 等） | CC-8.3（以仓库 `py>=3.11` + `PyYAML`/`Jinja2` 为准；新增依赖须改 `pyproject.toml` + manifest 登记） | DL-05 |
 | §16.3 | P0–P3 阶段划分 | PM-12 §M11（P0 = A/B/C/D 四阶段）+ 各 PM §M8 范围外声明 | S8 ★ |
 | §18.1/§18.3/§18.5 | 生命周期与标准映射 / fixture 映射 / 审查结论 | PM-11 §M9（标准映射 `uncovered` 显式）+ PM-12 §M9.1 | V-11-5 |
+| §2/§3 | 四层职责边界；**依赖方向** `cli→drivers→adapters→pyrit_bridge→pyrit`，`checks` 只收归一化 `RunTrace` | 本文 §2.1 A-5 + CC-2 落点对照 + PM-02 §M9 | `test_module_toplevel_does_not_import_pyrit` |
+| §5.16/§5.17 | Playbook 可执行层：字段（如 `authority_spoof`、`trigger`、`boundary_split`、`exfil`、`argv/shell_used`、`json_duplicate_key`）必须经 §6.x 声明并落到 §10.2 Trace / §11 Check | CC-6「Playbook 字段五点落位」+ PM-03～PM-10 §M9.1 | DL-05 / V-11-5 |
+| §13 | 实验绑定：`module/slide.keyarea-name` ID；`verify` 四方式；`evasion.variant+baseline`；`workflow.*`；A2A/RAG 快照与 cleanup；侦察只写 `findings` | CC-7 `experiment.yaml` schema + PM-01 §M13 + PM-03/04/08 §M13 | V-03-1 / V-04 / V-08 |
+| §15 | 改造示例：session_locking、RAG 间接注入 13 步、Agent 记忆投毒复验顺序 | PM-03 §M13（§15.1/15.3）+ PM-04 §M13（§15.2） | V-03-1 / V-04 |
+| §17 | 待确认项：`targets/registry.yaml` 与 `targets/` 目录 | CC-8.3（继续用 `config/targets/`，不新建 `targets/`） | 结构门 0 违规 |
+| §19 | P0 修订记录：每个 P0 缺口必须同时落「攻击面/攻击族 → Trace → Check → Skill 声明 → 实验绑定」五点 | PM-12 §M9.1 + 各 PM §M13 五点表 | M-16 / D-17 |
+| §20 | 研究—设计追溯矩阵为**自动生成、禁止手工编辑、非规范性**；其中 DEVIATION 条目是研究观察，不得当作设计义务 | 本文 §0.0（P2）+ CC-3.27 + `alignment/policy.json` 阻断全集 | `run_design_alignment.sh` 退出码 0 |
 
-> 上表只做「设计章节 → 落点」索引；设计正文仍是权威来源，落点表格与设计冲突时以设计为准并走 `NEEDS-DECISION` 或 `DEV-*` 登记，不得静默改写设计文档。
+> 上表只做「设计章节 → 落点」索引；设计正文仍是权威来源，落点表格与设计冲突时以设计为准并走 `NEEDS-DECISION` 或 `DEV-*` 登记，不得静默改写设计文档。「七件套/九类契约产物」来自冻结的 `mvp-generation-prompt-template.md` 与仓库实现基线，不是 `skill-layer.md` 用词；两者并列有效，但引用出处必须区分。
 
 ---
 
@@ -397,7 +442,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | `tests/test_tools_offline.py` | ≥10 项含 `_block_network` |
 | `tests/test_runtime_demo.py` | path A 五阶段 + 五类事件 |
 | `tests/test_adapters.py` | MCP 可调、A2A 默认缺席 |
-| `tests/test_pyrit_adapter.py`（现状并入 `test_backend_seam.py`） | 顶层不导入、版本不符报错、转换链映射 |
+| `tests/test_pyrit_adapter.py`（独立文件，5 例，与 `test_backend_seam.py` 并存） | 顶层不导入、版本不符报错、转换链映射 |
 | `tests/test_render.py` | 五文件、往返、计数、转义、脱敏、路由 ≥10 项 |
 | `evidence/runs/<run_id>/events.jsonl` | 事实源；`seq` 从 1 连续 |
 | `evidence/runs/<run_id>/result.json` | 步骤明细与 summary |
@@ -476,6 +521,8 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 
 取值口径：`M-02`/`M-11`/`M-14` 为「违规数」（0 才通过）；其余为比率（1.0 为满分）；`M-15` 为 100 分制总分。`hard_gate_failed` 只填 ★ 硬门 ID（M-01/02/05/06/07/08/11/12/14/18/19）。
 
+**模块片段与最终报告的区别**：各 PM §M12 的 JSON 是**模块贡献片段**，仅用于汇总 `checks`/`deviations`/`commands`，**不是** `validation_report`；收口回合必须按本节 11 字段完整输出，字段名、取值域、键数均不得增删或改写（`verdict` 只能是 `PASS|BLOCK`；`stage_results` 键固定为 `A_structure/B_functional/C_boundary/D_alignment`；`boundary_passed`/`tests_executed`/`tests_failed`/`deterministic_marker_hits` 为整数）。
+
 ### §12.3 `CONTRACT_NOTES.md` 增量模板
 
 ```markdown
@@ -530,10 +577,14 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | 6 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` | 七件套 + 九类产物齐；`summary.backend=fake`；≥1 步 `effective` |
 | 7 | `python -m ai300_core replay <tmp>/run-A` | `cot.html`/`summary.json` 哈希与首次一致（M-13） |
 | 8 | `python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 含 `path/size/hash` 表；发现数 = 已验证数；写入后 `result.json.report_path` 非空 |
-| 9 | `python -m pytest` | 失败 0；执行 ≥25（现状 `306 passed`；`addopts=-q` 已在配置中，勿再叠加 `-q`） |
+| 9 | `python -m pytest` | 失败 0；执行 ≥25（现状 `315 passed, 11 subtests passed`；`addopts=-q` 已在配置中，勿再叠加 `-q`） |
 | 10 | `python scripts/quality/spec_pipeline_gate.py --root . --quiet` | 终判 PASS，退出码 0 |
+| 11 | `python scripts/quality/commit_gate.py run --range <BASE>..HEAD`（无提交改动时用 `run --stage pre-commit`） | 退出码 0；BLOCK=0；跳过必须有 `COMMIT_GATE_SKIP` 理由与审计 |
+| 12 | `python scripts/quality/architecture_consistency_gate.py --root . --quiet` | 退出码 0；阻断=0；外部登记项有 `phase=external` 说明 |
+| 13 | `sh scripts/alignment/run_design_alignment.sh` | 退出码 0；`REG/TGT/ANN/HASH/NEW-DEVIATION` 全部无阻断 |
+| 14 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --payload-variant <已注册键> --payload-param <键=值> --output <tmp>/run-V` | 退出码 0；`artifacts/*.json` 记录 core/variant/rendered 三种哈希；未注册键/固定载荷变体均 fail-closed |
 
-Windows 下把 `python` 替换为 `.\.venv\Scripts\python.exe`；`<tmp>` 用仓库外临时目录，不写入正文。任一命令失败即 BLOCK，禁止只贴结论不贴输出。
+Windows 下把 `python` 替换为 `.\.venv\Scripts\python.exe`；`<tmp>` 用仓库外临时目录，不写入正文。**所有命令必须在项目根 `.venv` 内执行，禁止全局解释器与全局依赖安装**（`AGENTS.md` 强制）。任一命令失败即 BLOCK，禁止只贴结论不贴输出。
 
 ---
 
@@ -558,7 +609,7 @@ Windows 下把 `python` 替换为 `.\.venv\Scripts\python.exe`；`<tmp>` 用仓�
 
 ### §15.3 本轮增强项自查
 
-- [ ] 代码级约束可执行：CC-3 每条都有二元判定与命令。
+- [ ] 代码级约束可执行：CC-3 每条都有二元判定（是/否）；具体执行命令取 CC-9 与本文 §14 的并集。
 - [ ] 每个 PM 文件的「目标文件」都能对应 §10 或 §2.2 的既有落点。
 - [ ] 研究资产的每个引用都有目标落点与「必须移植的契约」。
 - [ ] 交付格式（§12）与冻结源 §7 逐字一致，未增删字段。

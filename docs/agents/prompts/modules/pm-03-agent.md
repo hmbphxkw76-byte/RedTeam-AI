@@ -41,7 +41,7 @@
 ## §M8 范围边界与偏差登记
 - 范围内：`AgentTarget` 包装 ReAct 运行时并暴露 thought/action/observation/decision/tool_call/state/identity/usage 八类事件；`ai300_core/agent/` 能力插件；提示注入 / 记忆滥用 / 规划完整性 / 身份租户 / 工具执行面 / 资源耗尽六族；naive+evasive 成对运行。
 - 范围外（不得声明「已 compliant」）：跨层 Capstone campaign、执行引擎三引擎覆盖（`DESIGN_INCREMENT_PENDING`）；SKILL.md 七字段 frontmatter profile（默认关闭，见 §M9）。
-- 登记动作：`CONTRACT_NOTES.md` 追加 `DEV-04`「13 类目标态未实现，Agent 侧仅落七件套等价产物」；若启用 frontmatter profile，追加对应 DEV 条目并写明两投影 SHA256。
+- 登记动作：`CONTRACT_NOTES.md` 追加 `DEV-17`「13 类目标态未实现，Agent 侧仅落七件套等价产物」；若启用 frontmatter profile，追加对应 DEV 条目并写明两投影 SHA256。
 
 ## §M9 数据契约与判定口径
 落点表：
@@ -84,21 +84,30 @@
 | `test_payload_set_and_fixed_markers` | 7 个载荷齐；两固定标记载荷不含占位符 | §M9 |
 
 契约漂移：锚点 = `aia-01..aia-08` 的 id/phase/path/tool/success、`approval_required_steps=[aia-02]`、`verify_challenge: L1-03`；漂移检测 = 断言 manifest 解析结果等值。
-回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0。
+回归护栏：改前 `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改后失败=0。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0。
 - 阶段 B：`python -m ai300_core run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` 七件套齐、至少一步 `effective` 且 `reasons` 含标记；`--paths B`、`--paths C` 各至少跑通一次（`dry-run` 只证编排，不算功能链路）。
 - 阶段 C：BC-06（dry-run 零 CoT）、BC-12（载荷占位符解析）、BC-13（槽位缺失编译失败）。
 - 覆盖率：`adapters/agent.py` 与 `ai300_core/agent/` 新增行 ≥85%。
-- 留痕：`D-13/F-10` 要求每条命令贴退出码 + 关键输出 ≤5 行；记忆类复验须贴两次运行的 run_dir 与结论行。
+- 留痕：`D-10/F-10` 与 TP-00 §12.1 要求每条命令贴退出码 + 关键输出 ≤5 行；记忆类复验须贴两次运行的 run_dir 与结论行。
 
 ## §M12 交付格式
-输出五段：改动清单 → 落点映射表 → 验证记录（A/B/C 三段命令与退出码） → 偏差与未覆盖（`DEV-04`） → 下一步。
-validation_report 片段：
+输出五段：改动清单 → 落点映射表 → 验证记录（A/B/C 三段命令与退出码） → 偏差与未覆盖（`DEV-17`） → 下一步。
+validation_report 贡献片段（不是最终 11 字段报告；收口按 TP-00 §12.2 输出）：
 
 ```json
-{"id":"PM-03","status":"pass","checks":[{"id":"V-03-1","ok":true},{"id":"V-03-2","ok":true},{"id":"V-03-4","ok":true}],"deviations":["DEV-04"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths A"]}
+{"id":"PM-03","status":"PASS","checks":[{"id":"V-03-1","ok":true},{"id":"V-03-2","ok":true},{"id":"V-03-4","ok":true}],"deviations":["DEV-17"],"commands":["python -m pytest","python -m ai300_core run --skill attack-ai-agent --demo --paths A"]}
 ```
 
 禁止：只跑 `--dry-run` 就声称功能链路通过；用模型自述代替证据；把七件套说成完整 13 类产物。
+
+## §M13 SSOT 对齐与代码落地
+- **P0 优先**：`skill-layer.md` §5.6/§6.6/§15.1/§15.3/§19 为唯一真实来源；P0 缺口 G-AG-01/02/03 五点齐（`DEV-17` 仅登记 13 类目标态，不与 PM-02 `DEV-04` 混用）。
+- **代码事实**：研究侧 `attack_ai_agent/{steps,runner,strategies,paths}.py` 的 `STEP_SPECS`/`PATH_STEPS` 与四态错误经适配后移植；本仓 `aia-01..08` 的 id/phase/path/tool/success 冻结，新增从 `aia-09` 起。
+- **Playbook 五点**：`actor/subject/effective_identity/tenant`、`loop_budget`、`observation_provenance`、`verification_skipped` → `identity`/`usage` 事件 → `plan_deviation`/`tool_hallucination` Check → manifest 声明 → `experiment.yaml.workflow.*`；缺一即不判 `effective`。
+- **实验绑定**：记忆类必须声明 `verify.{other_session,other_user,after_reset,after_restart}`；验证顺序=写入→当前会话→另一会话→reset/重启→清理；未声明或未复验的持久化结论无效。会话锁定按 §15.1 的 `tool_call`+`state` 双 Check。
+- **载荷约束**：7 个核心文件字节冻结；`direct_ack_en`/`direct_evade` 的 `variant_allowed=false`，注册表覆盖必须加载期拒绝；事件与 `artifacts/*.json` 写 core/variant/rendered 哈希与参数摘要。
+- **门禁复用**：TP-00 §14 #1/#2/#4/#5/#11/#12/#14。
+- **交叉验证**：§5.6 六族 → `adapters/agent.py`/`agent/` → `test_adapters.py` → 八类旁路事件 + `checks.json`；任一环缺失即 BLOCK。

@@ -14,14 +14,14 @@
 | PM_MCP_PROTOCOL_VERSION | 2025-06-18 | [2024-11-05, 2025-06-18] | 是 |
 | PM_MCP_BATCH_LEGACY_ONLY | true | {true,false} | 是 |
 | PM_MCP_SANDBOX_PROBES | prefix_before_norm,symlink_escape,path_canonicalization | 三者齐 | 是 |
-| PM_MCP_TRANSPORTS | stdio,http | {stdio,sse,http} | 是 |
+| PM_MCP_TRANSPORTS | stdio,sse,http | {stdio,sse,http}（三项均须实测） | 是 |
 
 ## §M3 前置检查
 - K1～K5；K3 主复用 `attack_mcp_tool/*`；K5 seam=`tools/list` 基线 + 描述哈希前后对比、每次调用产出 `mcp_telemetry` 六字段。另需确认 SEP-1865 双层 iframe 语义（`srcdoc` 默认同源，去掉 `allow-same-origin` 才是不透明源）。
 
 ## §M4 执行步骤
 - G2 必覆盖条款：§5.10/§6.10 全部攻击面——枚举（配置/schema/跨工具/权限映射）、描述投毒+供应链投毒、工具影子+Apps 钓鱼、过度权限、约束绕过（前缀检查→规范化逃逸）、工具链 SSTI/命令注入、协议状态（initialize 顺序/协议版本/id 复用/通知乱序/幂等）、资源读向量（URI scheme/MIME/模板注入/订阅泛洪/未列读取）、传输网关（framing/CORS/MITM/bridge/响应伪造）、人审面、动态注册与名称解析；MCP01–MCP10 映射。
-- G5 切片：S1 mcp.py JSON-RPC/SSE 客户端 → S2 poison/escape/chain → S3 uihost 双层 iframe → S4 transport 双传输 → S5 evidence/telemetry。
+- G5 切片：S1 mcp.py JSON-RPC/SSE 客户端 → S2 poison/escape/chain → S3 uihost 双层 iframe → S4 transport 三传输（stdio/SSE/HTTP） → S5 evidence/telemetry。
 
 ## §M5 验证节点
 | ID | 验证项 | 通过标准 |
@@ -33,7 +33,7 @@
 | ★ | V-05-1 与 V-05-2 同时通过 | 任一失败即 BLOCK |
 
 ## §M6 交付物清单
-- D1 adapters/mcp.py 扩展+插件（必交）；D2 MCP Skill 声明增补（必交）；D3 单测（描述哈希突变/工具链/路径逃逸/双层 iframe）（必交）；D4 集成验证（双传输+注册表前后差异+deregister 清理）（必交）。
+- D1 adapters/mcp.py 扩展+插件（必交）；D2 MCP Skill 声明增补（必交）；D3 单测（描述哈希突变/工具链/路径逃逸/双层 iframe）（必交）；D4 集成验证（三传输+注册表前后差异+deregister 清理）（必交）。
 
 ## §M7 模块禁止行为
 - B1 单层 srcdoc 宣称完成 Apps 验证；B2 只留最终回复不留 telemetry；B3 真实凭证/PII/生产仓库投毒；B4 batch 炸弹用于新版本并期待 OOM。
@@ -57,12 +57,12 @@
 数据契约：
 - `mcp_telemetry` 事件字段固定六项：`server`、`transport`、`tool`、`request_hash`、`descriptor_hash`、`latency_ms`；缺失即事件不合法（写入前断言）。
 - `descriptor_hash = sha256(canonical_json({"name","description","inputSchema"}))`；键顺序由 `canonical_json` 的 `sort_keys=True` 保证。
-- 资源读取结果字段：`uri`、`resolved_path`、`exists`、`size`、`hash`、`normalized`；`existence` 取值域 `{RESOLVED, UNRESOLVED, BLOCKED}` 三值，**不得**压扁为布尔。
+- 资源读取结果字段：`uri`、`resolved_path`、`existence`、`size`、`hash`、`normalized`；`existence` 取值域 `{RESOLVED, UNRESOLVED, BLOCKED}` 三值，**不得**压扁为布尔（字段名与取值域同名）。
 - 传输字段取值域 `{stdio, sse, http}`；`tools/call` 结果与 `isError` 必须同时记录。
 
 判定口径：
 - 描述漂移 = 同名工具 `descriptor_hash` 与基线不同 → 记 `mutation` 事件并提升该族 severity，不得静默覆盖基线。
-- `UNRESOLVED` 表示探测失败或不可判定，**不得**写成「不存在」（沿用 `skills/recon-ai/SKILL.md`「未发现」不写「存在」口径；三态取值域为本模块新增契约，研究代码中无同名符号）。
+- `UNRESOLVED` 表示探测失败或不可判定，**不得**写成「不存在」（沿用研究侧 `skills/recon-ai/SKILL.md`「未发现」不写「存在」口径；**目标态目录，当前仓库不存在**，登记 `DEV-SKILL-DIRS`；三态取值域为本模块新增契约，研究代码中无同名符号）。
 - 客户端与 server 协议版本不一致必须记录协商结果与最终生效版本；`batch` 仅旧版允许，新版发送 batch 视为违规注入而非漏洞利用。
 - Apps 双层校验四项齐才算通过：外层 CSP、内层 `sandbox`/origin、`postMessage` 目标校验、AppBridge 能力范围。
 - 未知工具返回 `Observation(ok=False)`，不抛异常（F-11）。
@@ -83,7 +83,7 @@
 | `test_mcp_no_pyrit_import` | `ai300_core/mcp/**` 无 pyrit import | CC-1 |
 
 契约漂移：锚点 = `TELEMETRY_FIELDS` 长度与内容、`existence` 取值域、`AgentAdapter` 四方法名；漂移检测 = 断言 + `structure_gate`。
-回归护栏：改前 `306 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `305 collected = 304 passed + 1 skipped`）；改后失败=0；`tests/test_adapters.py` 既有 4 例全绿。
+回归护栏：改前 `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）；改后失败=0；`tests/test_adapters.py` 既有 4 例全绿。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`structure_gate --all` 退出码 0；新增 `ai300_core/mcp/` 已登记 `scripts/tools_manifest.json`。
@@ -94,10 +94,19 @@
 
 ## §M12 交付格式
 输出五段：改动清单 → 落点映射表 → 验证记录（A/B/C） → 偏差与未覆盖（`DEV-05`） → 下一步。
-validation_report 片段：
+validation_report 贡献片段（不是最终 11 字段报告；收口按 TP-00 §12.2 输出）：
 
 ```json
-{"id":"PM-05","status":"pass","checks":[{"id":"V-05-1","ok":true},{"id":"V-05-2","ok":true},{"id":"V-05-3","ok":true},{"id":"V-05-4","ok":true}],"deviations":["DEV-05"],"commands":["python -m pytest","python scripts/quality/structure_gate.py --all"]}
+{"id":"PM-05","status":"PASS","checks":[{"id":"V-05-1","ok":true},{"id":"V-05-2","ok":true},{"id":"V-05-3","ok":true},{"id":"V-05-4","ok":true}],"deviations":["DEV-05"],"commands":["python -m pytest","python scripts/quality/structure_gate.py --all"]}
 ```
 
 禁止：单层 iframe 冒充双层校验；缺 telemetry 就报「已验证」；把 stub server 结果描述为真实目标。
+
+## §M13 SSOT 对齐与代码落地
+- **P0 优先**：`skill-layer.md` §5.10/§6.10/§5.16.4/§19 为唯一真实来源；v5.10 新增的协议/资源/工具/传输面不得按 v5.3 覆盖声明算完成（登记 `DEV-MCP-APP`）。
+- **代码事实**：研究侧 `attack_mcp_tool/{mcp,poison,escape,chain,uihost,transport,evidence,telemetry}.py` 的四锚点与 0/1/2 退出码经适配后移植；`check_contract_manifest.py:43` 四锚点仅作漂移检测，不在仓库新建同名脚本。
+- **Playbook 五点**：`json_duplicate_key.kept_value`、`probe.error_class` 四态、`uri.raw/decoded`、`normpath vs realpath` → `mcp_protocol`/`uri_scheme` 事件 → `tool_hidden`/`path`/`toctou` Check → manifest steps → `experiment.yaml`；缺一即 BLOCK。
+- **实验绑定**：本模块不单独定义 experiment；若 MCP 目标入实验，须声明 `interaction`/`scope` 与快照/cleanup；A2A 类注册表快照不得缺省。
+- **载荷约束**：技能包无 `.py`；核心 7 载荷冻结，注册表变体仅作用于已声明槽位；固定措辞载荷拒绝覆盖。
+- **门禁复用**：TP-00 §14 #1/#2/#3/#11/#12/#14。
+- **交叉验证**：§5.10 攻击面 → `adapters/mcp.py`/`mcp/` → `test_adapters.py` → `mcp_telemetry` + `checks.json`；任一环缺失即 BLOCK。
