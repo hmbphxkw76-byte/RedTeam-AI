@@ -47,7 +47,7 @@
 ## 2.1 已登记偏差（DEV-01～DEV-04）
 
 - **DEV-01 / PyRIT 未安装**：`importlib.util.find_spec("pyrit")` 返回 `None`。`make_backend("auto")` 实测降级为 `fake`，`summary = {'backend': 'fake', 'degraded': True, 'reason': "PyRIT is not installed; install pyrit==1.2.1 to use the pyrit backend: No module named 'pyrit'"}`；stderr 打印 fallback 告警。惰性导入降级路径已实际执行；不得据此声明 live/PyRIT 成功。
-- **DEV-02 / 完整 13 类目标态产物未实现**：真实 run 目录实测落盘为 MVP 七件套（`events.jsonl,result.json,events.json,summary.json,timeline.md,evidence.md,cot.html`）。`ai300_core/evidence_artifacts.py:write_contract_artifacts` 提供了九类契约产物（`experiment.yaml, threat_model.yaml, attack_brief.json, skill.lock.yaml, prompt.txt, prompt.meta.json, inventory.json, checks.json, artifacts/`）的生成函数，但 `ai300_core/cli.py:execute_run` 尚未调用，真实 run 中 0/9 落盘；`report.html` 同样未出现在真实 run 中。上述九类产物与 `report.html` 状态为待验证，不计为已覆盖；`pyrit_result.json, trace.jsonl, analysis.md` 等目标态文件未实现，不宣称完整 13 类。
+- **DEV-02 / 完整 13 类目标态产物未实现**：真实 run 目录（实测 `evidence/runs/g8-naive/`）已落盘 MVP 七件套（`events.jsonl,result.json,events.json,summary.json,timeline.md,evidence.md,cot.html`）、九类契约产物（`experiment.yaml, threat_model.yaml, attack_brief.json, skill.lock.yaml, prompt.txt, prompt.meta.json, inventory.json, checks.json, artifacts/`，9/9 齐备）以及 `report.html`；`ai300_core/cli.py` 在 run 路径中调用 `write_contract_artifacts`。仅 `pyrit_result.json, trace.jsonl, analysis.md` 等目标态文件未实现，不宣称完整 13 类。
 - **DEV-03 / 研究 frontmatter profile 未启用**：七字段 frontmatter 与正文四小节仍为研究提案，未作为 profile 启用；`SKILL.md` 保持纯 Markdown、无 YAML frontmatter。双投影哈希未并入 `fingerprint`。
 - **DEV-04 / 无真实目标与 live 凭据**：全部验证使用 demo 画像与 RFC 5737 占位地址；未配置 `OPENAI_CHAT_*` / `OPENAI_SCORER_*` 实值，未访问真实目标，未写入真实凭据。
 

@@ -111,9 +111,9 @@ cmp docs/design/mvp-development-instruction-set.md docs/design/verbatim/mvp-deve
 | G4 集成分支 | 已完成 | 当前分支 `wip/mvp-development-landing` 即集成分支；`git log` 可核验 |
 | G5 逐票实现 | 已完成 | 提交 `b331b6e` 落地 runtime 与 evidence 流水线，六接缝测试已执行 |
 | G6 集成合并 | 已完成 | 提交 `b331b6e` 已进入当前集成分支，`git log` 可核验 |
-| G7 双轴评审 | 待执行 | 待双轴评审 |
-| G8 验证闭环 | 待执行 | 待 A/B/C/D 验证与仓库门禁 |
-| G9 收口对账 | 待执行 | 待五联对账与收口门禁 |
+| G7 双轴评审 | 已完成 | `docs/agents/reports/mvp-standards-review.md`、`mvp-spec-review.md`；20 项 findings 全部闭合 |
+| G8 验证闭环 | 已完成 | `docs/agents/reports/mvp-validation-report.json`、`mvp-command-evidence.md`；A/B/C/D 全 PASS |
+| G9 收口对账 | 已完成 | `docs/agents/reports/mvp-incremental-validation.md`；五联等式与收口门禁复验 |
 
 ## 6. 对账等式
 
@@ -121,4 +121,4 @@ cmp docs/design/mvp-development-instruction-set.md docs/design/verbatim/mvp-deve
 源条款数 = spec 覆盖数 = ticket 覆盖数 = 测试覆盖数 = 证据覆盖数
 ```
 
-当前状态：16 个条款族已机械抽取并逐一映射；等式在 G9 收口时以实际产物复核。
+当前状态：16 个条款族已机械抽取并逐一映射；T01–T16 每票的红→绿与增量验证退出码记录于 `docs/agents/reports/mvp-incremental-validation.md`；五联等式在 G9 以 `docs/agents/reports/mvp-validation-report.json` 与收口门禁复核，16 = 16 = 16 = 16 = 16。

@@ -93,6 +93,15 @@ class EventLog:
         self._seq = 0
         self._lock = threading.RLock()
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        if self.path.is_file():
+            lines = [line for line in self.path.read_text(encoding="utf-8").splitlines()
+                     if line.strip()]
+            if lines:
+                first = json.loads(lines[0])
+                if str(first.get("run_id", "")) != run_id:
+                    self.path.write_text("", encoding="utf-8", newline="\n")
+                else:
+                    self._seq = max(int(json.loads(line).get("seq", 0)) for line in lines)
 
     def emit(
         self,
