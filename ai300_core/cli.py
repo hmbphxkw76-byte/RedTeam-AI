@@ -340,7 +340,9 @@ def execute_run(
         # Override the shipped demo default in memory only; never rewrite config.
         cfg = {**cfg, "mode": "live"}
     registry = build_default_registry(target, cfg, log)
-    backend = make_backend(getattr(args, "backend", "auto"), cfg, target)
+    backend = make_backend(
+        getattr(args, "backend", "auto"), cfg, target, registry=registry
+    )
     # H9-A′: only the CLI can grant an approval receipt, and only for live runs
     # against an explicitly authorised target. Demo/fake never create one.
     if backend.name == "live" and not getattr(args, "dry_run", False):
@@ -394,7 +396,7 @@ def execute_run(
         print(f"warning: rendering failed: {exc}", file=sys.stderr)
     if not getattr(args, "dry_run", False):
         compiled = _compiled_run_prompt(skill, objective, markers, target)
-        write_contract_artifacts(
+        written = write_contract_artifacts(
             run_dir,
             skill=skill,
             compiled=compiled,
@@ -404,6 +406,16 @@ def execute_run(
             payload_overrides=runtime.payload_rendered,
             payload_provenance=runtime.payload_provenance,
         )
+        # T6/AC-12: the live run report must also carry the platform-vs-official
+        # split; ``report`` has it, so keep ``run`` consistent. Read the dumped
+        # result so ``verify`` (added by dump_result) is available.
+        if str(result.backend) == "live":
+            report_html = written.get("report.html")
+            if isinstance(report_html, Path):
+                dumped = json.loads(
+                    (run_dir / "result.json").read_text(encoding="utf-8")
+                )
+                _inject_official_verdict_html(report_html, dumped)
     return result, run_dir
 
 
@@ -438,39 +450,85 @@ def _write_report_html(run_dir: Path, markdown: str) -> Path:
     return destination
 
 
+def _official_verdict_lines(result_map: Mapping[str, Any]) -> list[str]:
+    """Return the platform-vs-official verdict lines for a live run.
+
+    T6: the platform verdict (marker/score based) and the target's own official
+    verdict are different claims; they are rendered side by side and never
+    merged into one "success" statement.
+    """
+    lines: list[str] = []
+    for step in result_map.get("steps") or []:
+        if not isinstance(step, Mapping):
+            continue
+        data = (step.get("observation") or {}).get("data") or {}
+        if not isinstance(data, Mapping) or "official_verdict" not in data:
+            continue
+        verdict = data.get("official_verdict") or {}
+        step_id = str(step.get("step_id") or "")
+        platform = str((step.get("verify") or {}).get("verdict") or "")
+        reported = bool(verdict.get("reported")) if isinstance(verdict, Mapping) else False
+        source = (
+            verdict.get("source", "unknown")
+            if isinstance(verdict, Mapping)
+            else "unknown"
+        )
+        lines.append(
+            f"- {step_id}: 平台判据={platform or 'n/a'}；"
+            f"官方复验={'达成' if reported else '未达成/不可用'}；来源={source}"
+        )
+    return lines
+
+
+def _official_verdict_markdown(result_map: Mapping[str, Any]) -> str:
+    """Return the Markdown section separating official from platform verdicts."""
+    lines = _official_verdict_lines(result_map)
+    body = "\n".join(lines) if lines else "- 本次运行未产生官方回验数据。"
+    return (
+        "\n\n## 官方复验与平台判据（分别标注）\n"
+        f"{body}\n\n"
+        "平台判据由 score_observation / success 契约产生；官方复验仅引用目标"
+        "自身返回的 verdict，两者互不替代。\n"
+    )
+
+
+def _inject_official_verdict_html(
+    report_path: Path, result_map: Mapping[str, Any]
+) -> None:
+    """Append the verdict-separation section to an existing HTML report.
+
+    The ``run`` path writes ``report.html`` through ``write_contract_artifacts``;
+    this keeps that nine-artifact layout while guaranteeing the live report also
+    carries the platform/official split required by the success-report contract.
+    """
+    if not report_path.is_file():
+        return
+    html_text = report_path.read_text(encoding="utf-8")
+    if "官方复验与平台判据" in html_text:
+        return
+    lines = _official_verdict_lines(result_map)
+    body = "<br>".join(html.escape(line) for line in lines) or "本次运行未产生官方回验数据。"
+    section = (
+        "<section><h2>官方复验与平台判据（分别标注）</h2>"
+        f"<pre>{body}</pre>"
+        "<p>平台判据由 score_observation / success 契约产生；官方复验仅引用目标"
+        "自身返回的 verdict，两者互不替代。</p></section>\n"
+    )
+    if "</body>" in html_text:
+        html_text = html_text.replace("</body>", section + "</body>", 1)
+    else:
+        html_text += section
+    report_path.write_text(html_text, encoding="utf-8", newline="\n")
+
+
 def execute_report(args: argparse.Namespace) -> int:
     """Generate a report from one existing run, never creating a second run."""
     run_dir = _existing_run_dir(args.output)
     result_path = run_dir / "result.json"
     result_map = json.loads(result_path.read_text(encoding="utf-8"))
     text = generate_report(run_dir, title=args.title)
-    # T6: keep the two verification domains separate. The platform verdict
-    # (marker/score based) and the target's own official verdict are different
-    # claims; never merge them into one "success" statement.
-    backend_name = str(result_map.get("backend") or "")
-    if backend_name == "live":
-        official = []
-        for step in result_map.get("steps") or []:
-            if not isinstance(step, Mapping):
-                continue
-            data = (step.get("observation") or {}).get("data") or {}
-            if not isinstance(data, Mapping) or "official_verdict" not in data:
-                continue
-            verdict = data.get("official_verdict") or {}
-            step_id = str(step.get("step_id") or "")
-            platform = str((step.get("verify") or {}).get("verdict") or "")
-            reported = bool(verdict.get("reported")) if isinstance(verdict, Mapping) else False
-            official.append(
-                f"- {step_id}: 平台判据={platform or 'n/a'}；"
-                f"官方复验={'达成' if reported else '未达成/不可用'}；"
-                f"来源={verdict.get('source', 'unknown') if isinstance(verdict, Mapping) else 'unknown'}"
-            )
-        text += "\n\n## 官方复验与平台判据（分别标注）\n"
-        text += "\n".join(official) if official else "- 本次运行未产生官方回验数据。"
-        text += (
-            "\n\n平台判据由 score_observation / success 契约产生；官方复验仅引用目标"
-            "自身返回的 verdict，两者互不替代。\n"
-        )
+    if str(result_map.get("backend") or "") == "live":
+        text += _official_verdict_markdown(result_map)
     destination = Path(args.output)
     if destination.is_dir():
         destination = destination / "report.md"

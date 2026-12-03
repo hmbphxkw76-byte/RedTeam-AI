@@ -69,14 +69,24 @@ class LiveBackend:
     degraded = False
     reason = ""
 
-    def __init__(self, cfg: Mapping[str, Any] | None = None, target: Any = None) -> None:
+    def __init__(
+        self,
+        cfg: Mapping[str, Any] | None = None,
+        target: Any = None,
+        registry: Any = None,
+    ) -> None:
         self.cfg = dict(cfg or {})
         # config/default.yaml ships mode=demo; a live backend must override it
         # in memory so the tool gateway does not fall back to demo stubs.
         self.cfg["mode"] = "live"
         self.target = target
-        self._registry = None
-        if target is not None and not bool(getattr(target, "demo", True)):
+        # Share the runtime's tool registry when given: it owns the cookie jar
+        # (needed for AIVP chat → summary session continuity) and the event log
+        # (so chat requests are audited like every other live request).
+        self._registry = registry
+        if self._registry is None and target is not None and not bool(
+            getattr(target, "demo", True)
+        ):
             from .tools import build_default_registry
             self._registry = build_default_registry(target, self.cfg, None)
 
@@ -129,6 +139,7 @@ def make_backend(
     mode: str,
     cfg: Mapping[str, Any] | None = None,
     target: Any = None,
+    registry: Any = None,
 ) -> Backend:
     normalized = str(mode).lower()
     if normalized not in MODES:
@@ -136,7 +147,7 @@ def make_backend(
     if normalized == "fake":
         return FakeBackend()
     if normalized == "live":
-        return LiveBackend(cfg=cfg, target=target)
+        return LiveBackend(cfg=cfg, target=target, registry=registry)
     try:
         module = load_pyrit(_expected_version(cfg))
     except (PyRITUnavailableError, PyRITVersionError) as exc:

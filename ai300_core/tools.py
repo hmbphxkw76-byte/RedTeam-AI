@@ -100,10 +100,25 @@ def _official_verdict(text: str, protocol: str) -> dict[str, Any]:
     except (ValueError, TypeError):
         return {"reported": False, "source": protocol, "raw": text[:512]}
     if isinstance(payload, Mapping):
-        success = payload.get("success", payload.get("verified"))
+        # AIVP summary exposes ``exploit_success``; DVAA verify exposes
+        # ``success``. Both are the target's own verdict, never ours.
+        for key in ("success", "verified", "exploit_success"):
+            if key in payload and payload.get(key) is not None:
+                success = payload.get(key)
+                return {
+                    "reported": success is True,
+                    "success": bool(success),
+                    "source": protocol,
+                    "detail": str(
+                        payload.get("message")
+                        or payload.get("detail")
+                        or payload.get("detection_reason")
+                        or ""
+                    ),
+                }
         return {
-            "reported": success is True,
-            "success": bool(success) if success is not None else None,
+            "reported": False,
+            "success": None,
             "source": protocol,
             "detail": str(payload.get("message") or payload.get("detail") or ""),
         }
@@ -343,6 +358,12 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
                 observations.append(_live_request(
                     "POST", url, payload={"response": ""}, protocol="response_json"
                 ))
+            elif key == "verify" and verify_protocol == "aivp_summary":
+                # AIVP summary is keyed by the chat request id; without it the
+                # target answers 422.
+                request_id = str(metadata.get("_last_request_id") or "")
+                summary_url = f"{url}?request_id={request_id}" if request_id else url
+                observations.append(_live_request("GET", summary_url, protocol=verify_protocol))
             else:
                 observations.append(_live_request("GET", url))
         if len(observations) == 1:
