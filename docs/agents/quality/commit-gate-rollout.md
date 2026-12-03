@@ -7,7 +7,7 @@
 ```bash
 git config core.hooksPath .githooks
 python scripts/quality/commit_gate.py --root . run --stage pre-commit
-python -m unittest discover -s tests -v
+python -m pytest
 ```
 
 第一条命令启用仓库内钩子；第二条可在任意提交前自检；第三条验证门禁自身规则函数。若 `CM-HOOKS` 报 `core.hooksPath` 未设置，重新执行第一条即可。
@@ -45,7 +45,7 @@ git push -u origin feature/example
 
 1. 修改 `docs/agents/quality/commit_gate_policy.json`；
 2. 若为可编码规则，在 `scripts/quality/commit_gate.py` 增加纯函数与分支，并在 `tests/gates/test_commit_gate.py` 补单测；
-3. 本地运行 `python -m unittest discover -s tests -v` 与沙箱验证；
+3. 本地运行 `python -m pytest` 与沙箱验证；
 4. 通过特性分支 PR 合并，CI 全绿后生效。
 
 规则变更不得删除不可跳过前缀，不得移除 `CM-*`、`SEC-*`、`SCOPE-*` 类规则，否则视为降低质量基线。

@@ -24,7 +24,7 @@ DEFAULT_POLICY = "docs/agents/quality/architecture_contracts.json"
 REPORT_DIR = "docs/agents/reports"
 KNOWN_KINDS = {
     "json_equals", "json_nonempty", "file_pair_markers", "workflow_jobs",
-    "workflow_contains", "policy_has_item", "jsonl_schema",
+    "workflow_contains", "workflow_excludes", "policy_has_item", "jsonl_schema",
 }
 try:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
@@ -84,6 +84,8 @@ def load_policy(root: Path, rel: str) -> dict[str, Any]:
         for key in ("id", "kind", "severity"):
             if key not in inv:
                 raise ValueError(f"不变量缺少字段 {key}")
+        if str(inv["kind"]) not in KNOWN_KINDS:
+            raise ValueError(f"不变量 {inv['id']} 使用未知检查类型 {inv['kind']}")
     return data
 
 
@@ -165,6 +167,21 @@ def inv_workflow_contains(root: Path, params: dict[str, Any]) -> tuple[bool, str
     return True, "触发器与权限声明齐备"
 
 
+def inv_workflow_excludes(root: Path, params: dict[str, Any]) -> tuple[bool, str]:
+    """校验工作流包含必需命令且不含已废弃命令。"""
+    text = (root / str(params["artifact"])).read_text(encoding="utf-8", errors="replace")
+    missing = [m for m in params.get("required_markers", []) if m not in text]
+    forbidden = [m for m in params.get("forbidden_markers", []) if m in text]
+    if missing or forbidden:
+        parts = []
+        if missing:
+            parts.append("缺少声明：" + ", ".join(missing))
+        if forbidden:
+            parts.append("存在废弃声明：" + ", ".join(forbidden))
+        return False, "；".join(parts)
+    return True, "必需命令齐备且废弃命令已移除"
+
+
 def inv_policy_has_item(root: Path, params: dict[str, Any]) -> tuple[bool, str]:
     """校验策略数组中存在指定 ID。"""
     items = dot_get(read_json(root, str(params["artifact"])), str(params["array_path"]))
@@ -202,6 +219,7 @@ INVARIANT_HANDLERS = {
     "file_pair_markers": inv_file_pair_markers,
     "workflow_jobs": inv_workflow_jobs,
     "workflow_contains": inv_workflow_contains,
+    "workflow_excludes": inv_workflow_excludes,
     "policy_has_item": inv_policy_has_item,
     "jsonl_schema": inv_jsonl_schema,
 }

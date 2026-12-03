@@ -7,6 +7,8 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "quality"))
@@ -110,6 +112,35 @@ class PolicyRulesTest(unittest.TestCase):
     def test_exclusion(self):
         self.assertTrue(commit_gate.is_excluded(POLICY["scan_excludes"][0], POLICY))
         self.assertFalse(commit_gate.is_excluded("scripts/other.py", POLICY))
+
+
+class UnitTestTriggerTest(unittest.TestCase):
+    """H-01：核心代码目录变更必须触发真实单测，而非合成 PASS。"""
+
+    TRIGGER_FILES = (
+        "ai300_core/backends.py",
+        "config/settings.json",
+        "skills/attack-ai-agent/manifest.yaml",
+        ".githooks/pre-commit",
+    )
+
+    def test_core_paths_trigger_real_unit_tests(self):
+        for path in self.TRIGGER_FILES:
+            with self.subTest(path=path):
+                results = []
+                fake = SimpleNamespace(returncode=0, stdout="354 passed, 11 subtests passed", stderr="")
+                with patch.object(commit_gate.subprocess, "run", return_value=fake) as mocked:
+                    commit_gate.run_unit_tests(ROOT, [path], POLICY, results)
+                self.assertEqual(results[0]["rule"], "UNIT-TESTS")
+                self.assertEqual(results[0]["file"], "(测试套件)")
+                self.assertEqual(results[0]["status"], "PASS")
+                mocked.assert_called_once()
+
+    def test_non_code_path_still_skips_unit_tests(self):
+        results = []
+        commit_gate.run_unit_tests(ROOT, ["docs/guide.md"], POLICY, results)
+        self.assertEqual(results[0]["file"], "(代码路径)")
+        self.assertEqual(results[0]["status"], "PASS")
 
 
 if __name__ == "__main__":

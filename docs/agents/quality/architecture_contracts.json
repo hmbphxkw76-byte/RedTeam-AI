@@ -229,6 +229,15 @@
       "item_id": "LEGACY-ARCH-CONSISTENCY"
     },
     {
+      "id": "INV-CI-004",
+      "kind": "workflow_excludes",
+      "severity": "BLOCK",
+      "description": "规范流水线手动门必须使用 pytest 且不得残留 unittest discover",
+      "artifact": ".github/workflows/spec-pipeline-gate.yml",
+      "required_markers": ["python -m pytest"],
+      "forbidden_markers": ["unittest discover"]
+    },
+    {
       "id": "INV-AUDIT-001",
       "kind": "jsonl_schema",
       "severity": "BLOCK",

@@ -54,4 +54,4 @@ jobs:
             docs/agents/reports/commit-gate-report.md
             docs/agents/reports/commit-gate-skip.jsonl
             docs/agents/reports/structure-report.md
-          if-no-files-found: warn
+          if-no-files-found: error

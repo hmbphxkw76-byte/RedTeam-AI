@@ -52,7 +52,7 @@ python scripts/quality/architecture_consistency_gate.py --root . --alerts docs/a
 python .workbuddy/skills/research/scripts/alignment/design_alignment.py verify --root .
 python scripts/quality/spec_pipeline_gate.py --root . --quiet
 python scripts/quality/commit_gate.py run --range origin/main..HEAD
-python -m unittest discover -s tests -v
+python -m pytest
 ```
 
 ## 5. 通知与同步
@@ -75,3 +75,4 @@ python -m unittest discover -s tests -v
 - 定时任务的时区由 GitHub Actions 决定，报告中的时间戳使用 UTC+8，仅用于审计排序。
 - Fork PR 的 `GITHUB_TOKEN` 通常为只读；告警作业限定在定时/手动运行，避免依赖受限权限。
 - 手动工作流不直接阻塞合并；阻断能力由提交门禁的 L6 与远端保护提供。
+- 每周 `policy_audit` 只读审计远端保护并开 issue 告警，不自动 `--apply`；远端策略变更须单独授权并重新审计。

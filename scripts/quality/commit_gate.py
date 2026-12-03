@@ -437,8 +437,9 @@ def run_legacy(root: Path, files: list[str], policy: dict, results: list[dict],
         proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-8:])
+        status = "PASS" if proc.returncode == 0 else ("ERROR" if proc.returncode == 2 else "FAIL")
         results.append({"rule": spec["id"], "file": "(治理门)",
-                        "status": "PASS" if proc.returncode == 0 else "FAIL",
+                        "status": status,
                         "detail": tail or "治理门通过"})
 
 
@@ -524,16 +525,16 @@ def run(root: Path, mode: str, base: str, head: str, branch: str, policy: dict) 
         run_commit_range(root, base, head, results)
     run_legacy(root, files, policy, results, base, staged)
 
-    failed = [c for c in results if c["status"] == "FAIL"]
+    failed = [c for c in results if c["status"] in ("FAIL", "ERROR")]
     report = {"generated_at": now_iso(), "mode": mode, "branch": branch,
               "files": files, "checks": results, "fix_hints": policy["fix_hints"],
               "verdict": "BLOCK" if failed else "PASS"}
     write_report(root, report)
     for c in results:
-        if c["status"] in ("FAIL", "WARN", "SKIP"):
+        if c["status"] in ("FAIL", "ERROR", "WARN", "SKIP"):
             hint = policy["fix_hints"].get(c["rule"], "")
             print(f"[commit-gate] {c['status']} {c['rule']} ({c.get('file', '')}): {c['detail']}")
-            if c["status"] == "FAIL" and hint:
+            if c["status"] in ("FAIL", "ERROR") and hint:
                 print(f"[commit-gate]   修复：{hint}")
     print(f"[commit-gate] 检查 {len(results)} 项，拦截 {len(failed)} 项；报告 "
           f"{REPORT_DIR}/commit-gate-report.md")

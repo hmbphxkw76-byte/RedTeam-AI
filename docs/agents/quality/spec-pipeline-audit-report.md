@@ -146,7 +146,7 @@
 
 ```bash
 python scripts/quality/spec_pipeline_gate.py --root . --with-repo-gates
-python -m unittest discover -s tests
+python -m pytest
 sh scripts/quality/run_spec_pipeline_gate.sh
 ```
 

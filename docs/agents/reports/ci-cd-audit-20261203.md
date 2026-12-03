@@ -1,5 +1,7 @@
 # CI/CD 全面验证与审计报告
 
+> **历史基线，已被 `docs/agents/reports/ci-cd-governance-assessment-20261203.md` 取代。** 本文件保留原始证据，不作为当前治理口径；其中 8 workflow / 4 检查 / 2 检查目标等描述均已过时。
+
 - 审计日期：2026-12-03
 - 审计对象：`.github/workflows/*.yml` 共 8 个流水线，`docs/agents/branching/branch_policy.json`，远端分支保护与 ruleset
 - 项目背景：单人开发、轻量维护、快速迭代；当前无实际部署目标（无 publish/deploy/docker/registry 步骤）

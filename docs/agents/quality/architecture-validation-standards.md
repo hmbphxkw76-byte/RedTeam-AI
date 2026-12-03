@@ -23,7 +23,7 @@
 | `MD-FENCE` | 格式 | Markdown 围栏计数成对 | 同上 |
 | `JSON-PARSE` / `YAML-BASIC` / `SH-SYNTAX` / `PY-SYNTAX` | 语法 | 标准库解析 | 同上 |
 | `PY-ANNOTATIONS` / `PY-TYPE-OPTIONAL` | 类型 | AST 注解覆盖率 ≥60%；mypy 可选 | 同上 |
-| `UNIT-TESTS` | 测试 | `python -m unittest discover -s tests` | 单测输出 |
+| `UNIT-TESTS` | 测试 | `python -m pytest` | 单测输出 |
 | `SEC-SECRETS` / `SEC-DANGEROUS` / `SEC-BINARY` | 安全 | 明文密钥、危险调用、二进制扩展名 | 同上 |
 | `CM-HOOKS` / `CM-WORK-BRANCH` / `CM-FORMAT` | 提交规范 | hooksPath、`wip/*`、Conventional Commits | 同上 |
 
