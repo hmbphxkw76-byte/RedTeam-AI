@@ -1,13 +1,33 @@
 name: portability
 
-# 独立 repo 环境无关性门：push / PR / release 三个节点自动执行。
-# 矩阵覆盖 Ubuntu / macOS / Windows，验证零代码修改、零额外配置即可运行。
+# 独立 repo 环境无关性门：平台敏感路径、main 推送、每周定时或手动触发时执行。
+# 矩阵覆盖 Ubuntu / macOS / Windows，验证启动器与逐字证据在三种 OS 下可用。
 
+# 常规 PR 的静态可移植性由 commit-gate 的 LEGACY-PORTABILITY 承担。
+# 仅当平台敏感文件变更、main 推送、每周定时或手动触发时运行三 OS 真实矩阵。
 on:
-  push:
   pull_request:
-  release:
-    types: [published]
+    paths:
+      - '*.sh'
+      - '*.bat'
+      - '.githooks/**'
+      - '.github/workflows/**'
+      - 'scripts/**/*.sh'
+      - 'scripts/**/*.bat'
+      - 'config/**'
+  push:
+    branches: [main]
+    paths:
+      - '*.sh'
+      - '*.bat'
+      - '.githooks/**'
+      - '.github/workflows/**'
+      - 'scripts/**/*.sh'
+      - 'scripts/**/*.bat'
+      - 'config/**'
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,6 +40,7 @@ jobs:
   portability:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -50,8 +71,6 @@ jobs:
       - name: Full governance chain on this OS
         shell: bash
         run: |
-          python .workbuddy/skills/research/scripts/research/verify_research.py \
-            --bundle docs/research/runs/20261202-224700-offsec-ai300 --phase 5
           python .workbuddy/skills/research/scripts/research/research_gate.py \
             --root docs/research \
             --json docs/research/reports/gate-report.json \
@@ -68,7 +87,7 @@ jobs:
         run: .workbuddy\skills\research\scripts\research\run_research_gate.bat
 
       - name: Upload portability reports
-        if: always()
+        if: failure() || github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: portability-report-${{ matrix.os }}

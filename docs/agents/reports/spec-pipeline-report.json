@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-03T09:25:45+08:00",
+  "generated_at": "2026-12-03T11:31:53+08:00",
   "verdict": "PASS",
-  "checks_total": 21,
+  "checks_total": 23,
   "checks_blocking": 0,
   "checks": [
     {
@@ -109,7 +109,7 @@
     {
       "rule": "mvp-generation-prompt/LEDGER-COVERAGE",
       "status": "PASS",
-      "detail": "uncovered_rows=0",
+      "detail": "uncovered_cells=0 examples=[]",
       "fix": "存在未覆盖条款：回到产生缺项的 Gate 补齐 spec/ticket/测试"
     },
     {
@@ -129,6 +129,18 @@
       "status": "PASS",
       "detail": "rules_found=10",
       "fix": "流水线文档缺少 H-01-H-10 硬失败规则"
+    },
+    {
+      "rule": "mvp-generation-prompt/REPO-PATHS",
+      "status": "PASS",
+      "detail": "",
+      "fix": "移除仓库外路径引用或按规定声明可审计豁免"
+    },
+    {
+      "rule": "mvp-generation-prompt/REPO-STRUCTURE",
+      "status": "PASS",
+      "detail": "[structure-gate] PASS｜检查 2460｜阻塞 0｜提示 0｜报告 docs/agents/reports/structure-report.html",
+      "fix": "按目录/命名规范调整路径"
     }
   ]
 }

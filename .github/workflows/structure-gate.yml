@@ -1,12 +1,12 @@
 name: structure-gate
 
-# 合并前强制门禁：检查本次变更涉及的所有新增/修改路径是否符合
-# 目录组织、命名与嵌套层级规范。违规即失败，阻止合并。
+# 结构报告手动入口：检查新增/修改路径是否符合目录组织与命名规范。
+# PR/push 的强制校验由 commit-gate 的 LEGACY-STRUCTURE 承担。
 
+# PR/push 校验已由 commit-gate 的 LEGACY-STRUCTURE 承担；
+# 本 workflow 仅保留手动入口，用于按需生成/下载结构报告。
 on:
-  push:
-    branches: ['**']
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,6 +18,7 @@ concurrency:
 jobs:
   structure:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +39,7 @@ jobs:
           python scripts/quality/structure_gate.py --since "$BASE" --root .
 
       - name: Upload structure report
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: structure-gate-report

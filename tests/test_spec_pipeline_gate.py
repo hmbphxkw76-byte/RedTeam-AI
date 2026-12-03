@@ -3,7 +3,10 @@
 """spec-implementation-pipeline 对齐门纯规则函数的单元测试。"""
 from __future__ import annotations
 
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -44,6 +47,11 @@ class LedgerTest(unittest.TestCase):
         stages = gate.parse_ledger_stages(text)
         self.assertEqual(gate.stage_order_violations(stages), [])
 
+    def test_coverage_variants(self):
+        text = "| A | 未覆盖 |\n| B | 未覆盖(3) |\n| C | 已覆盖-已验证 |\n"
+        self.assertEqual(len(gate.ledger_coverage_violations(text)), 2)
+        self.assertEqual(gate.ledger_coverage_violations("| D | 已覆盖-待验证 |\n"), [])
+
     def test_table_column(self):
         text = "## 3. 条款清单\n| 条款族 | 数量 |\n|---|---|\n| 输入变量 | 12 |\n" \
                 "## 4. 五联映射\n| 条款族 | spec |\n|---|---|\n| 输入变量（12） | T01 |\n" \
@@ -52,6 +60,31 @@ class LedgerTest(unittest.TestCase):
         section4 = gate.parse_table_column(text, "## 4. 五联映射", "## 5. 执行状态")
         self.assertEqual(section3, {"输入变量"})
         self.assertEqual(section4, {"输入变量（12）"})
+
+
+class CliBoundaryTest(unittest.TestCase):
+    def test_report_path_outside_root_is_rejected(self) -> None:
+        files = [
+            "docs/agents/quality/spec_pipeline_policy.json",
+            "docs/agents/quality/mvp-template-coverage-ledger.md",
+            "docs/agents/spec-implementation-pipeline.md",
+            "docs/design/mvp-generation-prompt-template.md",
+            "docs/design/verbatim/mvp-generation-prompt-template.md",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            for rel in files:
+                target = work / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / rel, target)
+            outside = work.parent / "outside-spec-report.md"
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/quality/spec_pipeline_gate.py"),
+                 "--root", str(work), "--quiet", "--md", str(outside)],
+                capture_output=True, text=True, encoding="utf-8",
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("仓库根目录内", proc.stderr)
 
 
 if __name__ == "__main__":

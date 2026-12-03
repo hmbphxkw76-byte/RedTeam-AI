@@ -1,35 +1,9 @@
 name: spec-pipeline-gate
 
 # 文档规范落地对齐门：源文档、冻结副本、条款台账、流水线结构性任一漂移即失败。
-# push / PR / release / 手动触发均执行；分支保护应将此 check 设为必需。
+# PR/push 校验已由 commit-gate 的 LEGACY-SPEC-PIPELINE 承担；本 workflow 仅手动按需生成报告。
 
 on:
-  push:
-    paths:
-      - 'docs/design/mvp-generation-prompt-template.md'
-      - 'docs/design/verbatim/**'
-      - 'docs/agents/spec-implementation-pipeline.md'
-      - 'docs/agents/quality/**'
-      - 'scripts/quality/spec_pipeline_gate.py'
-      - 'scripts/quality/run_spec_pipeline_gate.sh'
-      - 'scripts/quality/run_spec_pipeline_gate.bat'
-      - '.workbuddy/skills/spec-pipeline/**'
-      - '.githooks/pre-commit'
-      - '.github/workflows/spec-pipeline-gate.yml'
-  pull_request:
-    paths:
-      - 'docs/design/mvp-generation-prompt-template.md'
-      - 'docs/design/verbatim/**'
-      - 'docs/agents/spec-implementation-pipeline.md'
-      - 'docs/agents/quality/**'
-      - 'scripts/quality/spec_pipeline_gate.py'
-      - 'scripts/quality/run_spec_pipeline_gate.sh'
-      - 'scripts/quality/run_spec_pipeline_gate.bat'
-      - '.workbuddy/skills/spec-pipeline/**'
-      - '.githooks/pre-commit'
-      - '.github/workflows/spec-pipeline-gate.yml'
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -42,6 +16,7 @@ concurrency:
 jobs:
   align:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,6 +31,11 @@ jobs:
         run: |
           python scripts/quality/spec_pipeline_gate.py --root . --with-repo-gates
 
+      - name: Run unit and integration tests
+        shell: bash
+        run: |
+          python -m unittest discover -s tests -v
+
       - name: Append gate summary
         if: always()
         shell: bash
@@ -64,7 +44,7 @@ jobs:
           cat docs/agents/reports/spec-pipeline-report.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Upload alignment reports
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: spec-pipeline-gate-reports

@@ -1,27 +1,12 @@
 name: design-alignment
 
-# research → design 一致性门：push / PR / release 三个关键节点自动触发。
-# 分支保护中要求此 check 通过后才能合并；release 发布前同样必须通过。
+# research → design 一致性门：按需手动生成报告。
+# PR/push 的强制校验由 commit-gate 的 LEGACY-DESIGN-ALIGN 承担。
 
+# PR/push 校验已由 commit-gate 的 LEGACY-DESIGN-ALIGN 承担；
+# 本 workflow 仅保留手动入口，用于按需生成/下载对齐报告。
 on:
-  push:
-    paths:
-      - 'docs/research/**'
-      - 'docs/design/**'
-      - 'docs/design/alignment/**'
-      - '.workbuddy/skills/research/scripts/alignment/design_alignment.py'
-      - '.githooks/pre-commit'
-      - '.github/workflows/design-alignment.yml'
-  pull_request:
-    paths:
-      - 'docs/research/**'
-      - 'docs/design/**'
-      - 'docs/design/alignment/**'
-      - '.workbuddy/skills/research/scripts/alignment/design_alignment.py'
-      - '.githooks/pre-commit'
-      - '.github/workflows/design-alignment.yml'
-  release:
-    types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,6 +18,7 @@ concurrency:
 jobs:
   align:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -55,7 +41,7 @@ jobs:
           echo '[下载可视化差异报告](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload alignment reports
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: design-alignment-reports

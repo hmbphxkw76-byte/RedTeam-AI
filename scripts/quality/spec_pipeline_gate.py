@@ -41,10 +41,28 @@ def load_policy(root: Path) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
-        raise SystemExit(f"[spec-pipeline] 配置读取失败：{path} ({exc})")
+        print(f"[spec-pipeline] 配置读取失败：{path} ({exc})", file=sys.stderr)
+        raise SystemExit(2)
     if not isinstance(data.get("instances"), list) or not data["instances"]:
-        raise SystemExit("[spec-pipeline] 配置缺少 instances")
+        print("[spec-pipeline] 配置缺少 instances", file=sys.stderr)
+        raise SystemExit(2)
     return data
+
+
+def validate_instance(cfg: dict[str, Any], index: int) -> list[str]:
+    required = ("id", "pipeline", "source", "frozen", "ledger", "expected_sha256")
+    problems: list[str] = []
+    for key in required:
+        value = cfg.get(key)
+        if not isinstance(value, str) or not value.strip():
+            problems.append(f"instances[{index}].{key} 缺失或不是非空字符串")
+    for key in ("id_patterns", "metrics", "ledger_families"):
+        if not isinstance(cfg.get(key, []), list):
+            problems.append(f"instances[{index}].{key} 必须是数组")
+    sha = cfg.get("expected_sha256")
+    if isinstance(sha, str) and not re.fullmatch(r"[0-9a-fA-F]{64}", sha):
+        problems.append(f"instances[{index}].expected_sha256 不是 64 位十六进制值")
+    return problems
 
 
 def sha256(path: Path) -> str:
@@ -143,6 +161,18 @@ def parse_table_column(text: str, start: str, end: str) -> set[str]:
     return rows
 
 
+def ledger_coverage_violations(text: str) -> list[str]:
+    violations: list[str] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for cell in cells:
+            if "未覆盖" in cell:
+                violations.append(f"line {number}: {cell}")
+    return violations
+
+
 def stage_order_violations(stages: dict[str, str]) -> list[str]:
     violations: list[str] = []
     seen_pending = False
@@ -228,10 +258,10 @@ def check_instance(root: Path, cfg: dict[str, Any], with_repo_gates: bool) -> li
         f"missing={absent}",
         "台账第 3 节条款清单与第 4 节五联映射必须逐族一致，补齐缺失行"))
 
-    uncovered = len(re.findall(r"\|\s*未覆盖\s*\|", ledger_text))
+    uncovered = ledger_coverage_violations(ledger_text)
     checks.append(make_check(
-        "LEDGER-COVERAGE", uncovered == 0,
-        f"uncovered_rows={uncovered}",
+        "LEDGER-COVERAGE", not uncovered,
+        f"uncovered_cells={len(uncovered)} examples={uncovered[:3]}",
         "存在未覆盖条款：回到产生缺项的 Gate 补齐 spec/ticket/测试"))
 
     stages = parse_ledger_stages(ledger_text)
@@ -283,8 +313,12 @@ def run_repo_gates(root: Path) -> list[dict[str, str]]:
     ]
     results: list[dict[str, str]] = []
     for rule, command, fix in commands:
-        proc = subprocess.run(command, cwd=str(root), text=True,
-                              encoding="utf-8", errors="replace", capture_output=True)
+        try:
+            proc = subprocess.run(command, cwd=str(root), text=True, timeout=120,
+                                  encoding="utf-8", errors="replace", capture_output=True)
+        except subprocess.TimeoutExpired:
+            results.append(make_check(rule, False, "子门禁执行超过 120 秒", "检查子门禁耗时或提升超时上限"))
+            continue
         tail = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else proc.stderr.strip()[-200:]
         results.append(make_check(rule, proc.returncode == 0, tail, fix))
     return results
@@ -326,6 +360,14 @@ def main() -> int:
         print(f"[spec-pipeline] 未找到实例：{args.instance}", file=sys.stderr)
         return 2
 
+    config_problems: list[str] = []
+    for index, cfg in enumerate(instances):
+        config_problems.extend(validate_instance(cfg, index))
+    if config_problems:
+        for problem in config_problems:
+            print(f"[spec-pipeline] 配置错误：{problem}", file=sys.stderr)
+        return 2
+
     checks: list[dict[str, str]] = []
     for cfg in instances:
         for check in check_instance(root, cfg, args.with_repo_gates):
@@ -341,13 +383,38 @@ def main() -> int:
         "checks": checks,
     }
     report_dir = root / policy.get("report_dir", "docs/agents/reports")
+
+    def report_path(value: str, filename: str) -> Path:
+        candidate = Path(value) if value else report_dir / filename
+        return candidate if candidate.is_absolute() else root / candidate
+
+    json_path = report_path(args.json, "spec-pipeline-report.json")
+    md_path = report_path(args.md, "spec-pipeline-report.md")
+    for flag, path in (("--json", json_path), ("--md", md_path)):
+        try:
+            path.resolve().relative_to(root)
+        except ValueError:
+            print(f"[spec-pipeline] {flag} 路径必须位于仓库根目录内：{path}", file=sys.stderr)
+            return 2
+
     report_dir.mkdir(parents=True, exist_ok=True)
-    json_path = Path(args.json) if args.json else report_dir / "spec-pipeline-report.json"
-    md_path = Path(args.md) if args.md else report_dir / "spec-pipeline-report.md"
     json_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     md_path.write_text(render_markdown(report), encoding="utf-8")
+
+    audit_path = report_dir / "spec-pipeline-audit.jsonl"
+    entry = {
+        "ts": now_iso(),
+        "verdict": report["verdict"],
+        "checks_total": len(checks),
+        "checks_blocking": len(blocking),
+        "instances": [cfg.get("id", "") for cfg in instances],
+        "with_repo_gates": args.with_repo_gates,
+        "report": md_path.relative_to(root).as_posix(),
+    }
+    with audit_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     if not args.quiet:
         for check in checks:
