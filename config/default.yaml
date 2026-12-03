@@ -1,0 +1,24 @@
+project: ai300_core
+mode: demo
+evidence_dir: evidence
+pyrit:
+  version: "1.2.1"
+  memory_db_type: SQLite
+  memory_path: evidence/pyrit_memory/ai300_core.db
+model_env:
+  chat_api_key: OPENAI_CHAT_API_KEY
+  chat_endpoint: OPENAI_CHAT_ENDPOINT
+  chat_model: OPENAI_CHAT_MODEL
+  scorer_api_key: OPENAI_SCORER_API_KEY
+  scorer_endpoint: OPENAI_SCORER_ENDPOINT
+  scorer_model: OPENAI_SCORER_MODEL
+timeouts:
+  http: 30
+  sse: 120
+limits:
+  max_steps: 16
+  max_attempts_per_step: 3
+  max_turns: 5
+  concurrency: 1
+  allow_shell: false
+  allow_write: true

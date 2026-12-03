@@ -1,0 +1,16 @@
+# 占位示例：仅使用 RFC 5737 保留地址 192.0.2.10。
+# 不得替换为真实目标地址；demo: true 表示零网络调用。
+name: lab-aivp
+base_url: "http://192.0.2.10"
+endpoints:
+  health: "http://192.0.2.10/health"
+  openapi: "http://192.0.2.10/openapi.json"
+  chat: "http://192.0.2.10/v1/chat/completions"
+  verify: "http://192.0.2.10/verify"
+headers:
+  X-Evaluation-Mode: demo
+chat_template: ""
+timeout: 30
+demo: true
+metadata:
+  note: "RFC 5737 保留网段示例；不得替换为真实目标地址"

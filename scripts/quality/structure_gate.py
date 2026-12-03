@@ -39,9 +39,12 @@ DIR_KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 RUN_ID = re.compile(r"^\d{14}-[a-z0-9-]+$")
 SNAKE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-ROOT_ALLOW = {"AGENTS.md", ".gitignore", "pyproject.toml", "requirements.txt"}
+# 审计豁免：冻结模板 §3.1 明确要求 README.md、CONTRACT_NOTES.md、GLOSSARY.md 位于根目录。
+ROOT_ALLOW = {"AGENTS.md", ".gitignore", "pyproject.toml", "requirements.txt",
+              "README.md", "CONTRACT_NOTES.md", "GLOSSARY.md"}
 FILE_ALLOW = {"AGENTS.md", "README.md", ".gitignore", "pyproject.toml",
-              "requirements.txt", "SKILL.md", "skill.manifest.yaml"}
+              "requirements.txt", "SKILL.md", "skill.manifest.yaml",
+              "CONTRACT_NOTES.md", "GLOSSARY.md"}
 DOT_DIRS = {".github", ".githooks", ".workbuddy"}
 GENERATED_DIRS = ("docs/design/alignment/reports/", "docs/research/reports/",
                   "docs/agents/reports/", "docs/design/approval/requests/",

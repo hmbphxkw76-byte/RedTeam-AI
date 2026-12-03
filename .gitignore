@@ -36,3 +36,15 @@ evidence/exam/.seal.local.json
 # Python 缓存
 __pycache__/
 *.py[cod]
+
+# 环境变量与本地配置（绝不入库）
+.env
+.env.*
+config/targets/*.local.yaml
+config/targets/local*.yaml
+config/targets/*.local.json
+config/targets_example.local.json
+
+# 运行证据：仅保留目录占位文件
+evidence/*
+!evidence/.gitkeep
