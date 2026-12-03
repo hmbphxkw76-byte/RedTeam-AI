@@ -31,25 +31,18 @@
 ## 3. 流水线阶段
 
 ```
-research 变更 push/PR
+research 变更 push
         ↓
 [classify] 生成分类报告 → decision
         ↓
-   ┌────┴─────────────────────────┐
-ENHANCEMENT                 ARCHITECTURE_CHANGE
-   ↓                             ↓
-[auto-sync job]            [architecture-suspend job]
-  无需人工                   design_guard submit → 立即挂起
-   ↓                             ↓
-[apply_design_sync]        项目内通知开发者本人
-   ↓                             ↓
-[commit + push design]     本人 approve / reject
-   ↓                             ↓
-[生成 issue 通知]          approve → execute 才写入 design
-                          reject → 终止、零写入、拒绝日志
+[notify] 创建 Issue，提示本地处理
+        ↓
+本地：design_guard submit → approve / reject → execute（仅 approve 后写入 design）
+        ↓
+[pre-commit / CI] LEGACY-DESIGN-ALIGN + LEGACY-DESIGN-GUARD 校验
 ```
 
-PR 事件只运行分类与报告，不在 PR 中自动回写，避免 fork 权限问题；自动回写发生在变更 push 到目标分支时。审批全程不依赖任何第三方审批服务或工作流组件，状态、凭证与日志均为项目内本地文件。
+CI 只分类与通知，不在 PR 或 push 中自动回写，也不创建审批请求；所有设计写入均由开发者在本地完成。审批不依赖第三方服务，状态、凭证与日志均为项目内本地文件。
 
 ## 4. 同步执行器行为（`apply_design_sync.py`）
 
@@ -158,7 +151,9 @@ python .workbuddy/skills/research/scripts/alignment/apply_design_sync.py \
         → 提交/合并/发布
 ```
 
-三类工作流分别位于 `.github/workflows/`：
-- `research-gate.yml`：研究保真性
-- `design-alignment.yml`：研究→设计一致性（提交/合并/发布阻断）
-- `research-to-design-sync.yml`：本工作流的自动分流与更新
+相关工作流位于 `.github/workflows/`：
+- `research-gate.yml`：研究保真性（仅手动）
+- `design-alignment.yml`：研究→设计一致性报告（仅手动）
+- `research-to-design-sync.yml`：本工作流的分流与通知（push 触发）
+- `commit-gate.yml`：PR/push 强制判定，含上述两门的 L6 校验
+- `architecture-governance.yml`：定时审计与偏差告警

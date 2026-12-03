@@ -108,7 +108,8 @@
     {"id": "LEGACY-DESIGN-ALIGN", "when": ["docs/research/**", "docs/design/**", "docs/design/alignment/**"], "command": ["python", ".workbuddy/skills/research/scripts/alignment/design_alignment.py", "verify", "--root", "."], "fix": "先运行 design_alignment run 同步 registry 与追溯矩阵，再一并暂存"},
     {"id": "LEGACY-STRUCTURE", "when": ["**"], "command": ["python", "scripts/quality/structure_gate.py", "--staged", "--root", "."], "fix": "按目录/命名规范调整路径，报告见 docs/agents/reports/structure-report.md"},
     {"id": "LEGACY-DESIGN-GUARD", "when": ["docs/design/**"], "command": ["python", ".workbuddy/skills/research/scripts/approval/design_guard.py", "--root", ".", "enforce"], "fix": "先通过 design_guard.py submit/approve 取得审批凭证"},
-    {"id": "LEGACY-SPEC-PIPELINE", "when": ["docs/design/mvp-generation-prompt-template.md", "docs/design/verbatim/**", "docs/agents/spec-implementation-pipeline.md", "docs/agents/quality/**", "scripts/quality/spec_pipeline_gate.py", "scripts/quality/run_spec_pipeline_gate.*", ".github/workflows/spec-pipeline-gate.yml", ".workbuddy/skills/spec-pipeline/**"], "command": ["python", "scripts/quality/spec_pipeline_gate.py", "--root", ".", "--quiet"], "fix": "对齐门失败：报告见 docs/agents/reports/spec-pipeline-report.md；源文档变更必须走独立 spec-change"}
+    {"id": "LEGACY-SPEC-PIPELINE", "when": ["docs/design/mvp-generation-prompt-template.md", "docs/design/verbatim/**", "docs/agents/spec-implementation-pipeline.md", "docs/agents/quality/**", "scripts/quality/spec_pipeline_gate.py", "scripts/quality/run_spec_pipeline_gate.*", ".github/workflows/spec-pipeline-gate.yml", ".workbuddy/skills/spec-pipeline/**"], "command": ["python", "scripts/quality/spec_pipeline_gate.py", "--root", ".", "--quiet"], "fix": "对齐门失败：报告见 docs/agents/reports/spec-pipeline-report.md；源文档变更必须走独立 spec-change"},
+    {"id": "LEGACY-ARCH-CONSISTENCY", "when": ["docs/design/**", "docs/agents/architecture-document-governance.md", "docs/agents/quality/architecture*", "scripts/quality/architecture_consistency_gate.py", ".github/workflows/architecture-governance.yml", ".github/CODEOWNERS"], "command": ["python", "scripts/quality/architecture_consistency_gate.py", "--root", ".", "--quiet"], "fix": "架构一致性门失败：报告见 docs/agents/reports/architecture-consistency-report.md；按告警台账逐项整改"}
   ],
   "fix_hints": {
     "SCOPE-LIMITS": "拆分过大的提交：减少文件数/新增行数，或按配置提高 docs/agents/quality/commit_gate_policy.json 中的阈值（需 PR 审核）",
@@ -132,6 +133,7 @@
     "CM-WORK-BRANCH": "禁止在 main/develop 等非 wip 分支提交；执行 flow.py start <type>/<slug> 后迁移改动",
     "CM-FORMAT": "提交信息改为 type(scope)!: 简述，类型见 branch_policy.json",
     "MD-FENCE": "修正 Markdown 代码围栏配对（``` 数量必须为偶数）",
-    "LEGACY-SPEC-PIPELINE": "运行 python scripts/quality/spec_pipeline_gate.py --root . 查看逐条阻断原因；恢复冻结副本与台账对齐，或将源文档变更走独立 spec-change"
+    "LEGACY-SPEC-PIPELINE": "运行 python scripts/quality/spec_pipeline_gate.py --root . 查看逐条阻断原因；恢复冻结副本与台账对齐，或将源文档变更走独立 spec-change",
+    "LEGACY-ARCH-CONSISTENCY": "运行 python scripts/quality/architecture_consistency_gate.py --root . 查看逐条阻断原因；按 docs/agents/quality/architecture-validation-standards.md 整改并更新告警台账"
   }
 }

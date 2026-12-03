@@ -181,10 +181,14 @@ def write_notification(root: Path, entry: dict) -> Path:
     if entry["decision"] == "NO_CHANGE":
         text = f"[design-sync] {entry['time']} research 目录无实质变更，未执行 design 更新。\n"
     else:
+        blocked = entry["decision"] == "ARCHITECTURE_CHANGE" and not entry["approved_by"]
+        approval = (entry["approved_by"] or
+                    ("缺失（已阻断）" if blocked else "自动放行（功能增强）"))
+        outcome = "同步被阻断" if blocked else "同步完成"
         text = "\n".join([
-            f"[design-sync] {entry['time']} research → design 同步完成", "",
+            f"[design-sync] {entry['time']} research → design {outcome}", "",
             f"- 决策：{entry['decision']}（{entry['reason']}）",
-            f"- 审批：{entry['approved_by'] or '自动执行'}",
+            f"- 审批：{approval}",
             f"- 更新条目：{len(entry['claims'])}",
             f"- 目标章节：{', '.join('§' + s for s in entry['sections']) or '无'}",
             f"- 校验：{entry['verification']}",

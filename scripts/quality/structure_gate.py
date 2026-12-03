@@ -39,12 +39,15 @@ DIR_KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 RUN_ID = re.compile(r"^\d{14}-[a-z0-9-]+$")
 SNAKE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-ROOT_ALLOW = {"AGENTS.md", ".gitignore"}
-FILE_ALLOW = {"AGENTS.md", "README.md", ".gitignore"}
+ROOT_ALLOW = {"AGENTS.md", ".gitignore", "pyproject.toml", "requirements.txt"}
+FILE_ALLOW = {"AGENTS.md", "README.md", ".gitignore", "pyproject.toml",
+              "requirements.txt", "SKILL.md", "skill.manifest.yaml"}
 DOT_DIRS = {".github", ".githooks", ".workbuddy"}
 GENERATED_DIRS = ("docs/design/alignment/reports/", "docs/research/reports/",
                   "docs/agents/reports/", "docs/design/approval/requests/",
                   "docs/design/approval/receipts/", "docs/design/approval/notifications/")
+# GitHub 要求 workflow 文件平铺在 .github/workflows/ 根目录；策略/门禁配置目录天然平铺。
+FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/")
 VENDOR_PREFIXES = (".workbuddy/skills/",)
 
 
@@ -99,10 +102,13 @@ def check_path(root: Path, rel: str) -> list[dict]:
                               "移入 docs/、scripts/<领域>/ 或相应配置目录"))
 
     # 目录命名
-    for seg in parts[:-1]:
+    for index, seg in enumerate(parts[:-1]):
         if seg in DOT_DIRS:
             continue
         if DIR_KEBAB.match(seg) or RUN_ID.match(seg):
+            continue
+        # Python 包名按 PEP 8 使用 snake_case；仅当该目录确为包（含 __init__.py）时豁免。
+        if SNAKE.match(seg) and (root.joinpath(*parts[:index + 1]) / "__init__.py").is_file():
             continue
         problems.append(issue("DIR-NAMING", rel,
                               f"目录名 '{seg}' 不符合 kebab-case / 运行包 ID 约定",
@@ -139,7 +145,7 @@ def check_path(root: Path, rel: str) -> list[dict]:
 def check_flat(root: Path, rel: str) -> list[dict]:
     if is_exempt(rel) or naming_exempt(rel):
         return []
-    if ("/" + rel).startswith(tuple("/" + d for d in GENERATED_DIRS)):
+    if ("/" + rel).startswith(tuple("/" + d for d in GENERATED_DIRS + FLAT_EXEMPT_DIRS)):
         return []
     target = root / rel
     parent = target.parent

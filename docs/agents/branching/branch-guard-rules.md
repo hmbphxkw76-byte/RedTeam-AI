@@ -19,13 +19,13 @@
 | TG-002 | 发布标签只能在 `main` 创建，且不可覆盖；台账记录标签对象与提交 SHA | `rollback.py tag` | 创建被拒；`verify` 检出篡改 |
 | RB-001 | 回滚优先生成 revert 提交；reset 必须带备份标签与 `--confirm` | `rollback.py revert/reset` | 操作被拒 |
 | RB-002 | 回滚前后执行 `git fsck --full --strict --no-dangling`，校验标签台账 | `rollback.py verify` | 完整性异常即 BLOCK |
-| CI-001 | `main` 必需检查：branch-name、commit-format、merge-conflict、structure-gate | GitHub 分支保护 | 未全绿不可合并 |
+| CI-001 | `main` 必需检查：branch-name、commit-format、merge-conflict、commit-gate / verify | GitHub 分支保护 | 未全绿不可合并 |
 
 ## 2. 检查执行顺序
 
 1. `git commit` → `pre-commit`（工作分支）→ 研究/设计/结构既有门 → `commit-msg`（格式 + 工作分支）。
 2. `git push` → `pre-push`（目标分支、命名、wip 外泄、冲突、提交格式）→ 远端分支保护。
-3. PR 创建/更新 → CI 四个 job → required checks 全绿 + 1 批准 → 允许合并。
+3. PR 创建/更新 → CI 四个 job（含 `commit-gate / verify`）→ required checks 全绿 + 1 批准 → 允许合并。
 4. 标签推送 → CI `tag-integrity` → ruleset 校验。
 
 ## 3. 验证矩阵

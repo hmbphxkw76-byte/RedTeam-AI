@@ -1,13 +1,13 @@
 # CI/CD 配置示例与落地说明
 
-本目录给出已在本仓库启用的三处集成点：本地 pre-commit、GitHub Actions（push/PR/release）与一键脚本。所有节点统一执行 `design_alignment.py verify --root .`，该命令**不改写工作区**；非零退出即阻断。
+本目录给出已在本仓库启用的三处集成点：本地 pre-commit、GitHub Actions（提交门禁强制 + 按需报告 + 定时审计）与一键脚本。所有节点统一执行 `design_alignment.py verify --root .`，该命令**不改写工作区**；非零退出即阻断。
 
 ## 1. 本地提交门：`.githooks/pre-commit`
 
 已执行 `git config core.hooksPath .githooks` 启用。核心逻辑：
 
 ```sh
-if git diff --cached --name-only | grep -Eq '^(docs/research/|docs/design/|\.workbuddy/skills/research/scripts/design_alignment\.py|docs/design/alignment/)'; then
+if git diff --cached --name-only | grep -Eq '^(docs/research/|docs/design/|\.workbuddy/skills/research/scripts/alignment/design_alignment\.py|docs/design/alignment/)'; then
   python .workbuddy/skills/research/scripts/alignment/design_alignment.py verify --root .
   status=$?
   if [ "$status" -ne 0 ]; then
@@ -29,9 +29,9 @@ git config core.hooksPath .githooks
 
 触发节点：
 
-- `push`：命中 `docs/research/**`、`docs/design/**`、对齐工具/配置/工作流路径；
-- `pull_request`：同上路径；
-- `release`: `types: [published]`。
+- `workflow_dispatch`：仅手动运行，生成并下载对齐报告；
+- PR/push 的强制判定由 `.github/workflows/commit-gate.yml` 的 `commit-gate / verify` 承担，经 `commit_gate_policy.json` 的 `LEGACY-DESIGN-ALIGN` 调用同一校验器；
+- 定时审计由 `.github/workflows/architecture-governance.yml` 承担。
 
 关键步骤：
 
@@ -52,9 +52,7 @@ git config core.hooksPath .githooks
     path: docs/design/alignment/reports/*.{html,md,json}
 ```
 
-`verify` 失败 → job 失败 → 合并与发布被阻断。报告即使在失败时也会上传，便于定位差异。
-
-**分支保护配置**：仓库 Settings → Branches → Branch protection rules → 目标分支 → Require status checks to pass before merging → 勾选 `Verify research → design alignment` / `design-alignment`。发布流程应将本工作流设为前置检查或 required check。
+`verify` 失败 → 手动 job 失败并上传报告；合并阻断由必需检查 `commit-gate / verify` 中的 L6 治理门执行。分支保护配置见 `docs/agents/quality/commit-gate-rollout.md` 与 `docs/agents/branching/branch_policy.json`。
 
 ## 3. 一键脚本
 
@@ -63,7 +61,7 @@ git config core.hooksPath .githooks
 sh scripts/alignment/run_design_alignment.sh
 
 # Windows CMD
-scripts\run_design_alignment.bat
+scripts\alignment\run_design_alignment.bat
 
 # 严格模式（忽略基线，要求 100% 语义覆盖）
 sh scripts/alignment/run_design_alignment.sh --strict
@@ -101,12 +99,12 @@ sh scripts/alignment/run_design_alignment.sh --strict
 
 ## 7. 研究变更驱动的自动更新流水线
 
-新增 `.github/workflows/research-to-design-sync.yml`，在 `docs/research/**` 发生 push/PR 时触发：
+`.github/workflows/research-to-design-sync.yml` 在 `docs/research/**` 发生 push 时触发，只做分类与通知，不写仓库：
 
 1. `classify` job 调用 `classify_research_change.py --since <base>`，输出 `ENHANCEMENT` / `ARCHITECTURE_CHANGE` / `NO_CHANGE`；
-2. `enhancement-sync` job（仅 push，无需人工）调用 `apply_design_sync.py` 自动同步、提交并创建通知 Issue；
-3. `architecture-suspend` job（仅 push）调用 `design_guard.py submit` 创建审批请求并立即挂起，**不写入 design**；开发者本人在本地 `approve` 后才执行更新，`reject` 或超时直接终止；
-4. 执行器保证结构签名不变、变更日志与通知自动生成；pre-commit 的 `design_guard.py enforce` 对无有效凭证的 design 变更强制拦截。
+2. `notify` job 创建 Issue，提示开发者在本地按 `design_guard.py submit/approve/execute` 完成更新；
+3. CI 不自动同步、不创建审批请求、不提交 design 变更；
+4. 本地执行器 `apply_design_sync.py` 保证结构签名不变、变更日志与通知自动生成；pre-commit 的 `design_guard.py enforce` 对无有效凭证的 design 变更强制拦截。
 
 审批人与通知对象配置在 `docs/design/alignment/owners.json`；完整规则与验证记录见 [`research-design-sync-workflow.md`](../../agents/research-design-sync-workflow.md)。
 

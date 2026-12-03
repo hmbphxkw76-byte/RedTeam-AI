@@ -1,0 +1,10 @@
+{
+  "id": "20261203124045-caa3e2",
+  "fingerprint": "3204621f7254c6ad5e6ad629857d861abfc0b041ade0d2c82e6947c600901e8f",
+  "decision": "architecture",
+  "approver": "项目开发者本人",
+  "approved_at": "2026-12-03T12:40:52+08:00",
+  "after_hashes": {
+    "docs/design/alignment/ci-cd-examples.md": "fc4dcb5e48df8d90ade932c6b8011d5bb1f0875f8bce2dda67a0d412b8f3792c"
+  }
+}
