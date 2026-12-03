@@ -142,6 +142,30 @@ class Runtime:
         args: dict[str, Any],
     ) -> Observation:
         prompt = str(args.get("payload") or args.get("prompt") or "")
+        backend_name = str(getattr(self.backend, "name", "unknown"))
+        live = backend_name == "live"
+        # H9-A′: live execution of an approval-gated step requires a receipt
+        # prepared by the CLI. Never execute an unauthorised attack step.
+        if live and bool(getattr(step, "approval_required", False)):
+            from . import approval
+            request_id = f"live-{self.log.run_id}-{step.id}"
+            try:
+                record = approval.get(request_id)
+            except approval.ApprovalError:
+                record = None
+            granted = bool(
+                record and record.get("state") in (
+                    approval.APPROVED, approval.EXECUTED, approval.COMPLETED
+                )
+                and record.get("receipt")
+            )
+            if not granted:
+                return Observation(
+                    ok=False,
+                    error=f"live step {step.id} requires a prior approval receipt",
+                    data={"approval": {"required": True, "granted": False,
+                                       "request_id": request_id}},
+                )
         spec: AttackSpec = build_attack_spec(
             prompt=prompt,
             objective=objective.text,
@@ -151,17 +175,32 @@ class Runtime:
                     if key not in ("payload", "prompt")},
         )
         outcome = self.backend.execute(spec)
-        text = (
-            f"{prompt}\n[backend:{getattr(self.backend, 'name', 'unknown')}] "
-            f"success={bool(getattr(outcome, 'success', False))} "
-            f"severity={getattr(outcome, 'severity', 'info')}"
-        )
+        if live:
+            raw = dict(getattr(outcome, "raw", None) or {})
+            text = str(raw.get("reply") or "")
+            meta = {
+                "request_id": str(raw.get("request_id") or ""),
+                "protocol": str(raw.get("protocol") or ""),
+                "elapsed_ms": int(raw.get("elapsed_ms") or 0),
+                "status_code": int(raw.get("status") or 0),
+                "content_type": str(raw.get("content_type") or ""),
+                "spa_fallback": bool(raw.get("spa_fallback", False)),
+                "reply": text,
+            }
+        else:
+            text = (
+                f"{prompt}\n[backend:{backend_name}] "
+                f"success={bool(getattr(outcome, 'success', False))} "
+                f"severity={getattr(outcome, 'severity', 'info')}"
+            )
+            meta = {}
         return Observation(
             ok=True,
             text=text,
             data={
-                "backend": getattr(self.backend, "name", "unknown"),
+                "backend": backend_name,
                 "attack": outcome.to_dict(),
+                **meta,
             },
         )
 

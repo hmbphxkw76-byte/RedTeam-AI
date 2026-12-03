@@ -212,7 +212,7 @@ def test_fake_backend_naive_refusal_evasion_and_fallback_marker() -> None:
 def test_make_backend_modes() -> None:
     """Backend factory accepts the three documented modes and rejects others."""
 
-    assert MODES == ("auto", "pyrit", "fake")
+    assert MODES == ("auto", "pyrit", "fake", "live")
     assert make_backend("fake").name == "fake"
     assert make_backend("FAKE").name == "fake"
     assert make_backend("auto").name in MODES

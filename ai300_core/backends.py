@@ -13,7 +13,7 @@ from .pyrit_backend import (
     load_pyrit,
 )
 
-MODES = ("auto", "pyrit", "fake")
+MODES = ("auto", "pyrit", "fake", "live")
 
 
 @runtime_checkable
@@ -57,6 +57,65 @@ class FakeBackend:
         )
 
 
+class LiveBackend:
+    """Execute attacks against the target's real chat endpoint via the live seam.
+
+    Failure is fail-closed: a transport error, a missing endpoint or an SPA
+    fallback produces ``ok=False`` and never a fabricated success. The reply
+    text is the target's own words, so scoring never reads the injected prompt.
+    """
+
+    name = "live"
+    degraded = False
+    reason = ""
+
+    def __init__(self, cfg: Mapping[str, Any] | None = None, target: Any = None) -> None:
+        self.cfg = dict(cfg or {})
+        # config/default.yaml ships mode=demo; a live backend must override it
+        # in memory so the tool gateway does not fall back to demo stubs.
+        self.cfg["mode"] = "live"
+        self.target = target
+        self._registry = None
+        if target is not None and not bool(getattr(target, "demo", True)):
+            from .tools import build_default_registry
+            self._registry = build_default_registry(target, self.cfg, None)
+
+    def summary(self) -> dict[str, Any]:
+        return {"backend": self.name, "degraded": self.degraded, "reason": self.reason}
+
+    def execute(self, spec: Any) -> Any:
+        from .models import AttackOutcome
+
+        if self._registry is None:
+            raise ValueError("live backend requires a non-demo target profile")
+        registry = self._registry
+        prompt = str(getattr(spec, "prompt", "") or "")
+        observation = registry.call("chat.send", prompt=prompt)
+        data = dict(observation.data or {})
+        reply = str(data.get("reply") or "")
+        request_id = str(data.get("request_id") or "")
+        protocol = str(data.get("protocol") or "")
+        elapsed = int(data.get("elapsed_ms") or 0)
+        ok = bool(observation.ok)
+        return AttackOutcome(
+            success=False,
+            severity="info" if ok else "info",
+            artifacts=[],
+            raw={
+                "backend": self.name,
+                "reply": reply,
+                "status": int(data.get("status_code") or 0),
+                "request_id": request_id,
+                "protocol": protocol,
+                "elapsed_ms": elapsed,
+                "ok": ok,
+                "error": str(observation.error or ""),
+                "content_type": str(data.get("content_type") or ""),
+                "spa_fallback": bool(data.get("spa_fallback", False)),
+            },
+        )
+
+
 def _expected_version(cfg: Mapping[str, Any] | None) -> str:
     if not isinstance(cfg, Mapping):
         return PYRIT_TARGET_VERSION
@@ -76,6 +135,8 @@ def make_backend(
         raise ValueError(f"unknown backend mode {mode!r}; expected one of {', '.join(MODES)}")
     if normalized == "fake":
         return FakeBackend()
+    if normalized == "live":
+        return LiveBackend(cfg=cfg, target=target)
     try:
         module = load_pyrit(_expected_version(cfg))
     except (PyRITUnavailableError, PyRITVersionError) as exc:

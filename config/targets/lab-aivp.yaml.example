@@ -1,5 +1,8 @@
 # 占位示例：仅使用 RFC 5737 保留地址 192.0.2.10。
 # 不得替换为真实目标地址；demo: true 表示零网络调用。
+# live 运行请使用 gitignored 的 *.local.yaml，设置 demo:false、真实 endpoints.chat，
+# 并在 metadata 中声明 protocol=openai_json（DVAA）或 sse_prompt（AIVP）、
+# verify_protocol=response_json 或 aivp_summary。示例本身始终零网络。
 name: lab-aivp
 base_url: "http://192.0.2.10"
 endpoints:
