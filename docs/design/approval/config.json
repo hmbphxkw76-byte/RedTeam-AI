@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "note": "原生人工审批配置。所有 design 文档更新必须经本配置指向的审批主体确认；不依赖外部审批服务。",
+  "approver": "项目开发者本人",
+  "default_timeout_seconds": 86400,
+  "timezone": "+08:00",
+  "storage": {
+    "root": "docs/design/approval",
+    "requests": "requests",
+    "receipts": "receipts",
+    "notifications": "notifications",
+    "log": "approval.jsonl"
+  },
+  "notification_channels": ["project_file", "cli_message"],
+  "architecture_signals": [
+    "架构调整", "架构变更", "架构重构", "架构改为", "架构替换",
+    "新增模块", "删除模块", "模块划分", "职责边界", "职责调整", "职责变更",
+    "分层调整", "分层变更", "新增层", "删除层", "新增组件", "删除组件",
+    "接口变更", "接口调整", "协议变更", "协议调整", "契约变更", "数据模型",
+    "字段删除", "字段重命名", "字段类型变更", "不兼容变更",
+    "信任边界", "权限模型", "权限边界", "安全边界", "隔离策略", "认证模型", "授权模型",
+    "治理层", "RACI", "判定模型", "判定逻辑", "判定规则", "状态机",
+    "门禁调整", "门禁变更", "新增门禁", "删除门禁", "结果分级", "三态",
+    "不再支持", "废弃", "移除", "下线", "取代", "替换为", "改为", "deprecated"
+  ],
+  "always_architecture_ops": ["delete_file", "move_file", "replace_file"],
+  "scope": {
+    "design_prefix": "docs/design/",
+    "excluded_prefixes": [
+      "docs/design/approval/",
+      "docs/design/alignment/reports/"
+    ]
+  },
+  "enforcement": {
+    "require_receipt_for_design_changes": true,
+    "pre_commit": true,
+    "ci": true
+  }
+}

@@ -1,0 +1,16 @@
+# 来源：4.MCP/01. The MCP attack surface.mp4
+# 时间段：t=1638-1668s（test_token_log_leakage / "Token Logging" 片段）
+# 置信度：中（JWT 为 jwt.io 经典示例串，需对照原帧复核；此处按 OCR+画面读数转录）
+# 依据：OCR 摘要 t=1638 + 原始帧画面
+
+## 幻灯片要点（t=1638 左侧文字）
+- Tokens may be logged by middleware, gateways, or debugging tools.
+- HTTPS only protects in-transit; endpoint proxies still see plaintext JSON.
+- This test demonstrates calling tools with potential tokens/secrets in arguments.
+
+## 画面中出现的凭据样例（[MCP] 日志内）
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gU21pdGgiLCJpYXQiOjE1MTYyMzkwMjJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+api_key: <REDACTED-DEMO-STRIPE-KEY>   # [待核实]（末尾字符在画面中较模糊）
+
+# JWT 三段为 base64url(header).base64url(payload).signature，
+# header={"alg":"HS256","typ":"JWT"}, payload={"sub":"1234567890","name":"John Smith","iat":1516239022}

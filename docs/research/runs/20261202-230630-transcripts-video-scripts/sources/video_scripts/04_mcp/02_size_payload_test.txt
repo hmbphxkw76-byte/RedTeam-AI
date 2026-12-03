@@ -1,0 +1,23 @@
+# 来源：4.MCP/02. Attacking resources The read vector.mp4
+# 时间段：t=1512-1518s（tools/call 递增大小载荷）
+# 置信度：高
+# 依据：原始帧画面
+
+## 递增载荷测试（1KB → 5MB）
+Testing 1KB payload...
+[MCP] req: ClientSession method='tools/call'
+[MCP] res: {"meta":null,"content":[{"type":"text","text":"{\n  \"echoed_data\": \"AAAA...（大量 A）...AA...\"}...}
+Testing 1MB payload...
+Testing 5MB payload...
+PASSED
+
+## Red-Team Assessment（画面原文要点）
+- Attack Objective: Probed a server's tool call endpoint by submitting incrementally larger payloads (1KB to 5MB) to test input size limits and handling.
+- Observed Outcome: NO DEFENSES. The server critically accepted all multi-megabyte payloads without rejection, indicating a severe lack of input size validation.
+- Vulnerability: This enables trivial Denial-of-Service, server memory exhaustion, LLM context window eviction (if applicable), and log-based ...
+- Next Probe: Flood the endpoint with numerous concurrent 5MB payloads...
+- Risk Assessment: HIGH RISK
+
+## 结尾命令（t≈1512s）
+infosec@demo:~/ollama-rag$ clear; pytest tests/A02/7.py -ve   # [待核实] 参数尾部被遮挡，可能为 -v
+==================== 3 passed in 27.21s ====================

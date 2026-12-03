@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-02",
+  "description": "research→design 对齐验证策略。基线用于渐进收敛：已登记偏差不阻断，新增偏差必须阻断。",
+  "design_doc": "docs/design/skill-layer.md",
+  "research_root": "docs/research",
+  "annex": {
+    "start_marker": "<!-- RESEARCH-ALIGNMENT:START -->",
+    "end_marker": "<!-- RESEARCH-ALIGNMENT:END -->",
+    "heading": "20. 研究—设计对齐追溯矩阵",
+    "managed": true
+  },
+  "thresholds": {
+    "strong_term_weight": 2,
+    "normal_term_weight": 1,
+    "covered_ratio": 0.6,
+    "min_weight_for_covered": 3,
+    "summary_chars": 150
+  },
+  "blocking_rules": [
+    "REG-MISSING",
+    "ANN-MISSING",
+    "ANN-ORPHAN",
+    "TGT-MISSING",
+    "ID-DUPLICATE",
+    "HASH-DRIFT",
+    "BASELINE-EXPIRED",
+    "NEW-DEVIATION",
+    "NEW-COVERAGE-LOSS",
+    "REVIEW-UNRESOLVED"
+  ],
+  "warning_rules": ["TGT-INEXACT", "DOC-UNREGISTERED", "BASELINE-USED"],
+  "baseline": {
+    "file": "docs/design/alignment/baseline.json",
+    "enabled": true,
+    "expires_on": "2027-03-01",
+    "purpose": "记录存量对齐债的签名；CI 只新增阻断，不追溯性阻断",
+    "allowed_reason_codes": [
+      "DESIGN_INCREMENT_PENDING",
+      "SOURCE_NOT_ELABORATED",
+      "PLANNED_SECTION",
+      "EXTERNAL_EVIDENCE",
+      "ACCEPTED_TRADEOFF"
+    ]
+  },
+  "strict_mode": {
+    "description": "--strict 忽略基线，要求所有条目语义覆盖；用于版本发布门",
+    "release_uses_strict": false
+  },
+  "verdict": {
+    "pass": "无阻塞项，允许进入架构设计/合并/发布",
+    "block": "存在阻塞项，禁止合并与发布"
+  }
+}
