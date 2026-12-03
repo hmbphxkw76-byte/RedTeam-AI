@@ -6,21 +6,40 @@ reproducible evidence. The default mode is **offline demo**: no socket is opened
 all results are derived deterministically from the skill, the target profile and the
 declared success markers.
 
-## Install
+## Install — isolated virtual environment is mandatory
 
-Python 3.11 or newer is required.
+Python 3.11 or newer is required. **Never install this project's dependencies
+globally or into the system Python.** Every platform or developer using this
+repository must create a dedicated virtual environment **in the project root**
+and activate it before running any install or project command. This prevents
+version conflicts and environment pollution across projects.
+
+From the repository root:
 
 ```bash
-python -m pip install -e .
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -e ".[test]"
 ```
 
-Optional PyRIT bridge (only needed for live PyRIT attacks; everything else runs
-without it):
+The offline demo and all unit tests run without PyRIT. **Live PyRIT attacks require
+PyRIT 1.2.1 or newer**, installed only inside the activated virtual environment:
 
 ```bash
+python -m pip install "pyrit>=1.2.1"
+# equivalent shortcut from this project's optional extra
 python -m pip install -e ".[pyrit]"
+python -c "import pyrit; print(pyrit.__version__)"
 ```
+
+If `pyrit` cannot be imported, the `auto` backend emits a warning and degrades to
+the deterministic `fake` backend; explicit `--backend pyrit` fails with a clear
+version/installation error. Always confirm the active interpreter resolves to
+`.venv` (`python -c "import sys; print(sys.prefix)"`) before troubleshooting.
 
 ## Offline demo (copy-paste executable)
 

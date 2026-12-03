@@ -1,3 +1,6 @@
+# Install only inside the project-root virtual environment (.venv).
+# Global/system pip installation is forbidden. PyRIT is optional here: for live
+# mode install pyrit>=1.2.1 inside the activated venv (see README.md).
 PyYAML>=6.0,<7
 Jinja2>=3.1,<4
 pytest>=8,<10
