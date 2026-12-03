@@ -25,6 +25,9 @@ env:
 jobs:
   branch-name:
     name: branch-guard / branch-name
+    # PR 阶段校验源/目标分支；push 到 main 是 PR 合并的结果，不是公共分支直推，
+    # 若在此运行会把 TARGET_BRANCH=main 误判为「从公共分支直接发起变更」。
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
