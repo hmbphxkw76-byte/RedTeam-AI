@@ -1,0 +1,10 @@
+#!/bin/sh
+# 提交信息格式 + 工作分支校验，统一由 commit_gate 编排。
+
+python scripts/quality/commit_gate.py --root . commit-message --file "$1"
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo "[commit-gate] 提交已终止：格式为 type(scope)!: 简述，且必须在 wip/ 分支提交"
+  exit "$status"
+fi
+exit 0

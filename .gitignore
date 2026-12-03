@@ -1,0 +1,26 @@
+# 研究治理：可再生的中间产物不入库，审计证据必须入库。
+# 每个运行包的六个工件（manifest / ledger / coverage / findings /
+# design-notes / qa-report）是五阶段 Gate 的输入，删除后 CI 无法复跑，禁止忽略。
+
+# 根目录的临时主张草稿
+docs/research/runs/_*.json
+
+# 合并中间产物与辅助脚本
+docs/research/runs/*/merged-claims.json
+docs/research/runs/*/_tools/
+docs/research/runs/*/derived/*.log
+docs/research/runs/*/derived/*.py
+docs/research/runs/*/derived/agent-*.md
+docs/research/runs/*/derived/claims-*.md
+docs/research/runs/*/derived/chapter-rows.md
+docs/research/runs/*/derived/pdf-rows.md
+docs/research/runs/*/derived/claim-id-map.json
+docs/research/runs/*/derived/source-map.json
+docs/research/runs/*/derived/corpus-verification.json
+
+# 注意：OffSec 运行包的 derived/*.txt 是 manifest 中登记的来源本体
+# （source_root 指向该包），逐字校验依赖它们，必须入库。
+
+# Python 缓存
+__pycache__/
+*.py[cod]

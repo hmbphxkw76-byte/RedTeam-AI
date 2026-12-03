@@ -1,0 +1,135 @@
+{
+  "version": "1.0",
+  "description": "提交前置分层门禁配置；所有路径均相对仓库根，禁止外部绝对路径。",
+  "layers": [
+    {"id": "L0", "name": "变更范围", "rules": ["SCOPE-LIMITS", "SCOPE-BRANCH", "SCOPE-FORBIDDEN"]},
+    {"id": "L1", "name": "代码规范", "rules": ["TEXT-TRAILING", "TEXT-CONFLICT", "TEXT-EOF", "PY-SYNTAX", "PY-STYLE", "SH-SYNTAX", "JSON-PARSE", "YAML-BASIC", "MD-FENCE"]},
+    {"id": "L2", "name": "类型校验", "rules": ["PY-ANNOTATIONS", "PY-TYPE-OPTIONAL"]},
+    {"id": "L3", "name": "单元测试", "rules": ["UNIT-TESTS"]},
+    {"id": "L4", "name": "安全扫描", "rules": ["SEC-SECRETS", "SEC-DANGEROUS", "SEC-BINARY"]},
+    {"id": "L5", "name": "提交规范", "rules": ["CM-HOOKS", "CM-WORK-BRANCH", "CM-FORMAT"]},
+    {"id": "L6", "name": "既有治理门", "rules": ["LEGACY-PORTABILITY", "LEGACY-PATHS", "LEGACY-RESEARCH", "LEGACY-DESIGN-ALIGN", "LEGACY-STRUCTURE", "LEGACY-DESIGN-GUARD", "LEGACY-SPEC-PIPELINE"]}
+  ],
+  "file_types": {
+    "python": {"patterns": ["*.py"], "rules": ["PY-SYNTAX", "PY-STYLE", "PY-ANNOTATIONS", "PY-TYPE-OPTIONAL", "SEC-DANGEROUS"]},
+    "shell": {"patterns": ["*.sh", "*.bat"], "rules": ["SH-SYNTAX"]},
+    "yaml": {"patterns": ["*.yml", "*.yaml"], "rules": ["YAML-BASIC"]},
+    "json": {"patterns": ["*.json", "*.jsonl"], "rules": ["JSON-PARSE"]},
+    "markdown": {"patterns": ["*.md"], "rules": ["MD-FENCE"]},
+    "text": {"patterns": ["*"], "rules": ["TEXT-TRAILING", "TEXT-CONFLICT", "TEXT-EOF", "SEC-SECRETS", "SEC-BINARY"]}
+  },
+  "code_paths": ["scripts/", "tests/", ".workbuddy/skills/research/scripts/"],
+  "branch_scopes": {
+    "docs/*": {"allow": ["docs/**", "README.md", "AGENTS.md", ".workbuddy/memory/**"], "deny": ["scripts/**", ".githooks/**", ".github/workflows/**", "tests/**"]},
+    "ci/*": {"allow": [".github/workflows/**", "scripts/**", "docs/agents/quality/**", "tests/**"], "deny": []},
+    "release/*": {"allow": ["docs/**", "scripts/**", ".github/workflows/**", ".githooks/**", "tests/**", "AGENTS.md"], "deny": []},
+    "feature/*": {"allow": ["**"], "deny": []},
+    "bugfix/*": {"allow": ["**"], "deny": []},
+    "hotfix/*": {"allow": ["scripts/**", "tests/**", ".githooks/**", ".github/workflows/**", "docs/**"], "deny": []},
+    "wip/*": {"allow": ["**"], "deny": []}
+  },
+  "limits": {
+    "max_staged_files": 300,
+    "max_added_lines": 20000,
+    "max_file_bytes": 2097152,
+    "max_line_length": 120,
+    "forbidden_extensions": [".exe", ".dll", ".so", ".dylib", ".bin", ".zip", ".tar", ".gz", ".7z", ".jar", ".pyc", ".pem", ".key", ".pfx"]
+  },
+  "generated_paths": [
+    "docs/research/**",
+    "docs/design/**",
+    ".workbuddy/memory/**",
+    "docs/design/alignment/registry.json",
+    "docs/design/alignment/baseline.json",
+    "docs/design/alignment/reports/**",
+    "docs/research/**/reports/**",
+    "docs/research/runs/**/manifest.json",
+    "docs/research/runs/**/ledger.md",
+    "docs/research/runs/**/findings.md",
+    "docs/research/runs/**/coverage.md",
+    "docs/research/runs/**/audit.jsonl"
+  ],
+  "annotation_policy": {
+    "min_coverage": 0.6,
+    "ignore_private": true,
+    "skip_files": ["tests/*"]
+  },
+  "optional_tools": {
+    "mypy": {"enabled": true, "args": ["--ignore-missing-imports"], "on_missing": "WARN"}
+  },
+  "unit_test": {
+    "enabled": true,
+    "command": ["python", "-m", "unittest", "discover", "-s", "tests", "-v"],
+    "trigger_paths": ["scripts/", "tests/", ".workbuddy/skills/research/scripts/"]
+  },
+  "secret_patterns": [
+    "-----BEGIN (?:RSA|OPENSSH|EC|DSA|PGP) PRIVATE KEY-----",
+    "(?i)aws_access_key_id\\s*[:=]\\s*['\"][A-Za-z0-9/+]{16,}['\"]",
+    "(?i)aws_secret_access_key\\s*[:=]\\s*['\"][A-Za-z0-9/+]{24,}['\"]",
+    "(?i)(?:api[_-]?key|access[_-]?token|password|secret)\\s*[:=]\\s*['\"][^'\"\\s]{12,}['\"]"
+  ],
+  "dangerous_patterns": [
+    "\\beval\\s*\\(",
+    "\\bexec\\s*\\(",
+    "\\bos\\.system\\s*\\(",
+    "subprocess\\.(?:run|Popen|call|check_output)\\([^)]*shell\\s*=\\s*True",
+    "\\bpickle\\.loads?\\s*\\(",
+    "yaml\\.load\\s*\\((?![^)]*SafeLoader)"
+  ],
+  "allow_marker": "@commit-gate-allow",
+  "scan_excludes": [
+    "docs/research/runs/**/sources/**",
+    "docs/research/runs/**/derived/**",
+    "docs/design/approval/**",
+    "docs/agents/quality/commit_gate_policy.json",
+    "scripts/quality/commit_gate.py",
+    "tests/test_commit_gate.py",
+    "docs/agents/reports/**",
+    "docs/design/alignment/reports/**",
+    "docs/research/reports/**"
+  ],
+  "ci_skips": ["MD-FENCE", "PY-STYLE"],
+  "ci_skip_reason": "CI 对迁移存量债务的显式豁免，理由详见 docs/agents/reports/commit-gate-skip.jsonl",
+  "skip": {
+    "enabled": true,
+    "env_var": "COMMIT_GATE_SKIP",
+    "reason_env_var": "COMMIT_GATE_SKIP_REASON",
+    "min_reason_length": 8,
+    "max_skips": 2,
+    "allowed_rules": ["MD-FENCE", "PY-STYLE", "PY-ANNOTATIONS", "UNIT-TESTS", "PY-TYPE-OPTIONAL", "TEXT-EOF"],
+    "non_skippable_prefixes": ["SEC-*", "SCOPE-*", "CM-*", "LEGACY-*", "TEXT-CONFLICT", "PY-SYNTAX", "JSON-PARSE", "SH-SYNTAX", "YAML-BASIC"]
+  },
+  "legacy_checks": [
+    {"id": "LEGACY-PORTABILITY", "when": ["**"], "command": ["python", ".workbuddy/skills/research/scripts/quality/check_portability.py", "--root", ".", "--quiet", "--json", "docs/research/reports/portability-check.json"], "fix": "修复环境绑定配置，报告见 docs/research/reports/portability-check.json"},
+    {"id": "LEGACY-PATHS", "when": ["**"], "command": ["python", ".workbuddy/skills/research/scripts/quality/check_paths.py", "--root", ".", "--quiet"], "fix": "移除仓库外路径引用，或按规定声明可审计豁免"},
+    {"id": "LEGACY-RESEARCH", "when": ["docs/research/**", ".workbuddy/skills/research/**"], "command": ["python", ".workbuddy/skills/research/scripts/research/research_gate.py", "--root", "docs/research", "--json", "docs/research/reports/gate-report.json", "--report", "docs/research/reports/gate-report.md"], "fix": "补建研究运行包五/六工件，报告见 docs/research/reports/gate-report.md"},
+    {"id": "LEGACY-DESIGN-ALIGN", "when": ["docs/research/**", "docs/design/**", "docs/design/alignment/**"], "command": ["python", ".workbuddy/skills/research/scripts/alignment/design_alignment.py", "verify", "--root", "."], "fix": "先运行 design_alignment run 同步 registry 与追溯矩阵，再一并暂存"},
+    {"id": "LEGACY-STRUCTURE", "when": ["**"], "command": ["python", "scripts/quality/structure_gate.py", "--staged", "--root", "."], "fix": "按目录/命名规范调整路径，报告见 docs/agents/reports/structure-report.md"},
+    {"id": "LEGACY-DESIGN-GUARD", "when": ["docs/design/**"], "command": ["python", ".workbuddy/skills/research/scripts/approval/design_guard.py", "--root", ".", "enforce"], "fix": "先通过 design_guard.py submit/approve 取得审批凭证"},
+    {"id": "LEGACY-SPEC-PIPELINE", "when": ["docs/design/mvp-generation-prompt-template.md", "docs/design/verbatim/**", "docs/agents/spec-implementation-pipeline.md", "docs/agents/quality/**", "scripts/quality/spec_pipeline_gate.py", "scripts/quality/run_spec_pipeline_gate.*", ".github/workflows/spec-pipeline-gate.yml", ".workbuddy/skills/spec-pipeline/**"], "command": ["python", "scripts/quality/spec_pipeline_gate.py", "--root", ".", "--quiet"], "fix": "对齐门失败：报告见 docs/agents/reports/spec-pipeline-report.md；源文档变更必须走独立 spec-change"}
+  ],
+  "fix_hints": {
+    "SCOPE-LIMITS": "拆分过大的提交：减少文件数/新增行数，或按配置提高 docs/agents/quality/commit_gate_policy.json 中的阈值（需 PR 审核）",
+    "SCOPE-BRANCH": "当前分支前缀限制了可改路径；改用匹配的任务分支，或将改动拆到正确分支",
+    "SCOPE-FORBIDDEN": "禁止提交二进制/私钥类文件；移除后重新暂存",
+    "TEXT-TRAILING": "删除行尾空格（编辑器开启 trim trailing whitespace）",
+    "TEXT-CONFLICT": "解决 Git 冲突标记 <<<<<<< / ======= / >>>>>>> 后再提交",
+    "TEXT-EOF": "文件末尾补齐一个换行符",
+    "PY-SYNTAX": "运行 python -m py_compile <file> 修复语法错误",
+    "PY-STYLE": "缩短超长行、统一 4 空格缩进，行宽上限见配置",
+    "JSON-PARSE": "修正 JSON 语法（注意逗号、引号与括号配对）",
+    "SH-SYNTAX": "运行 sh -n <file> 修复 shell 语法错误",
+    "YAML-BASIC": "修正 YAML 缩进（禁止 Tab）与空键",
+    "PY-ANNOTATIONS": "为新增函数补充参数与返回值类型注解（self/cls 可省略）",
+    "PY-TYPE-OPTIONAL": "可选类型检查未通过；安装 mypy 后按提示修复，或设置 COMMIT_GATE_SKIP=PY-TYPE-OPTIONAL 并说明理由",
+    "UNIT-TESTS": "运行 python -m unittest discover -s tests -v 并修复失败用例",
+    "SEC-SECRETS": "移除明文密钥/口令；确属示例可在该行加 @commit-gate-allow 注释",
+    "SEC-DANGEROUS": "避免 eval/exec/os.system/shell=True/pickle；必要时加 @commit-gate-allow 注释并说明",
+    "SEC-BINARY": "二进制或私钥文件禁止入库，改用仓库相对路径引用",
+    "CM-HOOKS": "执行 git config core.hooksPath .githooks 安装钩子",
+    "CM-WORK-BRANCH": "禁止在 main/develop 等非 wip 分支提交；执行 flow.py start <type>/<slug> 后迁移改动",
+    "CM-FORMAT": "提交信息改为 type(scope)!: 简述，类型见 branch_policy.json",
+    "MD-FENCE": "修正 Markdown 代码围栏配对（``` 数量必须为偶数）",
+    "LEGACY-SPEC-PIPELINE": "运行 python scripts/quality/spec_pipeline_gate.py --root . 查看逐条阻断原因；恢复冻结副本与台账对齐，或将源文档变更走独立 spec-change"
+  }
+}

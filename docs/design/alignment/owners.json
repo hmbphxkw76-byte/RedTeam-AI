@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "note": "research → design 自动同步的通知配置。架构审批由项目内 design_guard.py 状态机处理，审批主体为开发者本人；无需外部审批服务。",
+  "architecture_reviewers": [
+    "@architecture-owner"
+  ],
+  "notify": [
+    "@architecture-owner",
+    "@research-lead"
+  ],
+  "email": [],
+  "auto_sync_actor": "design-sync-bot"
+}
