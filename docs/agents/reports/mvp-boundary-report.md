@@ -1,6 +1,6 @@
 ## C 边界场景
 
-`python -m pytest -q -o addopts="" <14 个 BC 节点>` 退出码 0；..............                                                           [100%]; 14 passed in 3.03s
+`python -m pytest -q -o addopts="" <14 个 BC 节点>` 退出码 0；..............                                                           [100%]; 14 passed in 0.94s
 
 | ID | 对应用例 | 结果 |
 |---|---|---|

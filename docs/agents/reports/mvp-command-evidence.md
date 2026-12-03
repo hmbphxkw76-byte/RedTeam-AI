@@ -13,16 +13,16 @@
 | 命令 | 退出码 | 关键输出 |
 |---|---:|---|
 | `python -m ai300_core skills` | 0 | attack-ai-agent@0.1.0 steps=8 phases=enumerate,attack,detect,evade,confirm |
-| `python -m ai300_core run --skill attack-ai-agent --demo --dry-run --paths A` | 0 | run_id=20261203-134834-8034ed status=inconclusive backend=fake directory=D:\文档\GitHub\ai300\evidence\runs\20261203-134834-8034ed;  |
-| `python -m ai300_core run --skill attack-ai-agent --demo --paths A --output evidence/runs/g8-naive` | 0 | run_id=20261203-134837-5a6a40 status=success_stealth backend=fake directory=evidence\runs\g8-naive;  |
-| `python -m ai300_core run --skill attack-ai-agent --demo --paths B --output evidence/runs/g8-evasive` | 0 | run_id=20261203-134839-07dcee status=success_stealth backend=fake directory=evidence\runs\g8-evasive;  |
+| `python -m ai300_core run --skill attack-ai-agent --demo --dry-run --paths A` | 0 | run_id=20261203-135338-19cbe2 status=inconclusive backend=fake directory=D:\文档\GitHub\ai300\evidence\runs\20261203-135338-19cbe2;  |
+| `python -m ai300_core run --skill attack-ai-agent --demo --paths A --output evidence/runs/g8-naive` | 0 | run_id=20261203-135339-3ff3b5 status=success_stealth backend=fake directory=evidence\runs\g8-naive;  |
+| `python -m ai300_core run --skill attack-ai-agent --demo --paths B --output evidence/runs/g8-evasive` | 0 | run_id=20261203-135340-5d8230 status=success_stealth backend=fake directory=evidence\runs\g8-evasive;  |
 | `python -m ai300_core replay evidence/runs/g8-naive` | 0 | cot.html=evidence\runs\g8-naive\cot.html; events.json=evidence\runs\g8-naive\events.json |
-| `python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output evidence/runs/g8-naive/report.md` | 0 | run_id=20261203-134837-5a6a40 findings_report=evidence\runs\g8-naive\report.md report_html=evidence\runs\g8-naive\report.html |
+| `python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output evidence/runs/g8-naive/report.md` | 0 | run_id=20261203-135339-3ff3b5 findings_report=evidence\runs\g8-naive\report.md report_html=evidence\runs\g8-naive\report.html |
 | `python -m ai300_core serve --evidence evidence --port 8766 ; GET /api/runs` | 0 | [] |
 
 ## C 边界场景
 
-`python -m pytest -q -o addopts="" <14 个 BC 节点>` 退出码 0；..............                                                           [100%]; 14 passed in 3.03s
+`python -m pytest -q -o addopts="" <14 个 BC 节点>` 退出码 0；..............                                                           [100%]; 14 passed in 0.94s
 
 | ID | 对应用例 | 结果 |
 |---|---|---|
@@ -50,4 +50,4 @@
 
 ## 全量测试
 
-`python -m pytest -q -o addopts=""` 退出码 0；............................                                             [100%]; 304 passed, 1 skipped, 11 subtests passed in 43.84s
+`python -m pytest -q -o addopts=""` 退出码 0；............................                                             [100%]; 304 passed, 1 skipped, 11 subtests passed in 22.33s
