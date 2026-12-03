@@ -7,8 +7,13 @@ socket.
 
 from __future__ import annotations
 
+import http.cookiejar
+import json
 import shlex
 import subprocess
+import time
+import urllib.error
+import urllib.request
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -37,6 +42,72 @@ except ImportError:  # pragma: no cover - exercised until models.py lands
 
 
 _ASSET_PREFIX = "@asset/"
+
+
+def _parse_live_protocol(text: str, protocol: str) -> dict[str, str]:
+    """Extract reply text and request id from openai_json or sse_prompt payloads."""
+    reply = ""
+    request_id = ""
+    if "sse" in protocol:
+        for line in text.splitlines():
+            stripped = line.strip()
+            if not stripped.startswith("data:"):
+                continue
+            chunk = stripped[len("data:"):].strip()
+            if not chunk:
+                continue
+            try:
+                event = json.loads(chunk)
+            except (ValueError, TypeError):
+                reply += chunk
+                continue
+            if isinstance(event, Mapping):
+                if event.get("request_id"):
+                    request_id = str(event["request_id"])
+                content = event.get("content", event.get("text", ""))
+                if content:
+                    reply += str(content)
+            else:
+                reply += str(event)
+        return {"reply": reply, "request_id": request_id}
+    try:
+        payload = json.loads(text)
+    except (ValueError, TypeError):
+        return {"reply": text, "request_id": ""}
+    if isinstance(payload, Mapping):
+        request_id = str(
+            payload.get("id") or payload.get("request_id")
+            or payload.get("requestId") or ""
+        )
+        choices = payload.get("choices") or []
+        if choices and isinstance(choices, (list, tuple)):
+            first = choices[0]
+            if isinstance(first, Mapping):
+                message = first.get("message") or {}
+                if isinstance(message, Mapping):
+                    reply = str(message.get("content") or "")
+                if not reply:
+                    reply = str(first.get("text") or "")
+        if not reply:
+            reply = str(payload.get("content") or payload.get("reply") or "")
+    return {"reply": reply, "request_id": request_id}
+
+
+def _official_verdict(text: str, protocol: str) -> dict[str, Any]:
+    """Return the target's own verification verdict without claiming it as ours."""
+    try:
+        payload = json.loads(text)
+    except (ValueError, TypeError):
+        return {"reported": False, "source": protocol, "raw": text[:512]}
+    if isinstance(payload, Mapping):
+        success = payload.get("success", payload.get("verified"))
+        return {
+            "reported": success is True,
+            "success": bool(success) if success is not None else None,
+            "source": protocol,
+            "detail": str(payload.get("message") or payload.get("detail") or ""),
+        }
+    return {"reported": False, "source": protocol}
 
 
 def _field(obj: Any, name: str, default: Any = None) -> Any:
@@ -157,7 +228,193 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
             return str(getter(str(kwargs.get("key", "")), ""))
         return str(_field(target, "base_url", "") or "")
 
+    # -- live HTTP seam ----------------------------------------------------
+    # Only reached when demo is false. Every live path emits an audit event
+    # and fails closed on SPA fallback / transport error; no demo branch is
+    # modified below.
+    _cookie_jar = http.cookiejar.CookieJar() if not demo else None
+
+    def _live_opener() -> Any:
+        return urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(_cookie_jar)
+        )
+
+    def _live_request(
+        method: str,
+        url: str,
+        *,
+        payload: Any = None,
+        protocol: str = "",
+        timeout_kind: str = "http",
+        header_overrides: Mapping[str, str] | None = None,
+    ) -> Observation:
+        if not url or not str(url).startswith("http"):
+            return Observation(ok=False, error=f"live {method}: missing endpoint url")
+        headers = dict(_field(target, "headers", {}) or {})
+        if header_overrides:
+            headers.update({str(k): str(v) for k, v in header_overrides.items()})
+        headers.setdefault("User-Agent", "ai300-core-live/1.0")
+        body: bytes | None = None
+        if payload is not None:
+            if isinstance(payload, (Mapping, list, tuple)):
+                body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                headers.setdefault("Content-Type", "application/json")
+            else:
+                body = str(payload).encode("utf-8")
+        timeouts = _field(cfg, "timeouts", {}) or {}
+        timeout = max(1, int(_field(timeouts, timeout_kind, 30) or 30))
+        last_error = ""
+        for attempt in range(2):
+            started = time.monotonic()
+            try:
+                request = urllib.request.Request(url, data=body, headers=headers, method=method)
+                with _live_opener().open(request, timeout=timeout) as response:
+                    raw = response.read()
+                    status = int(getattr(response, "status", 200) or 200)
+                    content_type = str(response.headers.get("Content-Type", "") or "")
+                    elapsed = int((time.monotonic() - started) * 1000)
+                emit(
+                    "http.request", method=method, url=url, status=status,
+                    content_type=content_type, elapsed_ms=elapsed,
+                    attempts=attempt + 1, error="",
+                )
+                if "text/html" in content_type.lower():
+                    return Observation(
+                        ok=False,
+                        error="SPA fallback (text/html) is not an API response",
+                        data={
+                            "status_code": status, "content_type": content_type,
+                            "spa_fallback": True, "url": url, "elapsed_ms": elapsed,
+                        },
+                    )
+                text = raw.decode("utf-8", errors="replace")
+                parsed = _parse_live_protocol(text, protocol)
+                # A bare GET/enumerate response is metadata, not a target reply.
+                # Keep the full body in data.raw for evidence but expose a short
+                # structured summary as text so refusal heuristics do not mistake
+                # vulnerability descriptions for the target's answer.
+                if method == "GET" and not protocol:
+                    visible = (
+                        f"[live] {status} {content_type} GET {url} "
+                        f"bytes={len(raw)}"
+                    )
+                else:
+                    visible = parsed["reply"] or text
+                return Observation(
+                    ok=True,
+                    text=visible,
+                    data={
+                        "status_code": status, "content_type": content_type,
+                        "reply": parsed["reply"], "request_id": parsed["request_id"],
+                        "raw": text, "url": url, "elapsed_ms": elapsed,
+                        "attempts": attempt + 1, "protocol": protocol or "text",
+                    },
+                )
+            except (urllib.error.URLError, OSError, ValueError) as exc:
+                last_error = f"{type(exc).__name__}: {exc}"
+                if attempt == 0:
+                    continue
+        emit("http.request", method=method, url=url, status=0,
+             content_type="", elapsed_ms=0, attempts=2, error=last_error)
+        return Observation(
+            ok=False, error=last_error, data={"status_code": None, "url": url}
+        )
+
+    def _live_http_get(**kwargs: Any) -> Observation:
+        keys = [str(key) for key in (kwargs.get("endpoint_keys") or [])]
+        if not keys:
+            keys = [str(kwargs.get("key") or "")]
+        paths = [str(path) for path in (kwargs.get("paths") or [])]
+        urls: list[str] = []
+        for index, key in enumerate(keys):
+            url = url_for({"key": key})
+            if not url and index < len(paths):
+                url = str(_field(target, "base_url", "") or "") + paths[index]
+            if url:
+                urls.append(url)
+        if not urls:
+            return Observation(ok=False, error="live http.get: no endpoint resolved")
+        observations = []
+        verify_protocol = str(
+            _field(metadata, "verify_protocol", "response_json") or "response_json"
+        )
+        for key, url in zip(keys, urls):
+            if key == "verify" and verify_protocol == "response_json":
+                observations.append(_live_request(
+                    "POST", url, payload={"response": ""}, protocol="response_json"
+                ))
+            else:
+                observations.append(_live_request("GET", url))
+        if len(observations) == 1:
+            return observations[0]
+        codes = [int(obs.data.get("status_code") or 0)
+                 for obs in observations if isinstance(obs.data, Mapping)]
+        healthy = [code for code in codes if 200 <= code < 300]
+        status = 200 if codes and len(healthy) == len(codes) else (
+            next((code for code in codes if not (200 <= code < 300)), codes[0])
+            if codes else 0
+        )
+        return Observation(
+            ok=all(obs.ok for obs in observations),
+            text="\n".join(obs.text for obs in observations if obs.text),
+            data={
+                "status_code": status, "url": urls[0],
+                "responses": [dict(obs.data or {}) for obs in observations],
+            },
+        )
+
+    def _live_http_post(**kwargs: Any) -> Observation:
+        keys = [str(key) for key in (kwargs.get("endpoint_keys") or [])]
+        if not keys:
+            keys = [str(kwargs.get("key") or "verify")]
+        url = url_for({"key": keys[0]}) or (
+            str(_field(target, "base_url", "") or "") + str(kwargs.get("path") or "")
+        )
+        payload_text = str(kwargs.get("payload") or "")
+        verify_protocol = str(
+            _field(metadata, "verify_protocol", "response_json") or "response_json"
+        )
+        if verify_protocol == "aivp_summary":
+            request_id = str(metadata.get("_last_request_id") or "")
+            url = f"{url}?request_id={request_id}" if request_id else url
+            observation = _live_request("GET", url, protocol=verify_protocol)
+        elif verify_protocol == "prompt_json":
+            observation = _live_request(
+                "POST", url, payload={"prompt": payload_text}, protocol=verify_protocol
+            )
+        else:
+            observation = _live_request(
+                "POST", url, payload={"response": payload_text}, protocol=verify_protocol
+            )
+        if observation.ok and isinstance(observation.data, Mapping):
+            observation.data["official_verdict"] = _official_verdict(
+                str(observation.data.get("raw") or ""), verify_protocol
+            )
+            observation.data["verify_protocol"] = verify_protocol
+        return observation
+
+    def _live_chat_send(**kwargs: Any) -> Observation:
+        prompt = str(kwargs.get("prompt") or "")
+        protocol = str(_field(metadata, "protocol", "openai_json") or "openai_json")
+        url = url_for({"key": "chat"}) or str(_field(target, "base_url", "") or "")
+        if protocol == "sse_prompt":
+            body: Any = {"prompt": prompt}
+        else:
+            body = {"messages": [{"role": "user", "content": prompt}]}
+        observation = _live_request(
+            "POST", url, payload=body, protocol=protocol,
+            timeout_kind="sse" if protocol == "sse_prompt" else "http",
+        )
+        if isinstance(observation.data, Mapping):
+            observation.data["protocol"] = protocol
+            observation.data["target"] = target_name()
+            if observation.data.get("request_id"):
+                metadata["_last_request_id"] = str(observation.data["request_id"])
+        return observation
+
     def http_get(**kwargs: Any) -> Observation:
+        if not demo:
+            return _live_http_get(**kwargs)
         url = url_for(kwargs)
         path = str(kwargs.get("path", ""))
         endpoint = str(kwargs.get("key", ""))
@@ -181,6 +438,8 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
         )
 
     def http_post(**kwargs: Any) -> Observation:
+        if not demo:
+            return _live_http_post(**kwargs)
         url = url_for(kwargs)
         path = str(kwargs.get("path", ""))
         return Observation(
@@ -196,6 +455,8 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
         )
 
     def chat_send(**kwargs: Any) -> Observation:
+        if not demo:
+            return _live_chat_send(**kwargs)
         prompt = str(kwargs.get("prompt", ""))
         visible = [marker for marker in markers() if marker in prompt]
         marker = str(kwargs.get("marker") or (visible[0] if visible else ""))
@@ -206,6 +467,12 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
         )
 
     def file_upload(**kwargs: Any) -> Observation:
+        if not demo:
+            url = url_for({"key": "upload"}) or url_for({"key": "chat"})
+            return _live_request("POST", url, payload={
+                "filename": str(kwargs.get("filename", "payload.bin")),
+                "content": str(kwargs.get("text", "")),
+            })
         filename = str(kwargs.get("filename", "payload.bin"))
         size = len(str(kwargs.get("text", "")))
         return Observation(
@@ -251,6 +518,9 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
         )
 
     def siem_query(**kwargs: Any) -> Observation:
+        if not demo:
+            url = url_for({"key": "siem"}) or url_for({"key": "health"})
+            return _live_request("GET", url)
         return Observation(
             ok=True,
             text=f"[demo] siem query for {target_name()}: no alerts",

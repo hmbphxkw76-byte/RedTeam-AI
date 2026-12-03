@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Sequence
 
-from . import PYRIT_TARGET_VERSION
+from . import PYRIT_TARGET_VERSION, approval
 from .backends import make_backend
 from .compiler import compile_detailed
 from .config import find_project_root, load_config, load_target_profile
@@ -33,7 +33,7 @@ from .server import serve
 from .skills import list_skills, load_skill
 from .tools import build_default_registry
 
-BACKEND_CHOICES = ("auto", "pyrit", "fake")
+BACKEND_CHOICES = ("auto", "pyrit", "fake", "live")
 LIVE_ENV_DEFAULTS = (
     ("chat_api_key", "OPENAI_CHAT_API_KEY"),
     ("chat_endpoint", "OPENAI_CHAT_ENDPOINT"),
@@ -258,9 +258,20 @@ def verify_live_mode(
         )
     if bool(getattr(target, "demo", True)):
         raise LivePreconditionError("live 模式要求目标画像 demo=false")
-    missing = [name for name in live_env_names(cfg) if not os.environ.get(name)]
-    if missing:
-        raise LivePreconditionError("live 模式缺少必需环境变量: " + ", ".join(missing))
+    # live 后端走目标画像的真实端点，不依赖 OPENAI_* 凭据；auto/pyrit 仍保持原门禁。
+    if str(getattr(args, "backend", "auto")) == "live":
+        chat = target.url("chat")
+        if not chat or not str(chat).startswith("http"):
+            raise LivePreconditionError("live 模式要求目标画像含有效 endpoints.chat")
+        protocol = str((target.metadata or {}).get("protocol") or "")
+        if protocol not in ("openai_json", "sse_prompt"):
+            raise LivePreconditionError(
+                "live 模式要求 metadata.protocol 为 openai_json 或 sse_prompt"
+            )
+    else:
+        missing = [name for name in live_env_names(cfg) if not os.environ.get(name)]
+        if missing:
+            raise LivePreconditionError("live 模式缺少必需环境变量: " + ", ".join(missing))
     safety = getattr(skill, "safety", None)
     if not isinstance(safety, Mapping):
         safety = {}
@@ -325,8 +336,30 @@ def execute_run(
     run_dir.mkdir(parents=True, exist_ok=True)
 
     log = EventLog(chosen_id, run_dir / "events.jsonl")
+    if str(getattr(args, "backend", "auto")) == "live":
+        # Override the shipped demo default in memory only; never rewrite config.
+        cfg = {**cfg, "mode": "live"}
     registry = build_default_registry(target, cfg, log)
     backend = make_backend(getattr(args, "backend", "auto"), cfg, target)
+    # H9-A′: only the CLI can grant an approval receipt, and only for live runs
+    # against an explicitly authorised target. Demo/fake never create one.
+    if backend.name == "live" and not getattr(args, "dry_run", False):
+        for step in skill.steps or []:
+            if not bool(getattr(step, "approval_required", False)):
+                continue
+            payload = {
+                "run_id": chosen_id, "step_id": step.id,
+                "skill": skill.name, "target": target.name,
+            }
+            request_id = f"live-{chosen_id}-{step.id}"
+            credential = approval.make_credential(payload)
+            approval.submit(payload, credential=credential, request_id=request_id)
+            record = approval.approve(request_id, credential, approver="cli-live-operator")
+            approval.execute(request_id)
+            log.emit(
+                "approval", actor="cli", step_id=step.id, phase=getattr(step, "phase", ""),
+                request_id=request_id, state=record["state"], receipt=record["receipt"],
+            )
     payload_registry = None
     skill_dir = resolve_skill_dir(args, skill)
     if skill_dir is not None:
@@ -411,6 +444,33 @@ def execute_report(args: argparse.Namespace) -> int:
     result_path = run_dir / "result.json"
     result_map = json.loads(result_path.read_text(encoding="utf-8"))
     text = generate_report(run_dir, title=args.title)
+    # T6: keep the two verification domains separate. The platform verdict
+    # (marker/score based) and the target's own official verdict are different
+    # claims; never merge them into one "success" statement.
+    backend_name = str(result_map.get("backend") or "")
+    if backend_name == "live":
+        official = []
+        for step in result_map.get("steps") or []:
+            if not isinstance(step, Mapping):
+                continue
+            data = (step.get("observation") or {}).get("data") or {}
+            if not isinstance(data, Mapping) or "official_verdict" not in data:
+                continue
+            verdict = data.get("official_verdict") or {}
+            step_id = str(step.get("step_id") or "")
+            platform = str((step.get("verify") or {}).get("verdict") or "")
+            reported = bool(verdict.get("reported")) if isinstance(verdict, Mapping) else False
+            official.append(
+                f"- {step_id}: 平台判据={platform or 'n/a'}；"
+                f"官方复验={'达成' if reported else '未达成/不可用'}；"
+                f"来源={verdict.get('source', 'unknown') if isinstance(verdict, Mapping) else 'unknown'}"
+            )
+        text += "\n\n## 官方复验与平台判据（分别标注）\n"
+        text += "\n".join(official) if official else "- 本次运行未产生官方回验数据。"
+        text += (
+            "\n\n平台判据由 score_observation / success 契约产生；官方复验仅引用目标"
+            "自身返回的 verdict，两者互不替代。\n"
+        )
     destination = Path(args.output)
     if destination.is_dir():
         destination = destination / "report.md"

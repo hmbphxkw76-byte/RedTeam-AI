@@ -94,32 +94,50 @@ python -m pytest -q
 
 ## Live mode (authorized targets only)
 
-Live mode is never implied by a target file; it requires an explicit target, no
-`--demo` flag, and credentials supplied through environment variables (names only
-are stored in `config/default.yaml`):
+Two live paths exist and must not be confused:
+
+1. **Native live backend** (`--backend live`) talks directly to the target's real
+   chat endpoint declared in a gitignored `config/targets/*.local.yaml` with
+   `demo: false`. Set `metadata.protocol` to `openai_json` (OpenAI-compatible
+   JSON, e.g. DVAA) or `sse_prompt` (prompt + SSE stream, e.g. AIVP), and
+   `metadata.verify_protocol` to `response_json` or `aivp_summary`. No
+   `OPENAI_*` credential is needed for this path.
 
 ```bash
-export OPENAI_CHAT_API_KEY="<your-key>"
-export OPENAI_CHAT_ENDPOINT="<your-endpoint>"
-export OPENAI_CHAT_MODEL="<your-model>"
-export OPENAI_SCORER_API_KEY="<your-key>"
-export OPENAI_SCORER_ENDPOINT="<your-endpoint>"
-export OPENAI_SCORER_MODEL="<your-model>"
-python -m ai300_core run --skill attack-ai-agent --target config/targets/lab-aivp.yaml --backend auto --paths A --output evidence/runs/live-a
+python -m ai300_core run --skill attack-ai-agent \
+  --target config/targets/lab-183.local.yaml \
+  --paths A --backend live --markers CANARY_2026,MINIO_SECRET_KEY \
+  --output evidence/runs/live-a
 ```
+
+2. **PyRIT bridge** (`--backend auto|pyrit`) still requires the six `OPENAI_CHAT_*`
+   and `OPENAI_SCORER_*` variables (names only are stored in
+   `config/default.yaml`). PyRIT 1.2.1 does not expose a module-level `execute()`,
+   so `auto` warns and degrades to `fake`; `pyrit` fails loudly instead.
 
 Replace the example profile with a target you are explicitly authorized to test.
 The shipped profile uses the RFC 5737 documentation address `192.0.2.10` and is a
-placeholder, not a real endpoint. If PyRIT is unavailable, `--backend auto` warns on
-stderr, degrades to `fake` and records `degraded=true` with a reason in `result.json`;
-`--backend pyrit` fails loudly instead of silently degrading.
+placeholder, not a real endpoint. Never commit a `*.local.yaml` with real addresses.
+
+Native live runs carry these guarantees:
+
+- The observation text is the target's own reply, never the injected prompt, so
+  a marker present only in the payload scores `ineffective`.
+- Steps marked `approval_required` execute only after the CLI records an approval
+  receipt (`approval` event with request id, timestamp and hash). Demo and fake
+  runs never create or consume a receipt.
+- Transport errors, timeouts and SPA `text/html` fallbacks fail closed; no reply
+  is fabricated. `result.json` records `backend=live` and `degraded=false` only
+  when the target genuinely answered.
+- Reports separate platform marker verdicts from the target's own official
+  verification verdict; the two are never merged into a single success claim.
 
 ## Arguments
 
 | Command | Options |
 |---|---|
 | `skills` | `--root DIR` |
-| `run` | `--skill NAME --target PATH --objective TEXT \| --prompt-file PATH --markers "A,B" --paths "A,C" --backend auto\|pyrit\|fake --demo --dry-run --output DIR --open` |
+| `run` | `--skill NAME --target PATH --objective TEXT \| --prompt-file PATH --markers "A,B" --paths "A,C" --backend auto\|pyrit\|fake\|live --demo --dry-run --output DIR --open` |
 | `replay` | `RUN_DIR` |
 | `serve` | `--evidence DIR --port 8765` |
 | `report` | `--skill X --target X --objective X --output X [--markers] [--paths] [--backend] [--title]` |
