@@ -26,6 +26,10 @@ Shift-left pre-commit checks: `docs/agents/quality/commit-gate.md`. Local setup 
 
 All `docs/**` spec/template landing follows the standard skill pipeline: `docs/agents/spec-implementation-pipeline.md`. Per-document clause coverage ledgers live under `docs/agents/quality/`. Wake word "规范落地" (also `/规范落地`, `/spec-pipeline`) triggers the full flow via `.workbuddy/skills/spec-pipeline/SKILL.md`; the alignment gate runs in CI via `.github/workflows/spec-pipeline-gate.yml`.
 
+### Skill architecture template (mandatory)
+
+Every new or modified skill bundle under `skills/` must be generated from `skills/templates/skill-architecture-prompt.md`: frozen core templates, declarative variant registry, explicit selection inputs, and evidence provenance are mandatory. Conformance is enforced by `scripts/quality/skill-alignment/skill_alignment_gate.py`, wired into the commit gate (`LEGACY-SKILL-ALIGNMENT`) and `.github/workflows/skill-alignment-gate.yml`.
+
 ### Python environment (mandatory for every platform and contributor)
 
 Create a dedicated virtual environment **in this repository's root** before any
