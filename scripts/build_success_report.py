@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import html
+import json
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -25,10 +27,31 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    text = generate_report(Path(args.run_dir), title=args.title)
+    run_dir = Path(args.run_dir)
+    result_path = run_dir / "result.json"
+    if not result_path.is_file():
+        print(f"error: 找不到运行结果: {result_path}", file=sys.stderr)
+        return 2
+    text = generate_report(run_dir, title=args.title)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(text, encoding="utf-8", newline="\n")
+    report_html = run_dir / "report.html"
+    report_html.write_text(
+        "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n"
+        "<title>Success findings report</title>\n</head>\n<body>\n<pre>"
+        + html.escape(text)
+        + "</pre>\n</body>\n</html>\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    result["report_path"] = str(output)
+    result_path.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     print(output)
     return 0
 

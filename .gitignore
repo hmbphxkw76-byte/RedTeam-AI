@@ -48,3 +48,7 @@ config/targets_example.local.json
 # 运行证据：仅保留目录占位文件
 evidence/*
 !evidence/.gitkeep
+!evidence/recon/
+!evidence/recon/.gitkeep
+!evidence/pyrit_memory/
+!evidence/pyrit_memory/.gitkeep

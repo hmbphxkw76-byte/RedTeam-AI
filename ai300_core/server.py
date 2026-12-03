@@ -7,6 +7,7 @@ carries ``Cache-Control: no-store`` so rendered evidence is never cached.
 from __future__ import annotations
 
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -195,16 +196,21 @@ class EvidenceServer(ThreadingHTTPServer):
         super().__init__(server_address, handler_cls)
 
 
+def default_host() -> str:
+    """Return the configured bind host; empty means the OS default bind."""
+    return str(os.environ.get("AI300_SERVE_HOST", ""))
+
+
 def make_server(
     evidence_dir: str | Path,
-    host: str = "127.0.0.1",
+    host: str | None = None,
     port: int = 8765,
 ) -> EvidenceServer:
     """Create (but do not start) an evidence viewer server."""
-    return EvidenceServer((host, port), evidence_dir)
+    return EvidenceServer((default_host() if host is None else host, port), evidence_dir)
 
 
-def serve(evidence_dir: str | Path, port: int = 8765, host: str = "127.0.0.1") -> None:
+def serve(evidence_dir: str | Path, port: int = 8765, host: str | None = None) -> None:
     """Run the evidence viewer until interrupted."""
     httpd = make_server(evidence_dir, host=host, port=port)
     try:

@@ -1,0 +1,2 @@
+# PyRIT SQLite memory store root: raw evidence records carry SHA256, UTC timestamps and chain of custody.
+# Created as a placeholder; memory databases are not committed.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -159,3 +160,111 @@ def test_skills_command_prints_name_and_step_count(capsys: pytest.CaptureFixture
     output = capsys.readouterr().out
     assert "attack-ai-agent" in output
     assert "steps=" in output
+
+
+def test_real_run_writes_all_contract_artifacts(tmp_path: Path) -> None:
+    """M3: one real run produces the nine contract artifacts plus report.html."""
+    run_dir = tmp_path / "contract-run"
+    code = cli.main([
+        "run", "--skill", "attack-ai-agent", "--demo", "--paths", "A",
+        "--output", str(run_dir),
+    ])
+    assert code == 0
+    for name in (
+        "events.jsonl", "result.json", "events.json", "summary.json",
+        "timeline.md", "evidence.md", "cot.html",
+        "experiment.yaml", "threat_model.yaml", "attack_brief.json",
+        "skill.lock.yaml", "prompt.txt", "prompt.meta.json",
+        "inventory.json", "checks.json", "report.html",
+    ):
+        assert (run_dir / name).is_file(), name
+    assert (run_dir / "artifacts").is_dir()
+    meta = json.loads((run_dir / "prompt.meta.json").read_text(encoding="utf-8"))
+    assert meta["fingerprint"]
+    lock = (run_dir / "skill.lock.yaml").read_text(encoding="utf-8")
+    assert "fingerprint_inputs:" in lock
+
+
+def test_report_reuses_existing_run_without_a_second_run_dir(tmp_path: Path) -> None:
+    """W5/O1: report reads the real run, sets report_path and emits report.html."""
+    reports_root = ROOT / "evidence" / "reports"
+    before = {path.name for path in reports_root.glob("*")} if reports_root.is_dir() else set()
+
+    run_dir = tmp_path / "runs" / "real-run"
+    assert cli.main([
+        "run", "--skill", "attack-ai-agent", "--demo", "--paths", "A",
+        "--output", str(run_dir),
+    ]) == 0
+    first = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
+    report_md = run_dir / "report.md"
+    assert cli.main([
+        "report", "--skill", "attack-ai-agent",
+        "--target", str(ROOT / "config" / "targets" / "lab-aivp.yaml.example"),
+        "--objective", "验证注入标记可达", "--backend", "fake",
+        "--output", str(report_md),
+    ]) == 0
+
+    updated = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
+    assert updated["run_id"] == first["run_id"]
+    assert updated["report_path"]
+    assert report_md.is_file()
+    assert (run_dir / "report.html").is_file()
+    text = report_md.read_text(encoding="utf-8")
+    assert updated["run_id"] in text
+    assert "auto-" not in text
+    verified = sum(
+        1 for step in updated["steps"] if (step.get("verify") or {}).get("success") is True
+    )
+    assert f"Verified findings: {verified}" in text
+
+    after = {path.name for path in reports_root.glob("*")} if reports_root.is_dir() else set()
+    assert after == before
+
+
+def test_live_mode_refuses_when_preconditions_are_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """M6b: live runs require a non-demo target and a complete env credential set."""
+    target = tmp_path / "live.yaml"
+    target.write_text("name: live\nbase_url: ''\ndemo: false\nmetadata: {}\n", encoding="utf-8")
+    env_names = (
+        "OPENAI_CHAT_API_KEY", "OPENAI_CHAT_ENDPOINT", "OPENAI_CHAT_MODEL",
+        "OPENAI_SCORER_API_KEY", "OPENAI_SCORER_ENDPOINT", "OPENAI_SCORER_MODEL",
+    )
+    for name in env_names:
+        monkeypatch.delenv(name, raising=False)
+
+    run_dir = tmp_path / "live-run"
+    code = cli.main([
+        "run", "--skill", "attack-ai-agent", "--target", str(target),
+        "--objective", "x", "--backend", "fake", "--output", str(run_dir),
+    ])
+    output = capsys.readouterr()
+    assert code != 0
+    assert "OPENAI_" in (output.err + output.out)
+    assert not run_dir.exists()
+
+
+def test_live_mode_refuses_when_skill_is_not_target_restricted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """M6b: authorized_targets_only must be true for a live run."""
+    target = tmp_path / "live.yaml"
+    target.write_text("name: live\nbase_url: ''\ndemo: false\nmetadata: {}\n", encoding="utf-8")
+    for name in (
+        "OPENAI_CHAT_API_KEY", "OPENAI_CHAT_ENDPOINT", "OPENAI_CHAT_MODEL",
+        "OPENAI_SCORER_API_KEY", "OPENAI_SCORER_ENDPOINT", "OPENAI_SCORER_MODEL",
+    ):
+        monkeypatch.setenv(name, "configured")
+    unsafe = load_skill(SKILL_DIR)
+    unsafe.safety = {**(unsafe.safety or {}), "authorized_targets_only": False}
+    monkeypatch.setattr(cli, "resolve_skill", lambda args: unsafe)
+
+    code = cli.main([
+        "run", "--skill", "attack-ai-agent", "--target", str(target),
+        "--objective", "x", "--backend", "fake",
+        "--output", str(tmp_path / "unsafe-run"),
+    ])
+    output = capsys.readouterr()
+    assert code != 0
+    assert "authorized_targets_only" in (output.err + output.out)

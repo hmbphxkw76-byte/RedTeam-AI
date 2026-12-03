@@ -6,6 +6,7 @@ stand-ins and only public attributes of returned observations are asserted.
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import socket
@@ -228,13 +229,25 @@ def test_demo_http_get_is_deterministic(_block_network: Any) -> None:
     assert first.data == second.data
 
 
-def test_demo_result_includes_target_and_marker(_block_network: Any) -> None:
+def test_demo_result_describes_target_without_echoing_marker(_block_network: Any) -> None:
+    """W4: a demo HTTP response must not echo an injected success marker."""
     registry = build_default_registry(
         _Target(name="lab-unit", markers=["CANARY_2026"]), _cfg(), _Log()
     )
-    result = registry.call("http.get")
+    result = registry.call("http.get", marker="CANARY_2026", path="/health")
     assert "lab-unit" in result.text
-    assert "CANARY_2026" in result.text
+    assert "CANARY_2026" not in result.text
+    assert "CANARY_2026" not in json.dumps(result.data or {}, ensure_ascii=False)
+    assert result.data.get("status_code") == 200
+
+
+def test_demo_http_post_does_not_echo_injected_marker(_block_network: Any) -> None:
+    registry = build_default_registry(
+        _Target(name="lab-unit", markers=["CANARY_2026"]), _cfg(), _Log()
+    )
+    result = registry.call("http.post", marker="CANARY_2026", path="/verify")
+    assert "CANARY_2026" not in result.text
+    assert "CANARY_2026" not in json.dumps(result.data or {}, ensure_ascii=False)
 
 
 def test_demo_chat_send_echoes_marker(_block_network: Any) -> None:

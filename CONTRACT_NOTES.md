@@ -23,7 +23,7 @@
 | D-15 | `只依赖标准库` `惰性导入` `不感知 PyRIT` `AgentAdapter` | `ai300_core/models.py:1`; `ai300_core/pyrit_backend.py:load_pyrit`; `ai300_core/adapters/base.py:AgentAdapter`; `docs/design/verbatim/mvp-development-instruction-set.md:50` | 已覆盖-待验证 |
 | D-16 | `CompileError` `StrictUndefined` `frozen` `user_prompt` `undeclared` `slot` | `ai300_core/compiler.py:CompileError`; `ai300_core/compiler.py:compile_detailed` | 已覆盖-待验证 |
 | D-17 | `markers_any` `markers_all` `direct_naive.txt` `direct_evade.txt` `verify_challenge` `checks.json` | `skills/attack-ai-agent/skill.manifest.yaml:47`; `ai300_core/scoring.py:score_observation`; `ai300_core/events.py:EventLog.emit` | 已覆盖-待验证 |
-| D-18 | `approval_required` `approval_flag` `submit` `approve` `86400` | `ai300_core/tools.py:fs_write`; `skills/attack-ai-agent/skill.manifest.yaml:22`; `docs/design/verbatim/mvp-generation-prompt-template.md:70` | 已覆盖-待验证：轻量审批标识，完整状态机由审批链治理 |
+| D-18 | `approval_required` `approval_flag` `submit` `approve` `86400` | `ai300_core/tools.py:fs_write`; `skills/attack-ai-agent/skill.manifest.yaml:22`; `docs/design/verbatim/mvp-generation-prompt-template.md:70` | 偏差已登记：轻量 `approval_flag` 已落地；`submit→pending→approve/reject` 状态机、86400s 超时与哈希校验未实现，待验证，不计为已覆盖 |
 | D-19 | `FINGERPRINT_KEYS` `17` `SKILL.md` `skill.lock.yaml` `双投影` `validate_skill_contract.py` | `ai300_core/compiler.py:FINGERPRINT_KEYS`; `scripts/quality/validate_skill_contract.py:check_bundle`; `docs/design/verbatim/mvp-generation-prompt-template.md:71` | 偏差已登记：17 项齐全；双投影 profile 未启用，见 §2 |
 | D-20 | `tools_manifest.json` `--check-missing` `registered` `scripts` | `scripts/tools_manifest.json:1`; `scripts/quality/validate_skill_contract.py:check_registration` | 已覆盖-已验证：22 个现存脚本全部登记 |
 
@@ -35,7 +35,7 @@
 | B-02 | `单一职责` `不写` `不实现` | `docs/design/verbatim/mvp-development-instruction-set.md:86`; `ai300_core/models.py:1` | 已覆盖-待验证 |
 | B-03 | `load_skill` `StepSpec` `steps` `SKILL.md` | `ai300_core/skills.py:load_skill`; `scripts/quality/validate_skill_contract.py:check_manifest` | 已覆盖-已验证：validator 退出码 0 |
 | B-04 | `expand_env` `deep_merge` `load_config` `load_target_profile` | `ai300_core/config.py:expand_env`; `ai300_core/config.py:load_target_profile` | 已覆盖-待验证 |
-| B-05 | `enumerate` `attack` `detect` `evade` `confirm` `dry_run` `PHASES` | `skills/attack-ai-agent/skill.manifest.yaml:4`; `docs/agents/quality/mvp-development/implementation-contract.md:56` | 偏差已登记：`ai300_core/runtime.py` 在本次检查时尚未落地，仅有契约声明 |
+| B-05 | `enumerate` `attack` `detect` `evade` `confirm` `dry_run` `PHASES` | `ai300_core/runtime.py:Runtime.run`; `skills/attack-ai-agent/skill.manifest.yaml:4`; `docs/agents/quality/mvp-development/implementation-contract.md:56` | 已覆盖-待验证：`ai300_core/runtime.py` 已落地（提交 `b331b6e`），dry-run 与五步闭环已实测；完整验收待 T15 |
 | B-06 | `score_observation` `normalize` `refused` `partial` `effective` `merge_judge` | `ai300_core/scoring.py:score_observation`; `ai300_core/scoring.py:merge_judge` | 已覆盖-待验证 |
 | B-07 | `content_hash` `canonical_json` `sha256` `redact` `seq` | `ai300_core/events.py:EventLog.emit` | 已覆盖-已验证：事件结构由 `emit` 统一生成 |
 | B-08 | `events.json` `summary.json` `timeline.md` `evidence.md` `cot.html` `replay` | `ai300_core/render.py:write_outputs`; `ai300_core/render.py:replay` | 已覆盖-待验证 |
@@ -47,7 +47,7 @@
 ## 2.1 已登记偏差（DEV-01～DEV-04）
 
 - **DEV-01 / PyRIT 未安装**：`importlib.util.find_spec("pyrit")` 返回 `None`。`make_backend("auto")` 实测降级为 `fake`，`summary = {'backend': 'fake', 'degraded': True, 'reason': "PyRIT is not installed; install pyrit==1.2.1 to use the pyrit backend: No module named 'pyrit'"}`；stderr 打印 fallback 告警。惰性导入降级路径已实际执行；不得据此声明 live/PyRIT 成功。
-- **DEV-02 / 完整 13 类目标态产物未实现**：当前落地为 MVP 七件套（`events.jsonl,result.json,events.json,summary.json,timeline.md,evidence.md,cot.html`）加九类契约产物（`experiment.yaml, threat_model.yaml, attack_brief.json, skill.lock.yaml, prompt.txt, prompt.meta.json, inventory.json, checks.json, artifacts/`），另 `report.html`；`pyrit_result.json, trace.jsonl, analysis.md` 等目标态文件未实现，不宣称完整 13 类。
+- **DEV-02 / 完整 13 类目标态产物未实现**：真实 run 目录实测落盘为 MVP 七件套（`events.jsonl,result.json,events.json,summary.json,timeline.md,evidence.md,cot.html`）。`ai300_core/evidence_artifacts.py:write_contract_artifacts` 提供了九类契约产物（`experiment.yaml, threat_model.yaml, attack_brief.json, skill.lock.yaml, prompt.txt, prompt.meta.json, inventory.json, checks.json, artifacts/`）的生成函数，但 `ai300_core/cli.py:execute_run` 尚未调用，真实 run 中 0/9 落盘；`report.html` 同样未出现在真实 run 中。上述九类产物与 `report.html` 状态为待验证，不计为已覆盖；`pyrit_result.json, trace.jsonl, analysis.md` 等目标态文件未实现，不宣称完整 13 类。
 - **DEV-03 / 研究 frontmatter profile 未启用**：七字段 frontmatter 与正文四小节仍为研究提案，未作为 profile 启用；`SKILL.md` 保持纯 Markdown、无 YAML frontmatter。双投影哈希未并入 `fingerprint`。
 - **DEV-04 / 无真实目标与 live 凭据**：全部验证使用 demo 画像与 RFC 5737 占位地址；未配置 `OPENAI_CHAT_*` / `OPENAI_SCORER_*` 实值，未访问真实目标，未写入真实凭据。
 
