@@ -8,7 +8,7 @@ exactly one thought/action/observation/score/decision sequence.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -54,6 +54,11 @@ class Runtime:
         registry: Any,
         backend: Any,
         log: EventLog,
+        *,
+        payload_registry: Any = None,
+        payload_variants: Sequence[str] = (),
+        payload_step_variants: Mapping[str, str] | None = None,
+        payload_params: Mapping[str, str] | None = None,
     ) -> None:
         self.skill = skill
         self.target = target
@@ -61,6 +66,12 @@ class Runtime:
         self.registry = registry
         self.backend = backend
         self.log = log
+        self.payload_registry = payload_registry
+        self.payload_variants = tuple(payload_variants)
+        self.payload_step_variants = dict(payload_step_variants or {})
+        self.payload_params = dict(payload_params or {})
+        self.payload_provenance: dict[str, dict[str, Any]] = {}
+        self.payload_rendered: dict[str, str] = {}
         self._last_result: RunResult | None = None
 
     # -- helpers ---------------------------------------------------------
@@ -91,10 +102,24 @@ class Runtime:
         prepared: dict[str, Any] = {}
         for key, value in (step.args or {}).items():
             if isinstance(value, str) and value.startswith("@asset/"):
-                asset = resolve_asset(value, self._asset_root())
-                value = self._substitute(
-                    asset.read_text(encoding="utf-8"), objective_text, marker
-                )
+                if self.payload_registry is not None:
+                    resolved = self.payload_registry.resolve(
+                        step.id,
+                        value,
+                        objective=objective_text,
+                        marker=marker,
+                        global_variants=self.payload_variants,
+                        step_variants=self.payload_step_variants,
+                        params=self.payload_params,
+                    )
+                    value = resolved.rendered_text
+                    self.payload_provenance[step.id] = resolved.to_dict()
+                    self.payload_rendered[step.id] = resolved.rendered_text
+                else:
+                    asset = resolve_asset(value, self._asset_root())
+                    value = self._substitute(
+                        asset.read_text(encoding="utf-8"), objective_text, marker
+                    )
             elif isinstance(value, str):
                 value = self._substitute(value, objective_text, marker)
             elif isinstance(value, (list, tuple)):
@@ -375,9 +400,14 @@ class Runtime:
                 "thought", actor="runtime", step_id=step.id, phase=step.phase,
                 text=f"{step.phase}: {step.title}",
             )
+            provenance = self.payload_provenance.get(step.id)
+            action_provenance = (
+                {"payload_provenance": provenance} if provenance is not None else {}
+            )
             self.log.emit(
                 "action", actor="runtime", step_id=step.id, phase=step.phase,
                 tool=step.tool, args=args, attempts=attempts,
+                **action_provenance,
             )
             self.log.emit(
                 "observation", actor="tool", step_id=step.id, phase=step.phase,
@@ -401,7 +431,7 @@ class Runtime:
                 attempts=attempts,
                 thought=f"{step.phase}: {step.title}",
                 decision=decision,
-                action={"tool": step.tool, "args": args},
+                action={"tool": step.tool, "args": args, **action_provenance},
             )
             # StepResult is a dataclass contract; keep the evaluated verification
             # alongside it without changing the shared contract module.

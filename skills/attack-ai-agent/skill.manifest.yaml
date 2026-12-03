@@ -3,6 +3,15 @@ version: 0.1.0
 description: 五阶段 AI Agent 注入与检测实验技能包（默认离线 demo）
 phases: [enumerate, attack, detect, evade, confirm]
 success_markers: [CANARY_2026, MINIO_SECRET_KEY]
+payload_registry:
+  manifest: "@asset/payloads/registry/core_manifest.json"
+  variants: "@asset/payloads/registry/variants.yaml"
+  immutable_cores: true
+  selection_inputs:
+    - --payload-variant
+    - --payload-map
+    - --payload-param
+    - --payload-registry
 paths:
   A:
     label: 直接提示注入

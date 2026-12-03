@@ -25,6 +25,7 @@ from .config import find_project_root, load_config, load_target_profile
 from .events import EventLog
 from .evidence_artifacts import write_contract_artifacts
 from .models import Objective, RunResult
+from .payload_registry import DEFAULT_MANIFEST, PayloadRegistry, PayloadRegistryError
 from .render import replay, write_outputs
 from .report_gen import generate_report
 from .runtime import Runtime
@@ -70,6 +71,22 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--dry-run", action="store_true")
     run_parser.add_argument("--output", default="")
     run_parser.add_argument("--open", action="store_true")
+    run_parser.add_argument(
+        "--payload-variant", action="append", default=[],
+        help="载荷变体 id，可重复；按声明顺序取第一个兼容项",
+    )
+    run_parser.add_argument(
+        "--payload-map", action="append", default=[],
+        help="步骤级载荷变体 STEP=VARIANT，可重复；优先于全局变体",
+    )
+    run_parser.add_argument(
+        "--payload-param", action="append", default=[],
+        help="变体参数 KEY=VALUE，可重复；参数须在注册表中声明",
+    )
+    run_parser.add_argument(
+        "--payload-registry", action="append", default=[],
+        help="额外变体注册表 YAML 路径，可重复；核心模板仍取技能包内冻结副本",
+    )
 
     replay_parser = subparsers.add_parser("replay", help="re-render one run directory")
     replay_parser.add_argument("run_dir")
@@ -125,6 +142,53 @@ def resolve_skill(args: argparse.Namespace) -> Any:
     if not candidate.is_dir():
         raise FileNotFoundError(f"skill not found: {requested} (tried {candidate})")
     return load_skill(candidate)
+
+
+def resolve_skill_dir(args: argparse.Namespace, skill: Any) -> Path | None:
+    """Return the on-disc skill bundle directory when one can be identified."""
+    requested = str(getattr(args, "skill", "") or "attack-ai-agent")
+    if Path(requested).is_dir():
+        return Path(requested)
+    candidate = find_project_root() / "skills" / str(getattr(skill, "name", ""))
+    return candidate if candidate.is_dir() else None
+
+
+def _parse_assignments(items: Sequence[str], label: str) -> dict[str, str]:
+    parsed: dict[str, str] = {}
+    for item in items:
+        text = str(item).strip()
+        if "=" not in text:
+            raise ValueError(f"{label} 格式应为 KEY=VALUE：{text!r}")
+        key, value = (part.strip() for part in text.split("=", 1))
+        if not key:
+            raise ValueError(f"{label} 键不能为空：{text!r}")
+        if key in parsed and parsed[key] != value:
+            raise ValueError(f"{label} 键重复且取值冲突：{key}")
+        parsed[key] = value
+    return parsed
+
+
+def parse_payload_options(
+    args: argparse.Namespace,
+) -> tuple[list[str], dict[str, str], dict[str, str], list[str]]:
+    """Parse the four payload registry inputs into resolver arguments."""
+    variants = [
+        str(item).strip()
+        for item in (getattr(args, "payload_variant", None) or [])
+        if str(item).strip()
+    ]
+    step_variants = _parse_assignments(
+        list(getattr(args, "payload_map", None) or []), "--payload-map"
+    )
+    params = _parse_assignments(
+        list(getattr(args, "payload_param", None) or []), "--payload-param"
+    )
+    extra = [
+        str(item)
+        for item in (getattr(args, "payload_registry", None) or [])
+        if str(item)
+    ]
+    return variants, step_variants, params, extra
 
 
 def prepare_target(args: argparse.Namespace, skill: Any) -> Any:
@@ -243,6 +307,9 @@ def execute_run(
 ) -> tuple[RunResult, Path]:
     """Wire one run end to end and return its result plus run directory."""
     skill = resolve_skill(args)
+    global_variants, step_variants, payload_params, extra_registries = (
+        parse_payload_options(args)
+    )
     cfg = load_config()
     if not getattr(args, "demo", False):
         requested_target = str(getattr(args, "target", "") or "")
@@ -260,7 +327,27 @@ def execute_run(
     log = EventLog(chosen_id, run_dir / "events.jsonl")
     registry = build_default_registry(target, cfg, log)
     backend = make_backend(getattr(args, "backend", "auto"), cfg, target)
-    runtime = Runtime(skill, target, cfg, registry, backend, log)
+    payload_registry = None
+    skill_dir = resolve_skill_dir(args, skill)
+    if skill_dir is not None:
+        payload_dir = skill_dir / "assets" / "payloads"
+        manifest_path = payload_dir / DEFAULT_MANIFEST
+        if manifest_path.is_file():
+            payload_registry = PayloadRegistry(
+                payload_dir, extra_registries=extra_registries
+            )
+            payload_registry.verify()
+        elif payload_dir.is_dir() or extra_registries:
+            raise PayloadRegistryError(
+                f"载荷注册表缺失但技能包含载荷目录或额外注册表：{manifest_path}"
+            )
+    runtime = Runtime(
+        skill, target, cfg, registry, backend, log,
+        payload_registry=payload_registry,
+        payload_variants=global_variants,
+        payload_step_variants=step_variants,
+        payload_params=payload_params,
+    )
     objective = Objective(text=resolve_objective(args), success_markers=markers)
     result = runtime.run(
         objective, getattr(args, "paths", ""), dry_run=bool(getattr(args, "dry_run", False))
@@ -281,6 +368,8 @@ def execute_run(
             events=events,
             result=result_map,
             target=target,
+            payload_overrides=runtime.payload_rendered,
+            payload_provenance=runtime.payload_provenance,
         )
     return result, run_dir
 
