@@ -129,7 +129,7 @@ cmp docs/design/mvp-development-instruction-set.md docs/design/verbatim/mvp-deve
 
 | 项 | 原登记 | 处置判定 | 依据 |
 |---|---|---|---|
-| `T01`～`T16` 发布状态 | 「待发布」到外部 issue tracker | **已闭合（不外发）**：16 票均已在本地落地并通过增量验证，外部写授权未获且不产生 16 条噪声 issue；本地编号永久保留，发布动作关闭 | §5 G3/G5/G9 全已完成；`docs/agents/reports/mvp-incremental-validation.md` |
+| `T01`～`T16` 发布状态 | 「待发布」到外部 issue tracker | **已发布并关闭**：16 票以真实 GitHub issue #48–#63 发布（T01→#48、T02→#49、…、T16→#63，映射见 `tickets.md` 表格），均已关闭（工作已落地）；编号由 gh CLI 实测创建并回写 | §5 G3/G5/G9 全已完成；`mvp-incremental-validation.md`；`gh issue list --state all` |
 | §3/§4 约 15 个「待执行」单元格 | 执行中快照 | **已闭合（stale bookkeeping）**：`docs/agents/reports/mvp-spec-review.md` R1 已判定为非阻断过期单元格，权威行 §5 全部「已完成」 | `mvp-spec-review.md` R1；本台账 §5 |
 | H-01/H-02/H-04/H-10 等「待执行/G8/G9 待执行」 | 阶段门快照 | **已闭合**：G8/G9 已完成，对齐门阶段 D 阻塞 0；冻结副本 `cmp`=0 | 本台账 §5 G8/G9；`CONTRACT_NOTES.md` §3 |
 | `DEV-18` | BC-01～14 仅 3 例，阶段 C 判 BLOCK | **已闭合**：14/14 实测通过，`CONTRACT_NOTES.md` §2.1 已回写；`pm-12` 模板 BLOCK 规则同步更新 | `mvp-boundary-report.md`；`mvp-validation-report.json` |
