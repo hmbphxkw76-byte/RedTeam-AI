@@ -51,6 +51,7 @@
 | `docs/agents/reports/` | L3 | 4 份 append-only 台账（报告已出库 `.reports/`，不入库） | 规范、任务书 |
 | `docs/research/` | L2 | 研究成果与运行包证据 | 规范、实施指令 |
 | `docs/general/` | L4 | 进行中的任务书、风险台账、验证报告、未定稿笔记 | 长期有效的规范；定稿后必须迁出并登记 |
+| `docs/archive/` | L3/L4 | 已归档文档、归档登记簿（archive-registry.md）、退役审计日志（retirement-audit.jsonl） | 活跃维护的规范正文；归档域不再参与退役扫描 |
 
 > `docs/general/` 是**入口暂存区**而非永久归宿：定稿即迁入 `design/`（走审批）或 `agents/`，
 > 或标记 `historical`。同一主题在 `general/` 停留不得超过 2 个迭代。
@@ -72,6 +73,7 @@
 | 术语 | `GLOSSARY.md`（根） | 参考实现的术语规范不在本仓库 | |
 | 落地映射与偏差 | `CONTRACT_NOTES.md`（根） | 偏差声明内嵌正文；配套模块台账已随 F2 退役 | 只登记落点，不重述条款 |
 | 文档体系维护（登记、状态、准入） | `agents/documentation-ssot-standards.md` | 机器登记：`agents/quality/docs_registry.json`；门禁：`scripts/quality/docs_registry_gate.py` | 未登记即无效；冲突裁决见 §2 |
+| 文档退役（判定、处置、审计） | `agents/document-retirement-policy.md` | 策略：`agents/quality/document_retirement_policy.json`；归档登记：`archive/archive-registry.md`；审计日志：`archive/retirement-audit.jsonl`；执行器：`scripts/quality/document_retirement.py` | 三级处置 + 月度扫描 + 人工终审，零自动删除；数值以策略 JSON 为准 |
 | 代理入口与项目说明 | `AGENTS.md` | 项目说明：`README.md`；术语：`GLOSSARY.md`；落地映射：`CONTRACT_NOTES.md` | 根契约 L0：只给入口，不重述细则 |
 | 代理配置（领域文档、issue、分诊标签） | `agents/domain.md` | `agents/issue-tracker.md`；`agents/triage-labels.md` | AGENTS.md 的 G0 配置项 |
 | 治理不降级（精简判定） | `agents/quality/governance-nondegradation-flow.md` | 策略：`agents/quality/commit_gate_policy.json` | 覆盖集合不变式；禁止以“精简”为名降级门禁 |

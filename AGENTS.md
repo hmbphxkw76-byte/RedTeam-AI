@@ -63,6 +63,10 @@ Three-layer protected branch workflow: `docs/agents/branching/branch-management.
 
 Shift-left pre-commit checks: `docs/agents/quality/commit-gate.md`. Local setup and team rollout: `docs/agents/quality/commit-gate-rollout.md`.
 
+### Document retirement
+
+Retirement criteria, three-tier disposal (mark-deprecated / archive / immediate-cleanup), monthly scan workflow and the append-only audit log: `docs/agents/document-retirement-policy.md`. Machine-readable policy (authoritative numbers): `docs/agents/quality/document_retirement_policy.json`. Executor: `scripts/quality/document_retirement.py` — `scan` is read-only; every disposition requires a human-confirmed plan (`apply --plan ... --apply`); zero automatic deletion. Audit integrity is wired into the commit gate as `LEGACY-DOC-RETIREMENT`.
+
 ### Spec implementation pipeline
 
 All `docs/**` spec/template landing follows the standard skill pipeline: `docs/agents/spec-implementation-pipeline.md` (normative G0–G9). The operational view of the same pipeline is `docs/agents/quality/spec-pipeline-implementation-manual.md` (steps S0–S11); it never overrides the G-numbered definition. Per-document clause coverage ledgers live under `docs/agents/quality/`. Wake word "规范落地" (also `/规范落地`, `/spec-pipeline`) triggers the full flow via `.workbuddy/skills/spec-pipeline/SKILL.md`; the alignment gate runs in CI via `.github/workflows/spec-pipeline-gate.yml`.

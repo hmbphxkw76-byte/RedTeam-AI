@@ -71,7 +71,8 @@
         "LEGACY-SPEC-PIPELINE",
         "LEGACY-ARCH-CONSISTENCY",
         "LEGACY-SKILL-ALIGNMENT",
-        "LEGACY-DOCS-REGISTRY"
+        "LEGACY-DOCS-REGISTRY",
+        "LEGACY-DOC-RETIREMENT"
       ]
     }
   ],
@@ -481,6 +482,24 @@
         "--quiet"
       ],
       "fix": "文档未登记或状态非法：按 docs/agents/documentation-ssot-standards.md 在 docs/agents/quality/docs_registry.json 补登，并在 docs/README.md §4 声明主题归属；禁止新建同主题副本"
+    },
+    {
+      "id": "LEGACY-DOC-RETIREMENT",
+      "when": [
+        "docs/archive/**",
+        "docs/agents/document-retirement-policy.md",
+        "docs/agents/quality/document_retirement_policy.json",
+        "scripts/quality/document_retirement.py"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/document_retirement.py",
+        "verify",
+        "--root",
+        ".",
+        "--quiet"
+      ],
+      "fix": "退役审计或归档登记簿不一致：运行 python scripts/quality/document_retirement.py verify --root . 查看逐条原因；审计日志只增不改，修正须走新的处置计划与新的追加记录"
     }
   ],
   "fix_hints": {
@@ -508,6 +527,7 @@
     "LEGACY-SPEC-PIPELINE": "运行 python scripts/quality/spec_pipeline_gate.py --root . 查看逐条阻断原因；恢复冻结副本与台账对齐，或将源文档变更走独立 spec-change",
     "LEGACY-ARCH-CONSISTENCY": "运行 python scripts/quality/architecture_consistency_gate.py --root . 查看逐条阻断原因；按 docs/agents/quality/architecture-validation-standards.md 整改并更新告警台账",
     "LEGACY-SKILL-ALIGNMENT": "运行 python scripts/quality/skill-alignment/skill_alignment_gate.py --root . 查看逐条阻断原因；按 skills/templates/skill-architecture-prompt.md 整改后重新提交",
-    "LEGACY-DOCS-REGISTRY": "运行 python scripts/quality/docs_registry_gate.py --root . 查看未注册文件与违规项；补登 path/role/authority/status/source_of_truth_for，或在 generated_globs 中声明生成目录"
+    "LEGACY-DOCS-REGISTRY": "运行 python scripts/quality/docs_registry_gate.py --root . 查看未注册文件与违规项；补登 path/role/authority/status/source_of_truth_for，或在 generated_globs 中声明生成目录",
+    "LEGACY-DOC-RETIREMENT": "运行 python scripts/quality/document_retirement.py verify --root . 查看逐条原因；审计日志只增不改，处置修正走新的确认计划（apply --plan）"
   }
 }
