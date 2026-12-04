@@ -218,9 +218,24 @@ class Guard:
             "approved_at": req.get("approved_at", ""),
             "after_hashes": req.get("after_hashes", {}),
         }
+        for key in ("attested_git_user", "attested_git_email", "attested_at"):
+            if key in req:
+                receipt[key] = req[key]
         self.rcpt_path(req["id"]).write_text(
             json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         self.log("RECEIPT_ISSUED", req["id"], after_hashes=receipt["after_hashes"])
+
+    @staticmethod
+    def _git_config(key: str) -> str | None:
+        """只读采集本机 git 身份；缺失或异常时返回 None，不阻断审批。"""
+        try:
+            proc = subprocess.run(
+                ["git", "config", "--get", key],
+                capture_output=True, text=True, timeout=5, check=False)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        value = proc.stdout.strip() if proc.returncode == 0 else ""
+        return value or None
 
     def approve(self, rid: str, approver: str, note: str) -> int:
         self.sweep()
@@ -234,9 +249,18 @@ class Guard:
         req["approver"] = approver or req["approver"]
         req["approval_note"] = note
         req["result"] = "approved"
+        # 交叉证据：自填 approver 仍是声明，git 身份仅作可回放的旁证。
+        req["attested_git_user"] = self._git_config("user.name")
+        req["attested_git_email"] = self._git_config("user.email")
+        req["attested_at"] = iso(now())
+        if not req["attested_git_user"] and not req["attested_git_email"]:
+            self.log("ATTEST_UNAVAILABLE", rid, note="git config identity unavailable")
         self.save_req(req)
         self._issue_receipt(req)
-        self.log("APPROVE", rid, approver=req["approver"], note=note)
+        self.log("APPROVE", rid, approver=req["approver"], note=note,
+                 attested_git_user=req["attested_git_user"],
+                 attested_git_email=req["attested_git_email"],
+                 attested_at=req["attested_at"])
         print(f"[design-guard] 已批准：{rid}；请执行 execute 完成文档更新")
         return 0
 
@@ -460,8 +484,10 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("submit"); p.add_argument("--plan", required=True); p.add_argument("--source", default="manual")
     p = sub.add_parser("status"); p.add_argument("id")
-    p = sub.add_parser("approve"); p.add_argument("id"); p.add_argument("--approver", default=""); p.add_argument("--note", default="")
-    p = sub.add_parser("reject"); p.add_argument("id"); p.add_argument("--approver", default=""); p.add_argument("--reason", default="")
+    p = sub.add_parser("approve")
+    p.add_argument("id"); p.add_argument("--approver", default=""); p.add_argument("--note", default="")
+    p = sub.add_parser("reject")
+    p.add_argument("id"); p.add_argument("--approver", default=""); p.add_argument("--reason", default="")
     p = sub.add_parser("execute"); p.add_argument("id")
     p = sub.add_parser("finalize"); p.add_argument("id")
     sub.add_parser("enforce")

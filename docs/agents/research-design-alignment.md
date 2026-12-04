@@ -321,7 +321,7 @@ python .workbuddy/skills/research/scripts/alignment/apply_design_sync.py \
 
 | 凭证 | 构成 | 判定 |
 |---|---|---|
-| C1 研究 → 设计 | research gate 终判 PASS + `manifest.outputs` 登记（S0 已有） | 缺则不进 F3 |
+| C1 研究 → 设计 | 本轮 research gate 终判 PASS + `gate-report.md` 运行包表含本轮 `run_id` + `manifest.outputs` 登记（S0 已有） | 历史 PASS / `retired-registered` / `exempt` / 归档运行包不构成 C1；缺则不进 F3 |
 | C2 设计 → 落地 | design_guard 凭证 ID（架构类）+ `design_alignment verify` PASS + 设计章节 §锚点 | 锚点即 G1 冻结源；缺则不进 F5 |
 | C3 落地 → 收口 | spec-pipeline G9 五联对账等式 + 零 `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING` | 不平则不进 F7 |
 

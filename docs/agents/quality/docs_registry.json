@@ -219,6 +219,16 @@
       "source_of_truth_for": ""
     },
     {
+      "path": "docs/agents/prompts/wake-words/prompt-polishing-protocol.md",
+      "role": "prompt-template",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "可复制的交互协议全文（逐字收录 AGENTS.md §1–4），供跨 IDE / 跨模型 / 跨环境粘贴使用",
+      "editable": true,
+      "source_of_truth_for": ""
+    },
+    {
       "path": "docs/agents/prompts/spec-pipeline-code-constraints.md",
       "role": "prompt-template",
       "authority": "L2-P",

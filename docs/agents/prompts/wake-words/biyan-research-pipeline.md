@@ -33,9 +33,9 @@
 4. 归档运行包、追加审计记录，运行五门门禁（一键，不逐阶段调用）。
 5. 读取 gate-report 终判：五门全 GREEN 才报告完成。
 
-【完成判据】单一 findings Markdown + 逐条 [Cnnn]；design-notes 分离；manifest.outputs 完整；运行包已归档；research_gate 五门 GREEN。
+【完成判据】单一 findings Markdown + 逐条 [Cnnn]；design-notes 分离；manifest.outputs 完整；本轮运行包已归档且 gate-report 的运行包表含本轮 run_id；research_gate 五门 GREEN。
 
-【不可违反】未过研究门不得把结论送入设计；不得改写历史运行包证据；不得用纸面推演替代真实门禁执行。
+【不可违反】未过研究门不得把结论送入设计；C1 只认本轮 research gate PASS + manifest.outputs，历史 PASS、retired-registered/exempt 与归档运行包均不构成 C1，缺则阻断进 F3；不得改写历史运行包证据；不得用纸面推演替代真实门禁执行。
 
 【输出契约】研究问题 → 来源清单 → 五门终判（含依据）→ 产物路径 → 阻塞项及修复指引 → 下一步提示「可接必设」。
 ```
