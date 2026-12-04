@@ -75,6 +75,14 @@ All `docs/**` spec/template landing follows the standard skill pipeline: `docs/a
 
 Audit `AGENTS.md`, skills, rules, commands, prompt templates and request-building code for instructions that no longer fit the target model or the repository. Normative workflow: `docs/agents/prompt-audit-standard.md` (normative Steps 0–7, four pattern groups, keep list, two deliverables). Wake word "提示词审计" (also `/prompt-audit`, `prompt audit`) triggers `.workbuddy/skills/prompt-audit/SKILL.md`. The audit always produces a report plus a proposed diff and never applies edits without explicit consent; upstream source is preserved byte-exact under `docs/agents/prompt-audit/source-prompt-audit.md`.
 
+### Requirement intake
+
+New requirements enter the governance chain through a four-channel decision tree (bugfix / spec landing / research-first / direct implementation) with a deviation-to-governance-change feedback loop: `docs/agents/requirement-intake.md`.
+
+### Spec evidence contract
+
+Spec-pipeline instances can opt in to machine-checked process evidence (classes E-1~E-7, gate rule `EVID-CONTRACT`): `docs/agents/quality/spec-pipeline-evidence-contract.md`. Scaffolding for registering new pipeline instances: `scripts/scaffold/new_spec_instance.py`.
+
 ### Skill architecture template (mandatory)
 
 Every new or modified skill bundle under `skills/` must be generated from `skills/templates/skill-architecture-prompt.md`: frozen core templates, declarative variant registry, explicit selection inputs, and evidence provenance are mandatory. Conformance is enforced by `scripts/quality/skill-alignment/skill_alignment_gate.py`, wired into the commit gate (`LEGACY-SKILL-ALIGNMENT`) and `.github/workflows/skill-alignment-gate.yml`.

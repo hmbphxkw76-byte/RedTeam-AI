@@ -30,7 +30,7 @@
 
 ## 3. 跳过机制（替代 `--no-verify`）
 
-仅 `skip.allowed_rules` 中的规则可跳过；`SEC-*`、`SCOPE-*`、`CM-*`、`LEGACY-*`、`TEXT-CONFLICT`、`PY-SYNTAX` 等为不可跳过项。每次跳过必须提供 ≥8 字理由，最多同时跳过 2 项，并写入 `docs/agents/reports/commit-gate-skip.jsonl`（时间、规则、分支、理由、操作者）。
+仅 `skip.allowed_rules` 中的规则可跳过；`SEC-*`、`SCOPE-*`、`CM-*`、`LEGACY-*`、`TEXT-CONFLICT`、`PY-SYNTAX` 等为不可跳过项。每次跳过必须提供 ≥8 字理由，最多同时跳过 2 项，并写入 `docs/agents/reports/commit-gate-skip.jsonl`（时间、规则、分支、理由、操作者）。过渡上限 `max_skips=4` 带 `expires_at=2026-12-31`/`expires_to=2`：到期后门禁自动按 2 执行并在报告中提示，无需人工恢复（`commit_gate.effective_max_skips()`）。
 
 ```bash
 COMMIT_GATE_SKIP=MD-FENCE,UNIT-TESTS \

@@ -1,0 +1,117 @@
+name: release
+
+# R-07（GA-07）：tag 触发的发布流水线。版本标签本身已由 branch-guard / tag-integrity
+# 校验（格式 + 在 main 历史中）；本工作流补齐发布层：
+#   1) 从 Conventional Commits 生成发布说明（scripts/release/gen_release_notes.py）；
+#   2) 发布前 smoke：全量 pytest（锁版安装）；
+#   3) 创建 **draft** GitHub Release（人工终审后手动 publish——发布即外部写，
+#      draft + 人工终审即授权边界；不自动 publish、不自动 push 仓库内容）。
+# tag-ledger.jsonl 仍由本地 rollback.py tag 维护（append-only 台账不随 CI 写入）。
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      base:
+        description: '变更区间起点（tag 或 ref）'
+        required: true
+      head:
+        description: '变更区间终点（tag 或 ref，默认 HEAD）'
+        required: false
+        default: 'HEAD'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    name: release / notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Generate release notes
+        shell: bash
+        run: |
+          BASE="${{ github.event_name == 'workflow_dispatch' && inputs.base || '' }}"
+          HEAD="${{ github.event_name == 'workflow_dispatch' && inputs.head || github.ref_name }}"
+          if [ -z "$BASE" ]; then
+            # tag 触发：取上一个语义版本标签作为区间起点；无先前标签时回退首个提交
+            BASE=$(git describe --abbrev=0 --match='v[0-9]*' "${HEAD}^" 2>/dev/null || git rev-list --max-parents=0 HEAD)
+          fi
+          echo "BASE=$BASE HEAD=$HEAD"
+          python scripts/release/gen_release_notes.py \
+            --base "$BASE" --head "$HEAD" \
+            --output .reports/release-notes-${HEAD}.md
+          cat ".reports/release-notes-${HEAD}.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release notes
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: .reports/release-notes-*.md
+          if-no-files-found: error
+
+  smoke:
+    name: release / smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies (locked)
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -c config/requirements.constraints
+
+      - name: Run full test suite
+        shell: bash
+        run: python -m pytest
+
+  publish:
+    name: release / draft
+    needs: [notes, smoke]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # 唯一持有写权限的作业：仅创建 draft release，publish 由人工终审后执行。
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: .reports
+
+      - name: Create draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          NOTES="$(ls .reports/release-notes-*.md | head -1)"
+          if gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null | grep -q true; then
+            gh release edit "$TAG" --draft=false --notes-file "$NOTES" --title "Release $TAG" || true
+            gh release edit "$TAG" --draft=true
+          else
+            gh release create "$TAG" --draft --title "Release $TAG" --notes-file "$NOTES"
+          fi
+          echo "draft release 已创建/更新：$TAG（人工终审后手动 publish）"

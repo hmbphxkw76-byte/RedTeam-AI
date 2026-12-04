@@ -283,6 +283,14 @@ def check_instance(root: Path, cfg: dict[str, Any], with_repo_gates: bool) -> li
         "; ".join(violations) if violations else f"stages={len(stages)}",
         "阶段状态必须单调且前置阶段已完成，修正台账执行状态"))
 
+    if cfg.get("evidence_contract"):
+        missing_ev = [f"E-{n}" for n in range(1, 8) if f"E-{n}" not in ledger_text]
+        checks.append(make_check(
+            "EVID-CONTRACT", not missing_ev,
+            ("missing=" + ",".join(missing_ev)) if missing_ev else "E-1~E-7 全部落账",
+            "实例启用证据契约：台账必须含 E-1~E-7 七类过程证据映射"
+            "（docs/agents/quality/spec-pipeline-evidence-contract.md）"))
+
     if cfg.get("require_real_tickets"):
         placeholders = sorted(set(re.findall(r"T\d{2}", ledger_text)))
         checks.append(make_check(

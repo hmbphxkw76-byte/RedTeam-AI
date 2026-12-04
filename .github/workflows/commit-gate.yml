@@ -37,7 +37,8 @@ jobs:
         shell: bash
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          # R-03：以 constraints 锁定实测版本，保证构建可复现（config/requirements.constraints）。
+          python -m pip install -r requirements.txt -c config/requirements.constraints
       - name: Document registry self-check
         shell: bash
         # 不以改动路径为前提：只改 scripts/ 时 LEGACY-DOCS-REGISTRY 不会触发，

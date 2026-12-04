@@ -24,7 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 try:
@@ -207,6 +207,28 @@ def branch_scope(branch: str, path: str, scopes: dict) -> str | None:
     if spec.get("allow") and not matches(path, spec["allow"]):
         return f"分支 {branch} 仅允许修改 {', '.join(spec['allow'])}，实际：{path}"
     return None
+
+
+def effective_max_skips(cfg: dict, today: date | None = None) -> tuple[int, bool]:
+    """返回 (生效跳过上限, 例外是否已到期)。
+
+    R-05 例外到期机制：策略可声明 ``expires_at``（ISO 日期）与 ``expires_to``
+    （到期后的上限）。当前日期超过 expires_at 时自动按 expires_to 收紧，
+    无需人工记忆；未配置到期字段时恒等 max_skips。``today`` 仅供测试注入。
+    """
+    limit = int(cfg["max_skips"])
+    expires_at = cfg.get("expires_at")
+    if not expires_at:
+        return limit, False
+    try:
+        expiry = date.fromisoformat(str(expires_at))
+    except ValueError:
+        return limit, False
+    current = today or date.today()
+    if current <= expiry:
+        return limit, False
+    tightened = int(cfg.get("expires_to", limit))
+    return tightened, tightened < limit
 
 
 def skip_decision(rule: str, requested: set[str], reason: str, policy: dict) -> tuple[bool, str | None]:
@@ -498,8 +520,12 @@ def run(root: Path, mode: str, base: str, head: str, branch: str, policy: dict) 
         if reason:
             reason += "；"
         reason += policy.get("ci_skip_reason", "CI 存量债务豁免")
-    if len(requested) > env["max_skips"]:
-        print(f"[commit-gate] 跳过规则数 {len(requested)} 超过上限 {env['max_skips']}", file=sys.stderr)
+    limit, expired = effective_max_skips(env)
+    if expired:
+        print(f"[commit-gate] 跳过例外已于 {env.get('expires_at')} 到期，"
+              f"上限自动恢复为 {limit}（治理不降级：到期即收紧）", file=sys.stderr)
+    if len(requested) > limit:
+        print(f"[commit-gate] 跳过规则数 {len(requested)} 超过上限 {limit}", file=sys.stderr)
         return 1
     for rule in requested:
         _, err = skip_decision(rule, requested, reason, policy)

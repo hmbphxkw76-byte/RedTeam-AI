@@ -52,7 +52,7 @@
 | B-03 研究治理 | `research-gate.yml` PR/push | L6 `LEGACY-PATHS` + `LEGACY-RESEARCH` | 专项门仅手动运行；PR 侧仍阻断 | 不降级 |
 | B-03 架构一致性 | `architecture-governance.yml` consistency 在 PR 运行 | L6 `LEGACY-ARCH-CONSISTENCY` | 作业增加 `if: github.event_name != 'pull_request'`，仅周期/手动报告 | 不降级 |
 | B-03/B-09 可移植性静态检查 | `portability.yml` 矩阵内三个静态步骤 | L6 `LEGACY-PORTABILITY` / `LEGACY-PATHS` / `LEGACY-RESEARCH` | 三 OS 矩阵仅保留真实启动器 smoke | 不降级 |
-| B-04 跳过上限 | `max_skips=2` | 过渡 `max_skips=4` + 强制理由 | 到期日 2026-12-31，清偿 MD-FENCE/PY-STYLE 存量债务后恢复 2 | 限时例外，非永久降级 |
+| B-04 跳过上限 | `max_skips=2` | 过渡 `max_skips=4` + 强制理由 | 到期日 2026-12-31，清偿 MD-FENCE/PY-STYLE 存量债务后恢复 2 | 限时例外，非永久降级；2026-12-04 起机器化承载：策略声明 `expires_at`/`expires_to`，`commit_gate.effective_max_skips()` 到期自动恢复 2，不依赖人工记忆 |
 
 ## 4. 保留的核心规则条款
 
