@@ -59,6 +59,12 @@ Classification test — apply in order; all three must agree:
 
 Conflict rule: when the three disagree, destination + lifecycle override location; mark the file header `> STATUS: migration pending` and close it through the matching governance channel. Never place a working artifact in a controlled location (SSOT pollution), and never treat an engineering artifact as a disposable planning draft.
 
+Classification is decided by the three tests above, **never by filename, suffix or category label** — a file named report / evidence / log is not thereby controlled, nor is it thereby disposable. Three disposition tiers:
+
+1. **Tier 1 — default ignore**: one-off working papers, exploratory drafts, temporary checklists stay in `.planning/` and are never pushed.
+2. **Tier 2 — criteria exception → controlled**: artifacts with long-term audit value, external replay needs, or CI consumption (even if named acceptance report / evidence / execution record) are classified as engineering by the tests, then committed with `docs_registry.json` registration and gate enforcement.
+3. **Tier 3 — summary promotion**: artifacts worth sharing but not needing full-text control are distilled into a controlled document (ADR / conclusion summary) via `docs/README.md` §8 "confirmation = promotion"; the original working paper stays in `.planning/`.
+
 Allowed working / planning artifact categories under `.planning/` (7 types): 规划稿 planning drafts / proposals; 执行记录 execution records; 验收报告 acceptance / verification reports; 评审报告 review reports; backlog; 证据 evidence; 临时清单 temporary / scratch checklists.
 
 - Working / planning artifacts go to `.planning/documents/` first (gitignored, never committed). While in planning, **never modify `docs/**`, policy JSONs or root contracts directly** — unconfirmed plans must not pollute the SSOT.
