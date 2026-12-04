@@ -4,7 +4,7 @@
 
 **校验时间**：2026-12-03（第三轮：skill-layer 章节重点对齐 + 复验）
 **校验对象**：`docs/agents/prompts/**`（TP-00 主控、CC 代码约束、TP-MOD 模块模板、PM-01～PM-12）+ `docs/agents/quality/{spec-pipeline-verification-checklist,spec-pipeline-implementation-manual,research-code-migration-guide}.md`
-**比对基准**：`docs/design/mvp-generation-prompt-template.md`（冻结源，496 行 / SHA-256 `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f`）、`docs/design/mvp-development-instruction-set.md`（T01–T16 / §2 文件职责矩阵）、`docs/design/skill-layer.md` v5.10、`docs/research/runs/{20261202-222300-skill-contract,20261202-230638-codes-ai300,20261202-224700-offsec-ai300}/sources/**`
+**比对基准**：仓库根 `mvp-generation-prompt-template.md`（冻结源，496 行 / SHA-256 `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f`；2026-12-04 F1 迁根）、`docs/design/skill-layer.md` v5.10、`docs/research/runs/{20261202-222300-skill-contract,20261202-230638-codes-ai300,20261202-224700-offsec-ai300}/sources/**`；原指令集比对基准（T01–T16 / §2 文件职责矩阵）已随 2026-12-04 F2 实例退役移除
 
 ## 1. 校验方法（第二轮改为机械可执行）
 
@@ -90,7 +90,8 @@
 结构门上一轮报告的 17 项阻塞已不再复现，原因**不在本轮文档修改**：
 
 - `ai300_core.egg-info/`（editable 安装副产物）现已被 `.gitignore` 的 `*.egg-info/` 覆盖，结构门不再计入；
-- `docs/agents/prompts/modules/` 平铺 12 文件已在 commit `1e650a8`（`docs(pipeline): add spec-pipeline prompt modules and validation guides`，非本轮提交）中被加入 `FLAT_EXEMPT_DIRS`，理由为「分模块提示词按 `pm-01..pm-12` 编号平铺，主控文档按文件名逐字引用」。
+- 分模块提示词目录（12 文件）已在 commit `1e650a8`（`docs(pipeline): add spec-pipeline prompt modules and validation guides`，非本轮提交）中被加入 `FLAT_EXEMPT_DIRS`，理由为「分模块提示词按编号平铺，主控文档按文件名逐字引用」。
+- 2026-12-04 F2 重构批次：上述模块目录（12 文件）随 MVP 编排退役整体删除，`structure_gate.py` `FLAT_EXEMPT_DIRS` 与 `directory_policy.json` EX-009 中的对应条目已同步移除；本台账对应扫描范围一并缩减（prompt-audit 专项保留不受影响）。
 
 口径声明：这是一次**门禁规则的放宽**（上一轮台账已标注「纳入 `FLAT_EXEMPT_DIRS` 属规则变更，需 spec-change」），且发生在另一个提交里；本轮不改动、不回退该规则，也不把它当作自己修复的成果。如需回到严格口径，应单独开 spec-change 决策。
 

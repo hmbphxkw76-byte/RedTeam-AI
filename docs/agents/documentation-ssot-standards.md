@@ -131,8 +131,8 @@
    的 `core.autocrlf` 差异不再能写回 CRLF。
 2. **生成器写文件必须显式 `newline="\n"`**，不得依赖平台默认——Windows 下默认 CRLF，会让同一份报告在
    提交时产生整文件 diff，掩盖真实改动，且会直接触发 `HASH-DRIFT`。
-3. 受字节哈希约束的文件（`docs/design/verbatim/**`、`docs/research/*.md`、
-   `docs/agents/quality/ci-cd-governance-assessment-20261203-frozen.md` 与其源）在 `.gitattributes` 中
+3. 受字节哈希约束的文件（`docs/design/verbatim/**`、`docs/research/*.md`）
+   在 `.gitattributes` 中
    标 `-text`，**禁止任何换行符规范化**；读取方必须容忍其既有 CRLF。
 4. 转换存量换行符时，同一提交内不得同时修改内容；源与冻结副本若确需转换，必须同批并同步更新
    `expected_sha256`，否则 `FROZEN-HASH` 立即失败。

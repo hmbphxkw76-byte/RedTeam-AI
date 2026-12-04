@@ -88,7 +88,7 @@
 
 ## 3. 报告与告警格式
 
-机读报告：`docs/agents/reports/architecture-consistency-report.json`；文本报告：同目录 `.md`。字段包含 `generated_at`、`policy`、`verdict`、`counts`、`checks`，其中 `counts` 含 `total/pass/fail/deferred`。
+机读报告：`.reports/architecture-consistency-report.json`；文本报告：同目录 `.md`。字段包含 `generated_at`、`policy`、`verdict`、`counts`、`checks`，其中 `counts` 含 `total/pass/fail/deferred`。
 
 告警台账：`docs/agents/reports/architecture-drift-alerts.jsonl`，每行字段为 `id`、`ts`、`severity`、`status`、`rule`、`detail`、`owner`、`sla_days`、`fingerprint`。按 `SHA256(rule|detail)[:12]` 去重；状态流转与关闭判据见 `docs/agents/architecture-document-governance.md` §6.3。
 

@@ -1,6 +1,6 @@
 # GLOSSARY — MVP 领域术语表
 
-本文件只定义本仓库实际使用的领域词汇，不复制、不改写 `docs/design/verbatim/` 下的冻结源文档。术语与 `docs/specs/mvp-development-instruction-set-spec.md` 保持一致；实现落点见 `CONTRACT_NOTES.md`。
+本文件只定义本仓库实际使用的领域词汇，不复制、不改写 `docs/design/verbatim/` 下的冻结源文档。术语与仓库根 `mvp-generation-prompt-template.md`（2026-12-04 F1 迁根的标准实施提示词模板）保持一致；实现落点见 `CONTRACT_NOTES.md`。
 
 ## 核心对象
 

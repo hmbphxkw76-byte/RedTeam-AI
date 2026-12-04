@@ -43,7 +43,7 @@ echo "[commit-gate] 推送前重跑提交门禁（含绕过提交的兜底检测
 python scripts/quality/commit_gate.py --root . run --range origin/main..HEAD
 status=$?
 if [ "$status" -ne 0 ]; then
-  echo "[commit-gate] 拦截推送：报告见 docs/agents/reports/commit-gate-report.md"
+  echo "[commit-gate] 拦截推送：报告见 .reports/commit-gate-report.md"
   exit "$status"
 fi
 exit 0

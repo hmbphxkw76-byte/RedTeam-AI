@@ -26,7 +26,7 @@ except AttributeError:
     pass
 
 POLICY_REL = "docs/agents/branching/branch_policy.json"
-REPORT_DIR = "docs/agents/reports"
+REPORT_DIR = ".reports"
 NO_REPORT = False
 
 

@@ -125,4 +125,4 @@ G2 之后的阶段涉及发布 spec/ticket 与生成完整 MVP 代码包，属�
 - 执行：`python scripts/quality/spec_pipeline_gate.py --root . --with-repo-gates`，或一键 `sh scripts/quality/run_spec_pipeline_gate.sh` / `scripts\quality\run_spec_pipeline_gate.bat`。
 - 自动触发：GitHub Actions `spec-pipeline-gate.yml`（push / PR / release / 手动）与本地 `commit_gate_policy.json` 的 `LEGACY-SPEC-PIPELINE`。
 - 唤醒词：「规范落地」（等价 `/规范落地`、`/spec-pipeline`），由 `.workbuddy/skills/spec-pipeline/SKILL.md` 按 G0–G9 自动执行。
-- 报告：`docs/agents/reports/spec-pipeline-report.{json,md}`；`PASS` 退出码 0，`BLOCK` 退出码 1。
+- 报告：`.reports/spec-pipeline-report.{json,md}`；`PASS` 退出码 0，`BLOCK` 退出码 1。

@@ -154,7 +154,7 @@ G0 前置配置 → G1 输入冻结 → G2 规格合成 → G3 工单图 → G4 
 - `PIPELINE-STAGES` / `PIPELINE-RULES`：G0–G9 与 H-01–H-10 完整；
 - 附加 `--with-repo-gates` 时再跑仓库路径门与结构门。
 
-报告写入 `docs/agents/reports/spec-pipeline-report.{json,md}`；终判 `PASS` 退出码 0，`BLOCK` 退出码 1，配置错误退出码 2。
+报告写入 `.reports/spec-pipeline-report.{json,md}`；终判 `PASS` 退出码 0，`BLOCK` 退出码 1，配置错误退出码 2。
 
 ### 7.2 触发点
 

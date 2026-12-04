@@ -25,10 +25,9 @@
 │   └── workflows/                 # CI/CD 工作流（kebab-case 文件名）
 ├── docs/
 │   ├── agents/                    # 代理流程与规范文档
-│   │   ├── prompts/               # 代理执行提示词与模块模板
-│   │   │   └── modules/           # pm-01..pm-12 编号平铺，主控按文件名逐字引用
+│   │   ├── prompts/               # 代理执行提示词（spec-pipeline 三件套与长效工作流模板）
 │   │   ├── quality/               # 门禁策略、校验标准与台账
-│   │   └── reports/               # 结构门禁等生成报告
+│   │   └── reports/               # 4 份 append-only 台账（生成报告已出库 .reports/）
 │   ├── design/
 │   │   ├── alignment/             # research→design 对齐工件
 │   │   │   └── reports/           # 对齐差异报告（生成物）
@@ -134,7 +133,7 @@
 - 目录级提示按 `(规则, 说明)` 去重，每个目录只报一次；
 - 合规率 = `(入库文件数 − 存在 BLOCK 的文件数) / 入库文件数`，目标 **100%**；
 - 存量整改完成率 = `closed 台账项 / 台账项总数`，目标 **≥90%**，期限 **3 个月**；
-- 全量扫描命令：`python scripts/quality/directory/health_gate.py --root .`，报告写入 `docs/agents/reports/directory-health-report.{json,md}`。
+- 全量扫描命令：`python scripts/quality/directory/health_gate.py --root .`，报告写入 `.reports/directory-health-report.{json,md}`。
 
 ## 11. 创建时校验与合规路径建议
 

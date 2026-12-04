@@ -1,6 +1,6 @@
 # CONTRACT_NOTES — MVP 落地映射与偏差登记
 
-本文件只做落点映射与偏差声明，不替代、不改写 `docs/design/verbatim/mvp-generation-prompt-template.md` 与 `docs/design/verbatim/mvp-development-instruction-set.md`。状态取值：`已覆盖-已验证`、`已覆盖-待验证`、`偏差已登记`。
+本文件只做落点映射与偏差声明，不替代、不改写 `docs/design/verbatim/` 下的冻结副本（2026-12-04 F2 起仅保留根模板冻结副本）。状态取值：`已覆盖-已验证`、`已覆盖-待验证`、`偏差已登记`。
 
 ## 1. D-01～D-20 落点映射
 
@@ -20,7 +20,7 @@
 | D-12 | `ai300_core` `compiler.py` `pyrit_backend.py` `pytest` `demo` `runtime.py` | `ai300_core/compiler.py:compile_detailed`; `ai300_core/pyrit_backend.py:execute`; `docs/agents/quality/mvp-development/implementation-contract.md:12` | 已覆盖-待验证：端到端真实用例待 T15 阶段 A/B 验证 |
 | D-13 | `sha256` `redact` `事实` `假设` `推断` `未验证` `reproduction` | `ai300_core/report_gen.py:generate_report`; `ai300_core/render.py:_render_evidence` | 已覆盖-待验证 |
 | D-14 | `--staged` `--since` `--all` `MAX_DEPTH` `kebab-case` | `scripts/quality/structure_gate.py:main` | 已覆盖-待验证 |
-| D-15 | `只依赖标准库` `惰性导入` `不感知 PyRIT` `AgentAdapter` | `ai300_core/models.py:1`; `ai300_core/pyrit_backend.py:load_pyrit`; `ai300_core/adapters/base.py:AgentAdapter`; `docs/design/verbatim/mvp-development-instruction-set.md:50` | 已覆盖-待验证 |
+| D-15 | `只依赖标准库` `惰性导入` `不感知 PyRIT` `AgentAdapter` | `ai300_core/models.py:1`; `ai300_core/pyrit_backend.py:load_pyrit`; `ai300_core/adapters/base.py:AgentAdapter` | 已覆盖-待验证 |
 | D-16 | `CompileError` `StrictUndefined` `frozen` `user_prompt` `undeclared` `slot` | `ai300_core/compiler.py:CompileError`; `ai300_core/compiler.py:compile_detailed` | 已覆盖-待验证 |
 | D-17 | `markers_any` `markers_all` `direct_naive.txt` `direct_evade.txt` `verify_challenge` `checks.json` | `skills/attack-ai-agent/skill.manifest.yaml:47`; `ai300_core/scoring.py:score_observation`; `ai300_core/events.py:EventLog.emit` | 已覆盖-待验证 |
 | D-18 | `approval_required` `approval_flag` `submit` `approve` `86400` | `ai300_core/tools.py:fs_write`; `skills/attack-ai-agent/skill.manifest.yaml:22`; `docs/design/verbatim/mvp-generation-prompt-template.md:70` | 偏差已登记：轻量 `approval_flag` 已落地；`submit→pending→approve/reject` 状态机、86400s 超时与哈希校验未实现，待验证，不计为已覆盖 |
@@ -32,7 +32,7 @@
 | 条款 ID | 需求短句（证据词） | 具体落点（文件:行号或函数） | 状态 |
 |---|---|---|---|
 | B-01 | `kebab-case` `层级` `structure_gate.py` `白名单` | `scripts/quality/structure_gate.py:main` | 已覆盖-待验证 |
-| B-02 | `单一职责` `不写` `不实现` | `docs/design/verbatim/mvp-development-instruction-set.md:86`; `ai300_core/models.py:1` | 已覆盖-待验证 |
+| B-02 | `单一职责` `不写` `不实现` | `ai300_core/models.py:1` | 已覆盖-待验证 |
 | B-03 | `load_skill` `StepSpec` `steps` `SKILL.md` | `ai300_core/skills.py:load_skill`; `scripts/quality/validate_skill_contract.py:check_manifest` | 已覆盖-已验证：validator 退出码 0 |
 | B-04 | `expand_env` `deep_merge` `load_config` `load_target_profile` | `ai300_core/config.py:expand_env`; `ai300_core/config.py:load_target_profile` | 已覆盖-待验证 |
 | B-05 | `enumerate` `attack` `detect` `evade` `confirm` `dry_run` `PHASES` | `ai300_core/runtime.py:Runtime.run`; `skills/attack-ai-agent/skill.manifest.yaml:4`; `docs/agents/quality/mvp-development/implementation-contract.md:56` | 已覆盖-待验证：`ai300_core/runtime.py` 已落地（提交 `b331b6e`），dry-run 与五步闭环已实测；完整验收待 T15 |
@@ -50,7 +50,7 @@
 - **DEV-02 / 完整 13 类目标态产物未实现**：真实 run 目录（实测 `evidence/runs/g8-naive/`）已落盘 MVP 七件套（`events.jsonl,result.json,events.json,summary.json,timeline.md,evidence.md,cot.html`）、九类契约产物（`experiment.yaml, threat_model.yaml, attack_brief.json, skill.lock.yaml, prompt.txt, prompt.meta.json, inventory.json, checks.json, artifacts/`，9/9 齐备）以及 `report.html`；`ai300_core/cli.py` 在 run 路径中调用 `write_contract_artifacts`。仅 `pyrit_result.json, trace.jsonl, analysis.md` 等目标态文件未实现，不宣称完整 13 类。
 - **DEV-03 / 研究 frontmatter profile 未启用**：七字段 frontmatter 与正文四小节仍为研究提案，未作为 profile 启用；`SKILL.md` 保持纯 Markdown、无 YAML frontmatter。双投影哈希未并入 `fingerprint`。
 - **DEV-04 / 无真实目标与 live 凭据（已闭合）**：早期验证使用 demo 画像与 RFC 5737 占位地址；2026-12-03 已通过原生 `--backend live` 直连授权实验室（DVAA 192.168.40.183:9000 / AIVP 192.168.40.189），`evidence/runs/live-dvaa-e/result.json` 记录 `backend=live`、`degraded=false`，AIVP SSE 捕获 request_id。`OPENAI_*` 变量仍未配置实值（live 通道不依赖它们），该约束转为「不入库真实凭据」的持续安全边界。证据：`evidence/reports/20261203-live-lab-attack-report.md`。
-- **DEV-18 / BC-01～14 仅 3 例（已闭合）**：`tests/contracts/test_boundary_negative.py` 现已收集 BC-01～14 全部 14 例（BC-01/02/04 本地实现，BC-03/05～14 为同一可执行测试的显式 re-export，无逻辑克隆），实测 `14 passed`（`docs/agents/reports/mvp-boundary-report.md`）；`mvp-validation-report.json` 记录 `boundary_passed: 14`、`C_boundary: PASS`、`deviations: []`。冻结 pm-12 模板要求的「14 例集中于指定文件」已实质满足，DEV-18 闭合。
+- **DEV-18 / BC-01～14 仅 3 例（已闭合）**：`tests/contracts/test_boundary_negative.py` 现已收集 BC-01～14 全部 14 例（BC-01/02/04 本地实现，BC-03/05～14 为同一可执行测试的显式 re-export，无逻辑克隆），实测 `14 passed`（证据报告已随 2026-12-04 F2 出库/退役，历史快照见 git 历史）；当年 `mvp-validation-report.json` 记录 `boundary_passed: 14`、`C_boundary: PASS`、`deviations: []`。冻结模块模板要求的「14 例集中于指定文件」已实质满足，DEV-18 闭合。
 
 ## 3. 对齐检查实测结果（D-11 / 阶段 D）
 

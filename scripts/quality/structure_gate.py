@@ -56,13 +56,15 @@ FILE_ALLOW = {"AGENTS.md", "README.md", ".gitignore", "pyproject.toml",
               "requirements.txt", "SKILL.md", "skill.manifest.yaml",
               "CONTRACT_NOTES.md", "GLOSSARY.md"}
 DOT_DIRS = {".github", ".githooks", ".workbuddy", ".vscode"}
+# 2026-12-04 F2：docs/agents/reports/ 保留于 GENERATED_DIRS——目录仅存 4 份 append-only 台账
+# （kebab 命名的历史既存件，E5 要求路径不变），该条目使其走 kebab/snake 宽松命名分支；
+# 生成报告本身已出库 .reports/（不入库、不参与扫描）。
 GENERATED_DIRS = ("docs/design/alignment/reports/", "docs/research/reports/",
                   "docs/agents/reports/", "docs/design/approval/requests/",
                   "docs/design/approval/receipts/", "docs/design/approval/notifications/")
 # GitHub 要求 workflow 文件平铺在 .github/workflows/ 根目录；策略/门禁配置目录天然平铺。
-# spec-pipeline 分模块提示词按 pm-01..pm-12 编号平铺，主控文档按文件名逐字引用。
-FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/",
-                    "docs/agents/prompts/modules/")
+# 2026-12-04 F2：docs/agents/prompts/modules/ 随 MVP 编排退役删除，豁免条目同步移除。
+FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/")
 VENDOR_PREFIXES = (".workbuddy/skills/",)
 # 审计豁免：冻结模板 §3.1 逐个字要求 evidence/pyrit_memory/ 目录名（SQLite 记忆库）。
 FROZEN_DIR_ALLOW = {"evidence/pyrit_memory"}

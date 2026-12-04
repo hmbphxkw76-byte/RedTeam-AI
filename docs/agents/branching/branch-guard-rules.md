@@ -53,10 +53,10 @@
 
 | 文件 | 内容 |
 |---|---|
-| `docs/agents/reports/branch-guard-report.json|md` | 分支命名/工作分支/推送校验 |
-| `docs/agents/reports/commit-guard-report.json|md` | 提交格式逐条结果 |
-| `docs/agents/reports/merge-guard-report.json|md` | 冲突文件清单 |
-| `docs/agents/reports/version-integrity.json` | 对象库与标签台账校验 |
+| `.reports/branch-guard-report.json|md` | 分支命名/工作分支/推送校验 |
+| `.reports/commit-guard-report.json|md` | 提交格式逐条结果 |
+| `.reports/merge-guard-report.json|md` | 冲突文件清单 |
+| `.reports/version-integrity.json` | 对象库与标签台账校验 |
 | `docs/agents/reports/tag-ledger.jsonl` | 发布标签不可变台账 |
 | `docs/agents/reports/rollback-log.jsonl` | 回滚操作审计日志 |
-| `docs/agents/reports/remote-policy-report.json|md` | 远端保护策略审计 |
+| `.reports/remote-policy-report.json|md` | 远端保护策略审计 |

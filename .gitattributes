@@ -15,11 +15,10 @@ scripts/**/*.json text eol=lf
 # --- 受字节哈希约束：禁止任何规范化 ---
 # design_guard 的 after_hashes 与 spec_pipeline 的 FROZEN-HASH 逐字节比对，
 # 换行符转换会让校验立即失败，因此这些路径必须保持原样。
+# 2026-12-04 F2：ci-cd 评估冻结副本与其源随 MVP 编排退役删除，标记同步清理。
 docs/design/verbatim/** -text
 docs/design/skill-layer.md -text
 docs/research/*.md -text
-docs/agents/quality/ci-cd-governance-assessment-20261203-frozen.md -text
-docs/agents/reports/ci-cd-governance-assessment-20261203.md -text
 
 # --- 外部源码证据快照：必须逐字节保留 ---
 # docs/research/runs/**/sources/** 是外部仓库的取证副本（含 471 个 .py），

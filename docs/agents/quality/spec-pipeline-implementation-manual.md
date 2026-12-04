@@ -3,7 +3,7 @@
 > **状态**：active（L2-P 运行手册）｜**主题**：流水线操作视图（S0–S11）｜**上位规范**：`docs/agents/spec-implementation-pipeline.md`（G0–G9）
 > **索引**：`docs/README.md` §4。S 编号与 G 编号是一一对应的操作视图，冲突时以 G 编号定义为准。
 
-**配套**：`../prompts/spec-pipeline-master.md`（TP-00）、`../prompts/modules/pm-*.md`、`spec-pipeline-verification-checklist.md`、`research-code-migration-guide.md`。
+**配套**：`../prompts/spec-pipeline-master.md`（TP-00）、`spec-pipeline-verification-checklist.md`、`research-code-migration-guide.md`。
 **原则**：顺序不可交换；依赖非空必须已 PASS；所有判定为「是/否」二元。
 
 角色：U=用户（唯一授权/批准主体）；A=实施代理；RV=评审子代理（fresh context）；MG=合并子代理；GA=门禁脚本。

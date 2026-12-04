@@ -28,9 +28,10 @@ class StructureGateRuleTest(unittest.TestCase):
         self.assertEqual(problems, [])
 
     def test_registered_exemption_is_honoured(self):
-        item = dp.exemption_for(self.policy, "docs/agents/reports/name.md", "FLAT-LAYOUT")
+        # 2026-12-04 F2：EX-004 目录级豁免收窄为 EX-004N（仅存 4 份 append-only 台账的 FILE-NAMING）。
+        item = dp.exemption_for(self.policy, "docs/agents/reports/commit-gate-skip.jsonl", "FILE-NAMING")
         self.assertIsNotNone(item)
-        self.assertEqual(item["id"], "EX-004")
+        self.assertEqual(item["id"], "EX-004N")
 
     def test_cap_warn_and_block_thresholds(self):
         warn = dp.cap_problem(self.policy, "demo", 25, 0)

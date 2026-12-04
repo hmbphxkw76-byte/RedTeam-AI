@@ -14,8 +14,8 @@
 | 层级 | 路径 | 角色 | 人工可写 | 一致性保证 |
 |---|---|---|---|---|
 | L1 架构 SSOT | `docs/design/skill-layer.md` | 架构设计的唯一规范正文 | 是，须审批凭证 | 研究对齐矩阵、托管区块哈希 |
-| L1 规范 SSOT | `docs/design/mvp-generation-prompt-template.md` | MVP 生成规范的唯一正文 | 是，须独立 spec-change | 冻结副本 SHA-256 + 逐字节比对 |
-| L1 执行编排 | `docs/design/mvp-development-instruction-set.md` | 执行编排，按引用导入规范条款 | 是，须审批凭证 | 禁止复制规范正文，冻结副本对账 |
+| L1 规范 SSOT | `mvp-generation-prompt-template.md`（仓库根，2026-12-04 F1 迁根） | MVP 生成规范的唯一正文 | 是，须独立 spec-change | 冻结副本 SHA-256 + 逐字节比对 |
+| L1 执行编排 | `mvp-generation-prompt-template.md`（仓库根）+ G0–G9 流程 | 执行编排，按引用导入规范条款 | 是，须独立 spec-change | 禁止复制规范正文，冻结副本对账 |
 | L1 冻结副本 | `docs/design/verbatim/` | 只读输入，禁止编辑 | 否 | `spec_pipeline_gate.py` 的 `SRC-HASH` / `FROZEN-HASH` / `BYTE-EQUAL` |
 | L2 派生证据 | `docs/design/alignment/reports/`、`docs/agents/reports/` | 生成报告与告警台账 | 否（由脚本生成） | 时间戳、指纹、退出码可复核 |
 | L3 审批状态 | `docs/design/approval/` | 请求、凭证、通知、追加日志 | 仅经 `design_guard` | 文件哈希与凭证绑定 |
@@ -87,7 +87,7 @@
 
 | 事件 | 触发机制 | 判定/产出 | 证据 |
 |---|---|---|---|
-| 本地提交 | `.githooks/pre-commit` | `commit-gate` 全层 + L6 治理门 | `docs/agents/reports/commit-gate-report.*` |
+| 本地提交 | `.githooks/pre-commit` | `commit-gate` 全层 + L6 治理门 | `.reports/commit-gate-report.*` |
 | PR / push | `commit-gate.yml` | 必需检查 `commit-gate / verify` | 同上运行记录 |
 | `docs/design/**` 变更 | `architecture-governance.yml` 路径触发 | 一致性门 + 对齐验证 | `architecture-consistency-report.*` |
 | 每周一 03:00（UTC+8 对应 cron 以工作流时区为准） | `architecture-governance.yml` 定时触发 | 全量重跑，失败创建 Issue | 告警 Issue + 报告产物 |
