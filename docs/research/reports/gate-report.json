@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T14:15:49+08:00",
+  "generated_at": "2026-12-04T14:16:31+08:00",
   "verdict": "PASS",
   "conclusion": "研究证据已退役（ADR-008）：历史运行包 4 个归档于 archive/research-runs-20261204，包级校验冻结于退役时点；研究结论已固化进 design SSOT，未来新运行包恢复全量五门校验。",
   "conclusion_basis": [
