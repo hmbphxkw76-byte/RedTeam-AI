@@ -1,0 +1,974 @@
+{
+ "version": "1.0.0",
+ "updated": "2026-12-04",
+ "description": "文档登记表：docs/**.md 与根契约文档的唯一元数据来源。authority 决定冲突优先级，status 决定能否作为依据，source_of_truth_for 声明主题独占。由 scripts/quality/docs_registry_gate.py 校验，规则见 docs/agents/documentation-ssot-standards.md。",
+ "authority_levels": {
+  "L0": "仓库根约定：代理入口、项目说明、术语、落地映射",
+  "L1": "规范性正文：架构、规范、工程标准、门禁策略 JSON",
+  "L2": "研究输入：事实、证据与方案提案（非规范）",
+  "L2-P": "流水线产物：spec、执行手册、提示词库",
+  "L3": "派生证据：生成报告、台账、审批状态（禁止手改）",
+  "L4": "工作记录与历史：一次性任务书、已取代报告"
+ },
+ "status_enum": {
+  "active": "现行有效，可作为依据",
+  "proposal": "提案未落地，仅作输入",
+  "frozen": "冻结只读副本，与源同权",
+  "generated": "脚本生成，以最新运行为准",
+  "append-only": "追加日志，只增不改",
+  "historical": "已取代或一次性记录，不作依据",
+  "redirect": "已并入他文，仅保留指针"
+ },
+ "generated_globs": [
+  "docs/agents/reports/architecture-consistency-report.md",
+  "docs/agents/reports/branch-guard-report.md",
+  "docs/agents/reports/commit-gate-report.md",
+  "docs/agents/reports/commit-guard-report.md",
+  "docs/agents/reports/deviation-classification-report.md",
+  "docs/agents/reports/directory-health-report.md",
+  "docs/agents/reports/merge-guard-report.md",
+  "docs/agents/reports/mvp-boundary-report.md",
+  "docs/agents/reports/mvp-command-evidence.md",
+  "docs/agents/reports/remote-policy-report.md",
+  "docs/agents/reports/skill-alignment-report.md",
+  "docs/agents/reports/spec-pipeline-report.md",
+  "docs/agents/reports/structure-report.md",
+  "docs/design/alignment/reports/**",
+  "docs/design/approval/notifications/**",
+  "docs/research/runs/**",
+  "docs/research/reports/**"
+ ],
+ "exempt_globs": [],
+ "documents": [
+  {
+   "path": "AGENTS.md",
+   "role": "root-contract",
+   "authority": "L0",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "代理入口：交互协议与各门禁的读法入口",
+   "editable": true,
+   "source_of_truth_for": "代理入口约定"
+  },
+  {
+   "path": "CONTRACT_NOTES.md",
+   "role": "root-contract",
+   "authority": "L0",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "条款落点映射与偏差登记（不重述条款）",
+   "editable": true,
+   "source_of_truth_for": "落地映射与偏差"
+  },
+  {
+   "path": "GLOSSARY.md",
+   "role": "root-contract",
+   "authority": "L0",
+   "status": "active",
+   "owner": "security",
+   "summary": "MVP 领域术语表",
+   "editable": true,
+   "source_of_truth_for": "术语表"
+  },
+  {
+   "path": "README.md",
+   "role": "root-contract",
+   "authority": "L0",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "项目定位、安装、离线演示、live 模式与安全边界",
+   "editable": true,
+   "source_of_truth_for": "项目说明"
+  },
+  {
+   "path": "docs/README.md",
+   "role": "index",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "文档体系唯一入口：权威层级、目录职责、主题→SSOT 映射、冲突裁决",
+   "editable": true,
+   "source_of_truth_for": "文档体系索引",
+   "index_exempt": true
+  },
+  {
+   "path": "docs/adr/adr-001-frozen-source-reference-model.md",
+   "role": "decision-record",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "决策：冻结源文档作为唯一事实来源",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/adr/adr-002-six-confirmed-test-seams.md",
+   "role": "decision-record",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "决策：六个已确认测试接缝",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/adr/adr-003-single-run-root.md",
+   "role": "decision-record",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "决策：单一运行根目录，禁止第二个 run 目录",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/adr/adr-004-documentation-ssot-registry.md",
+   "role": "decision-record",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "决策：文档体系采用「入口 + 登记表 + 门禁」三层结构，未登记即无效",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/adr/adr-005-generated-artifact-retention.md",
+   "role": "decision-record",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "决策：按可重建性与被引用方式划分生成物与审计证据的入库边界",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/architecture-document-governance.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "设计文档全生命周期治理：SSOT 分层、审批、一致性、告警闭环",
+   "editable": true,
+   "source_of_truth_for": "设计文档治理"
+  },
+  {
+   "path": "docs/agents/branching/branch-guard-rules.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分支守卫规则目录与验证矩阵（CI-001…）",
+   "editable": true,
+   "source_of_truth_for": "分支守卫规则"
+  },
+  {
+   "path": "docs/agents/branching/branch-management.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "三层分支隔离管理规范",
+   "editable": true,
+   "source_of_truth_for": "分支隔离"
+  },
+  {
+   "path": "docs/agents/branching/branch_policy.json",
+   "role": "machine-policy",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分支与必需检查的机读策略（被执行，优先于散文）",
+   "editable": true,
+   "source_of_truth_for": "分支策略"
+  },
+  {
+   "path": "docs/agents/directory-structure-standards.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "目录组织与命名强制标准",
+   "editable": true,
+   "source_of_truth_for": "目录结构与命名"
+  },
+  {
+   "path": "docs/agents/documentation-ssot-standards.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "文档 SSOT 维护规范：状态、准入门槛、合并/退役协议、引用与门禁映射",
+   "editable": true,
+   "source_of_truth_for": "文档 SSOT 维护规范"
+  },
+  {
+   "path": "docs/agents/domain.md",
+   "role": "agent-config",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "领域文档约定（AGENTS.md G0 配置项）",
+   "editable": true,
+   "source_of_truth_for": "领域文档约定"
+  },
+  {
+   "path": "docs/agents/issue-tracker.md",
+   "role": "agent-config",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "issue 追踪约定（GitHub + gh CLI）",
+   "editable": true,
+   "source_of_truth_for": "issue 追踪约定"
+  },
+  {
+   "path": "docs/agents/prompts/cicd-governance-optimization.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "一次性 CI/CD 治理优化提示词（已执行完毕）；仅作历史记录，不作现行依据",
+   "editable": false,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-01-contracts-compiler.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-02-runtime-bridge-adapters.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-03-agent.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-04-rag.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-05-mcp.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-06-llm-jailbreak-multimodal.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-07-embeddings-inversion.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-08-multi-agent-a2a.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-09-supply-chain-infrastructure.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-10-recon-threat-campaign-governance.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-11-checks-risk-evidence-report-cli.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/modules/pm-12-tests-gates.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块提示词（PM 系列）；规范以 design/ 与 pipeline 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/repo-sync-clean.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "可复用提示词；执行时受流水线与门禁约束，不构成规范正文",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/spec-pipeline-code-constraints.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "可复用提示词；执行时受流水线与门禁约束，不构成规范正文",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/spec-pipeline-master.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "可复用提示词；执行时受流水线与门禁约束，不构成规范正文",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompts/spec-pipeline-module-template.md",
+   "role": "prompt-template",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "可复用提示词；执行时受流水线与门禁约束，不构成规范正文",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/architecture-ci-cd.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "ci",
+   "summary": "架构治理 CI/CD 工作流清单与权限说明",
+   "editable": true,
+   "source_of_truth_for": "CI/CD 现状说明"
+  },
+  {
+   "path": "docs/agents/quality/architecture-validation-standards.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "架构文档校验标准与规则目录（判定语义、退出码）",
+   "editable": true,
+   "source_of_truth_for": "架构文档校验标准"
+  },
+  {
+   "path": "docs/agents/quality/architecture_contracts.json",
+   "role": "machine-policy",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "设计条款↔实现工件契约注册表与跨文件不变量",
+   "editable": true,
+   "source_of_truth_for": "架构治理契约注册表"
+  },
+  {
+   "path": "docs/agents/quality/ci-cd-governance-assessment-20261203-frozen.md",
+   "role": "spec-pipeline-frozen-copy",
+   "authority": "L3",
+   "status": "frozen",
+   "owner": "architecture",
+   "summary": "ci-cd 治理评估报告的冻结副本（spec-pipeline 输入）",
+   "editable": false,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
+   "role": "coverage-ledger",
+   "authority": "L3",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "ci-cd 治理评估报告的覆盖对账台账",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/cicd-optimization-report.md",
+   "role": "change-record",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "ci",
+   "summary": "CI/CD 流程梳理与整合优化记录；现状以 architecture-ci-cd.md 为准",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/commit-gate-rollout.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "提交门禁本地安装与团队推广",
+   "editable": true,
+   "source_of_truth_for": "提交门禁安装与推广"
+  },
+  {
+   "path": "docs/agents/quality/commit-gate.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "提交前置分层门禁 L0–L6 规则",
+   "editable": true,
+   "source_of_truth_for": "提交门禁分层规则"
+  },
+  {
+   "path": "docs/agents/quality/commit_gate_policy.json",
+   "role": "machine-policy",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "提交门禁机读策略：分层规则、阈值、L6 治理门分发",
+   "editable": true,
+   "source_of_truth_for": "提交门禁策略"
+  },
+  {
+   "path": "docs/agents/quality/directory_policy.json",
+   "role": "machine-policy",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "目录治理机读策略：阈值、归属映射、豁免、整改 SLA",
+   "editable": true,
+   "source_of_truth_for": "目录治理策略"
+  },
+  {
+   "path": "docs/agents/quality/docs_registry.json",
+   "role": "machine-policy",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "文档登记表：path/role/authority/status/topic，供登记门禁校验",
+   "editable": true,
+   "source_of_truth_for": "文档登记表"
+  },
+  {
+   "path": "docs/agents/quality/governance-nondegradation-flow.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "治理不降级精简流程与覆盖集合不变式",
+   "editable": true,
+   "source_of_truth_for": "治理不降级判定"
+  },
+  {
+   "path": "docs/agents/quality/mvp-development/coverage-ledger.md",
+   "role": "coverage-ledger",
+   "authority": "L3",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "mvp-development-instruction-set 的五联对账台账",
+   "editable": true,
+   "source_of_truth_for": "MVP 执行编排覆盖台账"
+  },
+  {
+   "path": "docs/agents/quality/mvp-development/implementation-contract.md",
+   "role": "implementation-contract",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "T01–T16 共享实现接口契约（内部协作契约，非规范源）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/mvp-development/tickets.md",
+   "role": "ticket-graph",
+   "authority": "L3",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "T01–T16 工单图与 issue 映射（已闭合）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/mvp-template-coverage-ledger.md",
+   "role": "coverage-ledger",
+   "authority": "L3",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "mvp-generation-prompt-template 的条款覆盖对账台账",
+   "editable": true,
+   "source_of_truth_for": "MVP 生成规范覆盖台账"
+  },
+  {
+   "path": "docs/agents/quality/research-code-migration-guide.md",
+   "role": "migration-guide",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "研究运行包代码融入迁移六步法与自包含判据",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/spec-pipeline-audit-report.md",
+   "role": "audit-report",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "spec-pipeline 技能标准对齐审计（15 项已全部闭合）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/spec-pipeline-coverage-ledger.md",
+   "role": "pipeline-ledger",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "提示词体系交叉校验台账（79 条条款覆盖扫描）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/spec-pipeline-implementation-manual.md",
+   "role": "pipeline-runbook",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "G 流程的操作视图 S0–S11（含真实命令与边界场景表）",
+   "editable": true,
+   "source_of_truth_for": "",
+   "note": "S0–S11 为操作视图，与 G 一一对应；冲突以 G0–G9 为准"
+  },
+  {
+   "path": "docs/agents/quality/spec-pipeline-verification-checklist.md",
+   "role": "pipeline-checklist",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "分模块 S8/S9 逐项校验清单（AL/SP 等维度）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/spec_pipeline_policy.json",
+   "role": "machine-policy",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "spec-pipeline 对齐门配置：源/冻结/台账/哈希/ID 模式",
+   "editable": true,
+   "source_of_truth_for": "spec-pipeline 门禁配置"
+  },
+  {
+   "path": "docs/agents/quality/tests-restructure-migration-record.md",
+   "role": "change-record",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "tests/ 平铺结构重构迁移记录",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/reports/ci-cd-audit-20261203.md",
+   "role": "historical-report",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "ci",
+   "summary": "8 条流水线的历史审计基线，已被治理评估取代；被按行号引用，禁止改动",
+   "editable": true,
+   "source_of_truth_for": "",
+   "superseded_by": "docs/agents/reports/ci-cd-governance-assessment-20261203.md"
+  },
+  {
+   "path": "docs/agents/reports/ci-cd-governance-assessment-20261203.md",
+   "role": "spec-pipeline-source",
+   "authority": "L3",
+   "status": "frozen",
+   "owner": "architecture",
+   "summary": "CI/CD 治理评估报告（当前基线复评，spec-pipeline 源文档）",
+   "editable": false,
+   "source_of_truth_for": "",
+   "superseded_by": ""
+  },
+  {
+   "path": "docs/agents/reports/mvp-incremental-validation.md",
+   "role": "review-record",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "T01–T16 增量验证记录（G5）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/reports/mvp-spec-review.md",
+   "role": "review-record",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "G7 Spec 轴评审记录（20 项 findings 已闭合）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/reports/mvp-standards-review.md",
+   "role": "review-record",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "G7 Standards 轴评审记录",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/reports/python-env-readiness-report.md",
+   "role": "verification-report",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "Python 环境与靶机适配验证报告（一次性）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/research-design-alignment.md",
+   "role": "engineering-pipeline",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "研究→设计端到端对齐（S0–S7）与变更驱动的自动同步（§8）",
+   "editable": true,
+   "source_of_truth_for": "研究→设计对齐与变更分流"
+  },
+  {
+   "path": "docs/agents/research-design-sync-workflow.md",
+   "role": "redirect",
+   "authority": "L1",
+   "status": "redirect",
+   "owner": "architecture",
+   "summary": "已并入 research-design-alignment.md §8，仅保留指针",
+   "editable": true,
+   "source_of_truth_for": "",
+   "merged_into": "docs/agents/research-design-alignment.md"
+  },
+  {
+   "path": "docs/agents/security/target-value-handling.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "security",
+   "summary": "靶机目标值处理规范（脱敏与占位符）",
+   "editable": true,
+   "source_of_truth_for": "靶机目标值处理"
+  },
+  {
+   "path": "docs/agents/spec-implementation-pipeline.md",
+   "role": "engineering-pipeline",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "docs 规范→代码的标准流水线 G0–G9（含五联对账与不可变约束）",
+   "editable": true,
+   "source_of_truth_for": "文档→代码落地流水线",
+   "note": "G0–G9 为流程唯一定义；S0–S11 仅为操作视图，冲突以 G 为准"
+  },
+  {
+   "path": "docs/agents/structure-validation-rules.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "结构校验器规则实现方案（structure_gate）",
+   "editable": true,
+   "source_of_truth_for": "结构校验规则实现"
+  },
+  {
+   "path": "docs/agents/triage-labels.md",
+   "role": "agent-config",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "五个规范分诊标签与角色映射",
+   "editable": true,
+   "source_of_truth_for": "分诊标签"
+  },
+  {
+   "path": "docs/design/alignment/README.md",
+   "role": "alignment-index",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "research→design 对齐工件索引（规则、台账、报告）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/design/alignment/ci-cd-examples.md",
+   "role": "alignment-integration",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "对齐门的三处集成点配置示例（pre-commit / Actions / 脚本）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/design/alignment/validation-rules.md",
+   "role": "alignment-rules",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "对齐校验规则目录与语义比对算法",
+   "editable": true,
+   "source_of_truth_for": "研究→设计对齐校验规则"
+  },
+  {
+   "path": "docs/design/approval/README.md",
+   "role": "approval-system-doc",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "设计文档原生审批系统说明：状态机、配置项、命令与凭证校验",
+   "editable": true,
+   "source_of_truth_for": "设计文档审批系统"
+  },
+  {
+   "path": "docs/design/mvp-development-instruction-set.md",
+   "role": "execution-orchestration",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "T01–T16 执行编排，按引用导入规范条款，不复制正文",
+   "editable": true,
+   "source_of_truth_for": "MVP 执行编排"
+  },
+  {
+   "path": "docs/design/mvp-generation-prompt-template.md",
+   "role": "spec-ssot",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "MVP 生成规范条款（D/F/M/BC/B）唯一正文，受哈希门保护",
+   "editable": true,
+   "source_of_truth_for": "MVP 生成规范条款"
+  },
+  {
+   "path": "docs/design/skill-layer.md",
+   "role": "architecture-ssot",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "Skill 层架构设计 v5.10 唯一正文；§20 为生成托管区块",
+   "editable": true,
+   "source_of_truth_for": "skill-layer 架构设计"
+  },
+  {
+   "path": "docs/design/verbatim/mvp-development-instruction-set.md",
+   "role": "frozen-copy",
+   "authority": "L1",
+   "status": "frozen",
+   "owner": "architecture",
+   "summary": "G1 冻结副本，逐字节只读，供五联对账比对",
+   "editable": false,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/design/verbatim/mvp-generation-prompt-template.md",
+   "role": "frozen-copy",
+   "authority": "L1",
+   "status": "frozen",
+   "owner": "architecture",
+   "summary": "G1 冻结副本，逐字节只读，供 SRC/FROZEN-HASH 与 BYTE-EQUAL 校验",
+   "editable": false,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/general/live-backend/live-alignment-risk-ledger-20261203.md",
+   "role": "risk-ledger",
+   "authority": "L4",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "live 能力对齐风险台账与 R3 合规例外登记",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/general/live-backend/live-backend-capability-prompt.md",
+   "role": "task-brief",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "实施前基线 v2，主体已落地；仅历史留存，禁止作为实施依据",
+   "editable": true,
+   "source_of_truth_for": "",
+   "superseded_by": "docs/general/live-backend/live-backend-post-alignment-prompt.md"
+  },
+  {
+   "path": "docs/general/live-backend/live-backend-post-alignment-prompt.md",
+   "role": "task-brief",
+   "authority": "L4",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "live 后端能力实施后对齐任务书 v3（唯一现行实施依据）",
+   "editable": true,
+   "source_of_truth_for": "live 后端能力实施"
+  },
+  {
+   "path": "docs/general/live-backend/live-runtime-verification-report-20261203.md",
+   "role": "verification-report",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "live 实弹运行验证报告（DVAA/AIVP，P0–P5 全 PASS）",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/research/codes-ai300-implementation-findings.md",
+   "role": "research-findings",
+   "authority": "L2",
+   "status": "active",
+   "owner": "research",
+   "summary": "参考实现 528 文件逐文件登记的研究结论",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/research/course-materials-findings.md",
+   "role": "research-findings",
+   "authority": "L2",
+   "status": "active",
+   "owner": "research",
+   "summary": "课程讲义与视频脚本主源研究结论",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/research/offsec-ai300-verified-findings.md",
+   "role": "research-findings",
+   "authority": "L2",
+   "status": "active",
+   "owner": "research",
+   "summary": "OffSec AI-300 全量精读的 260 条验证主张",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/research/skill-layer-enhancement-design.md",
+   "role": "research-proposal",
+   "authority": "L2",
+   "status": "proposal",
+   "owner": "research",
+   "summary": "E1–E11 设计增强提案，尚未落地；不作规范，冲突以 design/skill-layer.md 为准",
+   "editable": true,
+   "source_of_truth_for": "",
+   "supersedes": "",
+   "note": "62 条主张已登记进对齐矩阵，24 条语义对齐"
+  },
+  {
+   "path": "docs/research/transcripts-findings.md",
+   "role": "research-findings",
+   "authority": "L2",
+   "status": "active",
+   "owner": "research",
+   "summary": "转录稿主源独立核验报告",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/research/transcripts-video-scripts-verified-findings.md",
+   "role": "research-findings",
+   "authority": "L2",
+   "status": "active",
+   "owner": "research",
+   "summary": "转录与视频脚本全量核验成果",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/specs/mvp-development-instruction-set-spec.md",
+   "role": "pipeline-spec",
+   "authority": "L2-P",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "G2 产出的 7 段式 spec，已落地并关闭",
+   "editable": true,
+   "source_of_truth_for": ""
+  }
+ ],
+ "header_scope": [
+  "docs/README.md",
+  "docs/adr/**",
+  "docs/agents/*.md",
+  "docs/agents/branching/**",
+  "docs/agents/quality/**",
+  "docs/agents/security/**",
+  "docs/general/**",
+  "docs/specs/**"
+ ],
+ "header_exempt": [
+  "docs/agents/prompts/**",
+  "docs/agents/reports/**",
+  "docs/design/**",
+  "docs/research/**"
+ ],
+ "link_exempt": [
+  "docs/design/verbatim/**",
+  "docs/design/approval/notifications/**",
+  "docs/research/runs/**"
+ ]
+}

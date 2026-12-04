@@ -155,6 +155,26 @@ five rendered views: `events.json`, `summary.json`, `timeline.md`, `evidence.md`
 for all dynamic values. `replay` regenerates the five views byte-for-byte from the
 two authoritative files.
 
+## Documentation
+
+Start at [`docs/README.md`](docs/README.md) — the single entry point for the documentation
+system. It defines the authority levels (L0–L4), the directory map, and the topic → single
+source of truth table; maintenance rules live in
+[`docs/agents/documentation-ssot-standards.md`](docs/agents/documentation-ssot-standards.md).
+
+Note the two layers that are easiest to confuse:
+
+- `docs/design/skill-layer.md` is the **normative architecture SSOT** (L1, changes require an
+  approval receipt).
+- `docs/research/*.md` are **research inputs** (L2). `docs/research/skill-layer-enhancement-design.md`
+  is an unlanded proposal (E1–E11), not a specification.
+
+Check the registry and its gate before adding any document:
+
+```bash
+python scripts/quality/docs_registry_gate.py --root .
+```
+
 ## Security boundary
 
 - Demo mode and the `fake` backend never open a socket; shell execution is disabled
