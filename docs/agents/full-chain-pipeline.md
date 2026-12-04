@@ -28,7 +28,7 @@ F0 环境自检 → F1 需求受理与分流 → F2 研究执行（通道 C）
 
 | 顺序 | 阶段 | 入口 | 执行内容 | 出口凭证 | 失败处理 |
 |---|---|---|---|---|---|
-| F0 | 环境自检 | 「全跑」从此进入 | 检查分支状态、钩子安装、tracker 可达、门禁配置齐全（对齐 spec-pipeline G0 语义） | 自检清单全绿 | 阻断并报告，不进 F1 |
+| F0 | 环境自检 | 「全跑」从此进入 | 检查分支状态、钩子安装、tracker 可达、门禁配置齐全（对齐 spec-pipeline G0 语义） | `.planning/flow-cards/<id>/f0-check.json` 存在且 6 项全 PASS（无报告即视为未执行） | 阻断并报告，不进 F1 |
 | F1 | 需求受理与分流 | 「全跑」前置；新需求输入 | 机械执行 [`requirement-intake.md`](requirement-intake.md) §2 Q1–Q4，输出通道判定与命中证据；建流转卡 | 通道判定记录 + 流转卡已建 | 歧义时列证据追问一次；仍歧义默认升级通道 C |
 | F2 | 研究执行 | 仅通道 C | 调「必研」：一手来源研究、`[Cnnn]` 台账、运行包归档、五门终判 | `docs/research/reports/gate-report.md` PASS + manifest.outputs 登记 | 研究门 BLOCK → 终止或回 F1 重判 |
 | F3 | 设计对齐与审批 | F2 通过；通道 B/D 校验锚点后跳过研究 | 调「必设」：verify + §8 分类；架构变更走 design_guard | verify 终判 PASS；架构类附 approve 凭证 ID | 未批准零写入；`NEW-DEVIATION`/`TGT-MISSING` 阻断 |
@@ -41,7 +41,7 @@ F0 环境自检 → F1 需求受理与分流 → F2 研究执行（通道 C）
 
 | # | 交接点 | 凭证构成 | 判定 |
 |---|---|---|---|
-| C1 | 研究 → 设计 | research gate 终判 PASS + manifest.outputs 登记（对齐流程 S0 已有） | 缺则不进 F3 |
+| C1 | 研究 → 设计 | 本轮 research gate 终判 PASS + `gate-report.md` 运行包表含本轮 `run_id` + manifest.outputs 登记（对齐流程 S0 已有） | 历史 PASS / `retired-registered` / `exempt` / 归档运行包不构成 C1；缺则不进 F3 |
 | C2 | 设计 → 落地 | design_guard 凭证 ID（架构类）+ `design_alignment verify` PASS + 设计章节 §锚点 = G1 冻结源 | 缺则不进 F5；锚点无法解析退回 F3 |
 | C3 | 落地 → 收口 | spec-pipeline G9 五联对账等式 + 零 `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING` | 不平则不进 F7 |
 
@@ -49,6 +49,8 @@ F0 环境自检 → F1 需求受理与分流 → F2 研究执行（通道 C）
 
 - **位置**：`.planning/flow-cards/<YYYYMMDD>-<slug>.md`（本地、gitignore；不入库）。
 - **字段**：需求 ID、原始描述、通道判定 + 命中问题与证据、F0–F7 各阶段状态与凭证指针（报告路径 / 凭证 ID / 冻结哈希）、偏差登记、结论与时间戳。
+- **F0 报告指针**：F0 出口须有 `.planning/flow-cards/<id>/f0-check.json`，含 6 项固定清单（分支状态 / 钩子 / 脚本 / 配置 / 远端 / 门禁冒烟），每项记为 PASS 或 BLOCK 并附证据；失败项不得省略。报告由执行者按清单生成，**不新增脚本、不新增门禁**；无报告即 F0 未完成。
+- **收口摘要**：F7 关闭时把卡片结论追加到 `.planning/documents/flow-card-summary.md`（append-only、本地 gitignored），供 V1/V2 跨会话回放；回放以卡片 + f0-check.json 为准，会话记忆不构成证据。
 - **规则**：只追加不覆写；F7 归档并生成结论摘要；卡片不替代任何 SSOT，不复制条款正文；通道 A/D 也持卡，可极简为「判定 + 凭证 + 结论」三栏。
 
 | 编号 | 硬失败规则 |
@@ -101,7 +103,7 @@ F0 环境自检 → F1 需求受理与分流 → F2 研究执行（通道 C）
 | 编号权威性 | F 独立命名空间；G 编号权威不变 | 通过 |
 | Token 经济 T1–T3 | 流转卡只存指针；门禁增量校验 | 通过 |
 
-量化验收：**V1** 连续 3 条需求实跑覆盖通道 A/C/D 各 1，HF 零触发；**V2** 每张完成卡的 C1/C2/C3 可回放；**V3** 实施前后 `commit_gate_policy.json` 覆盖集合 diff 为空；**V4** 7 个唤醒词在记忆与 `AGENTS.md` 登记并实测命中，旧词仍走原流程。V1/V2 需要真实需求输入，按 §8 试点条款执行，不以模拟记录代替。
+量化验收：**V1** 连续 3 条需求实跑覆盖通道 A/C/D 各 1，HF 零触发；**V2** 每张完成卡的 C1/C2/C3 可回放；**V3** 实施前后 `commit_gate_policy.json` 覆盖集合 diff 为空；**V4** 7 个唤醒词在记忆与 `AGENTS.md` 登记并实测命中，旧词仍走原流程。V1/V2 需要真实需求输入，按 §8 试点条款执行，不以模拟记录代替；回放以流转卡 + `f0-check.json` + 收口摘要为准，人工记忆不构成证据。
 
 ## 8. 实施决议与试点条款
 

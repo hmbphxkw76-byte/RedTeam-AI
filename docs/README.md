@@ -72,6 +72,7 @@
 | 唤醒词：全跑（端到端主链） | `agents/prompts/wake-words/quanpao-full-chain.md` | 封装：`.workbuddy/skills/quanpao/SKILL.md`；编排：`agents/full-chain-pipeline.md` | 必研→必设→必落→同清 |
 | 唤醒词：必审（提示词审计 Step 0–7） | `agents/prompts/wake-words/bishen-prompt-audit.md` | 封装：`.workbuddy/skills/bishen/SKILL.md`；规范：`agents/prompt-audit-standard.md` | 只出报告与建议 diff，不自动应用 |
 | 唤醒词：必治（治理回路） | `agents/prompts/wake-words/bizhi-governance-loop.md` | 封装：`.workbuddy/skills/bizhi/SKILL.md`；偏差回路：`agents/requirement-intake.md` §4 | 门禁覆盖集合 diff 必须为空 |
+| 交互协议全文（跨 IDE 可复制） | `agents/prompts/wake-words/prompt-polishing-protocol.md` | 协议正文：`AGENTS.md` §1–4；全文逐字收录，L2-P 不构成新规范源 | 任一侧修改须同步另一侧与用户级记忆 |
 | 研究治理门（G1–G5） | `.workbuddy/skills/research/SKILL.md` | 报告：`research/reports/gate-report.*`；运行包：`research/runs/**` | 门禁由脚本实现，文档只解释 |
 | 设计文档治理（SSOT、审批、告警闭环） | `agents/architecture-document-governance.md` | 校验标准：`agents/quality/architecture-validation-standards.md`；CI：`agents/quality/architecture-ci-cd.md`；契约：`agents/quality/architecture_contracts.json` | 审批系统说明见 `design/approval/README.md` |
 | 目录结构与命名 | `agents/directory-structure-standards.md` | 规则实现：`agents/structure-validation-rules.md`；阈值：`agents/quality/directory_policy.json` | 策略 JSON 优先于散文 |

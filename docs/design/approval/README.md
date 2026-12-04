@@ -17,6 +17,11 @@
 
 所有文件均为本地文件，服务/进程重启后状态不丢失。
 
+**审批人身份（I-01）**：`--approver` 填入的值是**声明**，不是认证。`approve` 时工具只读取入本机
+`git config user.name` / `user.email` 与时间戳，作为 `attested_git_user` / `attested_git_email` /
+`attested_at` 写入请求、凭证与 `APPROVE` 日志，供事后交叉核对；两者不等价。git 身份读取失败时
+记 `ATTEST_UNAVAILABLE` 并继续，**不阻断审批、不新增门禁、不改变 approver 语义**。旧凭证不回填。
+
 ### 1.1 入库范围
 
 审计链本体必须入库，可重放的副产物不入库：

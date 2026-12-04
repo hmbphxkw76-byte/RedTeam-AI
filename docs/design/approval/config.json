@@ -2,6 +2,8 @@
   "version": "1.0.0",
   "note": "原生人工审批配置。所有 design 文档更新必须经本配置指向的审批主体确认；不依赖外部审批服务。",
   "approver": "项目开发者本人",
+  "identity_attestation": true,
+  "identity_attestation_note": "approve 时只读取入本机 git config user.name/user.email 与时间戳，作为自填 approver 的交叉证据写入请求、凭证与 APPROVE 日志；读取失败标记 ATTEST_UNAVAILABLE，不阻断、不认证、不新增门禁。",
   "default_timeout_seconds": 86400,
   "timezone": "+08:00",
   "storage": {
