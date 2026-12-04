@@ -1,7 +1,9 @@
 """T08/T09 seam tests: rendering, replay, reporting and evidence viewer.
 
-These tests are written first (red phase) against the public seams defined in
-``docs/agents/quality/mvp-development/implementation-contract.md`` section 9.
+These tests are written first (red phase) against the public seams for the
+rendering/reporting contracts; mapping authoritative anchors live in
+``CONTRACT_NOTES.md``（原 mvp-development/implementation-contract.md §9
+已随 2026-12-04 F2 重构退役，落点映射由 CONTRACT_NOTES 承载）。
 """
 
 from __future__ import annotations

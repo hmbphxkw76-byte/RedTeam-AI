@@ -16,7 +16,7 @@
 | 运行日志 / 调试输出 | 默认脱敏 | `mask()` 仅保留前 4 后 4 |
 | 考试报告 / 取证报告 | 必须明文 | 生成时显式 `ALLOW_PLAINTEXT_REPORT=1`，并在该行加 `@target-value-observed` 标记 |
 
-`SEC-SECRETS` 门禁对带 `@commit-gate-allow` 或 `@target-value-observed` 的行放行；后者会在 `docs/agents/reports/target-value-observations.jsonl` 记录文件、行号、分支、操作者与时间，**但不记录值本身**。
+`SEC-SECRETS` 门禁对带 `@commit-gate-allow` 或 `@target-value-observed` 的行放行；后者会在 `.reports/target-value-observations.jsonl` 记录文件、行号、分支、操作者与时间，**但不记录值本身**。
 
 ## 3. 变量化接入
 

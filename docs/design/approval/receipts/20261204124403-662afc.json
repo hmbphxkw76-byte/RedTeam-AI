@@ -1,0 +1,14 @@
+{
+  "id": "20261204124403-662afc",
+  "fingerprint": "3a77e6252a6afa4cb3aa3cde0124092c11415d8af6c2c8df1f7af8998a470ecc",
+  "decision": "architecture",
+  "approver": "项目开发者本人",
+  "approved_at": "2026-12-04T12:44:04+08:00",
+  "after_hashes": {
+    "docs/design/mvp-generation-prompt-template.md": "deleted",
+    "docs/design/mvp-development-instruction-set.md": "deleted",
+    "docs/design/verbatim/mvp-development-instruction-set.md": "deleted",
+    "docs/design/alignment/ci-cd-examples.md": "5c4e08f8dc83ae00ba7067331d0526f682192c4ab965f5948928f8778c77e1cb",
+    "docs/design/alignment/README.md": "563618372b883f6b230485bbd74107e759d2e9dcb4f1b23c70a943bb8e896a70"
+  }
+}

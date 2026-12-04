@@ -56,8 +56,8 @@ jobs:
         with:
           name: commit-gate-report
           path: |
-            docs/agents/reports/commit-gate-report.json
-            docs/agents/reports/commit-gate-report.md
+            .reports/commit-gate-report.json
+            .reports/commit-gate-report.md
             docs/agents/reports/commit-gate-skip.jsonl
-            docs/agents/reports/structure-report.md
+            .reports/structure-report.md
           if-no-files-found: error

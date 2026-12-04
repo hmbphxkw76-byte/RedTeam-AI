@@ -5,7 +5,7 @@
 **配套文件**：
 - 模块骨架与示例：`spec-pipeline-module-template.md`
 - 代码生成约束：`spec-pipeline-code-constraints.md`（CC-1～CC-9，G5 写代码时强制）
-- 分模块提示词：`modules/pm-01-*.md` ～ `modules/pm-12-*.md`
+- 分模块提示词：已随 2026-12-04 F2 退役删除，条款由根模板承载
 - 实施手册：`../quality/spec-pipeline-implementation-manual.md`
 - 验证清单：`../quality/spec-pipeline-verification-checklist.md`
 - 迁移指南：`../quality/research-code-migration-guide.md`
@@ -19,7 +19,7 @@
 | 优先级 | 来源 | 角色 | 冲突处理 |
 |---|---|---|---|
 | P0 | `docs/design/skill-layer.md` | **唯一真实来源（SSOT）**：功能点、实现规范、输出标准、判定口径 | 与任何下游文件冲突时以 P0 为准；P0 未细化处才看 P1/P2 |
-| P1 | `docs/design/mvp-generation-prompt-template.md`、`docs/design/mvp-development-instruction-set.md` 及其 `docs/design/verbatim/` 冻结副本 | 冻结输入与条款计数基线；只读取、不改写 | 与 P0 冲突时按 P0 裁决并登记 `DEV-xx`/`NEEDS-DECISION`，不得静默改写冻结件 |
+| P1 | `mvp-generation-prompt-template.md`（仓库根，F1 迁根）及其 `docs/design/verbatim/` 冻结副本 | 冻结输入与条款计数基线；只读取、不改写 | 与 P0 冲突时按 P0 裁决并登记 `DEV-xx`/`NEEDS-DECISION`，不得静默改写冻结件 |
 | P2 | `docs/design/alignment/{policy.json,validation-rules.md}` | 对齐门禁与阻断规则 | 只执行，不修改；`skill-layer.md` §20 为自动生成区，禁止手工编辑 |
 | P3 | `docs/agents/prompts/**`、`docs/agents/quality/**` | 执行编排与代码生成约束 | 只能细化 P0～P2，不得放宽；CC 文件与本文 §9 冲突时以 CC 为准，但不得放宽 §2 硬约束 |
 | P4 | `docs/research/runs/**` | 代码事实与复用资产参考 | 只用于选资产、抄契约常量、定位测试断言；研究侧 DEVIATION 不自动成为项目契约 |
@@ -56,10 +56,8 @@
 
 | 输入 | 路径 | 冻结值 |
 |---|---|---|
-| 生成模板（源） | `docs/design/mvp-generation-prompt-template.md` | SHA-256 `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f`，50,403 字节 / 496 行 |
+| 生成模板（源） | `mvp-generation-prompt-template.md`（仓库根，F1 迁根） | SHA-256 `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f`，50,403 字节 / 496 行 |
 | 生成模板（副本） | `docs/design/verbatim/mvp-generation-prompt-template.md` | 同上；任何阶段不得编辑 |
-| 开发指令集（源） | `docs/design/mvp-development-instruction-set.md` | SHA-256 `5147dba0f9ca738384842df14ad231815db35cce6339c19190e8d9b24f272f41`，23,797 字节 / 320 行 |
-| 开发指令集（副本） | `docs/design/verbatim/mvp-development-instruction-set.md` | 与源逐字节一致 |
 | 设计正文 | `docs/design/skill-layer.md` | v5.10，§4.1 目录 / §4.2 依赖 / §7.4–7.5 / §8.2–8.3 / §10.2 / §11 / §12 / §16.3 / §18.4 |
 | 条款计数 | 机械抽取 | D-01～D-20 = 20；F-01～F-14 = 14；M-01～M-19 = 19；BC-01～BC-14 = 14；B-01～B-12 = 12（B 组仅被引用，见 §9 备注） |
 
@@ -221,7 +219,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 
 **G8 命令与断言**：见 `../quality/spec-pipeline-implementation-manual.md` 附录 1/2/3；A→B→C→D 顺序不可交换，每阶段结束时把 `stage_results` 写进 `validation_report`。
 
-**H-01～H-10 硬失败**（沿用 `mvp-development-instruction-set.md` §5.2）：源文档被改、条款未入 spec/ticket、seam 未确认、工单图有环、未用 `/tdd`、Spec 轴缺失、★ 硬门失败、仓库门禁 BLOCK、五联不平、出现 `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING`。
+**H-01～H-10 硬失败**（原沿用已退役的 MVP 开发指令集 §5.2，2026-12-04 F2 起由本文与五联对账门禁承载）：源文档被改、条款未入 spec/ticket、seam 未确认、工单图有环、未用 `/tdd`、Spec 轴缺失、★ 硬门失败、仓库门禁 BLOCK、五联不平、出现 `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING`。
 
 ---
 

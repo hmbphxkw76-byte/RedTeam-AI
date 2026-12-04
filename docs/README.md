@@ -44,11 +44,11 @@
 | `docs/design/` | L1 | 架构与规范的唯一正文、执行编排、冻结副本 | 历史任务书、一次性报告 |
 | `docs/design/alignment/` | L1/L3 | 对齐规则（人工）+ `registry`/`baseline`/`reports`（生成） | 手工改 `reports/**` |
 | `docs/design/approval/` | L3 | 审批请求、凭证、通知、追加日志 | 手工编辑状态文件 |
-| `docs/specs/` | L2-P | 流水线 G2 产出的 7 段式 spec | 规范正文（只能引用） |
+| `docs/specs/`（按需重建） | L2-P | 流水线 G2 产出的 7 段式 spec（2026-12-04 F2 清空；下次落地按 Part C 流程 3 登记实例后重建） | 规范正文（只能引用） |
 | `docs/agents/` | L1 | 工程治理规范：分支、目录、提交、流水线、研究对齐 | 架构设计正文 |
-| `docs/agents/quality/` | L1/L3 | 门禁策略 JSON、覆盖台账、校验清单 | 一次性报告的最终归档 |
-| `docs/agents/prompts/` | L2-P | 可复用提示词（主控 / 模块 / 代码约束 / 同步清理） | 规范正文 |
-| `docs/agents/reports/` | L3 | 门禁与审计的机读报告、历史审计报告 | 规范、任务书 |
+| `docs/agents/quality/` | L1/L3 | 门禁策略 JSON、覆盖台账、校验清单 | 一次性报告已出库 `.reports/`（F2） |
+| `docs/agents/prompts/` | L2-P | 可复用提示词（主控 / 代码约束 / 同步清理等长效模板） | 规范正文 |
+| `docs/agents/reports/` | L3 | 4 份 append-only 台账（报告已出库 `.reports/`，不入库） | 规范、任务书 |
 | `docs/research/` | L2 | 研究成果与运行包证据 | 规范、实施指令 |
 | `docs/general/` | L4 | 进行中的任务书、风险台账、验证报告、未定稿笔记 | 长期有效的规范；定稿后必须迁出并登记 |
 
@@ -60,23 +60,25 @@
 | 主题 | 唯一 SSOT | 派生 / 输入 / 历史 | 说明 |
 |---|---|---|---|
 | 架构设计（Skill 层、四层边界、Trace、判定 DSL） | `design/skill-layer.md` | 输入：`research/*-findings.md`、`research/skill-layer-enhancement-design.md`；派生：`design/alignment/reports/**`、`skill-layer.md` §20 托管区块 | §20 是生成区块，禁止手改；研究主张经 `registry.json` 映射 |
-| MVP 生成规范（D/F/M/BC/B 条款） | `design/mvp-generation-prompt-template.md` | 冻结：`design/verbatim/` 同名副本；台账：`agents/quality/mvp-template-coverage-ledger.md` | 条款变更须走独立 spec-change 并重冻结 |
-| MVP 执行编排（T01–T16、五联对账） | `design/mvp-development-instruction-set.md` | spec：`specs/…-spec.md`；工单：`agents/quality/mvp-development/tickets.md`；台账：`…/coverage-ledger.md` | 编排文档按引用导入规范，不复制条款正文 |
+| MVP 生成规范（D/F/M/BC/B 条款） | `mvp-generation-prompt-template.md`（仓库根，2026-12-04 F1 迁根） | 冻结：`design/verbatim/` 同名副本；台账：`agents/quality/mvp-template-coverage-ledger.md` | 条款变更须走独立 spec-change 并重冻结 |
 | 文档 → 代码落地流水线（G0–G9） | `agents/spec-implementation-pipeline.md` | 运行手册：`agents/quality/spec-pipeline-implementation-manual.md`；提示词：`agents/prompts/spec-pipeline-master.md` 等；校验：`…-verification-checklist.md`；门禁配置：`agents/quality/spec_pipeline_policy.json` | 运行手册是同一流水线的操作视图，编号 S0–S11，不得与 G 编号并用 |
-| 研究 → 设计对齐与变更分流 | `agents/research-design-alignment.md` | 规则：`design/alignment/validation-rules.md`；配置：`design/alignment/{routing_rules,policy,owners}.json`；变更分类报告：`design/alignment/reports/change-classification.*` | 原 `research-design-sync-workflow.md` 已并入本文 §8 |
+| 研究 → 设计对齐与变更分流 | `agents/research-design-alignment.md` | 规则：`design/alignment/validation-rules.md`；配置：`design/alignment/{routing_rules,policy,owners}.json`；变更分类报告：`design/alignment/reports/change-classification.*` | 原同步工作流存根已并入本文 §8（2026-12-04 F2 删除） |
 | 研究治理门（G1–G5） | `.workbuddy/skills/research/SKILL.md` | 报告：`research/reports/gate-report.*`；运行包：`research/runs/**` | 门禁由脚本实现，文档只解释 |
 | 设计文档治理（SSOT、审批、告警闭环） | `agents/architecture-document-governance.md` | 校验标准：`agents/quality/architecture-validation-standards.md`；CI：`agents/quality/architecture-ci-cd.md`；契约：`agents/quality/architecture_contracts.json` | 审批系统说明见 `design/approval/README.md` |
 | 目录结构与命名 | `agents/directory-structure-standards.md` | 规则实现：`agents/structure-validation-rules.md`；阈值：`agents/quality/directory_policy.json` | 策略 JSON 优先于散文 |
-| 提交门禁 | `agents/quality/commit-gate.md` | 策略：`commit_gate_policy.json`；推广：`commit-gate-rollout.md`；报告：`agents/reports/commit-gate-report.*` | 报告是生成物 |
+| 提交门禁 | `agents/quality/commit-gate.md` | 策略：`commit_gate_policy.json`；推广：`commit-gate-rollout.md`；报告：`.reports/commit-gate-report.*`（本地出库） | 报告是生成物 |
 | 分支隔离 | `agents/branching/branch-management.md` | 规则矩阵：`branch-guard-rules.md`；策略：`branch_policy.json` | |
-| CI/CD 现状 | `agents/quality/architecture-ci-cd.md` | 评估快照：`agents/quality/ci-cd-governance-assessment-20261203-frozen.md`（冻结源）；优化记录：`…/cicd-optimization-report.md`；历史基线：`agents/reports/ci-cd-audit-20261203.md` | 现行配置以工作流文件 + 策略 JSON 为准，文档只解释 |
+| CI/CD 现状 | `agents/quality/architecture-ci-cd.md` | 现行配置以工作流文件 + 策略 JSON 为准，文档只解释 | 评估快照与优化记录已随 2026-12-04 F2 退役（详见 §6 D-13） |
 | 术语 | `GLOSSARY.md`（根） | 参考实现的术语规范不在本仓库 | |
-| 落地映射与偏差 | `CONTRACT_NOTES.md`（根） | 台账：`agents/quality/mvp-development/coverage-ledger.md` | 只登记落点，不重述条款 |
+| 落地映射与偏差 | `CONTRACT_NOTES.md`（根） | 偏差声明内嵌正文；配套模块台账已随 F2 退役 | 只登记落点，不重述条款 |
 | 文档体系维护（登记、状态、准入） | `agents/documentation-ssot-standards.md` | 机器登记：`agents/quality/docs_registry.json`；门禁：`scripts/quality/docs_registry_gate.py` | 未登记即无效；冲突裁决见 §2 |
 | 代理入口与项目说明 | `AGENTS.md` | 项目说明：`README.md`；术语：`GLOSSARY.md`；落地映射：`CONTRACT_NOTES.md` | 根契约 L0：只给入口，不重述细则 |
 | 代理配置（领域文档、issue、分诊标签） | `agents/domain.md` | `agents/issue-tracker.md`；`agents/triage-labels.md` | AGENTS.md 的 G0 配置项 |
 | 治理不降级（精简判定） | `agents/quality/governance-nondegradation-flow.md` | 策略：`agents/quality/commit_gate_policy.json` | 覆盖集合不变式；禁止以“精简”为名降级门禁 |
 | 靶机目标值处理 | `agents/security/target-value-handling.md` | — | 脱敏与占位符规则，影响所有报告 |
+| 提示词审计工作流（Step 0–7、四组模式、keep list、两份交付物） | `agents/prompt-audit-standard.md` | 冻结输入：`agents/prompt-audit/source-prompt-audit.md`；覆盖台账：`agents/quality/prompt-audit-coverage-ledger.md`；运行时入口：`.workbuddy/skills/prompt-audit/SKILL.md` | 上游原文逐字节保留为输入，规范正文以本表 SSOT 为准 |
+| 提示词审计目标模型判定 | `agents/prompt-audit/model-targets.md` | — | 无证据的具体模型行为降为 flag |
+| 提示词审计缓存失效检查 | `agents/prompt-audit/prompt-caching.md` | — | 上游 `shared/prompt-caching.md` 的项目等价入口 |
 
 ## 5. 高频困惑
 
@@ -89,11 +91,9 @@
 - **`design/*.md` 与 `design/verbatim/*.md` 内容一模一样，留两份做什么？**
   verbatim 是 G1 冻结副本，逐字节只读，供哈希门与五联对账使用；源文档变更后必须重新冻结。
   副本不可编辑，删除会使 `spec_pipeline_gate.py` 的 `FROZEN-HASH`/`BYTE-EQUAL` 失效。
-- **`agents/quality/…-frozen.md` 与 `agents/reports/…md` 内容相同？**
-  同上：`cicd-governance-assessment` 的冻结副本是 spec-pipeline 的输入，报告目录存的是源。
-- **`agents/reports/` 里哪些能改？** 一律不改。`commit-gate-report`、`structure-report`、
-  `directory-health-report` 等由门禁重写；`ci-cd-audit-20261203.md` 等为冻结历史证据，
-  被其他文档按行号引用，改动会破坏证据链。
+- **`agents/reports/` 里哪些能改？** 一律不改。现存仅 4 份 append-only 台账
+  （`commit-gate-skip`、`architecture-drift-alerts`、`spec-pipeline-audit`、`directory-remediation`），
+  只增不改；其余门禁报告已出库 `.reports/`（本地生成，不入库），历史审计报告已随 2026-12-04 F2 退役。
 - **新增文档放哪里？** 先查 §4：主题已有 SSOT → 改那份，不要新建；确属新主题 → 按 §3 选目录，
   并在 registry 登记 `path + role + authority + status + source_of_truth_for`，否则门禁失败。
 
@@ -104,7 +104,7 @@
 
 | # | 事项 | 状态 | 结论与后续 |
 |---|---|---|---|
-| D-1 | 574 条 `DEVIATION` 已分为 D1 14 / D2 163 / D3 397 | 已收敛 | 生成物见 `agents/reports/deviation-classification-report.md`。**只有 D3 进入排期**；D2 属表述差异不改设计；D1 为已裁决的排除项。覆盖率（25.2%）不再是质量指标 |
+| D-1 | 574 条 `DEVIATION` 已分为 D1 14 / D2 163 / D3 397 | 已收敛 | 生成物见 `.reports/deviation-classification-report.md`（2026-12-04 F2 起本地出库）。**只有 D3 进入排期**；D2 属表述差异不改设计；D1 为已裁决的排除项。覆盖率（25.2%）不再是质量指标 |
 | D-2 | `design/skill-layer.md` 5.7k 行 / 555 KB，§20 追溯矩阵 795 行内嵌 | 已裁决 | **不拆分**。它是 L1 架构 SSOT，且被三重要素锁定：冻结哈希（`spec_pipeline_policy`）、审批凭证（`design_guard`）、§20 生成区块（`design_alignment`）。拆分会同时重建三处锚点，任一漂移即门禁失败；可读性已由本文件 §4 的主题路由解决。重议条件：单文件超 10k 行，或出现多人并行编辑冲突 |
 | D-3 | `docs/design/approval/` 曾 17 MB（`approval.jsonl` 11 MB + `requests/` 6 MB） | 已收敛 | 按 ADR-006 两级保留：决策事实（`receipts/` + 日志事件本体）永久；`changes` 全量载荷超 4 KiB 压成摘要；`requests/` 保留 90 天后打包归档。已执行：`approval.jsonl` 11 MB → 18 KB，目录 17 MB → 5.7 MB，51 行事件与顺序不变。工具 `scripts/quality/approval_retention.py` |
 | D-4 | strict 与非 strict 两套对齐报告并存 | 已收敛 | `reports/*-strict.*` 已 gitignore 并移出索引，仅按需生成。描述同步见 D-10 |
@@ -113,10 +113,38 @@
 | D-7 | 存量文档 CRLF 与治理规则"使用 LF"不符 | 已收敛 | 根因是 8 个生成器缺 `newline="\n"`，已修；14 份手工文档 + 18 份生成报告已转 LF。剩余 6 份：3 份通知（不入库）+ 3 份 alignment 报告（见 D-8） |
 | D-8 | `design_alignment.py` 全部写入缺 `newline`：Windows 下重写会改动 `skill-layer.md` 的换行符，直接导致哈希漂移 | 已收敛 | 新增 `write_preserving_newline()`：按文件既有行尾写回，改写不改变字节；报告写入点显式 `newline="\n"`。回归测试 `tests/docs/test_design_alignment_newline.py`（含 AST 断言：不得存在未声明 `newline` 的 `write_text`）。既存超长行未动，按 `PY-STYLE` 记录豁免 |
 | D-9 | 仓库无 `.gitattributes`，换行约定仅靠人工遵守 | 已收敛 | 已新增根 `.gitattributes`：`*.md text eol=lf`；对 `design/verbatim/**`、`design/skill-layer.md`、`docs/research/*.md`、两份 `ci-cd-*` 评估报告、生成报告目录标 `-text`。核验：6 份哈希敏感文件 sha256 转换前后一致，`git ls-files --eol` 显示属性生效。代码文件（`tests/**`、`scripts/**`）仍为 CRLF，属独立批次，见 D-12 |
-| D-10 | 两处 design 内文本与现状不一致：`alignment/README.md` 仍把 strict 报告列为常备工件；`alignment/ci-cd-examples.md` 指向已合并的重定向存根 | 待审批 | 方案已定：前者补注"按需生成"，后者改指向 `research-design-alignment.md` §8。两文件均在 `design_guard` 范围内，须真实审批凭证；**禁止自授凭证**，故留待人工批准 |
-| D-11 | `redirect` 存根无到期清点机制：当前 1 份（`agents/research-design-sync-workflow.md`） | 已裁决 | 规则已写入 `agents/documentation-ssot-standards.md` §6.2：保留期 1 个发布周期或 90 天，取先到者；季度审计清点后删除。存量存根不设单独台账，避免再造一份需维护的清单 |
+| D-10 | 两处 design 内文本与现状不一致：`alignment/README.md` 仍把 strict 报告列为常备工件；`alignment/ci-cd-examples.md` 指向已合并的重定向存根 | 已收敛（2026-12-04 F3） | 已凭真实审批凭证（`20261204124403-662afc`）完成：前者补注"按需生成"，后者改指向 `research-design-alignment.md` §8（该修复随 F2 连锁 9 与存根删除同批落地） |
+| D-11 | `redirect` 存根无到期清点机制：存量存根已于 2026-12-04 F2 删除（现 0 份） | 已裁决 | 规则已写入 `agents/documentation-ssot-standards.md` §6.2：保留期 1 个发布周期或 90 天，取先到者；季度审计清点后删除。存量存根不设单独台账，避免再造一份需维护的清单 |
 | D-12 | `tests/**`、`scripts/**`、`.github/CODEOWNERS` 等代码文件曾为 CRLF | 已收敛 | 已新增 `*.py`/`*.sh`/`*.js`/`CODEOWNERS` 的 `text eol=lf` 规则并 `--renormalize`：17 个文件、3157 行纯行尾变更（`git diff --ignore-cr-at-eol` 为空）。`docs/research/runs/**` 作为外部源码取证快照整体标 `-text`，避免证据字节被改写 |
 | D-13 | live 后端能力相关 4 份文档属于未合并分支 `chore/live-runtime-verification` | 待定 | 本轮 SSOT PR 已将其移出（不夹带其他会话在途成果），对应登记表条目与索引行同步删除。待该分支合并后重新登记 `docs/general/live-backend/**` 并回填 §4 主题行 |
-两处冻结副本（`design/verbatim/*` 与 `agents/quality/ci-cd-governance-assessment-20261203-frozen.md`）
+| D-14 | docs/ 体系重构（v6.3）：删除 60 份无关文件、门禁报告出库 `.reports/`、标准模板迁根、MVP 编排退役 | 已收敛（2026-12-04 F1–F3） | 完整裁决与保留清单见 `docs/adr/adr-007-docs-lean-restructure.md`（部分取代 adr-005；编号原定 D-13/adr-006，因在先占用顺延）；删除明细见重构 PR 描述与 `.planning/documents/`（本地）；门禁零损失由 E7 矩阵复核 |
+| D-15 | `design/approval/approval.jsonl` 只增不减，无归档策略 | 观察（半年评估） | I2-2 裁决：每半年评估一次切片归档方案（须保持 `after_hashes` 链可验证），本轮不动 |
+冻结副本（`design/verbatim/*`；2026-12-04 F2 起 ci-cd 评估副本已随 MVP 编排退役）
 受 `expected_sha256` 约束，**不得做换行符规范化**，读取方须容忍其 CRLF。
 
+
+## 7. Token 与上下文经济性约定（I4，T1–T3）
+
+前提：**不降低任何治理标准与功能实现质量**，只消除重复加载与冗余传输。
+
+**T1 文档侧——引用不复制**：条款正文只存在于唯一 SSOT，其余文档按 ID/锚点引用导入（`D-01`/`H-01`/`§5.10` 式），
+禁止复制条款正文；`CONTRACT_NOTES.md` 只登记落点不重述；registry `summary` 单行；本文件 §4 是唯一导航表——
+先查表再取文，不做全目录扫描；门禁报告 `--quiet` + `.reports/` 出库，不进 git、不进对话上下文。
+
+**T2 流程侧——增量与预算**：门禁走增量校验（`structure_gate --since <base>`、commit-gate 只校验暂存区间）；
+spec 与设计文档沿用 7 段式体量控制；超长文档按 `§锚点` 分段读取（`skill-layer.md` 实测 6517 行 / 544 KB，
+其 D-2 拆分债务即此项实践）；研究门禁当前不含 token 预算机器检查（`check_token_budget.py` 仅存于运行包快照，
+是否引入列入 I2-1 季度评审候选）。
+
+**T3 Agent 执行侧——按需加载**：后台代理执行研究/批量读取，主上下文只收结论；gate-report 只读结论区
+（终判/依据/阻断清单）；大目录操作前先 `new_path.py --plan` 预检。T3 作为标准条款暂不新增机器门禁，
+纳入 I2-1 季度评审观察项。
+
+## 8. 规划产物隔离约定（I6）
+
+1. **规划稿不碰正式文档**：方案、计划、评审稿、对比分析等规划类产物一律先落 `.planning/documents/`
+   （本地、跨 IDE 通用、gitignore）；规划阶段**禁止直接修改 `docs/**`、策略 JSON 与根契约**。
+2. **确认即转正**：用户确认后按 D6 对应通道准入（登记/审批/研究门），原规划稿不迁入正式体系；
+   确需留档的历史方案作为 L4 显式登记后迁入。
+3. **机器边界**：`.gitignore` 含 `.planning/` 与 `.reports/`；登记门与结构门天然不校验该目录
+   ——隔离由约定 + gitignore 双重保证。AGENTS.md「Planning artifacts isolation (cross-IDE)」为根契约层同源条款。

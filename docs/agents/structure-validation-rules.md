@@ -44,7 +44,6 @@
 | `*/reports/**` | 平铺、文件命名放宽 | 自动生成的可再生报告 |
 | `.github/workflows/**` | 平铺 | GitHub 要求 workflow 文件平铺在该目录根级 |
 | `docs/agents/quality/**` | 平铺 | 策略、门禁与校验标准按功能域平铺，不按子目录分组 |
-| `docs/agents/prompts/modules/**` | 平铺 | `pm-01..pm-12` 按编号平铺，主控文档按文件名逐字引用 |
 | 含 `__init__.py` 的 Python 包目录 | 目录命名 | PEP 8 要求 snake_case 包名（如 `ai300_core/`） |
 | `SKILL.md` / `skill.manifest.yaml` | 文件命名 | 技能包框架约定的固定文件名 |
 | `AGENTS.md` / `README.md` / `.gitignore` | 文件命名 | 通用约定 |
@@ -88,8 +87,8 @@
 
 ```bash
 python scripts/quality/structure_gate.py --all
-cat docs/agents/reports/structure-report.md
-python -c "import json;print(json.load(open('docs/agents/reports/structure-report.json',encoding='utf-8'))['issues'])"
+cat .reports/structure-report.md
+python -c "import json;print(json.load(open('.reports/structure-report.json',encoding='utf-8'))['issues'])"
 ```
 
 HTML 报告包含规则、路径、说明与修正建议四列，可直接用于评审定位。

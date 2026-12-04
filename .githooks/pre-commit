@@ -5,7 +5,7 @@
 python scripts/quality/commit_gate.py --root . run --stage pre-commit
 status=$?
 if [ "$status" -ne 0 ]; then
-  echo "[commit-gate] 提交已终止。修复指引见 docs/agents/reports/commit-gate-report.md"
+  echo "[commit-gate] 提交已终止。修复指引见 .reports/commit-gate-report.md"
   echo "[commit-gate] 如确需临时跳过可配置规则：COMMIT_GATE_SKIP=规则ID COMMIT_GATE_SKIP_REASON=理由 git commit ..."
   exit "$status"
 fi
@@ -16,7 +16,7 @@ if [ -n "$(git diff --cached --name-only --diff-filter=ACMR)" ]; then
   python scripts/quality/structure_gate.py --staged --root .
   status=$?
   if [ "$status" -ne 0 ]; then
-    echo "[structure-gate] 提交已终止。修正建议见 docs/agents/reports/structure-report.md"
+    echo "[structure-gate] 提交已终止。修正建议见 .reports/structure-report.md"
     exit "$status"
   fi
 fi

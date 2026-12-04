@@ -68,7 +68,7 @@ class CliBoundaryTest(unittest.TestCase):
             "docs/agents/quality/spec_pipeline_policy.json",
             "docs/agents/quality/mvp-template-coverage-ledger.md",
             "docs/agents/spec-implementation-pipeline.md",
-            "docs/design/mvp-generation-prompt-template.md",
+            "mvp-generation-prompt-template.md",
             "docs/design/verbatim/mvp-generation-prompt-template.md",
         ]
         with tempfile.TemporaryDirectory() as tmp:

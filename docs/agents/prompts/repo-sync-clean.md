@@ -76,7 +76,7 @@
 
 - 第 5 步债务扫描的**豁免登记路径**为 `docs/agents/reports/commit-gate-skip.jsonl`（仅 `COMMIT_GATE_SKIP` + ≥8 字理由的规则可豁免；`SEC/SCOPE/CM/LEGACY` 不可跳过）；其他豁免必须在执行日志中写明对象、理由与授权来源。
 - 第 6 步“项目门禁/单测”至少执行：`python scripts/quality/commit_gate.py run --range <BASE>..HEAD`、`python scripts/quality/structure_gate.py --all`、`python scripts/quality/spec_pipeline_gate.py --root . --quiet`、`python scripts/quality/architecture_consistency_gate.py --root . --quiet`、`python -m pytest`（均用项目根 `.venv`）。
-- 第 7 步证据链须保留：`docs/agents/reports/commit-gate-report.*`、`spec-pipeline-report.*`、`architecture-consistency-report.*` 与 `docs/design/approval/{requests,receipts,notifications}/`；不得因“清理”删除报告或审批凭证。
+- 第 7 步证据链须保留：`.reports/commit-gate-report.*`、`spec-pipeline-report.*`、`architecture-consistency-report.*` 与 `docs/design/approval/{requests,receipts,notifications}/`；不得因“清理”删除报告或审批凭证。
 - 第 9 步建议追加机器可读摘要字段 `gates`（数组：门禁名 + 退出码 + 终判）与 `report_paths`（数组），便于跨会话复核；该字段不改变六项强制输出。
 - 单人仓库长期策略：0 人工批准，保留必需状态检查、strict、enforce_admins、线性历史与会话解决；禁强推、禁删分支；每次策略调整后重跑 `scripts/branching/apply_remote_policy.py --check`。
 

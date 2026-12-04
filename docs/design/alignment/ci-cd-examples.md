@@ -106,7 +106,7 @@ sh scripts/alignment/run_design_alignment.sh --strict
 3. CI 不自动同步、不创建审批请求、不提交 design 变更；
 4. 本地执行器 `apply_design_sync.py` 保证结构签名不变、变更日志与通知自动生成；pre-commit 的 `design_guard.py enforce` 对无有效凭证的 design 变更强制拦截。
 
-审批人与通知对象配置在 `docs/design/alignment/owners.json`；完整规则与验证记录见 [`research-design-sync-workflow.md`](../../agents/research-design-sync-workflow.md)。
+审批人与通知对象配置在 `docs/design/alignment/owners.json`；完整规则与验证记录见 [research-design-alignment.md §8](../../agents/research-design-alignment.md)。
 
 ## 8. 复用清单
 

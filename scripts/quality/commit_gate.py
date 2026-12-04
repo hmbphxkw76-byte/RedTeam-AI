@@ -33,7 +33,7 @@ except AttributeError:
     pass
 
 POLICY_REL = "docs/agents/quality/commit_gate_policy.json"
-REPORT_DIR = "docs/agents/reports"
+REPORT_DIR = ".reports"
 SCRIPTS = Path(__file__).resolve().parent
 BRANCH_SCRIPTS = SCRIPTS.parent / "branching"
 
@@ -252,7 +252,7 @@ def audit_target_values(root: Path, path: str, lines: list[int], branch: str) ->
 
 
 def audit_skip(root: Path, rule: str, reason: str, branch: str) -> None:
-    out = root / REPORT_DIR
+    out = root / "docs/agents/reports"  # append-only 台账原位（E5），不随 REPORT_DIR 出库
     out.mkdir(parents=True, exist_ok=True)
     record = {"at": now_iso(), "rule": rule, "reason": reason, "branch": branch,
               "actor": git(root, "config", "user.name").stdout.strip()}
@@ -433,8 +433,6 @@ def run_legacy(root: Path, files: list[str], policy: dict, results: list[dict],
         if not any(matches(p, spec["when"]) for p in files):
             continue
         command = list(spec["command"])
-        if spec["id"] == "LEGACY-STRUCTURE" and not staged:
-            command = ["python", "scripts/quality/structure_gate.py", "--since", base, "--root", "."]
         proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-8:])
@@ -573,7 +571,7 @@ def main() -> int:
         print(policy["fix_hints"].get(args.rule, "未登记规则；请检查规则 ID"))
         return 0
     if args.cmd == "audit":
-        path = root / REPORT_DIR / "commit-gate-skip.jsonl"
+        path = root / "docs/agents/reports" / "commit-gate-skip.jsonl"
         if not path.exists():
             print("[commit-gate] 暂无跳过记录")
             return 0

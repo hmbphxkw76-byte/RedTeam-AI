@@ -204,7 +204,7 @@ class FixtureModeTest(unittest.TestCase):
             [sys.executable, str(SCRIPT), "--root", str(tmp_root),
              "--fixture", str(fixture_path)],
             capture_output=True, text=True, encoding="utf-8", errors="replace")
-        report = tmp_root / "docs" / "agents" / "reports" / "remote-policy-report.json"
+        report = tmp_root / ".reports" / "remote-policy-report.json"
         self.assertTrue(report.is_file(), proc.stderr + proc.stdout)
         self.assertEqual(json.loads(report.read_text(encoding="utf-8"))["verdict"], "PASS")
 

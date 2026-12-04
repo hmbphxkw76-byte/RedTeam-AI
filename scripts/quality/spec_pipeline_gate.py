@@ -410,7 +410,8 @@ def main() -> int:
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     md_path.write_text(render_markdown(report), encoding="utf-8", newline="\n")
 
-    audit_path = report_dir / "spec-pipeline-audit.jsonl"
+    audit_path = root / "docs/agents/reports" / "spec-pipeline-audit.jsonl"  # append-only 台账原位（E5），不随 report_dir 出库
+    audit_path.parent.mkdir(parents=True, exist_ok=True)
     entry = {
         "ts": now_iso(),
         "verdict": report["verdict"],

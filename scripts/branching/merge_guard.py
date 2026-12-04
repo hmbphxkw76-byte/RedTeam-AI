@@ -22,7 +22,7 @@ try:
 except AttributeError:
     pass
 
-REPORT_DIR = "docs/agents/reports"
+REPORT_DIR = ".reports"
 NO_REPORT = False
 
 

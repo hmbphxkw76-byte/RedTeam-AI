@@ -26,7 +26,7 @@ from typing import Any
 
 REPORT = "docs/design/alignment/reports/alignment-report.json"
 DESIGN = "docs/design/skill-layer.md"
-OUT_DIR = "docs/agents/reports"
+OUT_DIR = ".reports"
 OUT_MD = "deviation-classification-report.md"
 OUT_JSON = "deviation-classification-report.json"
 

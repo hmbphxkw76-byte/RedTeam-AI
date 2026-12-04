@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-03T07:42:06+08:00",
-  "kind": "version-integrity",
-  "verdict": "PASS",
-  "fsck": "对象库完整",
-  "tags": 0,
-  "tampered_tags": []
-}

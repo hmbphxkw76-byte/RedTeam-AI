@@ -35,7 +35,7 @@
 
 | 原节点 | 处理 | 承接点 | 触发条件对比 | 结论 |
 |---|---|---|---|---|
-| `structure-gate`（PR/push 触发 + required check） | 降为手动 | `commit-gate` 的 `LEGACY-STRUCTURE` | 原 `**`；现 `**`，一致 | 不降级 |
+| `structure-gate`（PR/push 触发 + required check） | 双通道承接（2026-12-04 F3 修正陈述） | pre-commit 显式 `structure_gate --staged` + `structure-gate.yml` 每次 push/PR（`LEGACY-STRUCTURE` 死分支已随 F3 删除：policy 无此条目，原行号 L436–437 永不执行） | 原 `**`；现 `**`，一致 | 不降级，覆盖更强（治理增强） |
 | `research-gate`（PR/push） | 降为手动 | `LEGACY-PATHS` + `LEGACY-RESEARCH` | 原 `docs/research/**`；现相同 | 不降级 |
 | `design-alignment`（PR/push/release） | 降为手动 | `LEGACY-DESIGN-ALIGN`（`docs/research/**`、`docs/design/**`） | 一致 | 不降级 |
 | `spec-pipeline-gate`（PR/push/release） | 降为手动 | `LEGACY-SPEC-PIPELINE` | 一致 | 不降级 |

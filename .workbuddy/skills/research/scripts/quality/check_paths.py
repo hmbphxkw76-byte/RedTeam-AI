@@ -88,7 +88,10 @@ ATTACK_DIR = re.compile(
     r"(?:^|/)(?:attack[_/-][^/]*|payloads?|exploits?|c2|malware|red[_/-]?team)(?:/|$)",
     re.I,
 )
-SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv"}
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv",
+             # 2026-12-04 F1 重构批次：门禁报告出库区与规划产物隔离区均为 gitignore 本地目录，
+             # 不属于入库内容，不参与路径扫描（E5 报告出库配套）。
+             ".reports", ".planning"}
 TEXT_EXT = {".md", ".txt", ".py", ".sh", ".bat", ".yml", ".yaml", ".json",
             ".toml", ".cfg", ".ini", ".js", ".ts", ".html", ".css", ".xml", ".csv"}
 

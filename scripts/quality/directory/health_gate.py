@@ -90,7 +90,7 @@ def priority_of(rule: str, severity: str) -> str:
 
 def update_ledger(
     path: Path, issues: list[dict[str, Any]], owner: str, sla_days: int,
-    evidence_path: str = "docs/agents/reports/directory-health-report.json",
+    evidence_path: str = ".reports/directory-health-report.json",
 ) -> dict[str, int]:
     """按指纹去重：新项追加 open，回归项重开，本次未复现项自动闭环。"""
     rows = load_ledger(path)
@@ -110,7 +110,7 @@ def update_ledger(
                 "status": "open", "rule": rule, "detail": detail,
                 "path": issue.get("path", ""), "priority": priority_of(rule, str(issue.get("severity", "WARN"))),
                 "owner": owner, "sla_days": sla_days, "due": due,
-                "fingerprint": fp, "evidence": "docs/agents/reports/directory-health-report.json",
+                "fingerprint": fp, "evidence": ".reports/directory-health-report.json",
             })
             by_fingerprint[fp] = rows[-1]
             created += 1
@@ -189,7 +189,7 @@ def build_report(
 
 
 def write_reports(root: Path, report: dict[str, Any]) -> None:
-    out = root / "docs/agents/reports"
+    out = root / ".reports"
     out.mkdir(parents=True, exist_ok=True)
     (out / HEALTH_JSON).write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -240,7 +240,7 @@ def main() -> int:
     ledger = update_ledger(
         root / ledger_rel, deduped,
         str(cfg.get("owner", "architecture")), int(cfg.get("sla_days", 90)),
-        f"docs/agents/reports/{HEALTH_JSON}",
+        f".reports/{HEALTH_JSON}",
     )
     report = build_report(root, files, deduped, ledger, policy)
     write_reports(root, report)
@@ -250,7 +250,7 @@ def main() -> int:
     print(
         f"[directory-health] {report['verdict']}｜文件 {report['scanned_files']}｜"
         f"阻塞 {report['blocking']}｜提示 {report['warnings']}｜"
-        f"合规率 {report['compliance_rate']:.2%}｜报告 docs/agents/reports/{HEALTH_MD}"
+        f"合规率 {report['compliance_rate']:.2%}｜报告 .reports/{HEALTH_MD}"
     )
     return 1 if report["blocking"] else 0
 

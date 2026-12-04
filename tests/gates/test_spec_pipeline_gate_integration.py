@@ -18,18 +18,12 @@ ARTIFACTS = [
     "docs/agents/quality/spec_pipeline_policy.json",
     "docs/agents/quality/mvp-template-coverage-ledger.md",
     "docs/agents/spec-implementation-pipeline.md",
-    "docs/design/mvp-generation-prompt-template.md",
+    "mvp-generation-prompt-template.md",
     "docs/design/verbatim/mvp-generation-prompt-template.md",
-    "docs/design/mvp-development-instruction-set.md",
-    "docs/design/verbatim/mvp-development-instruction-set.md",
-    "docs/agents/quality/mvp-development/coverage-ledger.md",
-    "docs/agents/reports/ci-cd-governance-assessment-20261203.md",
-    "docs/agents/quality/ci-cd-governance-assessment-20261203-frozen.md",
-    "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
 ]
 LEDGER = "docs/agents/quality/mvp-template-coverage-ledger.md"
 FROZEN = "docs/design/verbatim/mvp-generation-prompt-template.md"
-SOURCE = "docs/design/mvp-generation-prompt-template.md"
+SOURCE = "mvp-generation-prompt-template.md"
 PIPELINE = "docs/agents/spec-implementation-pipeline.md"
 POLICY = "docs/agents/quality/spec_pipeline_policy.json"
 
@@ -68,7 +62,7 @@ class GateIntegrationTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def blocked_rules(self) -> list[str]:
-        path = self.root / "docs/agents/reports/spec-pipeline-report.json"
+        path = self.root / ".reports/spec-pipeline-report.json"
         data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
         return [item["rule"].split("/")[-1] for item in data["checks"]
                 if item["status"] == "BLOCK"]
@@ -103,7 +97,7 @@ class GateIntegrationTest(unittest.TestCase):
                         shutil.copy2(ROOT / rel, target)
                     mutate(work)
                     proc = run_gate(work)
-                    report = work / "docs/agents/reports/spec-pipeline-report.json"
+                    report = work / ".reports/spec-pipeline-report.json"
                     data = json.loads(report.read_text(encoding="utf-8"))
                     blocked = [item["rule"].split("/")[-1] for item in data["checks"]
                                if item["status"] == "BLOCK"]

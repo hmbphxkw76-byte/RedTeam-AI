@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_POLICY = "docs/agents/quality/architecture_contracts.json"
-REPORT_DIR = "docs/agents/reports"
+REPORT_DIR = ".reports"
 KNOWN_KINDS = {
     "json_equals", "json_nonempty", "file_pair_markers", "workflow_jobs",
     "workflow_contains", "workflow_excludes", "policy_has_item", "jsonl_schema",

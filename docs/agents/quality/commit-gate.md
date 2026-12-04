@@ -3,7 +3,7 @@
 > **状态**：active（L1，现行）｜**主题**：提交门禁分层规则
 > **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
 
-统一入口：`scripts/quality/commit_gate.py`；配置：`docs/agents/quality/commit_gate_policy.json`；报告：`docs/agents/reports/commit-gate-report.{json,md}`。
+统一入口：`scripts/quality/commit_gate.py`；配置：`docs/agents/quality/commit_gate_policy.json`；报告：`.reports/commit-gate-report.{json,md}`。
 本地钩子 `pre-commit` / `commit-msg` / `pre-push` 与 CI `commit-gate / verify` 使用同一套规则，确保本地、推送前、远端三处判定一致。
 
 ## 1. 分层规则

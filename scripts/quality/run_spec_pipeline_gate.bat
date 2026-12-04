@@ -5,7 +5,7 @@ setlocal
 for %%i in ("%~dp0..\..") do set "ROOT=%%~fi"
 python "%ROOT%\scripts\quality\spec_pipeline_gate.py" --root "%ROOT%" --with-repo-gates %*
 if errorlevel 1 (
-  echo [spec-pipeline] BLOCK - see docs/agents/reports/spec-pipeline-report.md
+  echo [spec-pipeline] BLOCK - see .reports/spec-pipeline-report.md
   endlocal & exit /b 1
 )
 echo [spec-pipeline] PASS
