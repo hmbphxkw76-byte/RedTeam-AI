@@ -46,9 +46,25 @@ Seven two-character wake words share one grammar: `必研` (research gates G1–
 
 ## Planning artifacts isolation (cross-IDE)
 
-- Planning-type artifacts (proposals, plans, review drafts, comparative analyses, review reports) go to `.planning/documents/` first (gitignored, never committed). While in planning, **never modify `docs/**`, policy JSONs or root contracts directly** — unconfirmed plans must not pollute the SSOT.
-- After explicit user confirmation, the finalized document enters the repo through its matching governance channel: registry registration (new/removed/moved docs), `design_guard` approval (design changes), or the research gate (research changes). Planning files are not migrated into the formal system by default; retention is only via explicit L4 registration.
-- Machine boundary: `.gitignore` contains `.planning/`, and the registry and structure gates never scan it. Local convention details (in Chinese): `.planning/README.md`.
+Two artifact classes are mutually exclusive and must **never be mixed**:
+
+- **Working / planning artifacts** (过程性文件 — working papers, intermediate products, uncontrolled files): their value is exhausted by the work session or decision that produced them. Stored **only** under `.planning/` (gitignored, never committed, never registered).
+- **Engineering artifacts** (工程性文件 — normative documents, controlled documents, deliverables): authoritative, versioned, gate-checked. Stored **only** in controlled locations (`docs/**`, policy JSONs, root contracts) and registered in `docs_registry.json`.
+
+Classification test — apply in order; all three must agree:
+
+1. **Destination**: promotion into the SSOT / controlled system? Engineering = yes; working = no.
+2. **Lifecycle**: after delivery, long-term maintenance + version control + gate enforcement required? Engineering = yes; working = no.
+3. **Location**: `docs/**` with a registry entry = engineering; `.planning/**` under gitignore = working.
+
+Conflict rule: when the three disagree, destination + lifecycle override location; mark the file header `> STATUS: migration pending` and close it through the matching governance channel. Never place a working artifact in a controlled location (SSOT pollution), and never treat an engineering artifact as a disposable planning draft.
+
+Allowed working / planning artifact categories under `.planning/` (7 types): 规划稿 planning drafts / proposals; 执行记录 execution records; 验收报告 acceptance / verification reports; 评审报告 review reports; backlog; 证据 evidence; 临时清单 temporary / scratch checklists.
+
+- Working / planning artifacts go to `.planning/documents/` first (gitignored, never committed). While in planning, **never modify `docs/**`, policy JSONs or root contracts directly** — unconfirmed plans must not pollute the SSOT.
+- After explicit user confirmation, the finalized document enters the repo through its matching governance channel: registry registration (new/removed/moved docs), `design_guard` approval (design changes), or the research gate (research changes). Working files are not migrated into the formal system by default; retention is only via explicit L4 registration.
+- Engineering artifacts are managed by the SSOT chain only: `docs/README.md` §4 topic→SSOT map, `docs_registry.json` registration in the same commit, and the registry / structure / commit gates. No engineering artifact may live in `.planning/`.
+- Machine boundary: `.gitignore` contains `.planning/`, and the registry and structure gates never scan it. Authoritative local convention (Chinese, incl. per-category naming and path rules): `.planning/README.md`.
 
 ## Agent skills
 
