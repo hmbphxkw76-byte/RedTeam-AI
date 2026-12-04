@@ -1,0 +1,92 @@
+name: document-retirement-scan
+
+# 文档退役：月度只读扫描 + 候选 issue（人工终审，零自动删除）。
+# 提交/PR 侧的审计完整性判定由 commit-gate 的 LEGACY-DOC-RETIREMENT 承担；
+# 本工作流只产出候选报告证据与告警，不执行任何处置。
+
+on:
+  schedule:
+    - cron: '0 4 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: document-retirement-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Run document retirement scan (read-only)
+        run: |
+          python scripts/quality/document_retirement.py scan --root . \
+            --json .reports/doc-retirement-scan-report.json \
+            --report .reports/doc-retirement-scan-report.md
+
+      - name: Verify policy and audit integrity
+        run: python scripts/quality/document_retirement.py verify --root .
+
+      - name: Append scan summary
+        if: always()
+        run: |
+          echo '## 文档退役扫描' >> "$GITHUB_STEP_SUMMARY"
+          cat .reports/doc-retirement-scan-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: document-retirement-scan-reports
+          path: |
+            .reports/doc-retirement-scan-report.json
+            .reports/doc-retirement-scan-report.md
+          if-no-files-found: warn
+
+  alert:
+    needs: scan
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: document-retirement-scan-reports
+          path: .reports
+
+      - name: Prepare candidate body
+        run: |
+          {
+            echo '月度退役候选扫描结果。全部候选仅作报告，等待人工逐项/批次裁定；零自动处置。'
+            echo
+            cat .reports/doc-retirement-scan-report.md
+          } > candidate-body.md
+
+      - name: Create or update doc-retirement issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="[doc-retirement] 月度退役候选清单"
+          existing=$(gh issue list --label doc-retirement --state open --limit 1 --json number --jq '.[0].number' || true)
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file candidate-body.md
+          else
+            gh issue create --title "$TITLE" --label doc-retirement --body-file candidate-body.md
+          fi
