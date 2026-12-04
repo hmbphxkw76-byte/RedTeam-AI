@@ -433,8 +433,6 @@ def run_legacy(root: Path, files: list[str], policy: dict, results: list[dict],
         if not any(matches(p, spec["when"]) for p in files):
             continue
         command = list(spec["command"])
-        if spec["id"] == "LEGACY-STRUCTURE" and not staged:
-            command = ["python", "scripts/quality/structure_gate.py", "--since", base, "--root", "."]
         proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-8:])

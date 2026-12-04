@@ -17,7 +17,7 @@
 | `reports/alignment-report.json` | 机读差异报告 |
 | `reports/alignment-debt.md` | 按章节聚合的对齐债偿还清单 |
 | `reports/ci-comment.md` | CI 作业摘要 |
-| `reports/alignment-report-strict.*` | 严格模式（忽略基线）差异报告，用于质量冲刺与人工验收 |
+| `reports/alignment-report-strict.*` | 严格模式（忽略基线）差异报告——**按需生成**（`policy.json` `release_uses_strict=false`，仅发布裁决/质量冲刺启用；`.gitignore` 排除 `*-strict.*`，默认不入库） |
 
 流程规范：`docs/agents/research-design-alignment.md`
 校验器：`.workbuddy/skills/research/scripts/alignment/design_alignment.py`

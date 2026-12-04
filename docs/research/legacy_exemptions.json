@@ -10,6 +10,11 @@
       "path": "transcripts-findings.md",
       "reason": "v5.10 架构增强前由转录研究路产出，早于五阶段治理流程",
       "generated_at": "2026-12-02"
+    },
+    {
+      "path": "skill-layer-enhancement-design.md",
+      "reason": "设计提案文档（skill-layer 增强设计，非研究发现）；2026-12-04 F3 S0 正式登记，状态由 unmanaged 转 exempt",
+      "generated_at": "2026-12-04"
     }
   ]
 }

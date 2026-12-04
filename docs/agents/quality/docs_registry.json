@@ -631,6 +631,16 @@
       "summary": "prompt-audit 源条款到本仓库落点的覆盖对账台账",
       "editable": true,
       "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/adr/adr-007-docs-lean-restructure.md",
+      "role": "decision-record",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "决策：docs 精简重构（报告出库 .reports/、模板迁根、MVP 编排退役），部分取代 adr-005",
+      "editable": true,
+      "source_of_truth_for": ""
     }
   ],
   "header_scope": [

@@ -44,7 +44,7 @@
 | `docs/design/` | L1 | 架构与规范的唯一正文、执行编排、冻结副本 | 历史任务书、一次性报告 |
 | `docs/design/alignment/` | L1/L3 | 对齐规则（人工）+ `registry`/`baseline`/`reports`（生成） | 手工改 `reports/**` |
 | `docs/design/approval/` | L3 | 审批请求、凭证、通知、追加日志 | 手工编辑状态文件 |
-| `docs/specs/` | L2-P | 流水线 G2 产出的 7 段式 spec | 规范正文（只能引用） |
+| `docs/specs/`（按需重建） | L2-P | 流水线 G2 产出的 7 段式 spec（2026-12-04 F2 清空；下次落地按 Part C 流程 3 登记实例后重建） | 规范正文（只能引用） |
 | `docs/agents/` | L1 | 工程治理规范：分支、目录、提交、流水线、研究对齐 | 架构设计正文 |
 | `docs/agents/quality/` | L1/L3 | 门禁策略 JSON、覆盖台账、校验清单 | 一次性报告已出库 `.reports/`（F2） |
 | `docs/agents/prompts/` | L2-P | 可复用提示词（主控 / 代码约束 / 同步清理等长效模板） | 规范正文 |
@@ -113,10 +113,38 @@
 | D-7 | 存量文档 CRLF 与治理规则"使用 LF"不符 | 已收敛 | 根因是 8 个生成器缺 `newline="\n"`，已修；14 份手工文档 + 18 份生成报告已转 LF。剩余 6 份：3 份通知（不入库）+ 3 份 alignment 报告（见 D-8） |
 | D-8 | `design_alignment.py` 全部写入缺 `newline`：Windows 下重写会改动 `skill-layer.md` 的换行符，直接导致哈希漂移 | 已收敛 | 新增 `write_preserving_newline()`：按文件既有行尾写回，改写不改变字节；报告写入点显式 `newline="\n"`。回归测试 `tests/docs/test_design_alignment_newline.py`（含 AST 断言：不得存在未声明 `newline` 的 `write_text`）。既存超长行未动，按 `PY-STYLE` 记录豁免 |
 | D-9 | 仓库无 `.gitattributes`，换行约定仅靠人工遵守 | 已收敛 | 已新增根 `.gitattributes`：`*.md text eol=lf`；对 `design/verbatim/**`、`design/skill-layer.md`、`docs/research/*.md`、两份 `ci-cd-*` 评估报告、生成报告目录标 `-text`。核验：6 份哈希敏感文件 sha256 转换前后一致，`git ls-files --eol` 显示属性生效。代码文件（`tests/**`、`scripts/**`）仍为 CRLF，属独立批次，见 D-12 |
-| D-10 | 两处 design 内文本与现状不一致：`alignment/README.md` 仍把 strict 报告列为常备工件；`alignment/ci-cd-examples.md` 指向已合并的重定向存根 | 待审批 | 方案已定：前者补注"按需生成"，后者改指向 `research-design-alignment.md` §8。两文件均在 `design_guard` 范围内，须真实审批凭证；**禁止自授凭证**，故留待人工批准 |
+| D-10 | 两处 design 内文本与现状不一致：`alignment/README.md` 仍把 strict 报告列为常备工件；`alignment/ci-cd-examples.md` 指向已合并的重定向存根 | 已收敛（2026-12-04 F3） | 已凭真实审批凭证（`20261204124403-662afc`）完成：前者补注"按需生成"，后者改指向 `research-design-alignment.md` §8（该修复随 F2 连锁 9 与存根删除同批落地） |
 | D-11 | `redirect` 存根无到期清点机制：存量存根已于 2026-12-04 F2 删除（现 0 份） | 已裁决 | 规则已写入 `agents/documentation-ssot-standards.md` §6.2：保留期 1 个发布周期或 90 天，取先到者；季度审计清点后删除。存量存根不设单独台账，避免再造一份需维护的清单 |
 | D-12 | `tests/**`、`scripts/**`、`.github/CODEOWNERS` 等代码文件曾为 CRLF | 已收敛 | 已新增 `*.py`/`*.sh`/`*.js`/`CODEOWNERS` 的 `text eol=lf` 规则并 `--renormalize`：17 个文件、3157 行纯行尾变更（`git diff --ignore-cr-at-eol` 为空）。`docs/research/runs/**` 作为外部源码取证快照整体标 `-text`，避免证据字节被改写 |
 | D-13 | live 后端能力相关 4 份文档属于未合并分支 `chore/live-runtime-verification` | 待定 | 本轮 SSOT PR 已将其移出（不夹带其他会话在途成果），对应登记表条目与索引行同步删除。待该分支合并后重新登记 `docs/general/live-backend/**` 并回填 §4 主题行 |
+| D-14 | docs/ 体系重构（v6.3）：删除 60 份无关文件、门禁报告出库 `.reports/`、标准模板迁根、MVP 编排退役 | 已收敛（2026-12-04 F1–F3） | 完整裁决与保留清单见 `docs/adr/adr-007-docs-lean-restructure.md`（部分取代 adr-005；编号原定 D-13/adr-006，因在先占用顺延）；删除明细见重构 PR 描述与 `.planning/documents/`（本地）；门禁零损失由 E7 矩阵复核 |
+| D-15 | `design/approval/approval.jsonl` 只增不减，无归档策略 | 观察（半年评估） | I2-2 裁决：每半年评估一次切片归档方案（须保持 `after_hashes` 链可验证），本轮不动 |
 冻结副本（`design/verbatim/*`；2026-12-04 F2 起 ci-cd 评估副本已随 MVP 编排退役）
 受 `expected_sha256` 约束，**不得做换行符规范化**，读取方须容忍其 CRLF。
 
+
+## 7. Token 与上下文经济性约定（I4，T1–T3）
+
+前提：**不降低任何治理标准与功能实现质量**，只消除重复加载与冗余传输。
+
+**T1 文档侧——引用不复制**：条款正文只存在于唯一 SSOT，其余文档按 ID/锚点引用导入（`D-01`/`H-01`/`§5.10` 式），
+禁止复制条款正文；`CONTRACT_NOTES.md` 只登记落点不重述；registry `summary` 单行；本文件 §4 是唯一导航表——
+先查表再取文，不做全目录扫描；门禁报告 `--quiet` + `.reports/` 出库，不进 git、不进对话上下文。
+
+**T2 流程侧——增量与预算**：门禁走增量校验（`structure_gate --since <base>`、commit-gate 只校验暂存区间）；
+spec 与设计文档沿用 7 段式体量控制；超长文档按 `§锚点` 分段读取（`skill-layer.md` 实测 6517 行 / 544 KB，
+其 D-2 拆分债务即此项实践）；研究门禁当前不含 token 预算机器检查（`check_token_budget.py` 仅存于运行包快照，
+是否引入列入 I2-1 季度评审候选）。
+
+**T3 Agent 执行侧——按需加载**：后台代理执行研究/批量读取，主上下文只收结论；gate-report 只读结论区
+（终判/依据/阻断清单）；大目录操作前先 `new_path.py --plan` 预检。T3 作为标准条款暂不新增机器门禁，
+纳入 I2-1 季度评审观察项。
+
+## 8. 规划产物隔离约定（I6）
+
+1. **规划稿不碰正式文档**：方案、计划、评审稿、对比分析等规划类产物一律先落 `.planning/documents/`
+   （本地、跨 IDE 通用、gitignore）；规划阶段**禁止直接修改 `docs/**`、策略 JSON 与根契约**。
+2. **确认即转正**：用户确认后按 D6 对应通道准入（登记/审批/研究门），原规划稿不迁入正式体系；
+   确需留档的历史方案作为 L4 显式登记后迁入。
+3. **机器边界**：`.gitignore` 含 `.planning/` 与 `.reports/`；登记门与结构门天然不校验该目录
+   ——隔离由约定 + gitignore 双重保证。AGENTS.md「Planning artifacts isolation (cross-IDE)」为根契约层同源条款。
