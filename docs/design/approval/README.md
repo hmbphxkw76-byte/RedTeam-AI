@@ -23,9 +23,23 @@
 | `config.json`、`README.md` | 是 | 配置与说明，人工维护 |
 | `requests/`、`receipts/`、`approval.jsonl` | 是 | 审计链本体，无法重建；`approval.jsonl` 只追加，禁止截断或删行 |
 | `notifications/` | 否 | 通知载荷可由 `$G list` 与 `$G status` 重新获取，属副产物 |
+| `archive/` | 否 | 超保留期请求的本机压缩包，仅作留档，不入库 |
 
-不入库路径记录在根 `.gitignore`。清理 `requests/` 会破坏 `enforce` 的 `after_hashes` 比对，
-因此即使体量增长也应归档而非删除；归档方案见 `docs/README.md` 债务表。
+### 1.2 保留与归档（ADR-006）
+
+审批工件按「决策长期保留、原文限期保留」两级处理。依据：`enforce` 只比对
+`receipts/<id>.json` 的 `after_hashes`，`approval.jsonl` 中的 `changes` 载荷与
+`requests/` 原文都不参与校验，只用于追溯。
+
+| 工件 | 保留期 | 处理 |
+|---|---|---|
+| `receipts/<id>.json` | 永久 | 体积小（KB 级），是唯一校验依据 |
+| `approval.jsonl` 事件本体（时间、请求号、审批人、结论、理由） | 永久 | 只追加，不删行 |
+| `approval.jsonl` 的 `changes` 全量载荷 | 压缩 | 超过 4 KiB 时替换为 `changes_digest`/`changes_count`/`changes_paths` |
+| `requests/<id>.json` | 90 天 | 到期打包为 `archive/requests-<时间戳>.tar.gz` 后删除原文件 |
+
+执行工具：`python scripts/quality/approval_retention.py`（默认 dry-run，`--apply` 落盘，`--days` 改保留期）。
+压缩保留原行数与事件顺序，仅把内联载荷换成摘要，因此「只追加、不删行」仍然成立。
 
 ## 2. 核心命令
 
