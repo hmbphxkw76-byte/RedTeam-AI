@@ -1,5 +1,8 @@
 # 实现接口契约（T01–T16 共享，fresh subagent 必读）
 
+> **状态**：active（L2-P，现行）｜**主题**：implementation-contract
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 > 本文件是本次落地的内部协作契约，不是规范源文档。规范以 `docs/design/verbatim/mvp-development-instruction-set.md` 与其引用的冻结模板为准。
 > 所有模块使用 `{{PRODUCT_NAME}}` = `ai300_core`，`{{CLI_NAME}}` = `ai300`。Python >=3.11，只用标准库 + PyYAML + Jinja2（SandboxedEnvironment）；PyRIT 可选且只允许在 `pyrit_backend.py` 惰性导入。
 

@@ -1,5 +1,8 @@
 # Issue tracker: GitHub
 
+> **状态**：active（L1，现行）｜**主题**：issue 追踪约定
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
 ## Conventions

@@ -1,5 +1,8 @@
 # 架构设计文档全生命周期治理规则
 
+> **状态**：active（L1，现行）｜**主题**：设计文档治理
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 ## 1. 目的与适用范围
 
 本规则是架构设计文档（Architecture Design Document，ADD）治理的流程入口，定义 SSOT、版本控制、权限、审批、一致性校验、审计与异常闭环。适用范围为 `docs/design/**`、引用这些文档的策略文件、校验脚本与 CI 工作流。

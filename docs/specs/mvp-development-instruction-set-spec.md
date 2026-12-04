@@ -1,5 +1,8 @@
 # Spec: mvp-development-instruction-set 落地
 
+> **状态**：active（L2-P，现行）｜**主题**：pipeline-spec
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 > 源文档：`docs/design/mvp-development-instruction-set.md`（冻结副本 `docs/design/verbatim/mvp-development-instruction-set.md`）
 > 状态：已合成、完整落地并发布（2026-12-03：T01–T16 以真实 GitHub issue #48–#63 发布并关闭，映射见 `docs/agents/quality/mvp-development/tickets.md`；DEV-18 14/14 用例闭合；详见 `coverage-ledger.md` §7）
 > 术语：沿用仓库既有词汇 Skill / CompiledPrompt / fingerprint / RunTrace / AttackOutcome / Check / 证据七件套；仓库无 GLOSSARY.md 与 ADR，按流水线 G0 静默继续。

@@ -1,5 +1,8 @@
 # 覆盖对账台账：mvp-generation-prompt-template.md
 
+> **状态**：active（L3，现行）｜**主题**：MVP 生成规范覆盖台账
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 本台账是 `docs/agents/spec-implementation-pipeline.md` 的实例，只对目标文档 `docs/design/mvp-generation-prompt-template.md` 生效。台账不修改、不替代、不重述源文档；源文档内容以逐字冻结副本为准。
 
 ## 1. 冻结校验

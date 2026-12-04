@@ -1,5 +1,8 @@
 # tests/ 平铺结构重构迁移记录
 
+> **状态**：historical（L4，历史记录，不作现行依据）｜**主题**：change-record
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 - 变更编号：REFACTOR-TESTS-20261203
 - 执行时间：2026-12-03 18:00–18:20（UTC+8）
 - 分支：`wip/tests-structure` → `refactor/tests-structure`

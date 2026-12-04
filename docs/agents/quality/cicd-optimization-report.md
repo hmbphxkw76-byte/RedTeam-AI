@@ -1,5 +1,8 @@
 # CI/CD 流程梳理与整合优化报告
 
+> **状态**：historical（L4 变更记录）｜**主题**：—｜**现状权威**：`docs/agents/quality/architecture-ci-cd.md`
+> **索引**：`docs/README.md` §4。本文是 2026-12-03 的优化过程记录，不作为当前 CI 配置依据。
+
 > 生成日期：2026-12-03。范围：`.github/workflows/**` 全部 10 条流水线、`commit_gate_policy.json` 的 L6 治理门、本地 Git 钩子。
 > 优化原则：覆盖范围不缩小（`docs/agents/quality/governance-nondegradation-flow.md` §3），同一规则只在一个主执行点产生阻断，其余入口只生成报告或按需诊断。
 

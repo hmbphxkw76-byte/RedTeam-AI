@@ -70,7 +70,6 @@
 | 提交门禁 | `agents/quality/commit-gate.md` | 策略：`commit_gate_policy.json`；推广：`commit-gate-rollout.md`；报告：`agents/reports/commit-gate-report.*` | 报告是生成物 |
 | 分支隔离 | `agents/branching/branch-management.md` | 规则矩阵：`branch-guard-rules.md`；策略：`branch_policy.json` | |
 | CI/CD 现状 | `agents/quality/architecture-ci-cd.md` | 评估快照：`agents/quality/ci-cd-governance-assessment-20261203-frozen.md`（冻结源）；优化记录：`…/cicd-optimization-report.md`；历史基线：`agents/reports/ci-cd-audit-20261203.md` | 现行配置以工作流文件 + 策略 JSON 为准，文档只解释 |
-| live 后端能力实施 | `general/live-backend/live-backend-post-alignment-prompt.md`（v3） | 历史：`general/live-backend/live-backend-capability-prompt.md`（v2）；决策：`…/live-alignment-risk-ledger-20261203.md`；验证：`…/live-runtime-verification-report-20261203.md` | 落地完成后整体转 `historical` |
 | 术语 | `GLOSSARY.md`（根） | 参考实现的术语规范不在本仓库 | |
 | 落地映射与偏差 | `CONTRACT_NOTES.md`（根） | 台账：`agents/quality/mvp-development/coverage-ledger.md` | 只登记落点，不重述条款 |
 | 文档体系维护（登记、状态、准入） | `agents/documentation-ssot-standards.md` | 机器登记：`agents/quality/docs_registry.json`；门禁：`scripts/quality/docs_registry_gate.py` | 未登记即无效；冲突裁决见 §2 |

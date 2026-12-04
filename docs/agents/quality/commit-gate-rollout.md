@@ -1,5 +1,8 @@
 # 提交门禁落地与团队推广手册
 
+> **状态**：active（L1，现行）｜**主题**：提交门禁安装与推广
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 目标：所有质量卡点左移到 `git commit`，问题在提交时即被拦截并给出修复指引；推送后才发现问题的场景由 pre-push 与 CI 兜底，但不再作为主要防线。
 
 ## 1. 一次性本地安装

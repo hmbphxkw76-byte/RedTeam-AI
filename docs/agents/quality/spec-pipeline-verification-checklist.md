@@ -1,5 +1,8 @@
 # spec-pipeline 全流程验证校验清单
 
+> **状态**：active（L2-P，现行）｜**主题**：pipeline-checklist
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 **用法**：每个模块 S8/S9 逐项核对；任一「否」即该环节不通过，禁止进入下一环节。比对方法均为可执行命令或机械扫描。
 
 ## 3.1 架构与合规维度（AL）

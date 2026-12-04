@@ -1,5 +1,8 @@
 # 覆盖对账台账：ci-cd-governance-assessment-20261203.md
 
+> **状态**：active（L3，现行）｜**主题**：coverage-ledger
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 本台账是 `docs/agents/spec-implementation-pipeline.md` 的实例，只对目标文档 `docs/agents/reports/ci-cd-governance-assessment-20261203.md` 生效。台账不修改、不替代、不重述源文档；源文档内容以逐字冻结副本为准。本实例停在 **G1（输入冻结）**，G2 及之后阶段需用户另行授权。
 
 ## 1. 冻结校验

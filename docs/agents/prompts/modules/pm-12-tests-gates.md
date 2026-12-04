@@ -148,7 +148,9 @@
 | `tests/contracts/test_boundary_negative.py` | BC-01～14 共 14 例全部在本文件收集（BC-01/02/04 本地实现，BC-03/05～14 为同一可执行测试的显式 re-export）；实测 14/14 通过（`docs/agents/reports/mvp-boundary-report.md`），`DEV-18` 已在 `CONTRACT_NOTES.md` §2.1 回写闭合 |
 
 契约漂移：锚点 = `validation_report` 11 字段、BC 编号集合、门禁脚本参数名与退出码；漂移检测 = 断言字段集合等值 + 门禁脚本 `--help` 冒烟。
-回归护栏：DEV-18 闭合后基线 `python -m pytest` → `354 passed, 11 subtests passed`（`tests/contracts/test_boundary_negative.py` 收集 14 例，其中 11 例为同一可执行测试的显式 re-export；PyRIT 1.2.1 已装入 `.venv`）；历史基线为 `315 passed`；改动后失败=0 且总数不减。
+回归护栏：判据是「`python -m pytest` 失败=0 且收集用例数不减少」，**不在文档中写死通过数**——通过数是运行事实，
+写死会随用例增长立即过期并造成假回归判定。历史锚点仅作参考（2026-12-03 恢复基线 `354 passed, 11 subtests`，
+其后已达 400+ passed）；需要对比时以当次输出与上一次 CI 记录为准。
 
 ## §M11 阶段验证、覆盖率与留痕
 - 阶段 A：`python scripts/quality/structure_gate.py --all`（退出码 0）+ `validate_skill_contract.py --root . --check-missing`（`summary: 0 violations`）。

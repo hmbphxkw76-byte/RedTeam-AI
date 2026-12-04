@@ -1,5 +1,8 @@
 # ADR-003: 单一运行根目录，禁止第二个 run 目录
 
+> **状态**：active（L1，现行）｜**主题**：decision-record
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 - 状态：Accepted
 - 日期：2026-12-03
 - 相关：`docs/design/verbatim/mvp-generation-prompt-template.md`、`GLOSSARY.md`（证据七件套）

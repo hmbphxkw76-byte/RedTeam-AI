@@ -1,5 +1,8 @@
 # Triage Labels
 
+> **状态**：active（L1，现行）｜**主题**：分诊标签
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 The skills speak in terms of five canonical triage roles. This file maps those roles to the actual label strings used in this repo's issue tracker.
 
 | Canonical role            | Label in our tracker | Meaning                                  |

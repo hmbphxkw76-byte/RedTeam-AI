@@ -837,47 +837,6 @@
    "source_of_truth_for": ""
   },
   {
-   "path": "docs/general/live-backend/live-alignment-risk-ledger-20261203.md",
-   "role": "risk-ledger",
-   "authority": "L4",
-   "status": "active",
-   "owner": "architecture",
-   "summary": "live 能力对齐风险台账与 R3 合规例外登记",
-   "editable": true,
-   "source_of_truth_for": ""
-  },
-  {
-   "path": "docs/general/live-backend/live-backend-capability-prompt.md",
-   "role": "task-brief",
-   "authority": "L4",
-   "status": "historical",
-   "owner": "architecture",
-   "summary": "实施前基线 v2，主体已落地；仅历史留存，禁止作为实施依据",
-   "editable": true,
-   "source_of_truth_for": "",
-   "superseded_by": "docs/general/live-backend/live-backend-post-alignment-prompt.md"
-  },
-  {
-   "path": "docs/general/live-backend/live-backend-post-alignment-prompt.md",
-   "role": "task-brief",
-   "authority": "L4",
-   "status": "active",
-   "owner": "architecture",
-   "summary": "live 后端能力实施后对齐任务书 v3（唯一现行实施依据）",
-   "editable": true,
-   "source_of_truth_for": "live 后端能力实施"
-  },
-  {
-   "path": "docs/general/live-backend/live-runtime-verification-report-20261203.md",
-   "role": "verification-report",
-   "authority": "L4",
-   "status": "historical",
-   "owner": "architecture",
-   "summary": "live 实弹运行验证报告（DVAA/AIVP，P0–P5 全 PASS）",
-   "editable": true,
-   "source_of_truth_for": ""
-  },
-  {
    "path": "docs/research/codes-ai300-implementation-findings.md",
    "role": "research-findings",
    "authority": "L2",

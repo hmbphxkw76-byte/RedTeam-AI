@@ -1,5 +1,8 @@
 # 靶机目标值处理规范
 
+> **状态**：active（L1，现行）｜**主题**：靶机目标值处理
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 ## 1. 值与变量的区别
 
 - 此前脱敏的 45 个字面量来自课程讲义、参考实现与测试夹具（如 `AKIAIOSFODNN7EXAMPLE`、`sk_live_...` 示例），**不是代码变量**，也没有任何实现依赖它们。它们只是证据快照里的示例文本。

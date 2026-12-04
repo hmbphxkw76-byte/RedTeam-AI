@@ -1,5 +1,8 @@
 # 目录结构与命名规范
 
+> **状态**：active（L1，现行）｜**主题**：目录结构与命名
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 本规范定义仓库的统一目录组织方式、命名约定与层级约束，是所有新增/修改文件的强制标准。校验器为 `scripts/quality/structure_gate.py`，规则实现见 [`structure-validation-rules.md`](structure-validation-rules.md)。
 
 ## 1. 目标与适用范围
