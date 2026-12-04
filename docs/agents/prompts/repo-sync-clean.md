@@ -80,6 +80,60 @@
 - 第 9 步建议追加机器可读摘要字段 `gates`（数组：门禁名 + 退出码 + 终判）与 `report_paths`（数组），便于跨会话复核；该字段不改变六项强制输出。
 - 单人仓库长期策略：0 人工批准，保留必需状态检查、strict、enforce_admins、线性历史与会话解决；禁强推、禁删分支；每次策略调整后重跑 `scripts/branching/apply_remote_policy.py --check`。
 
+## 自动化执行细则（2026-12-04 全流程实测验证版）
+
+以下细则是 9 步骨架在本仓库的**实证操作规程**：命中唤醒词后按下述机械序列执行，无需重新推导。每条都来自当次会话验证，含已踩过的坑位。
+
+### A. Step 1 变更分类处置（提交 vs 还原）
+
+- **提交**（append-only 台账与证据）：`docs/agents/reports/commit-gate-skip.jsonl`、`docs/agents/reports/spec-pipeline-audit.jsonl`、`docs/design/approval/approval.jsonl` 及其他 `.jsonl` 审计日志。
+- **还原**（可再生产物，ADR-005）：`docs/design/alignment/reports/*`、`docs/research/reports/portability-check.json`、`.reports/*`——执行 `git checkout -- <路径>`，禁止随批提交。
+- 提交必须在 wip 分支；CM-FORMAT 主题上限 **72 字**（超限即被拦，先缩短再提交）。
+
+### B. Step 2/5 squash 合并分支的删除规程
+
+- 本仓库 PR 走 squash 合并，`git branch -d` 必报 "not fully merged"——这是预期，不是异常。
+- 删除前**逐条核验树级等价性**并记录证据：
+  - `git diff <main-SHA> <branch-SHA>` 输出为空 → 完全等价；
+  - diff 只含删除行（0 插入）→ 该分支是 main 真子集，无独有内容。
+- 核验通过后按 2026-12-03 删除策略执行 `git branch -D <branch>`，并在执行日志记录等价性证据。
+- 远端分支随 squash 合并自动删除（delete_branch_on_merge）；本地失效跟踪引用用 `git fetch --all --prune` 清理。
+
+### C. Step 3 落账通道：一切增量走 PR
+
+- 会话级增量（记忆日志、台账追加）不得直接提交 main；统一走 `flow.py start <task> → wip 提交 → finish → push → gh pr create → gh pr merge <n> --squash --auto`。
+- 自动合并挂起后用 `gh pr checks <n> --watch --interval 30` 监控；全部必需检查通过即自动合并。
+- **网络坑位**：git push 间歇失败根因是 HTTP/2 连接重置；固定使用 `git -c http.version=HTTP/1.1 push`（gh api 直连通常正常）。
+
+### D. Step 3 异常处置：PR 落后 main 与 force-push 副作用
+
+- PR 落后（`mergeState=BEHIND`）时**禁止** `gh pr update-branch`——其产生的合并提交违反线性历史 + CM-FORMAT，必挂 branch-guard/commit-format 与 commit-gate/verify。
+- 正确路径：本地 `git rebase origin/main` → `git push --force-with-lease=<branch>:<完整远端SHA>`（lease 参数必须 40 位全 SHA）。
+- force-push 后 push 事件的 `event.before` 指向已删除对象，依赖它的门禁（如 structure-gate `--since`）会报 `bad object` 且不生成报告——**瞬态故障**。处置：提交一个规范空提交（`git commit --allow-empty -m "chore(governance): <≤72字说明>"`）触发新事件，有效 BASE 接管检查后自动合并即恢复。
+
+### E. flow.py 坑位
+
+- `flow.py finish` 以**任务分支**为 diff 基线；若任务分支已被删除，finish 报 git 用法错误中止。处置：`git branch <task> <main-SHA>` 重建基线后重跑。
+- `flow.py start` 要求干净工作区；有未提交变更时先 `git stash push -m "<说明>" <文件>`，start 后 `stash pop`。
+- wip 分支须配置 `git config branch.<wip>.taskBranch <task>`（start 自动完成；手动重建时需补）。
+
+### F. Step 6 远端保护复检（每次清理后必做）
+
+```bash
+gh api repos/<owner>/<repo>/branches/main/protection \
+  --jq '{strict:.required_status_checks.strict, linear:.required_linear_history, \
+         enforce_admins:.enforce_admins.enabled, force_push:.allow_force_pushes.enabled, \
+         deletions:.allow_deletions.enabled}'
+gh api repos/<owner>/<repo>/branches/main/protection/required_status_checks --jq '.checks[].context'
+```
+
+- 期望：strict/linear/enforce_admins = true，force_push/deletions = false；必需检查 5 项（branch-guard ×3、commit-gate / verify、directory-structure / verify）。任何一项偏离 → 立即终止并在执行日志标记降级。
+
+### G. Step 9 收口标准
+
+- 收口前最后一轮：还原门禁再生文件 → 本地 main 快进 → 删除本轮任务分支 → `git rev-parse main origin/main | sort -u | wc -l` 必须等于 1。
+- 同清运行自身的记忆日志条目也经 PR 落账（不得留在工作区）；全部落账后重新执行最终验证，确保 0 待提交 / 0 待推送 / 0 待拉取 / 0 开放 PR / 0 stash，再输出「会话可安全关闭」结论。
+
 ## 跨 IDE 使用说明
 
 - 本提示词不依赖特定工具名或 IDE；任何能执行 shell 与 Git 的 Agent 均可使用。
