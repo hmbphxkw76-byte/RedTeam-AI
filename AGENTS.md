@@ -2,7 +2,7 @@
 
 > 文档类型：仓库级多代理协作契约（repository-level, cross-IDE）
 > 生效范围：本仓库全部会话、全部 IDE 与模型平台
-> 标识保护声明：所有反引号包裹的路径、占位符、变量标识、唤醒词、门禁编号与章节引用均与优化前逐字一致；结构重排与表述统一不改变其语义与效力。
+> 标识保护声明：所有反引号包裹的路径、占位符、变量标识、唤醒词、门禁编号与章节引用均与优化前逐字一致；结构重排与表述统一不改变其语义与效力。2026-12-05 P1 修复轮新增第三份载体路径字面值（见 §2.4 与附录 B），其余标识逐字保持。
 
 ## 目录
 
@@ -48,7 +48,7 @@
 2. 若命中唤醒词，按 §3 取全文并直接执行流水线。
 3. 涉及文件与文档变更时，先执行 §4 分类，再查 §5 对应能力域入口。
 4. 多代理协作时按 §6 六要素契约核对职责、输入输出、流程与异常。
-5. 交付前按 §7 示例对齐行为，按 §8 清单逐项验收。
+5. 交付前按 §7 示例对齐行为；变更本契约文档时，按 §8 清单逐项验收。
 
 ---
 
@@ -104,10 +104,10 @@
 **必须动作**：
 
 - 这些规则在每次后续会话自动生效。
-- 同时存储于本文件（项目级，经 `AGENTS.md` 约定跨 IDE）与用户级长期记忆（跨项目）。
+- 同时存储于本文件（项目级，经 `AGENTS.md` 约定跨 IDE）、跨 IDE 副本 `docs/agents/prompts/wake-words/prompt-polishing-protocol.md` 与用户级长期记忆（跨项目）三份载体。
 - 对这些规则的任何变更必须同时应用到全部副本。
 
-**验证方式**：变更前后逐处核对三份载体（本文件、跨 IDE 读取路径、用户级长期记忆）内容一致。
+**验证方式**：变更前后逐处核对三份载体（本文件、跨 IDE 副本、用户级长期记忆）内容一致。
 
 ---
 
@@ -180,7 +180,7 @@ Issues 与 specs 以 GitHub issues 形式存在于 `hmbphxkw76-byte/ai300`，通
 
 ### 5.5 Commit gate
 
-左移预提交检查：`docs/agents/quality/commit-gate.md`。本地配置与团队铺开：`docs/agents/quality/commit-gate-rollout.md`。**禁止**：跳过门禁或使用 `--no-verify`。
+左移预提交检查：`docs/agents/quality/commit-gate.md`。本地配置与团队铺开：`docs/agents/quality/commit-gate-rollout.md`。**禁止**：未经 `skip.allowed_rules` 授权与理由登记的跳过；使用 `--no-verify`。
 
 ### 5.6 Document retirement
 
@@ -350,8 +350,8 @@ SSOT、版本控制、权限、审批与漂移闭环：`docs/agents/architecture
 
 **示例 3 — 唤醒词 + 内嵌确认点**
 
-- 输入：`同清`
-- 行为：直接执行 repo sync-clean；遇 G2 seam、G3 ticket graph、design_guard approve 时暂停等待人工确认。
+- 输入：`必落`
+- 行为：直接执行 spec-pipeline 全文（G0–G9）；遇 G2 seam、G3 ticket graph 时暂停等待人工确认。
 - 验证：入口 `确认` 未被当作内嵌确认点的豁免。
 
 **示例 4 — 新文档进入仓库**
@@ -364,7 +364,7 @@ SSOT、版本控制、权限、审批与漂移闭环：`docs/agents/architecture
 
 ## 8. 验证与验收
 
-交付前逐项核对；任一项为否即不得交付。
+本节清单适用于对本文档（AGENTS.md）本身的变更；其他交付按 §5 对应能力域的验证方式验收。变更本文档时逐项核对；任一项为否即不得交付。
 
 - [ ] 标识保护：附录 B 中每一项字面值在优化后文档中逐字存在，数量一致。
 - [ ] 语义完整：§2–§5 每条规则均有对应落点，无遗漏条款。
@@ -401,7 +401,7 @@ SSOT、版本控制、权限、审批与漂移闭环：`docs/agents/architecture
 - **唤醒词与别名**：`必研`、`必设`、`必落`、`同清`、`全跑`、`必审`、`必治`、`规范落地`、`/规范落地`、`/spec-pipeline`、`仓库同清`、`仓库同步清理`、`repo-sync-clean`、`提示词审计`、`/prompt-audit`、`prompt audit`、`确认`。
 - **阶段与凭证编号**：`G1–G5`、`S0–S7`、`G0–G9`、`S0–S11`、`F0–F7`、`C1–C3`、`HF-01–HF-06`、`Steps 0–7`、`E-1~E-7`、`L0–L4`。
 - **门禁标识**：`EVID-CONTRACT`、`LEGACY-DOC-RETIREMENT`、`LEGACY-SKILL-ALIGNMENT`、`LEGACY-DOCS-REGISTRY`、`directory-structure / verify`。
-- **路径与文件**：`.planning/`、`.planning/documents/`、`.planning/README.md`、`docs/**`、`docs/design/**`、`docs/README.md` §4、`docs/README.md` §8、`docs_registry.json`、`GLOSSARY.md`、`docs/adr/`、`.venv`、`.gitignore`、`.githooks/pre-commit`、`.vscode/tasks.json`、`skills/`、`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`、`.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md`、`.workbuddy/skills/spec-pipeline/SKILL.md`、`.workbuddy/skills/prompt-audit/SKILL.md`、`.github/workflows/spec-pipeline-gate.yml`、`.github/workflows/skill-alignment-gate.yml`。
+- **路径与文件**：`.planning/`、`.planning/documents/`、`.planning/README.md`、`docs/**`、`docs/design/**`、`docs/README.md` §4、`docs/README.md` §8、`docs_registry.json`、`GLOSSARY.md`、`docs/adr/`、`.venv`、`.gitignore`、`.githooks/pre-commit`、`.vscode/tasks.json`、`skills/`、`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`、`.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md`、`.workbuddy/skills/spec-pipeline/SKILL.md`、`.workbuddy/skills/prompt-audit/SKILL.md`、`.github/workflows/spec-pipeline-gate.yml`、`.github/workflows/skill-alignment-gate.yml`、`docs/agents/prompts/wake-words/prompt-polishing-protocol.md`。
 - **脚本与命令**：`python -m venv .venv`、`python -m pip install -e ".[test]"`、`python -m pip install -e ".[pyrit]"`、`pyrit>=1.2.1`、`apply --plan ... --apply`、`python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`、`--apply`、`scripts/quality/document_retirement.py`、`scripts/scaffold/new_spec_instance.py`、`scripts/quality/skill-alignment/skill_alignment_gate.py`、`scripts/quality/architecture_consistency_gate.py`、`scripts/quality/docs_registry_gate.py`、`scripts/quality/directory/health_gate.py`。
 - **注册字段与状态标记**：`path`/`role`/`authority`/`status`/`source_of_truth_for`、`> STATUS: migration pending`、`auto`、`fake`、`gh`、`hmbphxkw76-byte/ai300`、`scan`。
 - **章节引用**：`§2 exemptions`、`docs/README.md` §4、`docs/README.md` §8。
