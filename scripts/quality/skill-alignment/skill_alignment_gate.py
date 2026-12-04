@@ -299,7 +299,7 @@ def run_gate(
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
-    )
+     newline="\n")
     lines = [
         "# Skill architecture alignment report",
         "",
@@ -315,7 +315,7 @@ def run_gate(
         lines.append(
             f"| {item['rule']} | {item['scope']} | {item['status']} | {detail} |"
         )
-    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return result
 
 

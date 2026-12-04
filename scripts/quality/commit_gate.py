@@ -229,7 +229,7 @@ def write_report(root: Path, report: dict) -> None:
     out = root / REPORT_DIR
     out.mkdir(parents=True, exist_ok=True)
     (out / "commit-gate-report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     lines = ["# 提交前置门禁报告", "", f"- 时间：{report['generated_at']}",
              f"- 模式：{report['mode']}；分支：{report['branch']}",
              f"- 检查文件：{len(report['files'])}；终判：**{report['verdict']}**",
@@ -237,7 +237,7 @@ def write_report(root: Path, report: dict) -> None:
     for c in report["checks"]:
         fix = report["fix_hints"].get(c["rule"], "")
         lines.append(f"| {c['status']} | {c['rule']} | {c['detail']} | {fix} |")
-    (out / "commit-gate-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "commit-gate-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def audit_target_values(root: Path, path: str, lines: list[int], branch: str) -> None:

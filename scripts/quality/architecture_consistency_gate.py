@@ -266,7 +266,7 @@ def write_reports(root: Path, report: dict[str, Any]) -> None:
     out = root / REPORT_DIR
     out.mkdir(parents=True, exist_ok=True)
     (out / "architecture-consistency-report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     lines = [
         "# 架构文档一致性校验报告",
         "",
@@ -281,7 +281,7 @@ def write_reports(root: Path, report: dict[str, Any]) -> None:
     for check in report["checks"]:
         lines.append(f"| {md_cell(check['rule'])} | {check['status']} | {md_cell(check['detail'])} |")
     lines.append("")
-    (out / "architecture-consistency-report.md").write_text("\n".join(lines), encoding="utf-8")
+    (out / "architecture-consistency-report.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 def append_alerts(root: Path, rel: str, failures: list[dict[str, str]],

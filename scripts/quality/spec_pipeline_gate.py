@@ -407,8 +407,8 @@ def main() -> int:
     report_dir.mkdir(parents=True, exist_ok=True)
     json_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.parent.mkdir(parents=True, exist_ok=True)
-    json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    md_path.write_text(render_markdown(report), encoding="utf-8")
+    json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    md_path.write_text(render_markdown(report), encoding="utf-8", newline="\n")
 
     audit_path = report_dir / "spec-pipeline-audit.jsonl"
     entry = {
