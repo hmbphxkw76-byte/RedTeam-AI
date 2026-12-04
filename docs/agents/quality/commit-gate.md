@@ -1,5 +1,8 @@
 # 提交前置分层门禁（commit-gate）
 
+> **状态**：active（L1，现行）｜**主题**：提交门禁分层规则
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 统一入口：`scripts/quality/commit_gate.py`；配置：`docs/agents/quality/commit_gate_policy.json`；报告：`docs/agents/reports/commit-gate-report.{json,md}`。
 本地钩子 `pre-commit` / `commit-msg` / `pre-push` 与 CI `commit-gate / verify` 使用同一套规则，确保本地、推送前、远端三处判定一致。
 
@@ -13,7 +16,7 @@
 | L3 | 单元测试 | `UNIT-TESTS` | 触及 `scripts/`、`tests/`、research 脚本目录、`ai300_core/`、`config/`、`skills/`、`.githooks/` 时运行 `python -m pytest` |
 | L4 | 安全扫描 | `SEC-SECRETS` / `SEC-DANGEROUS` / `SEC-BINARY` | 明文密钥/口令、eval/exec/os.system/shell=True/pickle、NUL 字节；可用 `@commit-gate-allow` 作可审计例外 |
 | L5 | 提交规范 | `CM-HOOKS` / `CM-WORK-BRANCH` / `CM-FORMAT` | 钩子安装状态、仅允许 `wip/*` 提交、Conventional Commits 格式 |
-| L6 | 既有治理门 | `LEGACY-*` | 按路径条件触发环境无关性、路径约束、研究治理、研究→设计对齐、结构命名、设计审批 |
+| L6 | 既有治理门 | `LEGACY-*` | 按路径条件触发环境无关性、路径约束、研究治理、研究→设计对齐、结构命名、设计审批、文档登记（`LEGACY-DOCS-REGISTRY`） |
 
 设计原则：全部使用 Python 标准库实现，不依赖 ruff/mypy/pytest/bandit/PyYAML；外部工具只作为可选增强，缺失时给出 WARN 而非阻断。
 

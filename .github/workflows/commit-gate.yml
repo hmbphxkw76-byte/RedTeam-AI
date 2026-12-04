@@ -38,6 +38,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+      - name: Document registry self-check
+        shell: bash
+        # 不以改动路径为前提：只改 scripts/ 时 LEGACY-DOCS-REGISTRY 不会触发，
+        # 但登记表本身可能已被改坏，因此无条件跑一次。
+        run: |
+          python scripts/quality/docs_registry_gate.py --root .
       - name: Run layered commit gate on commit range
         shell: bash
         run: |

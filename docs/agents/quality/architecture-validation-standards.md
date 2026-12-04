@@ -1,5 +1,8 @@
 # 架构文档校验标准
 
+> **状态**：active（L1，现行）｜**主题**：架构文档校验标准
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 ## 1. 判定语义与退出码
 
 | 状态 | 含义 | 是否阻断 |
@@ -39,8 +42,26 @@
 | `LEGACY-DESIGN-GUARD` | `docs/design/**` | 有效审批凭证与文件哈希 | 未审批设计变更 |
 | `LEGACY-SPEC-PIPELINE` | 规范源/冻结副本/台账 | 哈希、编号、指标、阶段 | 规范实例漂移 |
 | `LEGACY-ARCH-CONSISTENCY` | 设计文档/治理契约/治理工作流 | 架构一致性门 | 设计—落地偏差 |
+| `LEGACY-DOCS-REGISTRY` | `docs/**` 与根契约文档 | 文档登记表一致性（`docs_registry_gate.py`） | 存在未登记文档、双 SSOT 或非法状态 |
 
-### 2.3 架构一致性门（新增）
+### 2.3 文档登记门（新增）
+
+`docs_registry_gate.py` 校验 `docs/agents/quality/docs_registry.json` 与文件系统的一致性，规则见
+`docs/agents/documentation-ssot-standards.md`：
+
+| 规则 | 语义 |
+|---|---|
+| `REG-SCHEMA` | 登记表可解析，含 `version` / `documents` / `generated_globs` / `exempt_globs` |
+| `REG-ENTRY` | 每条含 `path`/`role`/`authority`/`status`/`owner`，`status` 与 `authority` 取值合法，无重复登记 |
+| `REG-MISSING` | 已登记路径必须存在 |
+| `REG-UNREGISTERED` | `docs/**.md` 必须被登记、命中 `generated_globs` 或被豁免 |
+| `REG-DUAL-SSOT` | 两个 `active` 文档不得声明同一 `source_of_truth_for` |
+| `REG-REDIRECT` | `redirect` 存根保留 ≤12 行正文，且指向存在且存在的目标文档 |
+| `REG-INDEX` | 恰好一个 `role=index` 文档，且为 `docs/README.md` |
+
+退出码：`0` 通过、`1` 存在阻断项、`2` 登记表缺失或结构错误。
+
+### 2.4 架构一致性门（新增）
 
 契约规则 `AC-*`：
 
