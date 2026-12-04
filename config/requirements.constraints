@@ -1,0 +1,20 @@
+# 依赖锁定约束（R-03，GA-03 供应链治理）
+#
+# 用途：CI 安装时以 -c 方式引用本文件，把 requirements.txt 的范围版本收敛为
+# 实测可复现的精确版本；范围声明仍是唯一准入口径（requirements.txt），本文件
+# 只在范围内选点，不放宽、不收紧任何范围。
+# 约束版本须落在 requirements.txt 各范围区间内；升级时先改 requirements.txt
+# 范围（经 PR 审核），再同步本文件的选点并跑三 OS portability 矩阵。
+# 生成方式：pip freeze 取直依赖 + 传递依赖的实测版本；PyRIT 为可选装、不在此列。
+# 仅登记在 CI 目标解释器（3.13）上实际安装并参与解析的包；3.11 以下解释器的
+# exceptiongroup/tomli 等条件依赖未实测，不做 pin，交由 requirements.txt 范围约束。
+PyYAML==6.0.4
+Jinja2==3.1.6
+pytest==9.2.0
+pytest-asyncio==1.5.0
+iniconfig==2.3.1
+pluggy==1.7.0
+packaging==26.4
+colorama==0.4.6
+MarkupSafe==3.0.4
+Pygments==2.21.0

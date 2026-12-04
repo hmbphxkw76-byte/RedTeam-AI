@@ -302,11 +302,13 @@
   ],
   "ci_skip_reason": "CI 对迁移存量债务的显式豁免，理由详见 docs/agents/reports/commit-gate-skip.jsonl；max_skips=4 为限时过渡，到期日 2026-12-31，届时清偿 MD-FENCE/PY-STYLE 存量债务并恢复为 2",
   "skip": {
-    "enabled": true,
-    "env_var": "COMMIT_GATE_SKIP",
-    "reason_env_var": "COMMIT_GATE_SKIP_REASON",
-    "min_reason_length": 8,
-    "max_skips": 4,
+ "enabled": true,
+ "env_var": "COMMIT_GATE_SKIP",
+ "reason_env_var": "COMMIT_GATE_SKIP_REASON",
+ "min_reason_length": 8,
+ "max_skips": 4,
+ "expires_at": "2026-12-31",
+ "expires_to": 2,
     "allowed_rules": [
       "MD-FENCE",
       "PY-STYLE",

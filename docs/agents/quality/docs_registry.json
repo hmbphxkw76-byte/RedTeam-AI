@@ -691,6 +691,26 @@
       "summary": "文档归档登记簿：archive/delete 处置的追加式台账，verify 据此核验归档完整性",
       "editable": true,
       "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/agents/requirement-intake.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "需求入口决策树（缺陷/规范落地/研究先行/直接实现四通道）与偏差→治理演进回路",
+      "editable": true,
+      "source_of_truth_for": "需求入口与治理演进回路"
+    },
+    {
+      "path": "docs/agents/quality/spec-pipeline-evidence-contract.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "spec-pipeline 过程证据契约：E-1~E-7 七类证据分类、落账要求与 EVID-CONTRACT 启用方式",
+      "editable": true,
+      "source_of_truth_for": "spec-pipeline 过程证据契约"
     }
   ],
   "header_scope": [

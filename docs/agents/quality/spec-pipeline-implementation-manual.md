@@ -14,7 +14,7 @@
 |---|---|---|---|---|---|---|---|
 | S0 环境预检 | A | ①读 `docs/agents/{issue-tracker,triage-labels,domain}.md` ②`python --version` ③`pip show pyrit` ④`git status` 干净 ⑤门禁 runner 可执行 | 无 | 配置齐且 pyrit∈[1.2.1,2.0)：是/否 | 0.2h | 预检记录 | 否→修复后重跑，≤2 次；仍失败报 U |
 | S1 冻结与抽取 | A | ①cp 源章节→verbatim ②`sha256sum` 双向比对 ③机械抽取 D/F/M/BC 计数 | S0 | 哈希相等且计数=实际条数：是/否 | 0.5h/模块 | verbatim 副本+计数表 | 否→重 cp；连续 2 次失败报 U |
-| S2 Spec 合成 | A+U | ①`/to-spec` ②条款→user story 映射 ③seam 确认会（恰好 1 次） | S1 | 条款覆盖率=100% 且 seam 次数=1：是/否 | 1h/模块 | spec md | 否→补齐重跑；seam 超次→作废重开 |
+| S2 Spec 合成 | A+U | ①`/to-spec` ②条款→user story 映射 ③seam 确认会（恰好 1 次；用户以交互协议「确认」或等价明确肯定作出即视为已确认，整体「确认」不预先豁免本点位，见上位规范 G2 确认语义衔接条款） | S1 | 条款覆盖率=100% 且 seam 次数=1：是/否 | 1h/模块 | spec md | 否→补齐重跑；seam 超次→作废重开 |
 | S3 工单拆分 | A+U | `/to-tickets` 垂直切片+blocking edges | S2 | 图无环、frontier 非空、条款→ticket=100%：是/否 | 0.5h/模块 | tickets | 否→调粒度重拆 |
 | S4 集成分支 | A | 建 `wip/<模块>` 基线分支并快进 | S3 | 基线=指定 commit 且工作区干净：是/否 | 0.1h | 分支 | 否→先清理工作区 |
 | S5 实现循环 | A（每 ticket fresh subagent） | 红（失败测试）→绿（最小实现）→增量验证命令 | S4 | 每切片红证+绿证+增量命令全过：是/否 | 0.5–2h/ticket | 代码+测试+证据 | 红不转绿→回退切片；禁改测试迁就实现 |
@@ -77,3 +77,18 @@ python -m pytest
 ## 附录 3：阶段 D 与代码约束
 
 阶段 D 按 D-11 计算加权匹配度并复核「形态≠效果」；代码级约束逐条执行 `../prompts/spec-pipeline-code-constraints.md`（CC-1～CC-6），交付前必跑 CC-5 四条自检命令。
+
+## 附录 4：实例登记脚手架（S1 前置）
+
+新实例登记使用 `scripts/scaffold/new_spec_instance.py` 生成草案，替代人工手写策略字段：
+
+```bash
+python scripts/scaffold/new_spec_instance.py --source <规范源文档相对路径> --output <草案路径>
+python scripts/scaffold/new_spec_instance.py --source <源文档> --evidence-contract  # 同时启用 E-1~E-7 证据契约校验
+```
+
+草案含：SHA-256、机械抽取的条款族计数（D/F/M/BC/B）、7 项结构指标期望值、冻结副本与台账建议路径、
+`evidence_contract` 开关（默认 false，语义见 `spec-pipeline-evidence-contract.md`）。
+**边界**：脚本只产出草案，不写入 `spec_pipeline_policy.json`；`ledger_families` 留空待人工补齐，
+草案经复核后随 spec-change 以 PR 方式并入正式策略。回放验收：对 MVP 源文档生成的草案与既有实例
+逐字段一致（SHA-256、ID 计数、metrics 全部命中）。

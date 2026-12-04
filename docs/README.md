@@ -81,6 +81,8 @@
 | 提示词审计工作流（Step 0–7、四组模式、keep list、两份交付物） | `agents/prompt-audit-standard.md` | 冻结输入：`agents/prompt-audit/source-prompt-audit.md`；覆盖台账：`agents/quality/prompt-audit-coverage-ledger.md`；运行时入口：`.workbuddy/skills/prompt-audit/SKILL.md` | 上游原文逐字节保留为输入，规范正文以本表 SSOT 为准 |
 | 提示词审计目标模型判定 | `agents/prompt-audit/model-targets.md` | — | 无证据的具体模型行为降为 flag |
 | 提示词审计缓存失效检查 | `agents/prompt-audit/prompt-caching.md` | — | 上游 `shared/prompt-caching.md` 的项目等价入口 |
+| 需求入口与治理演进回路 | `agents/requirement-intake.md` | 分诊标签：`agents/triage-labels.md`；衔接：`agents/spec-implementation-pipeline.md`（G2/G3 确认点） | 四通道决策树（缺陷/规范落地/研究先行/直接实现）；偏差→spec-change 升级条件 |
+| spec-pipeline 过程证据契约 | `agents/quality/spec-pipeline-evidence-contract.md` | 门禁配置：`agents/quality/spec_pipeline_policy.json`（`evidence_contract` 开关） | E-1~E-7 七类证据分类；MVP 证据七件套是其唯一已登记实例形态 |
 
 ## 5. 高频困惑
 

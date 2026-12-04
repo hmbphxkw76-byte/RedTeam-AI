@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-02",
+  "updated": "2026-12-04",
   "description": "research→design 对齐验证策略。基线用于渐进收敛：已登记偏差不阻断，新增偏差必须阻断。",
   "design_doc": "docs/design/skill-layer.md",
   "research_root": "docs/research",
@@ -29,7 +29,11 @@
     "NEW-COVERAGE-LOSS",
     "REVIEW-UNRESOLVED"
   ],
-  "warning_rules": ["TGT-INEXACT", "DOC-UNREGISTERED", "BASELINE-USED"],
+  "warning_rules": [
+    "TGT-INEXACT",
+    "DOC-UNREGISTERED",
+    "BASELINE-USED"
+  ],
   "baseline": {
     "file": "docs/design/alignment/baseline.json",
     "enabled": true,
@@ -42,6 +46,15 @@
       "EXTERNAL_EVIDENCE",
       "ACCEPTED_TRADEOFF"
     ]
+  },
+  "paydown_cadence": {
+    "description": "存量对齐债偿还节奏（R-06/GA-06）：月度偿还下限 + 到期缺口预测，防止基线到期（2027-03-01）时集中暴露。属量化承诺层，不新增阻断规则。",
+    "period": "month",
+    "per_period_min": 60,
+    "start_on": "2026-12-01",
+    "metric": "baseline 内 DEVIATION 条目转入 ALIGNED 的净减少数（以 registry evaluation.status 复核）",
+    "forecast_executor": "scripts/quality/alignment_paydown_forecast.py",
+    "new_content_guidance": "新增设计内容优先落入已对齐章节，避免进入存量债务章节"
   },
   "strict_mode": {
     "description": "--strict 忽略基线，要求所有条目语义覆盖；用于版本发布门",

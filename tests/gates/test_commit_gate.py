@@ -176,5 +176,41 @@ class OptionalTypeToolTest(unittest.TestCase):
         self.assertEqual(results[0]["status"], "FAIL")
 
 
+class SkipExpiryTest(unittest.TestCase):
+    """R-05：跳过例外到期后自动收紧（治理不降级）。"""
+
+    def test_no_expiry_config(self):
+        cfg = {"max_skips": 4}
+        self.assertEqual(commit_gate.effective_max_skips(cfg), (4, False))
+
+    def test_before_expiry_keeps_transition_limit(self):
+        cfg = {"max_skips": 4, "expires_at": "2999-12-31", "expires_to": 2}
+        self.assertEqual(commit_gate.effective_max_skips(cfg), (4, False))
+
+    def test_after_expiry_tightens_limit(self):
+        cfg = {"max_skips": 4, "expires_at": "2026-12-31", "expires_to": 2}
+        self.assertEqual(
+            commit_gate.effective_max_skips(cfg, today=commit_gate.date(2027, 1, 1)),
+            (2, True))
+
+    def test_on_expiry_day_still_transition_limit(self):
+        cfg = {"max_skips": 4, "expires_at": "2026-12-31", "expires_to": 2}
+        self.assertEqual(
+            commit_gate.effective_max_skips(cfg, today=commit_gate.date(2026, 12, 31)),
+            (4, False))
+
+    def test_invalid_expiry_falls_back_to_max_skips(self):
+        cfg = {"max_skips": 4, "expires_at": "not-a-date", "expires_to": 2}
+        self.assertEqual(commit_gate.effective_max_skips(cfg), (4, False))
+
+    def test_live_policy_has_expiry_fields(self):
+        """仓库策略必须声明到期字段（B-04 限时例外的机器化承载）。"""
+        cfg = POLICY["skip"]
+        self.assertIn("expires_at", cfg)
+        self.assertIn("expires_to", cfg)
+        self.assertEqual(cfg["expires_to"], 2)
+        self.assertLess(cfg["expires_to"], cfg["max_skips"])
+
+
 if __name__ == "__main__":
     unittest.main()

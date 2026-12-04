@@ -79,3 +79,35 @@ python -m pytest
 - Fork PR 的 `GITHUB_TOKEN` 通常为只读；告警作业限定在定时/手动运行，避免依赖受限权限。
 - 手动工作流不直接阻塞合并；阻断能力由提交门禁的 L6 与远端保护提供。
 - 每周 `policy_audit` 只读审计远端保护并开 issue 告警，不自动 `--apply`；远端策略变更须单独授权并重新审计。
+
+## 8. 依赖锁定与供应链升级路线（R-03）
+
+1. **锁定方式**：`requirements.txt` 是范围口径的唯一权威；`config/requirements.constraints`
+   在范围内选点（`==` 精确实测版本），CI 安装统一使用
+   `python -m pip install -r requirements.txt -c config/requirements.constraints`
+   （`commit-gate.yml` 与 `skill-alignment-gate.yml` 已接入）。约束版本必须落在范围区间内；
+   升级顺序：先改 `requirements.txt` 范围（PR 审核），再同步选点，最后跑三 OS portability 矩阵。
+2. **pip-audit 升级为阻断的触发条件**（登记于 `architecture-governance.yml` supply_chain_audit 注释，
+   升级时删除该作业中的 `exit 0` 并按退出码失败）：
+   - 连续 2 个周期（月度定时运行）退出码 0 且无漏洞输出，之后再稳定 1 个月；
+   - 或出现 HIGH+ 漏洞且 7 天内无可用修复版本，人工评估后改为阻断并对无法修复项作可审计豁免。
+   升级属治理增强，须按 `governance-nondegradation-flow.md` 补承接登记。
+3. **本边界**：约束文件只覆盖 CI 目标解释器（Python 3.13）实测安装的包；3.11 以下的条件依赖
+   （exceptiongroup/tomli）未实测，不 pin，仍由范围约束兜底。
+
+## 9. 测试覆盖率门槛二阶段定义（R-04）
+
+覆盖率治理按以下路径从观测走向门槛（承接 `architecture-governance.yml` coverage_baseline 作业的
+「H-03 第一步：仅采集」）：
+
+1. **第二阶段（基线定阈）**：取 `.reports/coverage-baseline.jsonl` 最近 4 个采集周期的均值
+   `C̄`，初始阈值 `fail_under = floor(C̄) − 3`（3 个百分点缓冲，避免首期误伤）。
+   阈值随首个启用批次以 `--cov-fail-under`（或 pytest-cov 配置）接入 PR 侧测试，
+   并在 `commit_gate_policy.json` 的 `UNIT-TESTS` 说明中登记数值出处。
+2. **第三阶段（季度上调）**：每季度复核一次基线趋势，阈值只升不降（治理不降级）；
+   上调依据是季度内基线均值的上升量，下调仅允许在结构性代码迁移（删除被测模块）时
+   经 PR 说明后进行。
+3. **启用前置条件**：连续 4 个周期基线采集成功且方差可解释（无采集故障造成的跳变）；
+   未满足前维持 report-only，不属降级。
+4. **数值出处要求**：任何 `fail_under` 数值必须能从 `coverage-baseline.jsonl` 重算得出，
+   禁止凭经验设定。

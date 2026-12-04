@@ -140,6 +140,8 @@ python .workbuddy/skills/research/scripts/alignment/design_alignment.py baseline
 
 当前状态：767 条研究主张全部物化到 design 第 20 章；193 条语义对齐（25.2%），574 条登记为存量对齐债（集中在 `§19.10/§18.5`、`§1.4/§18.2`、`§5.10/§6.10`、`§5.12/§6.12` 等章节）；基线有效期至 2027-03-01。首版中文切词噪声导致的误报已修正，详见 [校验规则说明 §7](../design/alignment/validation-rules.md)。存量债务的偿还清单见 [`alignment-debt.md`](../design/alignment/reports/alignment-debt.md)。
 
+**偿还节奏（R-06，2026-12-04 起）**：`policy.json` 的 `paydown_cadence` 登记量化承诺——每自然月净偿还 ≥60 条（DEVIATION 转入 ALIGNED），执行情况由 `python scripts/quality/alignment_paydown_forecast.py` 输出到期缺口预测（report-only；落后节奏时按 `requirement-intake.md` §4 治理演进回路升级处置）。**新增设计内容应优先落入已对齐章节**，避免进入 §19.10/§18.5 等存量债务章节推高基线暴露面。
+
 ## 8. 变更驱动的自动同步（原 `research-design-sync-workflow.md`）
 
 本节回答 S0–S7 之外的另一半问题：`docs/research/**` 被更新后，谁决定要不要动 design、要不要审批、
