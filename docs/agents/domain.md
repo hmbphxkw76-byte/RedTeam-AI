@@ -1,5 +1,8 @@
 # Domain Docs
 
+> **状态**：active（L1，现行）｜**主题**：领域文档约定
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
 ## Before exploring, read these

@@ -14,6 +14,19 @@
 
 所有文件均为本地文件，服务/进程重启后状态不丢失。
 
+### 1.1 入库范围
+
+审计链本体必须入库，可重放的副产物不入库：
+
+| 类别 | 入库 | 依据 |
+|---|---|---|
+| `config.json`、`README.md` | 是 | 配置与说明，人工维护 |
+| `requests/`、`receipts/`、`approval.jsonl` | 是 | 审计链本体，无法重建；`approval.jsonl` 只追加，禁止截断或删行 |
+| `notifications/` | 否 | 通知载荷可由 `$G list` 与 `$G status` 重新获取，属副产物 |
+
+不入库路径记录在根 `.gitignore`。清理 `requests/` 会破坏 `enforce` 的 `after_hashes` 比对，
+因此即使体量增长也应归档而非删除；归档方案见 `docs/README.md` 债务表。
+
 ## 2. 核心命令
 
 ```bash

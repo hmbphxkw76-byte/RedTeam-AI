@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-03T17:47:21+08:00",
+  "generated_at": "2026-12-04T08:49:30+08:00",
   "policy": "docs/agents/quality/architecture_contracts.json",
   "verdict": "PASS",
   "counts": {
-    "total": 27,
-    "pass": 26,
+    "total": 28,
+    "pass": 27,
     "fail": 0,
     "deferred": 1
   },
@@ -103,6 +103,11 @@
       "rule": "INV-CI-003",
       "status": "PASS",
       "detail": "已登记 LEGACY-ARCH-CONSISTENCY"
+    },
+    {
+      "rule": "INV-CI-004",
+      "status": "PASS",
+      "detail": "必需命令齐备且废弃命令已移除"
     },
     {
       "rule": "INV-AUDIT-001",

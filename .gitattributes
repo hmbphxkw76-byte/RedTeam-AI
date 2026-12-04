@@ -1,0 +1,23 @@
+# 换行符策略。规则来源：docs/agents/documentation-ssot-standards.md §7.1
+# 后出现的模式覆盖先出现的模式，因此「豁免」一律写在末尾。
+
+# 文档正文与治理说明统一 LF：编辑器 / 第三方工具 / core.autocrlf 差异都不能再写回 CRLF
+*.md text eol=lf
+AGENTS.md text eol=lf
+
+# --- 受字节哈希约束：禁止任何规范化 ---
+# design_guard 的 after_hashes 与 spec_pipeline 的 FROZEN-HASH 逐字节比对，
+# 换行符转换会让校验立即失败，因此这些路径必须保持原样。
+docs/design/verbatim/** -text
+docs/design/skill-layer.md -text
+docs/research/*.md -text
+docs/agents/quality/ci-cd-governance-assessment-20261203-frozen.md -text
+docs/agents/reports/ci-cd-governance-assessment-20261203.md -text
+
+# --- 生成物：写入方决定字节，不由 git 改写 ---
+# docs/agents/reports/ 是门禁运行快照（md/json/html/jsonl 混排），整体不参与规范化，
+# 否则每次 checkout 都会与索引里的 CRLF 快照不一致，长期显示为已修改。
+docs/agents/reports/** -text
+docs/design/alignment/reports/** -text
+docs/research/reports/** -text
+docs/agents/reports/*.jsonl -text

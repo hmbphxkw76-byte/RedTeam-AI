@@ -53,3 +53,10 @@ evidence/*
 !evidence/recon/.gitkeep
 !evidence/pyrit_memory/
 !evidence/pyrit_memory/.gitkeep
+
+# 证据与报告的入库范围（规则见 docs/agents/documentation-ssot-standards.md）
+# 审批通知是可由 CLI 重放的副产物；请求、凭证与 approval.jsonl 才是审计链本体
+docs/design/approval/notifications/**
+# 严格模式报告按需生成：默认（非 strict）报告才是入库基准
+docs/design/alignment/reports/*-strict.*
+docs/agents/reports/deviation-classification-report.json

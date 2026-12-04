@@ -1,5 +1,7 @@
 # spec-pipeline 提示词体系交叉校验台账
 
+> **状态**：active（L3 校验台账）｜**主题**：提示词体系条款覆盖｜**索引**：`docs/README.md` §4
+
 **校验时间**：2026-12-03（第三轮：skill-layer 章节重点对齐 + 复验）
 **校验对象**：`docs/agents/prompts/**`（TP-00 主控、CC 代码约束、TP-MOD 模块模板、PM-01～PM-12）+ `docs/agents/quality/{spec-pipeline-verification-checklist,spec-pipeline-implementation-manual,research-code-migration-guide}.md`
 **比对基准**：`docs/design/mvp-generation-prompt-template.md`（冻结源，496 行 / SHA-256 `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f`）、`docs/design/mvp-development-instruction-set.md`（T01–T16 / §2 文件职责矩阵）、`docs/design/skill-layer.md` v5.10、`docs/research/runs/{20261202-222300-skill-contract,20261202-230638-codes-ai300,20261202-224700-offsec-ai300}/sources/**`

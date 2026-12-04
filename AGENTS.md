@@ -59,7 +59,7 @@ Shift-left pre-commit checks: `docs/agents/quality/commit-gate.md`. Local setup 
 
 ### Spec implementation pipeline
 
-All `docs/**` spec/template landing follows the standard skill pipeline: `docs/agents/spec-implementation-pipeline.md`. Per-document clause coverage ledgers live under `docs/agents/quality/`. Wake word "规范落地" (also `/规范落地`, `/spec-pipeline`) triggers the full flow via `.workbuddy/skills/spec-pipeline/SKILL.md`; the alignment gate runs in CI via `.github/workflows/spec-pipeline-gate.yml`.
+All `docs/**` spec/template landing follows the standard skill pipeline: `docs/agents/spec-implementation-pipeline.md` (normative G0–G9). The operational view of the same pipeline is `docs/agents/quality/spec-pipeline-implementation-manual.md` (steps S0–S11); it never overrides the G-numbered definition. Per-document clause coverage ledgers live under `docs/agents/quality/`. Wake word "规范落地" (also `/规范落地`, `/spec-pipeline`) triggers the full flow via `.workbuddy/skills/spec-pipeline/SKILL.md`; the alignment gate runs in CI via `.github/workflows/spec-pipeline-gate.yml`.
 
 ### Skill architecture template (mandatory)
 
@@ -87,6 +87,12 @@ when it is absent.
 ### Architecture document governance
 
 SSOT, version control, permissions, approval and drift closure: `docs/agents/architecture-document-governance.md`. Validation rules: `docs/agents/quality/architecture-validation-standards.md`. CI/CD configuration: `docs/agents/quality/architecture-ci-cd.md`. Machine-readable contracts: `docs/agents/quality/architecture_contracts.json`; gate: `scripts/quality/architecture_consistency_gate.py`.
+
+### Documentation single source of truth (mandatory for every document change)
+
+Entry point, authority levels (L0–L4) and the topic→SSOT map: `docs/README.md`. Maintenance rules: `docs/agents/documentation-ssot-standards.md`. Machine-readable registry: `docs/agents/quality/docs_registry.json`; gate: `scripts/quality/docs_registry_gate.py` (`LEGACY-DOCS-REGISTRY`).
+
+Before creating a document, check `docs/README.md` §4: if the topic already has an SSOT, **update that one**; never add a parallel version. Every new or changed document must be registered (`path`/`role`/`authority`/`status`/`source_of_truth_for`) in the same commit. Research documents are inputs (L2), never normative: when they conflict with `docs/design/**`, the design SSOT wins.
 
 ### Directory structure governance (mandatory for every new path)
 

@@ -143,7 +143,7 @@ def update_ledger(
     path.write_text(
         "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
         encoding="utf-8",
-    )
+     newline="\n")
     return {"created": created, "reopened": reopened, "unchanged": unchanged,
             "closed": closed, "total": len(rows)}
 
@@ -192,7 +192,7 @@ def write_reports(root: Path, report: dict[str, Any]) -> None:
     out = root / "docs/agents/reports"
     out.mkdir(parents=True, exist_ok=True)
     (out / HEALTH_JSON).write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     lines = [
         "# 目录结构健康度报告", "",
         f"- 时间：{report['generated_at']}",
@@ -213,7 +213,7 @@ def write_reports(root: Path, report: dict[str, Any]) -> None:
                             ("severity", "rule", "path", "message")) + " |"
         for item in report["issues"]
     ] or ["| — | — | — | 无 |"]
-    (out / HEALTH_MD).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / HEALTH_MD).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> int:

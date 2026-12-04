@@ -38,6 +38,17 @@ REPORT_DIR = ALIGN_DIR / "reports"
 FENCE = "```"
 
 
+def write_preserving_newline(path: Path, text: str) -> None:
+    """写回时保持文件既有行尾，避免"没人改内容却哈希漂移"。
+
+    ``docs/design/skill-layer.md`` 受 ``design_guard`` 逐字节哈希约束；Windows 下
+    ``write_text`` 默认 CRLF，会把一次纯文本改写变成整文件字节变化并触发 ``HASH-DRIFT``。
+    """
+    newline = "\r\n" if path.is_file() and b"\r\n" in path.read_bytes() else "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline=newline)
+
+
 def now_iso() -> str:
     return datetime.now(timezone(timedelta(hours=8))).replace(microsecond=0).isoformat()
 
@@ -307,7 +318,7 @@ class Alignment:
             "items": self.items,
         }
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        write_preserving_newline(path, json.dumps(registry, ensure_ascii=False, indent=2) + "\n")
 
     def load_registry(self) -> None:
         path = self.root / REGISTRY_FILE
@@ -595,7 +606,7 @@ class Alignment:
             text = head + block + tail.lstrip("\n")
         else:
             text = text.rstrip() + "\n\n" + block
-        self.design_path.write_text(text, encoding="utf-8")
+        write_preserving_newline(self.design_path, text)
 
     # ---------- 差异报告 ----------
     def build_report(self) -> dict:
@@ -646,7 +657,7 @@ class Alignment:
                 lines.append(f"\n> 仅展示前 200 项，完整清单见 JSON/HTML 报告（共 {len(blocking)} 项）。")
         lines += ["", "## 复跑命令", "", "```bash",
                   "python .workbuddy/skills/research/scripts/alignment/design_alignment.py run", "```", ""]
-        path.write_text("\n".join(lines), encoding="utf-8")
+        path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
     def write_html_report(self, report: dict, path: Path) -> None:
         s = report["summary"]
@@ -720,7 +731,7 @@ th{{background:#f0f3f6;position:sticky;top:0}}td.num{{text-align:right;font-vari
 <details><summary>展开完整矩阵</summary><div class="scroll"><table><thead><tr><th>项 ID</th><th>类别</th><th>研究位置</th><th>目标</th><th>状态</th><th>内容摘要</th><th>证据词命中/缺失</th></tr></thead><tbody>{matrix_rows}</tbody></table></div></details>
 <p class="note">报告由 <code>design_alignment.py</code> 生成；基线策略见 <code>docs/design/alignment/policy.json</code>。</p>
 </main></body></html>"""
-        path.write_text(html_text, encoding="utf-8")
+        path.write_text(html_text, encoding="utf-8", newline="\n")
 
     def write_debt_report(self, report: dict, path: Path) -> None:
         """按目标章节聚合同步缺口，给出可执行的偿还顺序。"""
@@ -750,7 +761,7 @@ th{{background:#f0f3f6;position:sticky;top:0}}td.num{{text-align:right;font-vari
                 lines.append(f"- `{item['id']}`（{item['category']}，匹配度 {item['match_ratio']:.0%}）"
                              f" {item['summary']}")
             lines.append("")
-        path.write_text("\n".join(lines), encoding="utf-8")
+        path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
     def write_ci_comment(self, report: dict, path: Path) -> None:
         s = report["summary"]
@@ -759,7 +770,7 @@ th{{background:#f0f3f6;position:sticky;top:0}}td.num{{text-align:right;font-vari
                  f"- 阻塞 {s['blocking_issues']}｜提示 {s['warning_issues']}"]
         for issue in [i for i in report["issues"] if i["severity"] == "BLOCK"][:20]:
             lines.append(f"- `{issue['rule']}` {issue['item']} — {issue['message']}")
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     # ---------- 基线 ----------
     def create_baseline(self) -> None:
@@ -794,7 +805,7 @@ th{{background:#f0f3f6;position:sticky;top:0}}td.num{{text-align:right;font-vari
             "deviation_count": deviations,
             "entries": entries,
         }
-        (self.root / BASELINE_FILE).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        write_preserving_newline(self.root / BASELINE_FILE, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
         return deviations
 
 
@@ -851,7 +862,8 @@ def main() -> int:
         p = root / paths[key]
         p.parent.mkdir(parents=True, exist_ok=True)
         if key == "json":
-            p.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            p.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+                     newline="\n")
         elif key == "md":
             aln.write_markdown_report(report, p)
         elif key == "html":

@@ -1,5 +1,8 @@
 # ADR-001: 冻结源文档作为唯一事实来源
 
+> **状态**：active（L1，现行）｜**主题**：decision-record
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 - 状态：Accepted
 - 日期：2026-12-03
 - 相关：`docs/agents/spec-implementation-pipeline.md`、`docs/design/verbatim/mvp-development-instruction-set.md`

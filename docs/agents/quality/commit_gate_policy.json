@@ -8,7 +8,7 @@
     {"id": "L3", "name": "单元测试", "rules": ["UNIT-TESTS"]},
     {"id": "L4", "name": "安全扫描", "rules": ["SEC-SECRETS", "SEC-DANGEROUS", "SEC-BINARY"]},
     {"id": "L5", "name": "提交规范", "rules": ["CM-HOOKS", "CM-WORK-BRANCH", "CM-FORMAT"]},
-    {"id": "L6", "name": "既有治理门", "rules": ["LEGACY-PORTABILITY", "LEGACY-PATHS", "LEGACY-RESEARCH", "LEGACY-DESIGN-ALIGN", "LEGACY-DESIGN-GUARD", "LEGACY-SPEC-PIPELINE", "LEGACY-ARCH-CONSISTENCY", "LEGACY-SKILL-ALIGNMENT"]}
+    {"id": "L6", "name": "既有治理门", "rules": ["LEGACY-PORTABILITY", "LEGACY-PATHS", "LEGACY-RESEARCH", "LEGACY-DESIGN-ALIGN", "LEGACY-DESIGN-GUARD", "LEGACY-SPEC-PIPELINE", "LEGACY-ARCH-CONSISTENCY", "LEGACY-SKILL-ALIGNMENT", "LEGACY-DOCS-REGISTRY"]}
   ],
   "file_types": {
     "python": {"patterns": ["*.py"], "rules": ["PY-SYNTAX", "PY-STYLE", "PY-ANNOTATIONS", "PY-TYPE-OPTIONAL", "SEC-DANGEROUS"]},
@@ -108,7 +108,8 @@
     {"id": "LEGACY-DESIGN-GUARD", "when": ["docs/design/**"], "command": ["python", ".workbuddy/skills/research/scripts/approval/design_guard.py", "--root", ".", "enforce"], "fix": "先通过 design_guard.py submit/approve 取得审批凭证"},
     {"id": "LEGACY-SPEC-PIPELINE", "when": ["docs/design/mvp-generation-prompt-template.md", "docs/design/verbatim/**", "docs/agents/spec-implementation-pipeline.md", "docs/agents/quality/**", "scripts/quality/spec_pipeline_gate.py", "scripts/quality/run_spec_pipeline_gate.*", ".github/workflows/spec-pipeline-gate.yml", ".workbuddy/skills/spec-pipeline/**"], "command": ["python", "scripts/quality/spec_pipeline_gate.py", "--root", ".", "--quiet"], "fix": "对齐门失败：报告见 docs/agents/reports/spec-pipeline-report.md；源文档变更必须走独立 spec-change"},
     {"id": "LEGACY-ARCH-CONSISTENCY", "when": ["docs/design/**", "docs/agents/architecture-document-governance.md", "docs/agents/quality/architecture*", "scripts/quality/architecture_consistency_gate.py", ".github/workflows/architecture-governance.yml", ".github/CODEOWNERS"], "command": ["python", "scripts/quality/architecture_consistency_gate.py", "--root", ".", "--quiet"], "fix": "架构一致性门失败：报告见 docs/agents/reports/architecture-consistency-report.md；按告警台账逐项整改"},
-    {"id": "LEGACY-SKILL-ALIGNMENT", "when": ["skills/**", "ai300_core/payload_registry.py", "scripts/quality/skill-alignment/skill_alignment_gate.py", "scripts/quality/skill-alignment/run_skill_alignment_gate.*", ".github/workflows/skill-alignment-gate.yml", "tests/skill-alignment/**"], "command": ["python", "scripts/quality/skill-alignment/skill_alignment_gate.py", "--root", ".", "--quiet"], "fix": "技能架构对齐门失败：报告见 docs/agents/reports/skill-alignment-report.md；按 skills/templates/skill-architecture-prompt.md 整改"}
+    {"id": "LEGACY-SKILL-ALIGNMENT", "when": ["skills/**", "ai300_core/payload_registry.py", "scripts/quality/skill-alignment/skill_alignment_gate.py", "scripts/quality/skill-alignment/run_skill_alignment_gate.*", ".github/workflows/skill-alignment-gate.yml", "tests/skill-alignment/**"], "command": ["python", "scripts/quality/skill-alignment/skill_alignment_gate.py", "--root", ".", "--quiet"], "fix": "技能架构对齐门失败：报告见 docs/agents/reports/skill-alignment-report.md；按 skills/templates/skill-architecture-prompt.md 整改"},
+    {"id": "LEGACY-DOCS-REGISTRY", "when": ["docs/**", "AGENTS.md", "README.md", "GLOSSARY.md", "CONTRACT_NOTES.md"], "command": ["python", "scripts/quality/docs_registry_gate.py", "--root", ".", "--quiet"], "fix": "文档未登记或状态非法：按 docs/agents/documentation-ssot-standards.md 在 docs/agents/quality/docs_registry.json 补登，并在 docs/README.md §4 声明主题归属；禁止新建同主题副本"}
   ],
   "fix_hints": {
     "SCOPE-LIMITS": "拆分过大的提交：减少文件数/新增行数，或按配置提高 docs/agents/quality/commit_gate_policy.json 中的阈值（需 PR 审核）",
@@ -134,6 +135,7 @@
     "MD-FENCE": "修正 Markdown 代码围栏配对（``` 数量必须为偶数）",
     "LEGACY-SPEC-PIPELINE": "运行 python scripts/quality/spec_pipeline_gate.py --root . 查看逐条阻断原因；恢复冻结副本与台账对齐，或将源文档变更走独立 spec-change",
     "LEGACY-ARCH-CONSISTENCY": "运行 python scripts/quality/architecture_consistency_gate.py --root . 查看逐条阻断原因；按 docs/agents/quality/architecture-validation-standards.md 整改并更新告警台账",
-    "LEGACY-SKILL-ALIGNMENT": "运行 python scripts/quality/skill-alignment/skill_alignment_gate.py --root . 查看逐条阻断原因；按 skills/templates/skill-architecture-prompt.md 整改后重新提交"
+    "LEGACY-SKILL-ALIGNMENT": "运行 python scripts/quality/skill-alignment/skill_alignment_gate.py --root . 查看逐条阻断原因；按 skills/templates/skill-architecture-prompt.md 整改后重新提交",
+    "LEGACY-DOCS-REGISTRY": "运行 python scripts/quality/docs_registry_gate.py --root . 查看未注册文件与违规项；补登 path/role/authority/status/source_of_truth_for，或在 generated_globs 中声明生成目录"
   }
 }

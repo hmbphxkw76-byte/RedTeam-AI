@@ -1,5 +1,8 @@
 # 三层分支隔离管理规范
 
+> **状态**：active（L1，现行）｜**主题**：分支隔离
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 适用仓库：`hmbphxkw76-byte/ai300`（独立项目，主分支 `main`）。
 策略单一事实来源：`docs/agents/branching/branch_policy.json`。
 本文档定义各层分支的使用规则、合并触发条件、异常恢复步骤与验证方式；所有规则均由本地钩子、CI 与 GitHub 远端策略三处强制执行。

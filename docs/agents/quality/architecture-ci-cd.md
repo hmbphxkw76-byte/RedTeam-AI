@@ -1,5 +1,8 @@
 # 架构治理 CI/CD 流水线配置说明
 
+> **状态**：active（L1，现行）｜**主题**：CI/CD 现状说明
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 ## 1. 工作流清单（实际配置）
 
 | 工作流 | 触发 | 主要作业 | 权限 | 必需检查 |

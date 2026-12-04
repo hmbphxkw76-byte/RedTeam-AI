@@ -1,5 +1,8 @@
 # /spec-pipeline 技能标准对齐审计报告
 
+> **状态**：historical（L4，历史记录，不作现行依据）｜**主题**：audit-report
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 审计时间：2026-12-03。审计对象：项目级技能 `.workbuddy/skills/spec-pipeline/SKILL.md` 及其实现工件、CI/CD 触发链与测试集。
 
 ## 1. 验证结论

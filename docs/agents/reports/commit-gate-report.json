@@ -1,389 +1,263 @@
 {
-  "generated_at": "2026-12-03T17:47:21+08:00",
+  "generated_at": "2026-12-04T08:49:31+08:00",
   "mode": "pre-commit",
-  "branch": "wip/directory-governance",
+  "branch": "wip/docs-ssot-v2",
   "files": [
-    ".editorconfig",
-    ".githooks/pre-commit",
-    ".github/workflows/architecture-governance.yml",
-    ".github/workflows/research-gate.yml",
-    ".github/workflows/skill-alignment-gate.yml",
-    ".github/workflows/spec-pipeline-gate.yml",
-    ".github/workflows/structure-gate.yml",
-    ".vscode/extensions.json",
-    ".vscode/settings.json",
-    ".vscode/tasks.json",
-    "AGENTS.md",
-    "docs/agents/branching/branch_policy.json",
+    "docs/README.md",
+    "docs/adr/adr-001-frozen-source-reference-model.md",
+    "docs/adr/adr-002-six-confirmed-test-seams.md",
+    "docs/adr/adr-003-single-run-root.md",
+    "docs/agents/architecture-document-governance.md",
+    "docs/agents/branching/branch-guard-rules.md",
+    "docs/agents/branching/branch-management.md",
     "docs/agents/directory-structure-standards.md",
-    "docs/agents/quality/architecture_contracts.json",
+    "docs/agents/domain.md",
+    "docs/agents/issue-tracker.md",
+    "docs/agents/prompts/cicd-governance-optimization.md",
+    "docs/agents/prompts/modules/pm-01-contracts-compiler.md",
+    "docs/agents/prompts/modules/pm-02-runtime-bridge-adapters.md",
+    "docs/agents/prompts/modules/pm-11-checks-risk-evidence-report-cli.md",
+    "docs/agents/prompts/modules/pm-12-tests-gates.md",
+    "docs/agents/prompts/spec-pipeline-code-constraints.md",
+    "docs/agents/quality/architecture-ci-cd.md",
+    "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
     "docs/agents/quality/cicd-optimization-report.md",
-    "docs/agents/quality/directory_policy.json",
+    "docs/agents/quality/commit-gate-rollout.md",
+    "docs/agents/quality/docs_registry.json",
+    "docs/agents/quality/governance-nondegradation-flow.md",
+    "docs/agents/quality/mvp-development/coverage-ledger.md",
+    "docs/agents/quality/mvp-development/implementation-contract.md",
+    "docs/agents/quality/mvp-development/tickets.md",
+    "docs/agents/quality/mvp-template-coverage-ledger.md",
+    "docs/agents/quality/research-code-migration-guide.md",
+    "docs/agents/quality/spec-pipeline-audit-report.md",
+    "docs/agents/quality/spec-pipeline-coverage-ledger.md",
+    "docs/agents/quality/spec-pipeline-implementation-manual.md",
+    "docs/agents/quality/spec-pipeline-verification-checklist.md",
+    "docs/agents/quality/tests-restructure-migration-record.md",
+    "docs/agents/research-design-alignment.md",
+    "docs/agents/research-design-sync-workflow.md",
+    "docs/agents/security/target-value-handling.md",
+    "docs/agents/spec-implementation-pipeline.md",
     "docs/agents/structure-validation-rules.md",
-    "scripts/quality/directory/__init__.py",
-    "scripts/quality/directory/health_gate.py",
-    "scripts/quality/directory/policy.py",
-    "scripts/quality/structure_gate.py",
-    "scripts/scaffold/new_path.py",
-    "scripts/scaffold/templates/markdown_doc.md.tmpl",
-    "scripts/scaffold/templates/python_module.py.tmpl",
-    "scripts/scaffold/templates/shell_script.sh.tmpl",
-    "scripts/scaffold/templates/yaml_config.yaml.tmpl",
-    "tests/test_directory_health_gate.py",
-    "tests/test_structure_gate.py"
+    "docs/agents/triage-labels.md",
+    "docs/specs/mvp-development-instruction-set-spec.md",
+    "scripts/quality/deviation_classify.py"
   ],
   "checks": [
     {
       "rule": "SCOPE-LIMITS",
       "file": "(所有变更)",
       "status": "PASS",
-      "detail": "文件 28 个，新增 1413 行"
+      "detail": "文件 40 个，新增 2162 行"
     },
     {
       "rule": "TEXT-TRAILING",
-      "file": ".editorconfig",
+      "file": "docs/README.md",
       "status": "PASS",
       "detail": "行尾空格：[]"
     },
     {
       "rule": "TEXT-CONFLICT",
-      "file": ".editorconfig",
+      "file": "docs/README.md",
       "status": "PASS",
       "detail": "冲突标记行：[]"
     },
     {
       "rule": "TEXT-EOF",
-      "file": ".editorconfig",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".editorconfig",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": ".githooks/pre-commit",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": ".githooks/pre-commit",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": ".githooks/pre-commit",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".githooks/pre-commit",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": ".github/workflows/architecture-governance.yml",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": ".github/workflows/architecture-governance.yml",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": ".github/workflows/architecture-governance.yml",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "YAML-BASIC",
-      "file": ".github/workflows/architecture-governance.yml",
-      "status": "PASS",
-      "detail": "基本格式合规"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".github/workflows/architecture-governance.yml",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": ".github/workflows/research-gate.yml",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": ".github/workflows/research-gate.yml",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": ".github/workflows/research-gate.yml",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "YAML-BASIC",
-      "file": ".github/workflows/research-gate.yml",
-      "status": "PASS",
-      "detail": "基本格式合规"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".github/workflows/research-gate.yml",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": ".github/workflows/skill-alignment-gate.yml",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": ".github/workflows/skill-alignment-gate.yml",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": ".github/workflows/skill-alignment-gate.yml",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "YAML-BASIC",
-      "file": ".github/workflows/skill-alignment-gate.yml",
-      "status": "PASS",
-      "detail": "基本格式合规"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".github/workflows/skill-alignment-gate.yml",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": ".github/workflows/spec-pipeline-gate.yml",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": ".github/workflows/spec-pipeline-gate.yml",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": ".github/workflows/spec-pipeline-gate.yml",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "YAML-BASIC",
-      "file": ".github/workflows/spec-pipeline-gate.yml",
-      "status": "PASS",
-      "detail": "基本格式合规"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".github/workflows/spec-pipeline-gate.yml",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": ".github/workflows/structure-gate.yml",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": ".github/workflows/structure-gate.yml",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": ".github/workflows/structure-gate.yml",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "YAML-BASIC",
-      "file": ".github/workflows/structure-gate.yml",
-      "status": "PASS",
-      "detail": "基本格式合规"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".github/workflows/structure-gate.yml",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": ".vscode/extensions.json",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": ".vscode/extensions.json",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": ".vscode/extensions.json",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "JSON-PARSE",
-      "file": ".vscode/extensions.json",
-      "status": "PASS",
-      "detail": "JSON 合法"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".vscode/extensions.json",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": ".vscode/settings.json",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": ".vscode/settings.json",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": ".vscode/settings.json",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "JSON-PARSE",
-      "file": ".vscode/settings.json",
-      "status": "PASS",
-      "detail": "JSON 合法"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".vscode/settings.json",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": ".vscode/tasks.json",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": ".vscode/tasks.json",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": ".vscode/tasks.json",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "JSON-PARSE",
-      "file": ".vscode/tasks.json",
-      "status": "PASS",
-      "detail": "JSON 合法"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": ".vscode/tasks.json",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "AGENTS.md",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "AGENTS.md",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "AGENTS.md",
+      "file": "docs/README.md",
       "status": "PASS",
       "detail": "文件末尾缺少换行符"
     },
     {
       "rule": "MD-FENCE",
-      "file": "AGENTS.md",
+      "file": "docs/README.md",
       "status": "PASS",
       "detail": "代码围栏未配对"
     },
     {
       "rule": "SEC-SECRETS",
-      "file": "AGENTS.md",
+      "file": "docs/README.md",
       "status": "PASS",
       "detail": "疑似明文密钥行：[]"
     },
     {
       "rule": "TEXT-TRAILING",
-      "file": "docs/agents/branching/branch_policy.json",
+      "file": "docs/adr/adr-001-frozen-source-reference-model.md",
       "status": "PASS",
       "detail": "行尾空格：[]"
     },
     {
       "rule": "TEXT-CONFLICT",
-      "file": "docs/agents/branching/branch_policy.json",
+      "file": "docs/adr/adr-001-frozen-source-reference-model.md",
       "status": "PASS",
       "detail": "冲突标记行：[]"
     },
     {
       "rule": "TEXT-EOF",
-      "file": "docs/agents/branching/branch_policy.json",
+      "file": "docs/adr/adr-001-frozen-source-reference-model.md",
       "status": "PASS",
       "detail": "文件末尾缺少换行符"
     },
     {
-      "rule": "JSON-PARSE",
-      "file": "docs/agents/branching/branch_policy.json",
+      "rule": "MD-FENCE",
+      "file": "docs/adr/adr-001-frozen-source-reference-model.md",
       "status": "PASS",
-      "detail": "JSON 合法"
+      "detail": "代码围栏未配对"
     },
     {
       "rule": "SEC-SECRETS",
-      "file": "docs/agents/branching/branch_policy.json",
+      "file": "docs/adr/adr-001-frozen-source-reference-model.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/adr/adr-002-six-confirmed-test-seams.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/adr/adr-002-six-confirmed-test-seams.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/adr/adr-002-six-confirmed-test-seams.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/adr/adr-002-six-confirmed-test-seams.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/adr/adr-002-six-confirmed-test-seams.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/adr/adr-003-single-run-root.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/adr/adr-003-single-run-root.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/adr/adr-003-single-run-root.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/adr/adr-003-single-run-root.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/adr/adr-003-single-run-root.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/architecture-document-governance.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/architecture-document-governance.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/architecture-document-governance.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/architecture-document-governance.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/architecture-document-governance.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/branching/branch-guard-rules.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/branching/branch-guard-rules.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/branching/branch-guard-rules.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/branching/branch-guard-rules.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/branching/branch-guard-rules.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/branching/branch-management.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/branching/branch-management.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/branching/branch-management.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/branching/branch-management.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/branching/branch-management.md",
       "status": "PASS",
       "detail": "疑似明文密钥行：[]"
     },
@@ -419,31 +293,301 @@
     },
     {
       "rule": "TEXT-TRAILING",
-      "file": "docs/agents/quality/architecture_contracts.json",
+      "file": "docs/agents/domain.md",
       "status": "PASS",
       "detail": "行尾空格：[]"
     },
     {
       "rule": "TEXT-CONFLICT",
-      "file": "docs/agents/quality/architecture_contracts.json",
+      "file": "docs/agents/domain.md",
       "status": "PASS",
       "detail": "冲突标记行：[]"
     },
     {
       "rule": "TEXT-EOF",
-      "file": "docs/agents/quality/architecture_contracts.json",
+      "file": "docs/agents/domain.md",
       "status": "PASS",
       "detail": "文件末尾缺少换行符"
     },
     {
-      "rule": "JSON-PARSE",
-      "file": "docs/agents/quality/architecture_contracts.json",
+      "rule": "MD-FENCE",
+      "file": "docs/agents/domain.md",
       "status": "PASS",
-      "detail": "JSON 合法"
+      "detail": "代码围栏未配对"
     },
     {
       "rule": "SEC-SECRETS",
-      "file": "docs/agents/quality/architecture_contracts.json",
+      "file": "docs/agents/domain.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/issue-tracker.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/issue-tracker.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/issue-tracker.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/issue-tracker.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/issue-tracker.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/prompts/cicd-governance-optimization.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/prompts/cicd-governance-optimization.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/prompts/cicd-governance-optimization.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/prompts/cicd-governance-optimization.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/prompts/cicd-governance-optimization.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/prompts/modules/pm-01-contracts-compiler.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/prompts/modules/pm-01-contracts-compiler.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/prompts/modules/pm-01-contracts-compiler.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/prompts/modules/pm-01-contracts-compiler.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/prompts/modules/pm-01-contracts-compiler.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/prompts/modules/pm-02-runtime-bridge-adapters.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/prompts/modules/pm-02-runtime-bridge-adapters.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/prompts/modules/pm-02-runtime-bridge-adapters.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/prompts/modules/pm-02-runtime-bridge-adapters.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/prompts/modules/pm-02-runtime-bridge-adapters.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/prompts/modules/pm-11-checks-risk-evidence-report-cli.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/prompts/modules/pm-11-checks-risk-evidence-report-cli.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/prompts/modules/pm-11-checks-risk-evidence-report-cli.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/prompts/modules/pm-11-checks-risk-evidence-report-cli.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/prompts/modules/pm-11-checks-risk-evidence-report-cli.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/prompts/modules/pm-12-tests-gates.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/prompts/spec-pipeline-code-constraints.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/architecture-ci-cd.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/architecture-ci-cd.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/architecture-ci-cd.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/architecture-ci-cd.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/architecture-ci-cd.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/ci-cd-governance-assessment-coverage-ledger.md",
       "status": "PASS",
       "detail": "疑似明文密钥行：[]"
     },
@@ -479,31 +623,511 @@
     },
     {
       "rule": "TEXT-TRAILING",
-      "file": "docs/agents/quality/directory_policy.json",
+      "file": "docs/agents/quality/commit-gate-rollout.md",
       "status": "PASS",
       "detail": "行尾空格：[]"
     },
     {
       "rule": "TEXT-CONFLICT",
-      "file": "docs/agents/quality/directory_policy.json",
+      "file": "docs/agents/quality/commit-gate-rollout.md",
       "status": "PASS",
       "detail": "冲突标记行：[]"
     },
     {
       "rule": "TEXT-EOF",
-      "file": "docs/agents/quality/directory_policy.json",
+      "file": "docs/agents/quality/commit-gate-rollout.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/commit-gate-rollout.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/commit-gate-rollout.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/docs_registry.json",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/docs_registry.json",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/docs_registry.json",
       "status": "PASS",
       "detail": "文件末尾缺少换行符"
     },
     {
       "rule": "JSON-PARSE",
-      "file": "docs/agents/quality/directory_policy.json",
+      "file": "docs/agents/quality/docs_registry.json",
       "status": "PASS",
       "detail": "JSON 合法"
     },
     {
       "rule": "SEC-SECRETS",
-      "file": "docs/agents/quality/directory_policy.json",
+      "file": "docs/agents/quality/docs_registry.json",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/governance-nondegradation-flow.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/governance-nondegradation-flow.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/governance-nondegradation-flow.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/governance-nondegradation-flow.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/governance-nondegradation-flow.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/mvp-development/coverage-ledger.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/mvp-development/coverage-ledger.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/mvp-development/coverage-ledger.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/mvp-development/coverage-ledger.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/mvp-development/coverage-ledger.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/mvp-development/implementation-contract.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/mvp-development/implementation-contract.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/mvp-development/implementation-contract.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/mvp-development/implementation-contract.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/mvp-development/implementation-contract.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/mvp-development/tickets.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/mvp-development/tickets.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/mvp-development/tickets.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/mvp-development/tickets.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/mvp-development/tickets.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/mvp-template-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/mvp-template-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/mvp-template-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/mvp-template-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/mvp-template-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/research-code-migration-guide.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/research-code-migration-guide.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/research-code-migration-guide.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/research-code-migration-guide.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/research-code-migration-guide.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/spec-pipeline-audit-report.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/spec-pipeline-audit-report.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/spec-pipeline-audit-report.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/spec-pipeline-audit-report.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/spec-pipeline-audit-report.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/spec-pipeline-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/spec-pipeline-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/spec-pipeline-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/spec-pipeline-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/spec-pipeline-coverage-ledger.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/spec-pipeline-implementation-manual.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/spec-pipeline-implementation-manual.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/spec-pipeline-implementation-manual.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/spec-pipeline-implementation-manual.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/spec-pipeline-implementation-manual.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/spec-pipeline-verification-checklist.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/quality/tests-restructure-migration-record.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/quality/tests-restructure-migration-record.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/quality/tests-restructure-migration-record.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/quality/tests-restructure-migration-record.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/quality/tests-restructure-migration-record.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/research-design-alignment.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/research-design-alignment.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/research-design-alignment.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/research-design-alignment.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/research-design-alignment.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/research-design-sync-workflow.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/research-design-sync-workflow.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/research-design-sync-workflow.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/research-design-sync-workflow.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/research-design-sync-workflow.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/security/target-value-handling.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/security/target-value-handling.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/security/target-value-handling.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/security/target-value-handling.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/security/target-value-handling.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/agents/spec-implementation-pipeline.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/agents/spec-implementation-pipeline.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/agents/spec-implementation-pipeline.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/spec-implementation-pipeline.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/spec-implementation-pipeline.md",
       "status": "PASS",
       "detail": "疑似明文密钥行：[]"
     },
@@ -539,433 +1163,109 @@
     },
     {
       "rule": "TEXT-TRAILING",
-      "file": "scripts/quality/directory/__init__.py",
+      "file": "docs/agents/triage-labels.md",
       "status": "PASS",
       "detail": "行尾空格：[]"
     },
     {
       "rule": "TEXT-CONFLICT",
-      "file": "scripts/quality/directory/__init__.py",
+      "file": "docs/agents/triage-labels.md",
       "status": "PASS",
       "detail": "冲突标记行：[]"
     },
     {
       "rule": "TEXT-EOF",
-      "file": "scripts/quality/directory/__init__.py",
+      "file": "docs/agents/triage-labels.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/agents/triage-labels.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/agents/triage-labels.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "docs/specs/mvp-development-instruction-set-spec.md",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "docs/specs/mvp-development-instruction-set-spec.md",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "docs/specs/mvp-development-instruction-set-spec.md",
+      "status": "PASS",
+      "detail": "文件末尾缺少换行符"
+    },
+    {
+      "rule": "MD-FENCE",
+      "file": "docs/specs/mvp-development-instruction-set-spec.md",
+      "status": "PASS",
+      "detail": "代码围栏未配对"
+    },
+    {
+      "rule": "SEC-SECRETS",
+      "file": "docs/specs/mvp-development-instruction-set-spec.md",
+      "status": "PASS",
+      "detail": "疑似明文密钥行：[]"
+    },
+    {
+      "rule": "TEXT-TRAILING",
+      "file": "scripts/quality/deviation_classify.py",
+      "status": "PASS",
+      "detail": "行尾空格：[]"
+    },
+    {
+      "rule": "TEXT-CONFLICT",
+      "file": "scripts/quality/deviation_classify.py",
+      "status": "PASS",
+      "detail": "冲突标记行：[]"
+    },
+    {
+      "rule": "TEXT-EOF",
+      "file": "scripts/quality/deviation_classify.py",
       "status": "PASS",
       "detail": "文件末尾缺少换行符"
     },
     {
       "rule": "PY-SYNTAX",
-      "file": "scripts/quality/directory/__init__.py",
+      "file": "scripts/quality/deviation_classify.py",
       "status": "PASS",
       "detail": "语法正确"
     },
     {
       "rule": "PY-STYLE",
-      "file": "scripts/quality/directory/__init__.py",
+      "file": "scripts/quality/deviation_classify.py",
       "status": "PASS",
       "detail": "风格合规"
     },
     {
       "rule": "PY-ANNOTATIONS",
-      "file": "scripts/quality/directory/__init__.py",
+      "file": "scripts/quality/deviation_classify.py",
       "status": "PASS",
-      "detail": "类型注解覆盖率 100%（函数 0 个）"
+      "detail": "类型注解覆盖率 100%（函数 8 个）"
     },
     {
       "rule": "SEC-SECRETS",
-      "file": "scripts/quality/directory/__init__.py",
+      "file": "scripts/quality/deviation_classify.py",
       "status": "PASS",
       "detail": "疑似明文密钥行：[]"
     },
     {
       "rule": "SEC-DANGEROUS",
-      "file": "scripts/quality/directory/__init__.py",
-      "status": "PASS",
-      "detail": "危险调用行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "scripts/quality/directory/health_gate.py",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "scripts/quality/directory/health_gate.py",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "scripts/quality/directory/health_gate.py",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "PY-SYNTAX",
-      "file": "scripts/quality/directory/health_gate.py",
-      "status": "PASS",
-      "detail": "语法正确"
-    },
-    {
-      "rule": "PY-STYLE",
-      "file": "scripts/quality/directory/health_gate.py",
-      "status": "FAIL",
-      "detail": "184: 行宽 129 超过 120"
-    },
-    {
-      "rule": "PY-ANNOTATIONS",
-      "file": "scripts/quality/directory/health_gate.py",
-      "status": "PASS",
-      "detail": "类型注解覆盖率 100%（函数 10 个）"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "scripts/quality/directory/health_gate.py",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "SEC-DANGEROUS",
-      "file": "scripts/quality/directory/health_gate.py",
-      "status": "PASS",
-      "detail": "危险调用行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "scripts/quality/directory/policy.py",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "scripts/quality/directory/policy.py",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "scripts/quality/directory/policy.py",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "PY-SYNTAX",
-      "file": "scripts/quality/directory/policy.py",
-      "status": "PASS",
-      "detail": "语法正确"
-    },
-    {
-      "rule": "PY-STYLE",
-      "file": "scripts/quality/directory/policy.py",
-      "status": "PASS",
-      "detail": "风格合规"
-    },
-    {
-      "rule": "PY-ANNOTATIONS",
-      "file": "scripts/quality/directory/policy.py",
-      "status": "PASS",
-      "detail": "类型注解覆盖率 100%（函数 9 个）"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "scripts/quality/directory/policy.py",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "SEC-DANGEROUS",
-      "file": "scripts/quality/directory/policy.py",
-      "status": "PASS",
-      "detail": "危险调用行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "scripts/quality/structure_gate.py",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "scripts/quality/structure_gate.py",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "scripts/quality/structure_gate.py",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "PY-SYNTAX",
-      "file": "scripts/quality/structure_gate.py",
-      "status": "PASS",
-      "detail": "语法正确"
-    },
-    {
-      "rule": "PY-STYLE",
-      "file": "scripts/quality/structure_gate.py",
-      "status": "PASS",
-      "detail": "风格合规"
-    },
-    {
-      "rule": "PY-ANNOTATIONS",
-      "file": "scripts/quality/structure_gate.py",
-      "status": "PASS",
-      "detail": "类型注解覆盖率 100%（函数 11 个）"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "scripts/quality/structure_gate.py",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "SEC-DANGEROUS",
-      "file": "scripts/quality/structure_gate.py",
-      "status": "PASS",
-      "detail": "危险调用行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "scripts/scaffold/new_path.py",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "scripts/scaffold/new_path.py",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "scripts/scaffold/new_path.py",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "PY-SYNTAX",
-      "file": "scripts/scaffold/new_path.py",
-      "status": "PASS",
-      "detail": "语法正确"
-    },
-    {
-      "rule": "PY-STYLE",
-      "file": "scripts/scaffold/new_path.py",
-      "status": "PASS",
-      "detail": "风格合规"
-    },
-    {
-      "rule": "PY-ANNOTATIONS",
-      "file": "scripts/scaffold/new_path.py",
-      "status": "PASS",
-      "detail": "类型注解覆盖率 100%（函数 5 个）"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "scripts/scaffold/new_path.py",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "SEC-DANGEROUS",
-      "file": "scripts/scaffold/new_path.py",
-      "status": "PASS",
-      "detail": "危险调用行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "scripts/scaffold/templates/markdown_doc.md.tmpl",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "scripts/scaffold/templates/markdown_doc.md.tmpl",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "scripts/scaffold/templates/markdown_doc.md.tmpl",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "scripts/scaffold/templates/markdown_doc.md.tmpl",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "scripts/scaffold/templates/python_module.py.tmpl",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "scripts/scaffold/templates/python_module.py.tmpl",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "scripts/scaffold/templates/python_module.py.tmpl",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "scripts/scaffold/templates/python_module.py.tmpl",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "scripts/scaffold/templates/shell_script.sh.tmpl",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "scripts/scaffold/templates/shell_script.sh.tmpl",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "scripts/scaffold/templates/shell_script.sh.tmpl",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "scripts/scaffold/templates/shell_script.sh.tmpl",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "scripts/scaffold/templates/yaml_config.yaml.tmpl",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "scripts/scaffold/templates/yaml_config.yaml.tmpl",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "scripts/scaffold/templates/yaml_config.yaml.tmpl",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "scripts/scaffold/templates/yaml_config.yaml.tmpl",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "tests/test_directory_health_gate.py",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "tests/test_directory_health_gate.py",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "tests/test_directory_health_gate.py",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "PY-SYNTAX",
-      "file": "tests/test_directory_health_gate.py",
-      "status": "PASS",
-      "detail": "语法正确"
-    },
-    {
-      "rule": "PY-STYLE",
-      "file": "tests/test_directory_health_gate.py",
-      "status": "PASS",
-      "detail": "风格合规"
-    },
-    {
-      "rule": "PY-ANNOTATIONS",
-      "file": "tests/test_directory_health_gate.py",
-      "status": "PASS",
-      "detail": "类型注解覆盖率 100%（函数 0 个）"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "tests/test_directory_health_gate.py",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "SEC-DANGEROUS",
-      "file": "tests/test_directory_health_gate.py",
-      "status": "PASS",
-      "detail": "危险调用行：[]"
-    },
-    {
-      "rule": "TEXT-TRAILING",
-      "file": "tests/test_structure_gate.py",
-      "status": "PASS",
-      "detail": "行尾空格：[]"
-    },
-    {
-      "rule": "TEXT-CONFLICT",
-      "file": "tests/test_structure_gate.py",
-      "status": "PASS",
-      "detail": "冲突标记行：[]"
-    },
-    {
-      "rule": "TEXT-EOF",
-      "file": "tests/test_structure_gate.py",
-      "status": "PASS",
-      "detail": "文件末尾缺少换行符"
-    },
-    {
-      "rule": "PY-SYNTAX",
-      "file": "tests/test_structure_gate.py",
-      "status": "PASS",
-      "detail": "语法正确"
-    },
-    {
-      "rule": "PY-STYLE",
-      "file": "tests/test_structure_gate.py",
-      "status": "PASS",
-      "detail": "风格合规"
-    },
-    {
-      "rule": "PY-ANNOTATIONS",
-      "file": "tests/test_structure_gate.py",
-      "status": "PASS",
-      "detail": "类型注解覆盖率 100%（函数 0 个）"
-    },
-    {
-      "rule": "SEC-SECRETS",
-      "file": "tests/test_structure_gate.py",
-      "status": "PASS",
-      "detail": "疑似明文密钥行：[]"
-    },
-    {
-      "rule": "SEC-DANGEROUS",
-      "file": "tests/test_structure_gate.py",
+      "file": "scripts/quality/deviation_classify.py",
       "status": "PASS",
       "detail": "危险调用行：[]"
     },
@@ -978,8 +1278,8 @@
     {
       "rule": "UNIT-TESTS",
       "file": "(测试套件)",
-      "status": "PASS",
-      "detail": "test_mask_and_plaintext_gate (test_target_values.TargetValuesTest.test_mask_and_plaintext_gate) ... ok\ntest_placeholder_ignored (test_target_values.TargetValuesTest.test_placeholder_ignored) ... ok\ntest_require_raises_with_hint (test_target_values.TargetValuesTest.test_require_raises_with_hint) ... ok\n\n----------------------------------------------------------------------\nRan 64 tests in 6.655s\n\nOK"
+      "status": "FAIL",
+      "detail": "........................................................................ [ 17%]\n.................................................................... [ 33%]\n............................................................. [ 48%]\n........................................................................ [ 65%]\n..........................................................s............. [ 82%]\n........................................................................ [ 99%]\n.                                                                        [100%][safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {\"count\":769,\"threshold\":50,\"scope\":\"turn\",\"targets\":[\"\\\\\\\\?\\\\C:\\\\Users\\\\liude\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-liude\\\\garbage-199dbd04-2025-4660-9aae-7d31796234ae\"],\"targetCount\":1}"
     },
     {
       "rule": "CM-HOOKS",
@@ -989,7 +1289,7 @@
     },
     {
       "rule": "CM-WORK-BRANCH",
-      "file": "wip/directory-governance",
+      "file": "wip/docs-ssot-v2",
       "status": "PASS",
       "detail": "允许在当前工作分支提交"
     },
@@ -1009,7 +1309,7 @@
       "rule": "LEGACY-SPEC-PIPELINE",
       "file": "(治理门)",
       "status": "PASS",
-      "detail": "[spec-pipeline] PASS | checks=42 blocking=0 | report=docs\\agents\\reports\\spec-pipeline-report.md"
+      "detail": "[spec-pipeline] PASS | checks=56 blocking=0 | report=docs\\agents\\reports\\spec-pipeline-report.md"
     },
     {
       "rule": "LEGACY-ARCH-CONSISTENCY",
@@ -1018,10 +1318,10 @@
       "detail": "治理门通过"
     },
     {
-      "rule": "LEGACY-SKILL-ALIGNMENT",
+      "rule": "LEGACY-DOCS-REGISTRY",
       "file": "(治理门)",
       "status": "PASS",
-      "detail": "[skill-alignment] PASS | checks=16 blocking=0 | report=D:\\文档\\GitHub\\ai300\\docs\\agents\\reports\\skill-alignment-report.md"
+      "detail": "治理门通过"
     }
   ],
   "fix_hints": {
@@ -1038,7 +1338,7 @@
     "YAML-BASIC": "修正 YAML 缩进（禁止 Tab）与空键",
     "PY-ANNOTATIONS": "为新增函数补充参数与返回值类型注解（self/cls 可省略）",
     "PY-TYPE-OPTIONAL": "可选类型检查未通过；安装 mypy 后按提示修复，或设置 COMMIT_GATE_SKIP=PY-TYPE-OPTIONAL 并说明理由",
-    "UNIT-TESTS": "运行 python -m unittest discover -s tests -v 并修复失败用例",
+    "UNIT-TESTS": "运行 python -m pytest -q 并修复失败用例（tests/ 按 gates、seams、contracts 分包递归发现）",
     "SEC-SECRETS": "移除明文密钥/口令；确属示例可在该行加 @commit-gate-allow 注释",
     "SEC-DANGEROUS": "避免 eval/exec/os.system/shell=True/pickle；必要时加 @commit-gate-allow 注释并说明",
     "SEC-BINARY": "二进制或私钥文件禁止入库，改用仓库相对路径引用",
@@ -1048,7 +1348,8 @@
     "MD-FENCE": "修正 Markdown 代码围栏配对（``` 数量必须为偶数）",
     "LEGACY-SPEC-PIPELINE": "运行 python scripts/quality/spec_pipeline_gate.py --root . 查看逐条阻断原因；恢复冻结副本与台账对齐，或将源文档变更走独立 spec-change",
     "LEGACY-ARCH-CONSISTENCY": "运行 python scripts/quality/architecture_consistency_gate.py --root . 查看逐条阻断原因；按 docs/agents/quality/architecture-validation-standards.md 整改并更新告警台账",
-    "LEGACY-SKILL-ALIGNMENT": "运行 python scripts/quality/skill-alignment/skill_alignment_gate.py --root . 查看逐条阻断原因；按 skills/templates/skill-architecture-prompt.md 整改后重新提交"
+    "LEGACY-SKILL-ALIGNMENT": "运行 python scripts/quality/skill-alignment/skill_alignment_gate.py --root . 查看逐条阻断原因；按 skills/templates/skill-architecture-prompt.md 整改后重新提交",
+    "LEGACY-DOCS-REGISTRY": "运行 python scripts/quality/docs_registry_gate.py --root . 查看未注册文件与违规项；补登 path/role/authority/status/source_of_truth_for，或在 generated_globs 中声明生成目录"
   },
   "verdict": "BLOCK"
 }

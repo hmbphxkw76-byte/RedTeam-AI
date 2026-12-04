@@ -1,5 +1,8 @@
 # ADR-002: 六个已确认测试接缝
 
+> **状态**：active（L1，现行）｜**主题**：decision-record
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 - 状态：Accepted
 - 日期：2026-12-03
 - 相关：`docs/agents/quality/mvp-development/tickets.md`

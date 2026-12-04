@@ -1,5 +1,8 @@
 # 工单图：mvp-development-instruction-set（本地工单，已落地闭合）
 
+> **状态**：historical（L3，历史记录，不作现行依据）｜**主题**：ticket-graph
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 > 来源：`docs/design/mvp-development-instruction-set.md` §3；spec：`docs/specs/mvp-development-instruction-set-spec.md`
 > 发布状态：**已发布并关闭**。16 票已落地验证并以真实 GitHub issue #48–#63 发布（均已关闭，工作已完成）；本地 `T01`～`T16` 编号与 issue 编号永久映射见下表与 `coverage-ledger.md` §7。编号由 gh CLI 实测创建，非伪造。
 > 用户批准记录：本次会话已确认「批准 T01–T16（推荐）」粒度与阻塞边；已确认六个测试接缝（CLI 入口、工具网关、后端工厂、确定性评分、编译与指纹、渲染与 replay）。

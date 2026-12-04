@@ -1,5 +1,8 @@
 # 分支守卫规则目录与验证矩阵
 
+> **状态**：active（L1，现行）｜**主题**：分支守卫规则
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 规则实现：`scripts/branching/*.py`、`.githooks/{pre-commit,commit-msg,pre-push}`、`.github/workflows/branch-guard.yml`。
 策略来源：`docs/agents/branching/branch_policy.json`。报告输出：`docs/agents/reports/`。
 

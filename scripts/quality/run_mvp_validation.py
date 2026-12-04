@@ -194,7 +194,7 @@ def main() -> int:
         "deviations": [],
     }
     (reports / "mvp-validation-report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["# G8 命令证据记录", "", "## A 结构", "",
              "| 命令 | 退出码 | 关键输出 |", "|---|---:|---|"]
@@ -216,10 +216,10 @@ def main() -> int:
     lines += ["", "## 全量测试", "",
               f"`python -m pytest -q -o addopts=\"\"` 退出码 {full['exit']}；"
               f"{'; '.join(full['head'][-2:])}", ""]
-    (reports / "mvp-command-evidence.md").write_text("\n".join(lines), encoding="utf-8")
+    (reports / "mvp-command-evidence.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     start = lines.index("## C 边界场景")
     end = lines.index("## D 对齐与门禁")
-    (reports / "mvp-boundary-report.md").write_text("\n".join(lines[start:end]), encoding="utf-8")
+    (reports / "mvp-boundary-report.md").write_text("\n".join(lines[start:end]), encoding="utf-8", newline="\n")
     print(f"[mvp-validation] {verdict} | hard_failed={failed} | marker_hits={marker_hits}")
     return 0 if verdict == "PASS" else 1
 

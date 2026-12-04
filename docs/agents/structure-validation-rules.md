@@ -1,5 +1,8 @@
 # 目录结构校验规则实现方案
 
+> **状态**：active（L1，现行）｜**主题**：结构校验规则实现
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 校验器：`scripts/quality/structure_gate.py`
 规范来源：[`directory-structure-standards.md`](directory-structure-standards.md)
 终判：存在任一违规即 `BLOCK`，退出码 1；否则 `PASS`，退出码 0。

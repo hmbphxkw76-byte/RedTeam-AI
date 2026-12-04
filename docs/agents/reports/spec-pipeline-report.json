@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-03T17:47:21+08:00",
+  "generated_at": "2026-12-04T08:49:29+08:00",
   "verdict": "PASS",
-  "checks_total": 42,
+  "checks_total": 56,
   "checks_blocking": 0,
   "checks": [
     {
@@ -252,6 +252,90 @@
     },
     {
       "rule": "mvp-development-instruction-set/PIPELINE-RULES",
+      "status": "PASS",
+      "detail": "rules_found=10",
+      "fix": "流水线文档缺少 H-01-H-10 硬失败规则"
+    },
+    {
+      "rule": "cicd-governance-assessment/SRC-HASH",
+      "status": "PASS",
+      "detail": "source sha256=da7c0d5791ab1fabe1455edea48ddd205e544d810a03e63d3c2c23c95ec595e4",
+      "fix": "源文档被修改：恢复原内容，变更必须走独立 spec-change 并更新配置"
+    },
+    {
+      "rule": "cicd-governance-assessment/FROZEN-HASH",
+      "status": "PASS",
+      "detail": "frozen sha256=da7c0d5791ab1fabe1455edea48ddd205e544d810a03e63d3c2c23c95ec595e4",
+      "fix": "冻结副本被修改：从源文档重新逐字复制，禁止就地修正"
+    },
+    {
+      "rule": "cicd-governance-assessment/BYTE-EQUAL",
+      "status": "PASS",
+      "detail": "冻结副本与源文档逐字节比对",
+      "fix": "重新生成冻结副本，使 cmp 与 sha256 同时一致"
+    },
+    {
+      "rule": "cicd-governance-assessment/ID-H",
+      "status": "PASS",
+      "detail": "count=4 expected=4 sequential=True",
+      "fix": "条款 ID 计数或连续性不符：核对源文档，禁止在台账中人工补写 ID"
+    },
+    {
+      "rule": "cicd-governance-assessment/ID-B",
+      "status": "PASS",
+      "detail": "count=12 expected=12 sequential=True",
+      "fix": "条款 ID 计数或连续性不符：核对源文档，禁止在台账中人工补写 ID"
+    },
+    {
+      "rule": "cicd-governance-assessment/ID-A",
+      "status": "PASS",
+      "detail": "count=10 expected=10 sequential=True",
+      "fix": "条款 ID 计数或连续性不符：核对源文档，禁止在台账中人工补写 ID"
+    },
+    {
+      "rule": "cicd-governance-assessment/METRIC-FENCE",
+      "status": "PASS",
+      "detail": "fence_count=2 expected=2",
+      "fix": "源文档结构计数漂移：确认是否为未授权的模板修订"
+    },
+    {
+      "rule": "cicd-governance-assessment/METRIC-HEADING",
+      "status": "PASS",
+      "detail": "heading_count=27 expected=27",
+      "fix": "源文档结构计数漂移：确认是否为未授权的模板修订"
+    },
+    {
+      "rule": "cicd-governance-assessment/METRIC-JSON-PARSE",
+      "status": "PASS",
+      "detail": "JSON 示例块解析",
+      "fix": "修复示例 JSON 语法；模板不得因示例错误被改写"
+    },
+    {
+      "rule": "cicd-governance-assessment/LEDGER-FAMILY",
+      "status": "PASS",
+      "detail": "families=3 section3=3 section4=3 missing=[]",
+      "fix": "台账第 3 节条款清单与第 4 节五联映射必须逐族一致，补齐缺失行"
+    },
+    {
+      "rule": "cicd-governance-assessment/LEDGER-COVERAGE",
+      "status": "PASS",
+      "detail": "uncovered_cells=0 examples=[]",
+      "fix": "存在未覆盖条款：回到产生缺项的 Gate 补齐 spec/ticket/测试"
+    },
+    {
+      "rule": "cicd-governance-assessment/LEDGER-STAGE",
+      "status": "PASS",
+      "detail": "stages=10",
+      "fix": "阶段状态必须单调且前置阶段已完成，修正台账执行状态"
+    },
+    {
+      "rule": "cicd-governance-assessment/PIPELINE-STAGES",
+      "status": "PASS",
+      "detail": "stages_found=10",
+      "fix": "流水线文档缺少 G0-G9 阶段定义"
+    },
+    {
+      "rule": "cicd-governance-assessment/PIPELINE-RULES",
       "status": "PASS",
       "detail": "rules_found=10",
       "fix": "流水线文档缺少 H-01-H-10 硬失败规则"

@@ -239,7 +239,7 @@ def write_reports(root: Path, result: dict) -> None:
     out = root / "docs/agents/reports"
     out.mkdir(parents=True, exist_ok=True)
     (out / "structure-report.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     esc = html.escape
     rows = "".join(
         f"<tr><td>{esc(i['severity'])}</td><td>{esc(i['rule'])}</td>"
@@ -255,7 +255,7 @@ def write_reports(root: Path, result: dict) -> None:
     md += ["| " + " | ".join(i[k].replace("|", "\\|") for k in
                             ("severity", "rule", "path", "message", "remediation")) + " |"
            for i in result["issues"]]
-    (out / "structure-report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (out / "structure-report.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     (out / "structure-report.html").write_text(
         "<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>结构门禁报告</title>"
         "<style>body{font:14px/1.6 sans-serif;background:#f6f8fa;color:#1f2328;padding:28px}"
@@ -265,7 +265,7 @@ def write_reports(root: Path, result: dict) -> None:
         f"<p>检查 {result['checked']} 个路径，阻塞 {result['blocking']} 项，提示 {result['warnings']} 项"
         f"（提示 > {result['warn_depth']} 级，阻断 > {result['max_depth']} 级）</p>"
         f"<table><thead><tr><th>严重度</th><th>规则</th><th>路径</th><th>说明</th><th>修正</th></tr></thead>"
-        f"<tbody>{rows}</tbody></table></body></html>", encoding="utf-8")
+        f"<tbody>{rows}</tbody></table></body></html>", encoding="utf-8", newline="\n")
 
 
 def run_operation(root: Path, args: argparse.Namespace) -> int:

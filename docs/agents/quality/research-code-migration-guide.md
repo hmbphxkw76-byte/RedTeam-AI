@@ -1,5 +1,8 @@
 # docs/research/runs 代码融入迁移操作指南
 
+> **状态**：active（L2-P，现行）｜**主题**：migration-guide
+> **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
+
 **目标形态**：完整融入、项目自包含。迁移完成后，程序/测试/CLI/CI 对 `docs/research/runs/` **零运行时依赖、零构建依赖、零路径引用**；`docs/research/runs/`（乃至整个 `docs/research/`）不存在时，全仓功能与门禁 100% 不受影响。
 
 **配套**：`spec-pipeline-implementation-manual.md`（S11）、`../prompts/spec-pipeline-master.md` §4（复用判定记录）。
