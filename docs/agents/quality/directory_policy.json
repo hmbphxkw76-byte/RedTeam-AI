@@ -149,51 +149,6 @@
   ],
   "exemptions": [
     {
-      "id": "EX-001",
-      "path": "docs/research/runs/*/sources/**",
-      "rules": [
-        "DIR-DEPTH",
-        "DIR-NAMING",
-        "FILE-NAMING",
-        "FLAT-LAYOUT",
-        "DIR-FILE-CAP",
-        "FILE-PLACEMENT"
-      ],
-      "reason": "外部来源逐字镜像，路径参与哈希与引用，扁平化会破坏研究可复现性。",
-      "owner": "research",
-      "expires": "2027-12-31"
-    },
-    {
-      "id": "EX-002",
-      "path": "docs/research/runs/*/derived/**",
-      "rules": [
-        "DIR-DEPTH",
-        "DIR-NAMING",
-        "FILE-NAMING",
-        "FLAT-LAYOUT",
-        "DIR-FILE-CAP",
-        "FILE-PLACEMENT"
-      ],
-      "reason": "研究派生证据，受研究治理门与 manifest 哈希约束。",
-      "owner": "research",
-      "expires": "2027-12-31"
-    },
-    {
-      "id": "EX-003",
-      "path": "docs/research/runs/*/_tools/**",
-      "rules": [
-        "DIR-DEPTH",
-        "DIR-NAMING",
-        "FILE-NAMING",
-        "FLAT-LAYOUT",
-        "DIR-FILE-CAP",
-        "FILE-PLACEMENT"
-      ],
-      "reason": "研究生成中间脚本，由运行包整体管理。",
-      "owner": "research",
-      "expires": "2027-12-31"
-    },
-    {
       "id": "EX-005",
       "path": "docs/design/alignment/reports/**",
       "rules": [

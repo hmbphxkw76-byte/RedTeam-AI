@@ -1,71 +1,19 @@
 {
-  "generated_at": "2026-12-03T14:10:55+08:00",
+  "generated_at": "2026-12-04T14:16:31+08:00",
   "verdict": "PASS",
-  "conclusion": "准予进入架构设计环节：全部研究输出通过五阶段 Gate 与附加检查，可追溯、无阻塞项。",
+  "conclusion": "研究证据已退役（ADR-008）：历史运行包 4 个归档于 archive/research-runs-20261204，包级校验冻结于退役时点；研究结论已固化进 design SSOT，未来新运行包恢复全量五门校验。",
   "conclusion_basis": [
-    "终判 PASS：阻塞项 0，提示项 1。",
-    "运行包 4 个，其中 G1–G5 逐门全绿 4 个，覆盖来源 2187 份。",
+    "终判 PASS：阻塞项 0，提示项 0。",
+    "运行包 0 个，其中 G1–G5 逐门全绿 0 个，覆盖来源 0 份。",
+    "历史运行包 4 个已退役（ADR-008，归档 archive/research-runs-20261204），按退役模式跳过包级校验。",
     "输出登记 6 份，其中未登记 0 份。",
     "未触发任何阻塞规则（GATE / FAB-NUM / COV-* / OUT-ORPHAN / DOC-MARKER / DOC-REF 均无命中）。"
   ],
-  "bundles": [
-    {
-      "run_id": "20261202-222300-skill-contract",
-      "path": "runs/20261202-222300-skill-contract",
-      "sources": 346,
-      "gates": {
-        "G1": true,
-        "G2": true,
-        "G3": true,
-        "G4": true,
-        "G5": true
-      },
-      "passed": true
-    },
-    {
-      "run_id": "20261202-224700-offsec-ai300",
-      "path": "runs/20261202-224700-offsec-ai300",
-      "sources": 13,
-      "gates": {
-        "G1": true,
-        "G2": true,
-        "G3": true,
-        "G4": true,
-        "G5": true
-      },
-      "passed": true
-    },
-    {
-      "run_id": "20261202-230630-transcripts-video-scripts",
-      "path": "runs/20261202-230630-transcripts-video-scripts",
-      "sources": 846,
-      "gates": {
-        "G1": true,
-        "G2": true,
-        "G3": true,
-        "G4": true,
-        "G5": true
-      },
-      "passed": true
-    },
-    {
-      "run_id": "20261202-230638-codes-ai300",
-      "path": "runs/20261202-230638-codes-ai300",
-      "sources": 982,
-      "gates": {
-        "G1": true,
-        "G2": true,
-        "G3": true,
-        "G4": true,
-        "G5": true
-      },
-      "passed": true
-    }
-  ],
+  "bundles": [],
   "outputs": [
     {
       "path": "codes-ai300-implementation-findings.md",
-      "status": "registered"
+      "status": "retired-registered"
     },
     {
       "path": "course-materials-findings.md",
@@ -73,11 +21,11 @@
     },
     {
       "path": "offsec-ai300-verified-findings.md",
-      "status": "registered"
+      "status": "retired-registered"
     },
     {
       "path": "skill-layer-enhancement-design.md",
-      "status": "unmanaged"
+      "status": "exempt"
     },
     {
       "path": "transcripts-findings.md",
@@ -85,22 +33,14 @@
     },
     {
       "path": "transcripts-video-scripts-verified-findings.md",
-      "status": "registered"
+      "status": "retired-registered"
     }
   ],
-  "issues": [
-    {
-      "rule": "NS-COLLISION",
-      "severity": "WARN",
-      "path": "docs/research/runs/",
-      "line": 1,
-      "message": "7 个 C ID 跨运行包重复（如 C001, C002, C003, C004, C005）",
-      "remediation": "文档引用须由 manifest.outputs 确定归属；跨文档发布用 <doc::Cnnn> 命名空间"
-    }
-  ],
+  "issues": [],
   "counts": {
-    "bundles": 4,
-    "issues": 1,
-    "blocked": 0
+    "bundles": 0,
+    "issues": 0,
+    "blocked": 0,
+    "retired_packages": 4
   }
 }

@@ -32,6 +32,7 @@ except AttributeError:
 HERE = Path(__file__).resolve().parent
 DEFAULT_ROOT = Path("docs/research")
 LEGACY_FILE = "legacy_exemptions.json"
+RETIRED_FILE = "runs_retired.json"
 MARKER = re.compile(r"\[(C\d{3})\]")
 NUMBER = re.compile(r"(?<![A-Za-z0-9_])\d+(?:\.\d+)?")
 FENCE = "```"
@@ -65,6 +66,9 @@ class Gate:
         self.bundles: list[Path] = []
         self.bundle_meta: list[dict] = []
         self.outputs: list[dict] = []
+        self.retired_names: set[str] = set()
+        self.retired_outputs: set[str] = set()
+        self.retired_count = 0
 
     def add(self, rule, path, line, message, remediation, severity="BLOCK"):
         self.issues.append(Issue(rule, str(path), line, message, remediation, severity))
@@ -86,11 +90,30 @@ class Gate:
             return set()
         return {e.get("path", "") for e in data.get("exemptions", [])}
 
+    def load_retired(self) -> None:
+        """加载退役运行包登记（ADR-008）：retired 包跳过 G1–G5，其 outputs 仍计已登记。"""
+        p = self.root / RETIRED_FILE
+        if not p.is_file():
+            return
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return
+        for pkg in data.get("packages", []):
+            name = str(pkg.get("name", ""))
+            if not name:
+                continue
+            self.retired_names.add(name)
+            self.retired_outputs.update(Path(o).name for o in pkg.get("outputs", []))
+        self.retired_count = len(self.retired_names)
+
     def discover(self) -> None:
+        self.load_retired()
         runs_dir = self.root / "runs"
         if runs_dir.is_dir():
             self.bundles = sorted(p for p in runs_dir.iterdir()
-                                  if p.is_dir() and (p / "manifest.json").is_file())
+                                  if p.is_dir() and (p / "manifest.json").is_file()
+                                  and p.name not in self.retired_names)
         exempt = self.load_exemptions()
         registered: set[str] = set()
         for b in self.bundles:
@@ -100,6 +123,8 @@ class Gate:
                 continue
             for out in m.get("outputs", []):
                 registered.add(Path(out).name)
+        active_registered = set(registered)
+        registered |= self.retired_outputs
         for p in sorted(self.root.rglob("*.md")):
             rel = self.rel(p, self.root)
             if rel.startswith("runs/") or rel.startswith("reports/"):
@@ -107,7 +132,7 @@ class Gate:
             if p.name in exempt:
                 status = "exempt"
             elif p.name in registered:
-                status = "registered"
+                status = "registered" if p.name in active_registered else "retired-registered"
             elif re.search(r"findings|research", p.name, re.I):
                 status = "orphan"
                 self.add("OUT-ORPHAN", rel, 1,
@@ -294,10 +319,15 @@ class Gate:
                      severity="WARN")
         blocked = [i for i in self.issues if i.severity == "BLOCK"]
         verdict = "PASS" if not blocked else "BLOCKED"
-        conclusion = ("准予进入架构设计环节：全部研究输出通过五阶段 Gate 与附加检查，"
-                      "可追溯、无阻塞项。"
-                      if verdict == "PASS" else
-                      "禁止进入架构设计环节：存在阻塞项，须按问题定位返工后重新执行治理门。")
+        if verdict == "PASS" and self.bundles:
+            conclusion = ("准予进入架构设计环节：全部研究输出通过五阶段 Gate 与附加检查，"
+                          "可追溯、无阻塞项。")
+        elif verdict == "PASS":
+            conclusion = (f"研究证据已退役（ADR-008）：历史运行包 {self.retired_count} 个归档于 "
+                          "archive/research-runs-20261204，包级校验冻结于退役时点；"
+                          "研究结论已固化进 design SSOT，未来新运行包恢复全量五门校验。")
+        else:
+            conclusion = ("禁止进入架构设计环节：存在阻塞项，须按问题定位返工后重新执行治理门。")
         green = [b for b in self.bundle_meta if b["passed"]]
         issue_rules = sorted({i.rule for i in blocked})
         orphan = [o for o in self.outputs if o["status"] == "orphan"]
@@ -310,6 +340,9 @@ class Gate:
             (f"触发规则：{', '.join(issue_rules)}。" if issue_rules
              else "未触发任何阻塞规则（GATE / FAB-NUM / COV-* / OUT-ORPHAN / DOC-MARKER / DOC-REF 均无命中）。"),
         ]
+        if self.retired_count:
+            basis.insert(2, f"历史运行包 {self.retired_count} 个已退役（ADR-008，归档 "
+                            f"archive/research-runs-20261204），按退役模式跳过包级校验。")
         return {
             "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "verdict": verdict,
@@ -319,7 +352,8 @@ class Gate:
             "outputs": self.outputs,
             "issues": [i.as_dict() for i in self.issues],
             "counts": {"bundles": len(self.bundles), "issues": len(self.issues),
-                       "blocked": len(blocked)},
+                       "blocked": len(blocked),
+                       "retired_packages": self.retired_count},
         }
 
 
@@ -406,8 +440,9 @@ def main() -> int:
         args.report.write_text(render_report(result), encoding="utf-8")
     emit_annotations(result)
 
-    print(f"研究治理门: {result['verdict']} | 运行包 {result['counts']['bundles']} "
-          f"| 阻塞项 {result['counts']['blocked']}")
+    print(f"研究治理门: {result['verdict']} | 运行包 {result['counts']['bundles']}"
+          f"（历史退役 {result['counts'].get('retired_packages', 0)}）"
+          f" | 阻塞项 {result['counts']['blocked']}")
     for i in result["issues"]:
         print(f"  [{i['severity']}] {i['rule']} {i['path']}:{i['line']} - {i['message']}")
     return 0 if result["verdict"] == "PASS" else 1

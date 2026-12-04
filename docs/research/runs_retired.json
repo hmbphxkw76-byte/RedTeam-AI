@@ -1,0 +1,32 @@
+{
+  "note": "研究证据退役登记（ADR-008，2026-12-04）：4 个历史运行包自工作树退役，证据归档于 git 标签 archive/research-runs-20261204（指向 9e2387b，含完整 runs/ 树）与仓库外备份 ../ai300-archives/research-runs-20261204.tar.gz（sha256 见 ADR-008）。research_gate 退役模式：本清单内包名跳过 G1–G5 校验，其 outputs 登记的研究文档按 retired-registered 处理（标记校验冻结于退役时点）；未来新运行包不在本清单内，恢复全量五门校验。研究结论已固化进 design SSOT（skill-layer/registry/baseline），主张验证冻结不影响对齐链（767 条映射不变）。",
+  "archive": {
+    "git_tag": "archive/research-runs-20261204",
+    "git_tag_commit": "9e2387b",
+    "bundle": "../ai300-archives/research-runs-20261204.tar.gz",
+    "bundle_sha256": "249e7ad11ec82206eb88da76ae3e6b2b19e993ea475d7c25d3b1b241d7673b3c",
+    "retired_at": "2026-12-04"
+  },
+  "packages": [
+    {
+      "name": "20261202-222300-skill-contract",
+      "outputs": ["findings.md"],
+      "reason": "skill 契约研究；结论已对齐进 design SSOT"
+    },
+    {
+      "name": "20261202-224700-offsec-ai300",
+      "outputs": ["findings.md", "offsec-ai300-verified-findings.md", "course-materials-findings.md"],
+      "reason": "OffSec 攻防研究；来源本体 derived/*.txt 已逐字校验并随包归档"
+    },
+    {
+      "name": "20261202-230630-transcripts-video-scripts",
+      "outputs": ["transcripts-video-scripts-verified-findings.md", "course-materials-findings.md"],
+      "reason": "转录/视频脚本研究；结论已对齐进 design SSOT"
+    },
+    {
+      "name": "20261202-230638-codes-ai300",
+      "outputs": ["codes-ai300-implementation-findings.md"],
+      "reason": "代码事实研究；结论已对齐进 design SSOT"
+    }
+  ]
+}

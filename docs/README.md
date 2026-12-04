@@ -119,6 +119,7 @@
 | D-13 | live 后端能力相关 4 份文档属于未合并分支 `chore/live-runtime-verification` | 待定 | 本轮 SSOT PR 已将其移出（不夹带其他会话在途成果），对应登记表条目与索引行同步删除。待该分支合并后重新登记 `docs/general/live-backend/**` 并回填 §4 主题行 |
 | D-14 | docs/ 体系重构（v6.3）：删除 60 份无关文件、门禁报告出库 `.reports/`、标准模板迁根、MVP 编排退役 | 已收敛（2026-12-04 F1–F3） | 完整裁决与保留清单见 `docs/adr/adr-007-docs-lean-restructure.md`（部分取代 adr-005；编号原定 D-13/adr-006，因在先占用顺延）；删除明细见重构 PR 描述与 `.planning/documents/`（本地）；门禁零损失由 E7 矩阵复核 |
 | D-15 | `design/approval/approval.jsonl` 只增不减，无归档策略 | 观察（半年评估） | I2-2 裁决：每半年评估一次切片归档方案（须保持 `after_hashes` 链可验证），本轮不动 |
+| D-16 | 研究证据退役：`docs/research/runs/`（4 包 2212 文件）出工作树，历史主张的引文逐字校验冻结于 2026-12-04 | 已裁决（ADR-008） | 归档锚点：git 标签 `archive/research-runs-20261204`（整树可复活）+ 仓库外 tar.gz 备份（sha256 见 ADR-008）；退役登记 `research/runs_retired.json`；research_gate 退役模式——历史包跳过校验、**未来新运行包恢复全量五门**（机制零降级）；对齐链 767 条映射不受影响 |
 冻结副本（`design/verbatim/*`；2026-12-04 F2 起 ci-cd 评估副本已随 MVP 编排退役）
 受 `expected_sha256` 约束，**不得做换行符规范化**，读取方须容忍其 CRLF。
 
