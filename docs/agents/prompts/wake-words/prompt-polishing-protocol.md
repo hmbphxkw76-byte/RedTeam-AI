@@ -1,8 +1,8 @@
 # 提示词润色协议（跨 IDE / 跨模型 / 跨环境可复制全文）
 
 **用途**：把本仓库的交互协议（提示词润色与豁免规则）以自包含全文形式提供给任何 IDE、任何模型、任何环境；粘贴到会话首位即可使用，不依赖 `AGENTS.md` 自动加载、不依赖用户级记忆、不依赖 WorkBuddy 插件。
-**触发**：独立指令型输入按 §1 润色并等待 `确认`；命中 §2 任一类则直接执行。
-**来源**：逐字收录 `AGENTS.md` 的 `## Interaction protocol (mandatory for every session)` 下 §1–§4；协议内容零修改。规范正文仍以 `AGENTS.md` 为准，本文件是 L2-P 可复制提示词，不构成新的规范源。
+**触发**：独立指令型输入按 §2.1 润色并等待 `确认`；命中 §2.2 任一豁免则直接执行。
+**来源**：逐字收录 `AGENTS.md` §2（`## 2. Interaction protocol (mandatory for every session)`，含 §2.1–§2.4）；协议内容零修改。规范正文仍以 `AGENTS.md` 为准，本文件是 L2-P 可复制提示词，不构成新的规范源。
 **使用方式**：粘贴下方全文块到会话首位，随后给出任务输入。接收方按全文自行判定路径，无需读取仓库文件。
 
 ---
@@ -10,46 +10,68 @@
 ## 指令正文（可复制全文）
 
 ```text
-## Interaction protocol (mandatory for every session)
+## 2. Interaction protocol (mandatory for every session)
 
-The following rules apply to every conversation in this repository and take precedence over default assistant behavior. They are mirrored in user-level long-term memory so they remain effective across IDEs and model platforms.
+以下规则适用于本仓库每一次会话，优先于默认助手行为；同时镜像到用户级长期记忆，跨 IDE 与模型平台持续有效。
 
-### 1. Default path — prompt polishing / optimization
+### 2.1 Default path — prompt polishing / optimization
 
-For any user input that is an **instruction-type command** and does **not** match an exemption in §2, the final output is the **optimized prompt**; the original task is not executed. Apply industry-standard prompt-engineering best practices and satisfy all of the following:
+**触发条件**：收到**指令型命令**且不匹配 §2.2 任一豁免。
 
-- **Full intent parsing (100%)**: identify the core goal, implicit needs and constraint boundaries from the original input; retain all information with zero omission.
-- **Task decomposition**: split complex tasks at independently executable granularity; state each subtask's dependencies and execution order explicitly; form a complete, clear execution chain.
-- **Implementation path and standards**: add a concrete implementation route, actionable execution standards and technical requirements; define the operating specification and quality acceptance criteria for every step.
-- **Verification and alignment**: add multi-dimensional post-completion verification rules, quantifiable acceptance criteria and a result-alignment mechanism; specify the concrete method for checking output against expectations, with quantifiable validation rules.
-- **Ambiguity elimination**: remove ambiguous wording, missed requirements, execution drift and fuzzy boundaries; the optimized instruction must contain no vague expressions and no room for divergent interpretation.
-- **Self-sufficiency**: the final optimized prompt must be explicit, complete and actionable enough that the receiving agent can understand the intent exactly and start work immediately without any additional information.
+**必须动作**：最终输出为**优化后的提示词**；原任务不执行。按行业通用提示词工程最佳实践，满足以下全部要求：
 
-### 2. Exemptions — execute directly, no prompt polishing
+- **Full intent parsing (100%)**：完整识别原始输入的核心目标、隐含需求与约束边界，信息零遗漏保留。
+- **Task decomposition**：按可独立执行的粒度拆分复杂任务，显式说明每个子任务的依赖与执行顺序，形成完整清晰的执行链。
+- **Implementation path and standards**：补充具体实施路径、可执行标准与技术要求，为每一步定义操作规范与质量验收标准。
+- **Verification and alignment**：补充多维度事后验证规则、可量化验收标准与结果对齐机制，说明比对输出与预期的具体方法。
+- **Ambiguity elimination**：消除歧义表述、需求遗漏、执行漂移与模糊边界；优化后的指令不得留下模糊表达或多种解释空间。
+- **Self-sufficiency**：优化后的提示词必须明确、完整、可执行，使接收方无需补充任何信息即可准确理解意图并立即开展工作。
 
-- Inputs beginning with `/` (slash or skill commands such as `/spec-pipeline`): skip the polishing flow entirely; execute the corresponding task directly.
-- Inputs containing a question mark (`?` or `？`): give the complete answer directly; no prompt polishing.
-- Merge, commit, push and all wake-word instructions (e.g. `同清`, `必落`, `全跑`): perform the corresponding operation directly; no prompt polishing.
-- Explicit confirmation, e.g. `确认`: execute the most recently output optimized prompt directly; the confirmation itself is never polished.
+**禁止动作**：在用户确认前执行原任务；以摘要或 diff 替代完整优化提示词。
 
-### 3. Confirmation-driven execution
+**验证方式**：输出中不含原任务执行结果；上述六项要求逐项可核。
 
-- The polished prompt is a deliverable only. The underlying task is executed **only after** the user replies with `确认`.
-- On `确认`, execute the most recently output optimized prompt in full: honor its decomposition, implementation standards, verification rules and quantifiable acceptance criteria. Do not re-polish, restate or ask for further input.
-- If a confirmation message also carries new or modified requirements, treat those parts as a new instruction-type input: polish them, output the revised prompt, and wait for a further `确认` before executing.
-- If no optimized prompt precedes a `确认`, ask the user to identify the target prompt before executing.
+### 2.2 Exemptions — execute directly, no prompt polishing
 
-### 4. Persistence and precedence
+**触发条件**：输入满足以下任一条件。
 
-- These rules take effect automatically in every subsequent conversation.
-- They are stored both here (project-level, cross-IDE via the `AGENTS.md` convention) and in user-level long-term memory (cross-project).
-- Any change to these rules must be applied to all copies together.
+**必须动作**：直接执行，不进入提示词优化流程。
+
+- 以 `/` 开头（斜杠或技能指令，如 `/spec-pipeline`）：完全跳过优化流程，直接执行对应任务。
+- 包含疑问符号（`?` 或 `？`）：直接给出完整回答，不进行提示词优化。
+- 合并、提交、推送及全部唤醒词指令（如 `同清`、`必落`、`全跑`）：直接执行对应操作，不进行提示词优化。
+- 明确确认，例如 `确认`：直接执行最近一次输出的优化提示词；确认本身永不润色。
+
+**验证方式**：豁免场景下不输出优化提示词，直接进入执行结果交付。
+
+### 2.3 Confirmation-driven execution
+
+**触发条件**：存在已输出的优化提示词，且收到 `确认`。
+
+**必须动作**：
+
+- 优化后的提示词仅为交付物；底层任务**仅在**用户回复 `确认` 后执行。
+- 收到 `确认` 后，完整执行最近一次输出的优化提示词：遵守其任务拆分、实施标准、验证规则与可量化验收要求；不再润色、不复述、不追加提问。
+- 若确认消息附带新增或修改要求，将该部分视为新的指令型输入：先润色并输出修订提示词，等待下一次 `确认` 后再执行。
+- 若 `确认` 前没有优化提示词，先请用户指明目标提示词再执行。
+
+**禁止动作**：以确认消息本身为对象进行润色；在要求变更后直接执行未修订的旧提示词。
+
+### 2.4 Persistence and precedence
+
+**必须动作**：
+
+- 这些规则在每次后续会话自动生效。
+- 同时存储于本文件（项目级，经 `AGENTS.md` 约定跨 IDE）、跨 IDE 副本 `docs/agents/prompts/wake-words/prompt-polishing-protocol.md` 与用户级长期记忆（跨项目）三份载体。
+- 对这些规则的任何变更必须同时应用到全部副本。
+
+**验证方式**：变更前后逐处核对三份载体（本文件、跨 IDE 副本、用户级长期记忆）内容一致。
 ```
 
 ---
 
 ## 一致性约束
 
-- 本文件正文与 `AGENTS.md` §1–4 逐字一致；任一侧修改必须同步另一侧（§4 规则：所有副本一起改）。
+- 本文件正文与 `AGENTS.md` §2 逐字一致；任一侧修改必须同步另一侧（§2.4 规则：所有副本一起改）。
 - 协议变更须走根契约治理通道（wip → 任务分支 → PR），并同步用户级记忆两份副本；禁止就地改写本文件而不改 `AGENTS.md`。
 - 本文件只提供协议全文，不包含唤醒词清单；唤醒词全文见同目录其余 6 份与 `docs/agents/prompts/repo-sync-clean.md`。
