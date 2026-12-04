@@ -5,7 +5,7 @@ setlocal
 for %%i in ("%~dp0..\..\..") do set "ROOT=%%~fi"
 python "%ROOT%\scripts\quality\skill-alignment\skill_alignment_gate.py" --root "%ROOT%" %*
 if errorlevel 1 (
-  echo [skill-alignment] BLOCK - see docs/agents/reports/skill-alignment-report.md
+  echo [skill-alignment] BLOCK - see .reports/skill-alignment-report.md
   endlocal & exit /b 1
 )
 echo [skill-alignment] PASS

@@ -73,7 +73,7 @@ jobs:
         if: always()
         run: |
           echo '## 架构文档一致性门' >> "$GITHUB_STEP_SUMMARY"
-          cat docs/agents/reports/architecture-consistency-report.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat .reports/architecture-consistency-report.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Upload evidence
         if: failure() || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -81,8 +81,8 @@ jobs:
         with:
           name: architecture-governance-reports
           path: |
-            docs/agents/reports/architecture-consistency-report.json
-            docs/agents/reports/architecture-consistency-report.md
+            .reports/architecture-consistency-report.json
+            .reports/architecture-consistency-report.md
             docs/agents/reports/architecture-drift-alerts.jsonl
           if-no-files-found: warn
 
@@ -159,7 +159,7 @@ jobs:
         shell: bash
         run: |
           echo '## 目录结构健康度' >> "$GITHUB_STEP_SUMMARY"
-          cat docs/agents/reports/directory-health-report.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat .reports/directory-health-report.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Upload health evidence
         if: failure() || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -167,8 +167,8 @@ jobs:
         with:
           name: directory-health-reports
           path: |
-            docs/agents/reports/directory-health-report.json
-            docs/agents/reports/directory-health-report.md
+            .reports/directory-health-report.json
+            .reports/directory-health-report.md
             docs/agents/reports/directory-remediation.jsonl
           if-no-files-found: warn
 
@@ -281,7 +281,7 @@ jobs:
           name: coverage-baseline
           path: |
             .coverage
-            docs/agents/reports/coverage-baseline.jsonl
+            .reports/coverage-baseline.jsonl
           if-no-files-found: warn
 
   supply_chain_audit:

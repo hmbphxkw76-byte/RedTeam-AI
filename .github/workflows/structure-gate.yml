@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           echo '## 目录结构整改指引' >> "$GITHUB_STEP_SUMMARY"
-          cat docs/agents/reports/structure-report.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat .reports/structure-report.md >> "$GITHUB_STEP_SUMMARY" || true
           echo '按报告中的“修正”列调整路径；可运行 python scripts/scaffold/new_path.py --plan <路径> 获取合规建议。' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload structure report
@@ -55,7 +55,7 @@ jobs:
         with:
           name: structure-gate-report
           path: |
-            docs/agents/reports/structure-report.html
-            docs/agents/reports/structure-report.md
-            docs/agents/reports/structure-report.json
+            .reports/structure-report.html
+            .reports/structure-report.md
+            .reports/structure-report.json
           if-no-files-found: error

@@ -31,7 +31,7 @@
     {
       "id": "FO-03",
       "pattern": "*.md",
-      "allowed": ["docs/**", "skills/**", ".workbuddy/skills/**", ".workbuddy/memory/**", "AGENTS.md", "README.md", "GLOSSARY.md", "CONTRACT_NOTES.md", "SKILL.md"],
+      "allowed": ["docs/**", "skills/**", ".workbuddy/skills/**", ".workbuddy/memory/**", "AGENTS.md", "README.md", "GLOSSARY.md", "CONTRACT_NOTES.md", "SKILL.md", "mvp-generation-prompt-template.md"],
       "suggest": "docs/<domain>/<name>.md",
       "rationale": "文档统一归入 docs/ 或技能包目录。"
     },

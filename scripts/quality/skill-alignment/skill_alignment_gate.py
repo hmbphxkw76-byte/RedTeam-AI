@@ -328,8 +328,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     root = find_root(args.root)
-    json_path = Path(args.json) if args.json else root / "docs/agents/reports/skill-alignment-report.json"
-    md_path = Path(args.md) if args.md else root / "docs/agents/reports/skill-alignment-report.md"
+    json_path = Path(args.json) if args.json else root / ".reports/skill-alignment-report.json"
+    md_path = Path(args.md) if args.md else root / ".reports/skill-alignment-report.md"
     result = run_gate(root, json_path=json_path, md_path=md_path)
 
     if not args.quiet:
@@ -338,7 +338,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(
         f"[skill-alignment] {result['verdict']} | "
         f"checks={result['checked']} blocking={result['blocking']} | "
-        f"report={md_path}"
+        f"report={md_path.relative_to(root).as_posix() if md_path.is_relative_to(root) else md_path}"
     )
     return 1 if result["blocking"] else 0
 

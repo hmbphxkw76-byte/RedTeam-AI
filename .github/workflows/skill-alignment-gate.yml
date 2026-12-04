@@ -64,7 +64,7 @@ jobs:
         shell: bash
         run: |
           echo '## skill architecture alignment gate' >> "$GITHUB_STEP_SUMMARY"
-          cat docs/agents/reports/skill-alignment-report.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat .reports/skill-alignment-report.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Upload alignment reports
         if: failure()
@@ -72,6 +72,6 @@ jobs:
         with:
           name: skill-alignment-reports
           path: |
-            docs/agents/reports/skill-alignment-report.json
-            docs/agents/reports/skill-alignment-report.md
+            .reports/skill-alignment-report.json
+            .reports/skill-alignment-report.md
           if-no-files-found: warn

@@ -807,7 +807,7 @@
    "source_of_truth_for": "MVP 执行编排"
   },
   {
-   "path": "docs/design/mvp-generation-prompt-template.md",
+   "path": "mvp-generation-prompt-template.md",
    "role": "spec-ssot",
    "authority": "L1",
    "status": "active",

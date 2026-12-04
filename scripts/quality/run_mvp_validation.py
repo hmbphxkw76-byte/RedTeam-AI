@@ -3,7 +3,7 @@
 """G8 validation driver: execute A/B/C/D phases and emit machine-readable evidence.
 
 Usage: python scripts/quality/run_mvp_validation.py --root .
-Outputs: docs/agents/reports/mvp-validation-report.json, mvp-command-evidence.md,
+Outputs: .reports/mvp-validation-report.json, mvp-command-evidence.md,
 mvp-boundary-report.md. Exit 0 when the validation_report verdict is PASS.
 """
 from __future__ import annotations
@@ -91,7 +91,7 @@ def main() -> int:
     parser.add_argument("--root", default=".")
     args = parser.parse_args()
     root = Path(args.root).resolve()
-    reports = root / "docs/agents/reports"
+    reports = root / ".reports"
     reports.mkdir(parents=True, exist_ok=True)
 
     stage_a = [

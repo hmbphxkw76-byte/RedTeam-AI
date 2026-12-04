@@ -60,7 +60,7 @@
 | 主题 | 唯一 SSOT | 派生 / 输入 / 历史 | 说明 |
 |---|---|---|---|
 | 架构设计（Skill 层、四层边界、Trace、判定 DSL） | `design/skill-layer.md` | 输入：`research/*-findings.md`、`research/skill-layer-enhancement-design.md`；派生：`design/alignment/reports/**`、`skill-layer.md` §20 托管区块 | §20 是生成区块，禁止手改；研究主张经 `registry.json` 映射 |
-| MVP 生成规范（D/F/M/BC/B 条款） | `design/mvp-generation-prompt-template.md` | 冻结：`design/verbatim/` 同名副本；台账：`agents/quality/mvp-template-coverage-ledger.md` | 条款变更须走独立 spec-change 并重冻结 |
+| MVP 生成规范（D/F/M/BC/B 条款） | `mvp-generation-prompt-template.md`（仓库根，2026-12-04 F1 迁根） | 冻结：`design/verbatim/` 同名副本；台账：`agents/quality/mvp-template-coverage-ledger.md` | 条款变更须走独立 spec-change 并重冻结 |
 | MVP 执行编排（T01–T16、五联对账） | `design/mvp-development-instruction-set.md` | spec：`specs/…-spec.md`；工单：`agents/quality/mvp-development/tickets.md`；台账：`…/coverage-ledger.md` | 编排文档按引用导入规范，不复制条款正文 |
 | 文档 → 代码落地流水线（G0–G9） | `agents/spec-implementation-pipeline.md` | 运行手册：`agents/quality/spec-pipeline-implementation-manual.md`；提示词：`agents/prompts/spec-pipeline-master.md` 等；校验：`…-verification-checklist.md`；门禁配置：`agents/quality/spec_pipeline_policy.json` | 运行手册是同一流水线的操作视图，编号 S0–S11，不得与 G 编号并用 |
 | 研究 → 设计对齐与变更分流 | `agents/research-design-alignment.md` | 规则：`design/alignment/validation-rules.md`；配置：`design/alignment/{routing_rules,policy,owners}.json`；变更分类报告：`design/alignment/reports/change-classification.*` | 原 `research-design-sync-workflow.md` 已并入本文 §8 |

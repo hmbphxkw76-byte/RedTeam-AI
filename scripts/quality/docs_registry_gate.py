@@ -59,7 +59,10 @@ LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
 LINK_SKIP_PREFIXES = ("http://", "https://", "mailto:", "file://", "#", "{{", "$")
 SECTION4_RE = re.compile(r"^## 4\..*?$(.*?)(?=^## )", re.MULTILINE | re.DOTALL)
 PATH_TOKEN_RE = re.compile(r"[A-Za-z0-9_./…-]+\.(?:md|json)")
-ROOT_CONTRACTS = {"AGENTS.md", "README.md", "GLOSSARY.md", "CONTRACT_NOTES.md"}
+ROOT_CONTRACTS = {"AGENTS.md", "README.md", "GLOSSARY.md", "CONTRACT_NOTES.md",
+                  # 2026-12-04 F1 重构批次：标准实施提示词模板迁根（spec_pipeline_policy 哈希门保护），
+                  # §4 索引按仓库根相对路径解析。
+                  "mvp-generation-prompt-template.md"}
 
 
 class Violation:

@@ -66,3 +66,6 @@ docs/agents/reports/deviation-classification-report.json
 # 规划产物隔离区（跨 IDE 通用，规则见 AGENTS.md「Planning artifacts isolation (cross-IDE)」）
 # 规划稿/审阅报告不入库；用户确认后按治理通道转正，原稿不迁入正式体系
 .planning/
+
+# 门禁报告本地输出区（E5 证据纪律：报告出库不入库；4 份 append-only 台账仍入库于 docs/agents/reports/）
+.reports/

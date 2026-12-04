@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           echo '## spec-implementation-pipeline 对齐门' >> "$GITHUB_STEP_SUMMARY"
-          cat docs/agents/reports/spec-pipeline-report.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat .reports/spec-pipeline-report.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Upload alignment reports
         if: failure() || github.event_name == 'workflow_dispatch'
@@ -51,6 +51,6 @@ jobs:
         with:
           name: spec-pipeline-gate-reports
           path: |
-            docs/agents/reports/spec-pipeline-report.md
-            docs/agents/reports/spec-pipeline-report.json
+            .reports/spec-pipeline-report.md
+            .reports/spec-pipeline-report.json
           if-no-files-found: warn

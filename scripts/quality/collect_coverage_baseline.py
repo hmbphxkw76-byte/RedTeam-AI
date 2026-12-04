@@ -26,7 +26,7 @@ try:
 except AttributeError:
     pass
 
-LEDGER_REL = "docs/agents/reports/coverage-baseline.jsonl"
+LEDGER_REL = ".reports/coverage-baseline.jsonl"
 DEFAULT_COV = ("ai300_core", "scripts")
 
 

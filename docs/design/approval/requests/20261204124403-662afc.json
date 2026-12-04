@@ -1,0 +1,62 @@
+{
+  "id": "20261204124403-662afc",
+  "status": "completed",
+  "decision": "architecture",
+  "approver": "项目开发者本人",
+  "reasons": [
+    "架构信号：改为",
+    "结构性操作：delete_file",
+    "结构性操作：delete_file",
+    "结构性操作：delete_file",
+    "结构性操作：replace_file",
+    "结构性操作：replace_file"
+  ],
+  "source": "docs-refactor-v63",
+  "created_at": "2026-12-04T12:44:03+08:00",
+  "expires_at": "2026-12-05T12:44:03+08:00",
+  "fingerprint": "3a77e6252a6afa4cb3aa3cde0124092c11415d8af6c2c8df1f7af8998a470ecc",
+  "plan": {
+    "source": "docs-refactor-v63",
+    "reason": "docs/ 体系重构 v6.3 全系列 design/** 变更一张凭证（F1 模板迁出 + F2 instruction-set/verbatim 删除与 ci-cd-examples 死链修复 + F3 alignment README strict 注记）。批准依据：用户 2026-12-04 对 v6.3 方案与三批次实施计划的确认（M2/M3 确认门已过）。各批次变更外部应用后以 finalize 登记最终哈希，enforce 按暂存区校验。注：docs/design/approval/README.md 属 design_guard 系统托管区（excluded），其 I2-4 提示行在凭证外直接编辑；哈希敏感件（verbatim 模板副本、approval.jsonl、requests/receipts）零字节不动。",
+    "sync_alignment": false,
+    "changes": [
+      {
+        "op": "delete_file",
+        "path": "docs/design/mvp-generation-prompt-template.md",
+        "note": "F1：模板迁根（git mv 至仓库根 mvp-generation-prompt-template.md，字节零修改 sha256 57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f 前后一致）；根侧新增文件不在 design_guard 辖区"
+      },
+      {
+        "op": "delete_file",
+        "path": "docs/design/mvp-development-instruction-set.md",
+        "note": "F2：MVP 执行编排退役（T01-T16 已闭环，实例随 F1-C1 从 spec_pipeline_policy 注销）"
+      },
+      {
+        "op": "delete_file",
+        "path": "docs/design/verbatim/mvp-development-instruction-set.md",
+        "note": "F2：MVP 编排冻结副本退役；verbatim/ 收敛为仅根模板冻结副本（Part B/D4）"
+      },
+      {
+        "op": "replace_file",
+        "path": "docs/design/alignment/ci-cd-examples.md",
+        "note": "F2 连锁 9：L109 指向已删存根 research-design-sync-workflow.md 的相对链接改为 ../agents/research-design-alignment.md §8，其余内容逐字节不变；与存根删除同批（消除 REG-LINK 空窗）"
+      },
+      {
+        "op": "replace_file",
+        "path": "docs/design/alignment/README.md",
+        "note": "F3 D-10 剩余半项：补注 strict 对齐报告按需生成（alignment/policy.json release_uses_strict=false，仅发布裁决启用），其余内容不变"
+      }
+    ]
+  },
+  "events": [],
+  "after_hashes": {
+    "docs/design/mvp-generation-prompt-template.md": "deleted",
+    "docs/design/mvp-development-instruction-set.md": "5147dba0f9ca738384842df14ad231815db35cce6339c19190e8d9b24f272f41",
+    "docs/design/verbatim/mvp-development-instruction-set.md": "5147dba0f9ca738384842df14ad231815db35cce6339c19190e8d9b24f272f41",
+    "docs/design/alignment/ci-cd-examples.md": "fc4dcb5e48df8d90ade932c6b8011d5bb1f0875f8bce2dda67a0d412b8f3792c",
+    "docs/design/alignment/README.md": "9d3c4ac2430bb5047268fcf049954eee5d2e7b0374b3e261904632ae6d89307a"
+  },
+  "approved_at": "2026-12-04T12:44:04+08:00",
+  "approval_note": "用户 2026-12-04 确认 v6.3 方案与三批次实施计划；F1-F3 design 变更授权（依据 .planning/documents/design-update-plan.md）；approval/README.md 属系统托管区凭证外处理",
+  "result": "approved",
+  "finished_at": "2026-12-04T12:48:46+08:00"
+}
