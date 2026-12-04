@@ -19,7 +19,7 @@ For any user input that is an **instruction-type command** and does **not** matc
 
 - Inputs beginning with `/` (slash or skill commands such as `/spec-pipeline`): skip the polishing flow entirely; execute the corresponding task directly.
 - Inputs containing a question mark (`?` or `？`): give the complete answer directly; no prompt polishing.
-- Merge, commit, push and all wake-word instructions (e.g. `仓库同清`, `规范落地`): perform the corresponding operation directly; no prompt polishing.
+- Merge, commit, push and all wake-word instructions (e.g. `同清`, `必落`, `全跑`): perform the corresponding operation directly; no prompt polishing.
 - Explicit confirmation, e.g. `确认`: execute the most recently output optimized prompt directly; the confirmation itself is never polished.
 
 ### 3. Confirmation-driven execution
@@ -34,6 +34,15 @@ For any user input that is an **instruction-type command** and does **not** matc
 - These rules take effect automatically in every subsequent conversation.
 - They are stored both here (project-level, cross-IDE via the `AGENTS.md` convention) and in user-level long-term memory (cross-project).
 - Any change to these rules must be applied to all copies together.
+
+## Wake-word registry (cross-IDE)
+
+Seven two-character wake words share one grammar: `必研` (research gates G1–G5), `必设` (research→design alignment S0–S7 + design_guard), `必落` (spec-pipeline G0–G9; aliases `规范落地` / `/spec-pipeline`), `同清` (repo sync-clean; aliases `仓库同清` / `仓库同步清理` / `repo-sync-clean`), `全跑` (end-to-end F0–F7 chain), `必审` (prompt audit Steps 0–7), `必治` (deviation→governance loop). Hitting a wake word executes the pipeline directly; see §2 exemptions for questions and `/` commands.
+
+- Full copy-paste prompts (self-contained, IDE/model independent): `docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`.
+- Orchestration definition and hand-off credentials: `docs/agents/full-chain-pipeline.md` (F0–F7, C1–C3, HF-01–HF-06).
+- WorkBuddy-only thin wrappers: `.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md` (pointers only; cross-IDE use never depends on them).
+- Entrance `确认` never pre-exempts the embedded human confirmation points (G2 seam, G3 ticket graph, design_guard approve).
 
 ## Planning artifacts isolation (cross-IDE)
 

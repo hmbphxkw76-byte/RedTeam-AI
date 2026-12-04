@@ -314,3 +314,15 @@ python .workbuddy/skills/research/scripts/alignment/apply_design_sync.py \
 - `research-to-design-sync.yml`：本文 §8 的分流与通知（push 触发）
 - `commit-gate.yml`：PR/push 强制判定，含上述两门的 L6 校验
 - `architecture-governance.yml`：定时审计与偏差告警
+
+### 8.10 研究 → 落地凭证链（C1–C3）
+
+全链路编排（`full-chain-pipeline.md` §3）沿用本节既有手续，不新增门禁：
+
+| 凭证 | 构成 | 判定 |
+|---|---|---|
+| C1 研究 → 设计 | research gate 终判 PASS + `manifest.outputs` 登记（S0 已有） | 缺则不进 F3 |
+| C2 设计 → 落地 | design_guard 凭证 ID（架构类）+ `design_alignment verify` PASS + 设计章节 §锚点 | 锚点即 G1 冻结源；缺则不进 F5 |
+| C3 落地 → 收口 | spec-pipeline G9 五联对账等式 + 零 `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING` | 不平则不进 F7 |
+
+凭证只登记路径、凭证 ID 与哈希，不复制条款正文；本节是凭证构成的解释，判定以各既有门禁的机器终判为准。
