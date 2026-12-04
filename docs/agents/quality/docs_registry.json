@@ -907,6 +907,76 @@
    "summary": "G2 产出的 7 段式 spec，已落地并关闭",
    "editable": true,
    "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/prompt-audit-standard.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "提示词审计工作流 SSOT：Step 0–7、四组模式、keep list、两份交付物",
+   "editable": true,
+   "source_of_truth_for": "提示词审计工作流"
+  },
+  {
+   "path": "docs/agents/prompt-audit/model-targets.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "提示词审计的目标模型判定与证据要求",
+   "editable": true,
+   "source_of_truth_for": "提示词审计目标模型判定"
+  },
+  {
+   "path": "docs/agents/prompt-audit/prompt-caching.md",
+   "role": "engineering-standard",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "提示词缓存静默失效因子与 grep 检查",
+   "editable": true,
+   "source_of_truth_for": "提示词审计缓存失效检查"
+  },
+  {
+   "path": "docs/agents/prompt-audit/source-prompt-audit.md",
+   "role": "source-input",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "上游 prompt-audit 原文逐字节副本，仅作审计输入，非规范",
+   "editable": false,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/quality/prompt-audit-coverage-ledger.md",
+   "role": "coverage-ledger",
+   "authority": "L3",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "prompt-audit 源条款到本仓库落点的覆盖对账台账",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/reports/prompt-audit-20261204.md",
+   "role": "audit-report",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "ai300 提示面首次审计报告（Step 0–7，含范围假设与发现）",
+   "editable": false,
+   "source_of_truth_for": ""
+  },
+  {
+   "path": "docs/agents/reports/prompt-audit-20261204-proposed-diff.md",
+   "role": "audit-diff",
+   "authority": "L4",
+   "status": "historical",
+   "owner": "architecture",
+   "summary": "首次提示词审计的建议 diff，仅 propose 未应用",
+   "editable": false,
+   "source_of_truth_for": ""
   }
  ],
  "header_scope": [
@@ -920,6 +990,7 @@
   "docs/specs/**"
  ],
  "header_exempt": [
+  "docs/agents/prompt-audit/**",
   "docs/agents/prompts/**",
   "docs/agents/reports/**",
   "docs/design/**",
