@@ -142,6 +142,16 @@
    "source_of_truth_for": ""
   },
   {
+   "path": "docs/adr/adr-006-approval-artifact-retention.md",
+   "role": "decision-record",
+   "authority": "L1",
+   "status": "active",
+   "owner": "architecture",
+   "summary": "决策：审批工件按粒度分层保留，决策事实永久、原文限期 90 天",
+   "editable": true,
+   "source_of_truth_for": ""
+  },
+  {
    "path": "docs/agents/architecture-document-governance.md",
    "role": "engineering-standard",
    "authority": "L1",
