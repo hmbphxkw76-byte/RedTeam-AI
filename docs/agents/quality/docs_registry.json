@@ -249,6 +249,76 @@
       "source_of_truth_for": ""
     },
     {
+      "path": "docs/agents/full-chain-pipeline.md",
+      "role": "engineering-pipeline",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "F0–F7 研发全链路串联编排：受理分流、三张交接凭证、硬失败规则与完成判据",
+      "editable": true,
+      "source_of_truth_for": "研发全链路串联流水线"
+    },
+    {
+      "path": "docs/agents/prompts/wake-words/biyan-research-pipeline.md",
+      "role": "prompt-template",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "必研：/research 五门 G1–G5 的可复制跨 IDE 提示词全文",
+      "editable": true,
+      "source_of_truth_for": "必研流水线提示词"
+    },
+    {
+      "path": "docs/agents/prompts/wake-words/bishe-design-pipeline.md",
+      "role": "prompt-template",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "必设：研究→设计对齐 S0–S7 与 design_guard 的可复制跨 IDE 提示词全文",
+      "editable": true,
+      "source_of_truth_for": "必设流水线提示词"
+    },
+    {
+      "path": "docs/agents/prompts/wake-words/biluo-spec-pipeline.md",
+      "role": "prompt-template",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "必落：spec-pipeline G0–G9 的可复制跨 IDE 提示词全文",
+      "editable": true,
+      "source_of_truth_for": "必落流水线提示词"
+    },
+    {
+      "path": "docs/agents/prompts/wake-words/quanpao-full-chain.md",
+      "role": "prompt-template",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "全跑：必研→必设→必落→同清端到端的可复制跨 IDE 提示词全文",
+      "editable": true,
+      "source_of_truth_for": "全跑流水线提示词"
+    },
+    {
+      "path": "docs/agents/prompts/wake-words/bishen-prompt-audit.md",
+      "role": "prompt-template",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "必审：提示词审计 Step 0–7 的可复制跨 IDE 提示词全文",
+      "editable": true,
+      "source_of_truth_for": "必审流水线提示词"
+    },
+    {
+      "path": "docs/agents/prompts/wake-words/bizhi-governance-loop.md",
+      "role": "prompt-template",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "必治：偏差→治理演进与不降级校验的可复制跨 IDE 提示词全文",
+      "editable": true,
+      "source_of_truth_for": "必治流水线提示词"
+    },
+    {
       "path": "docs/agents/quality/architecture-ci-cd.md",
       "role": "engineering-standard",
       "authority": "L1",

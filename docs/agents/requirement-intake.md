@@ -59,6 +59,18 @@
 3. 入口判定本身不产生对外写操作；未获授权的外部写入（issue、PR、CI 配置）一律按 spec-pipeline
    不可变约束 5 处理。
 
+### 3.4 全链路流转卡与交接凭证
+
+「全跑」入口按本文 §2 判定通道后建立流转卡，落 `.planning/flow-cards/<YYYYMMDD>-<slug>.md`（本地、gitignore）。
+卡片只登记结论与凭证指针：需求 ID、原始描述、通道判定与命中证据、F0–F7 状态、C1/C2/C3 凭证指针、偏差登记与结论。
+
+- 通道 A/D 也持卡，可极简为「判定 + 凭证 + 结论」三栏；不因走轻量路径而免登记。
+- 卡片只追加不覆写，状态单调前进；同一需求只有一张在途卡，回退必须登记原因。
+- C1 = research gate PASS + manifest.outputs；C2 = design_guard 凭证 ID（架构类）+ verify PASS + §锚点；
+  C3 = G9 五联对账等式 + 零 `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING`。凭证构成详见
+  `research-design-alignment.md` §8.10 与 `full-chain-pipeline.md` §3。
+- 本卡片不替代任何 SSOT，不复制条款正文，也不新增门禁；判定仍以既有门禁机器终判为准。
+
 ## 4. 偏差 → 治理演进回路
 
 spec-pipeline G9 与各门禁运行中登记的偏差，按以下回路决定是否升级为治理变更：
