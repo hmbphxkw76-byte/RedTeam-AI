@@ -60,3 +60,7 @@ docs/design/approval/notifications/**
 # 严格模式报告按需生成：默认（非 strict）报告才是入库基准
 docs/design/alignment/reports/*-strict.*
 docs/agents/reports/deviation-classification-report.json
+
+# 规划产物隔离区（跨 IDE 通用，规则见 AGENTS.md「Planning artifacts isolation (cross-IDE)」）
+# 规划稿/审阅报告不入库；用户确认后按治理通道转正，原稿不迁入正式体系
+.planning/

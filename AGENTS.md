@@ -35,6 +35,12 @@ For any user input that is an **instruction-type command** and does **not** matc
 - They are stored both here (project-level, cross-IDE via the `AGENTS.md` convention) and in user-level long-term memory (cross-project).
 - Any change to these rules must be applied to all copies together.
 
+## Planning artifacts isolation (cross-IDE)
+
+- Planning-type artifacts (proposals, plans, review drafts, comparative analyses, review reports) go to `.planning/documents/` first (gitignored, never committed). While in planning, **never modify `docs/**`, policy JSONs or root contracts directly** — unconfirmed plans must not pollute the SSOT.
+- After explicit user confirmation, the finalized document enters the repo through its matching governance channel: registry registration (new/removed/moved docs), `design_guard` approval (design changes), or the research gate (research changes). Planning files are not migrated into the formal system by default; retention is only via explicit L4 registration.
+- Machine boundary: `.gitignore` contains `.planning/`, and the registry and structure gates never scan it. Local convention details (in Chinese): `.planning/README.md`.
+
 ## Agent skills
 
 ### Issue tracker
