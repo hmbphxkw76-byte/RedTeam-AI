@@ -641,6 +641,16 @@
       "summary": "决策：docs 精简重构（报告出库 .reports/、模板迁根、MVP 编排退役），部分取代 adr-005",
       "editable": true,
       "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/research/runs_retired.json",
+      "role": "machine-policy",
+      "authority": "L1",
+      "status": "active",
+      "owner": "research",
+      "summary": "研究证据退役登记：4 个历史运行包的归档锚点与 outputs 名录（ADR-008）",
+      "editable": true,
+      "source_of_truth_for": ""
     }
   ],
   "header_scope": [

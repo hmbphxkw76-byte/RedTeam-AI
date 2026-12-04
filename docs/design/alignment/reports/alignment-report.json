@@ -1,13 +1,13 @@
 {
   "summary": {
     "verdict": "PASS",
-    "generated_at": "2026-12-04T13:22:42+08:00",
+    "generated_at": "2026-12-04T14:15:49+08:00",
     "strict": false,
     "total_items": 767,
     "aligned": 193,
     "deviations": 574,
     "blocking_issues": 0,
-    "warning_issues": 685,
+    "warning_issues": 687,
     "coverage": 25.2,
     "by_status": {
       "DEVIATION": 574,
@@ -1050,10 +1050,28 @@
     {
       "rule": "DOC-UNREGISTERED",
       "severity": "WARN",
-      "item": "skill-layer-enhancement-design.md",
-      "doc": "skill-layer-enhancement-design.md",
+      "item": "codes-ai300-implementation-findings.md",
+      "doc": "codes-ai300-implementation-findings.md",
       "target": "",
-      "message": "研究输出登记状态为 unmanaged",
+      "message": "研究输出登记状态为 unknown",
+      "remediation": "在运行包 manifest.outputs 登记，或纳入 legacy_exemptions.json"
+    },
+    {
+      "rule": "DOC-UNREGISTERED",
+      "severity": "WARN",
+      "item": "offsec-ai300-verified-findings.md",
+      "doc": "offsec-ai300-verified-findings.md",
+      "target": "",
+      "message": "研究输出登记状态为 unknown",
+      "remediation": "在运行包 manifest.outputs 登记，或纳入 legacy_exemptions.json"
+    },
+    {
+      "rule": "DOC-UNREGISTERED",
+      "severity": "WARN",
+      "item": "transcripts-video-scripts-verified-findings.md",
+      "doc": "transcripts-video-scripts-verified-findings.md",
+      "target": "",
+      "message": "研究输出登记状态为 unknown",
       "remediation": "在运行包 manifest.outputs 登记，或纳入 legacy_exemptions.json"
     },
     {
