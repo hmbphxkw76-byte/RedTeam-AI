@@ -2,7 +2,17 @@
 # 统一提交前置门禁：分层规则见 docs/agents/quality/commit_gate_policy.json。
 # 安装：git config core.hooksPath .githooks
 
-python scripts/quality/commit_gate.py --root . run --stage pre-commit
+# 解释器解析：优先仓库 .venv（AGENTS.md §5.12 环境纪律）。
+# git 启动的 sh 其 PATH 上的 python 可能不是 venv（如 IDE 自带解释器缺测试依赖），
+# 显式解析保证门禁子进程与仓库环境一致；跨平台覆盖 Windows / POSIX 布局。
+PY=python
+if [ -x ".venv/Scripts/python.exe" ]; then
+  PY=".venv/Scripts/python.exe"
+elif [ -x ".venv/bin/python" ]; then
+  PY=".venv/bin/python"
+fi
+
+"$PY" scripts/quality/commit_gate.py --root . run --stage pre-commit
 status=$?
 if [ "$status" -ne 0 ]; then
   echo "[commit-gate] 提交已终止。修复指引见 .reports/commit-gate-report.md"
@@ -13,7 +23,7 @@ fi
 # 目录结构门禁：与 CI 作业 directory-structure / verify 共用同一规则。
 # 从 L6 移出后在此显式执行，避免本地与 CI 重复跑两遍。
 if [ -n "$(git diff --cached --name-only --diff-filter=ACMR)" ]; then
-  python scripts/quality/structure_gate.py --staged --root .
+  "$PY" scripts/quality/structure_gate.py --staged --root .
   status=$?
   if [ "$status" -ne 0 ]; then
     echo "[structure-gate] 提交已终止。修正建议见 .reports/structure-report.md"

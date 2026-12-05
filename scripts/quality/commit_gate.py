@@ -395,13 +395,28 @@ def run_scope_limits(root: Path, files: list[str], staged: bool, results: list[d
                     "detail": "；".join(problems) or f"文件 {len(files)} 个，新增 {added} 行"})
 
 
+def _with_current_python(command: list[str]) -> list[str]:
+    """子进程继承门禁自身解释器：策略里的 'python' 字面量替换为 sys.executable。
+
+    钩子由 git 启动的 sh 解释执行，其 PATH 上的 python 可能不是仓库 .venv
+    （WorkBuddy 自带解释器缺 PyYAML 等测试依赖）。门禁进程已按 §5.12 运行在
+    正确解释器上，把 'python' 统一替换为 sys.executable 后，pytest 与各治理门
+    子进程与门禁本体保持同一环境，消除 collection errors 类环境缺陷。
+    """
+    cmd = list(command)
+    if cmd and cmd[0] == "python":
+        cmd[0] = sys.executable
+    return cmd
+
+
 def run_unit_tests(root: Path, files: list[str], policy: dict, results: list[dict]) -> None:
     cfg = policy["unit_test"]
     if not cfg.get("enabled") or not any(under_paths(p, cfg["trigger_paths"]) for p in files):
         results.append({"rule": "UNIT-TESTS", "file": "(代码路径)", "status": "PASS",
                         "detail": "未触及代码路径，跳过单测"})
         return
-    proc = subprocess.run(cfg["command"], cwd=str(root), capture_output=True, text=True,
+    proc = subprocess.run(_with_current_python(cfg["command"]), cwd=str(root),
+                          capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
     tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-8:])
     results.append({"rule": "UNIT-TESTS", "file": "(测试套件)",
@@ -454,7 +469,7 @@ def run_legacy(root: Path, files: list[str], policy: dict, results: list[dict],
     for spec in policy["legacy_checks"]:
         if not any(matches(p, spec["when"]) for p in files):
             continue
-        command = list(spec["command"])
+        command = _with_current_python(list(spec["command"]))
         proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-8:])
