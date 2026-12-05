@@ -1,0 +1,13 @@
+{
+  "id": "20261205120141-d7ece3",
+  "fingerprint": "d4ba898107274513158b7bdb7cc0ed5644abab3b82d18cd1d4890045d9086205",
+  "decision": "architecture",
+  "approver": "项目开发者本人",
+  "approved_at": "2026-12-05T12:01:46+08:00",
+  "after_hashes": {
+    "docs/design/alignment/registry.json": "b5b744626497a636a4f2f38ef2fee7ecf649bd3287007d0f16faabe215866e9c"
+  },
+  "attested_git_user": "t",
+  "attested_git_email": "t@t",
+  "attested_at": "2026-12-05T12:01:46+08:00"
+}

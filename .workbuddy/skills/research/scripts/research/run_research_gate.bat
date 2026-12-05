@@ -1,6 +1,6 @@
 @echo off
 REM Research governance gate: run locally with no push and no arguments.
-REM Usage: .workbuddy\skills\research\scripts\run_research_gate.bat
+REM Usage: .workbuddy\skills\research\scripts\research\run_research_gate.bat
 
 setlocal
 set "SCRIPT_DIR=%~dp0"

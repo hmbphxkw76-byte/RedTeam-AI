@@ -17,7 +17,7 @@ description: "唤醒词：规范落地。用于任何 docs/** 规范、模板或
 - 对齐配置：`docs/agents/quality/spec_pipeline_policy.json`
 - 条款台账：`docs/agents/quality/mvp-template-coverage-ledger.md`（其他实例以策略 `instances[].ledger` 为准）
 - 对齐门实现：`scripts/quality/spec_pipeline_gate.py`
-- 对齐门报告：`docs/agents/reports/spec-pipeline-report.md`
+- 对齐门报告：`.reports/spec-pipeline-report.md`（L3 出库生成物，不入库）
 
 ## 参数契约
 

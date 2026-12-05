@@ -1,12 +1,12 @@
 {
   "version": "1.0.0",
-  "generated_at": "2026-12-03T00:14:49+08:00",
+  "generated_at": "2026-12-05T12:00:12+08:00",
   "design_doc": "docs/design/skill-layer.md",
   "research_root": "docs/research",
   "documents": [
     {
       "name": "codes-ai300-implementation-findings.md",
-      "sha256": "c52ef3055c239acc",
+      "sha256": "689f7e8e5e1f7c38",
       "claims": 130
     },
     {

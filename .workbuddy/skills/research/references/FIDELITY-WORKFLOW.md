@@ -180,9 +180,9 @@
 - 回溯越过仓库根的上级路径
 - `manifest.source_root` 指向仓库外
 
-具体禁用模式由 `scripts/check_paths.py` 的规则定义给出；文档不复述字面样例，避免自身成为违规源。
+具体禁用模式由 `.workbuddy/skills/research/scripts/quality/check_paths.py` 的规则定义给出；文档不复述字面样例，避免自身成为违规源。
 
-执行 `scripts/check_paths.py --root .`，退出码 `1` 即阻断。被研究对象的路径（如
+执行 `.workbuddy/skills/research/scripts/quality/check_paths.py --root .`，退出码 `1` 即阻断。被研究对象的路径（如
 `C:\Windows\System32`、`/etc/passwd`）作为文档内容允许；原始资料快照目录
 `**/sources/**` 与 `**/derived/**` 只统计不阻断。
 
@@ -199,9 +199,9 @@
 
 ## CI/CD 自动化治理
 
-治理门由 `scripts/research_gate.py` 统一编排。日常直接运行自动化脚本即可，无需推送：
+治理门由 `.workbuddy/skills/research/scripts/research/research_gate.py` 统一编排。日常直接运行自动化脚本即可，无需推送：
 
-- Windows：`& .\.workbuddy\skills\research\scripts\run_research_gate.bat`
+- Windows：`& .\.workbuddy\skills\research\scripts\research\run_research_gate.bat`
 - Git Bash / POSIX：`sh .workbuddy/skills/research/scripts/research/run_research_gate.sh`
 
 脚本自动定位仓库根目录、**一次性逐包执行 G1–G5 全部五道门**，随后运行附加检查，生成报告并打印结论，退出码即门禁结果。报告含“逐门结果”矩阵（每个运行包的 G1…G5 与总判定），无需分次调用 `verify_research.py --phase`。推送触发仅作为远端审计的补充：

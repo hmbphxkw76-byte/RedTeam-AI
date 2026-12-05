@@ -3,13 +3,13 @@
 > **状态**：active（L3，现行）｜**主题**：MVP 生成规范覆盖台账
 > **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
 
-本台账是 `docs/agents/spec-implementation-pipeline.md` 的实例，只对目标文档 `docs/design/mvp-generation-prompt-template.md` 生效。台账不修改、不替代、不重述源文档；源文档内容以逐字冻结副本为准。
+本台账是 `docs/agents/spec-implementation-pipeline.md` 的实例，只对目标文档 `mvp-generation-prompt-template.md` 生效。台账不修改、不替代、不重述源文档；源文档内容以逐字冻结副本为准。
 
 ## 1. 冻结校验
 
 | 项目 | 值 |
 |---|---|
-| 源文档（相对路径） | `docs/design/mvp-generation-prompt-template.md` |
+| 源文档（相对路径） | `mvp-generation-prompt-template.md`（仓库根，F1 迁根） |
 | 冻结副本（相对路径） | `docs/design/verbatim/mvp-generation-prompt-template.md` |
 | 源 SHA-256 | `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f` |
 | 副本 SHA-256 | `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f` |
@@ -21,8 +21,8 @@
 复验命令（在仓库根目录执行）：
 
 ```bash
-sha256sum docs/design/mvp-generation-prompt-template.md docs/design/verbatim/mvp-generation-prompt-template.md
-cmp docs/design/mvp-generation-prompt-template.md docs/design/verbatim/mvp-generation-prompt-template.md
+sha256sum mvp-generation-prompt-template.md docs/design/verbatim/mvp-generation-prompt-template.md
+cmp mvp-generation-prompt-template.md docs/design/verbatim/mvp-generation-prompt-template.md
 ```
 
 ## 2. 静态一致性预检（已完成）

@@ -259,6 +259,6 @@
 
 | 项目 | 命令或路径 |
 |---|---|
-| 运行包复跑 | `python .workbuddy/skills/research/scripts/verify_research.py --bundle docs/research/runs/20261202-230638-codes-ai300` |
-| 全量治理门 | `sh .workbuddy/skills/research/scripts/run_research_gate.sh` |
+| 运行包复跑 | `python .workbuddy/skills/research/scripts/research/verify_research.py --bundle docs/research/runs/20261202-230638-codes-ai300` |
+| 全量治理门 | `sh .workbuddy/skills/research/scripts/research/run_research_gate.sh` |
 | 审计记录 | `docs/research/audit.jsonl`（追加式，含产物哈希与终判） |

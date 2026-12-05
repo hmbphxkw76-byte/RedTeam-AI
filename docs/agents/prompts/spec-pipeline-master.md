@@ -10,7 +10,7 @@
 - 验证清单：`../quality/spec-pipeline-verification-checklist.md`
 - 迁移指南：`../quality/research-code-migration-guide.md`
 - 交叉校验台账：`../quality/spec-pipeline-coverage-ledger.md`
-- 冻结源：`docs/design/mvp-generation-prompt-template.md`（与 `docs/design/verbatim/` 逐字节一致）
+- 冻结源：`mvp-generation-prompt-template.md`（仓库根，与 `docs/design/verbatim/mvp-generation-prompt-template.md` 逐字节一致）
 
 ---
 
@@ -321,7 +321,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | B-11 | 证据哈希与脱敏（递归脱敏保留前 4 字符） | PM-11 | V-11-2 + CC-7 |
 | B-12 | 报告只收已验证发现（verdict∈{effective,partial}） | PM-11 | V-11-5 + PM-11 §M2 |
 
-> B-01～B-12 的编号定义源自冻结模板 `docs/design/mvp-generation-prompt-template.md` 第 445 行（E-07 逐条核对要求）；上表逐条给出主责模块与验证落点，`CONTRACT_NOTES.md` 必须按 §12.3 输出「条款 → 文件:行号或函数名」映射，12 条不得缺项。
+> B-01～B-12 的编号定义源自冻结模板 `mvp-generation-prompt-template.md` 第 445 行（E-07 逐条核对要求）；上表逐条给出主责模块与验证落点，`CONTRACT_NOTES.md` 必须按 §12.3 输出「条款 → 文件:行号或函数名」映射，12 条不得缺项。
 
 **§9 补充：冻结源中被索引但未落到模块的条款，落点如下**（第二轮交叉校验新增，避免「索引有、正文无」）：
 
