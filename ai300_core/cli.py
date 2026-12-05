@@ -258,6 +258,12 @@ def verify_live_mode(
         )
     if bool(getattr(target, "demo", True)):
         raise LivePreconditionError("live 模式要求目标画像 demo=false")
+    profile_path = Path(requested)
+    if ".local" not in profile_path.name:
+        raise LivePreconditionError(
+            "live 模式要求目标画像为本地不入库文件（文件名须含 .local；"
+            "真实目标信息禁止入库，见 docs/agents/security/target-value-handling.md）"
+        )
     # live 后端走目标画像的真实端点，不依赖 OPENAI_* 凭据；auto/pyrit 仍保持原门禁。
     if str(getattr(args, "backend", "auto")) == "live":
         chat = target.url("chat")
