@@ -133,6 +133,7 @@
 | D-14 | docs/ 体系重构（v6.3）：删除 60 份无关文件、门禁报告出库 `.reports/`、标准模板迁根、MVP 编排退役 | 已收敛（2026-12-04 F1–F3） | 完整裁决与保留清单见 `docs/adr/adr-007-docs-lean-restructure.md`（部分取代 adr-005；编号原定 D-13/adr-006，因在先占用顺延）；删除明细见重构 PR 描述与 `.planning/documents/`（本地）；门禁零损失由 E7 矩阵复核 |
 | D-15 | `design/approval/approval.jsonl` 只增不减，无归档策略 | 观察（半年评估） | I2-2 裁决：每半年评估一次切片归档方案（须保持 `after_hashes` 链可验证），本轮不动 |
 | D-16 | 研究证据退役：`docs/research/runs/`（4 包 2212 文件）出工作树，历史主张的引文逐字校验冻结于 2026-12-04 | 已裁决（ADR-008） | 归档锚点：git 标签 `archive/research-runs-20261204`（整树可复活）+ 仓库外 tar.gz 备份（sha256 见 ADR-008）；退役登记 `research/runs_retired.json`；research_gate 退役模式——历史包跳过校验、**未来新运行包恢复全量五门**（机制零降级）；对齐链 767 条映射不受影响 |
+| D-17 | MD-FENCE / PY-STYLE 存量债务清偿：PY-STYLE 全仓 399 文件扫描 0 违规；MD-FENCE 根因为 `design/skill-layer.md` L213 孤立裸围栏（编辑残留），经 design_guard 凭证 `20261205094808-c54241` 删一行恢复 144 平衡（72 块零伪块） | 已收敛（2026-12-05，#117/#120） | `commit_gate_policy.json` `ci_skips=[]` 恢复全仓常规执行，`ci_skip_reason` 记录口径；钩子环境守卫同步根治（`.githooks` 显式解析 `.venv`，`commit_gate` 子进程 `sys.executable`）；skip 过渡上限 `expires_at=2026-12-31/expires_to=2` 保留为防御性（N-07 单测锁定） |
 冻结副本（`design/verbatim/*`；2026-12-04 F2 起 ci-cd 评估副本已随 MVP 编排退役）
 受 `expected_sha256` 约束，**不得做换行符规范化**，读取方须容忍其 CRLF。
 
