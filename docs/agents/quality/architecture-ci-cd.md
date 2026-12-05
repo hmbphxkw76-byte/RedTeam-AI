@@ -16,6 +16,9 @@
 | `structure-gate.yml` | 仅手动 | 结构门 | `contents: read` | 否 |
 | `research-gate.yml` | 仅手动 | 路径门 + 研究门 | `contents: read` | 否 |
 | `portability.yml` | 平台敏感路径 PR/push、每周、手动 | 三 OS 矩阵 | `contents: read` | 否 |
+| `skill-alignment-gate.yml` | `skills/**` 等技能路径 PR/push、手动 | `verify`（技能架构对齐 + 契约测试） | `contents: read` | 否（阻断由路径触发的作业失败与 `commit-gate` 的 `LEGACY-SKILL-ALIGNMENT` 承担） |
+| `document-retirement-scan.yml` | 每月 1 日定时、手动 | `scan`（只读扫描 + 候选 Issue） | 顶层 `contents: read`、`issues: write`；`scan` 作业 `contents: read` | 否（处置判定由 `commit-gate` 的 `LEGACY-DOC-RETIREMENT` 承担） |
+| `release.yml` | `v*` 标签 push、手动 | `notes`（发布说明生成）、`smoke`（锁版全量 pytest）、`publish`（draft Release，人工终审后手动 publish） | 顶层 `contents: read`；`publish` 作业 `contents: write` | 否（标签完整性由 `branch-guard / tag-integrity` 承担） |
 
 手动工作流的检查并未消失：`commit-gate` 的 L6 以相同的路径条件在本地提交与 CI 中调用同样的脚本，详见 `docs/agents/quality/governance-nondegradation-flow.md`。
 
