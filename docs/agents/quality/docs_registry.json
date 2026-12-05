@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "description": "文档登记表：docs/**.md 与根契约文档的唯一元数据来源。authority 决定冲突优先级，status 决定能否作为依据，source_of_truth_for 声明主题独占。由 scripts/quality/docs_registry_gate.py 校验，规则见 docs/agents/documentation-ssot-standards.md。",
   "authority_levels": {
     "L0": "仓库根约定：代理入口、项目说明、术语、落地映射",
@@ -33,7 +33,7 @@
       "authority": "L0",
       "status": "active",
       "owner": "architecture",
-      "summary": "代理入口：交互协议与各门禁的读法入口",
+      "summary": "代理入口：场景路由表 + 交互协议/唤醒词/产物判定核心（细则与附录经指针区外置）",
       "editable": true,
       "source_of_truth_for": "代理入口约定"
     },
@@ -791,6 +791,56 @@
       "summary": "spec-pipeline 过程证据契约：E-1~E-7 七类证据分类、落账要求与 EVID-CONTRACT 启用方式",
       "editable": true,
       "source_of_truth_for": "spec-pipeline 过程证据契约"
+    },
+    {
+      "path": "docs/agents/multi-agent-contract.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "多代理协作六要素契约（逐字承接原 AGENTS.md §6）与待确认清单（原 §9）",
+      "editable": true,
+      "source_of_truth_for": "多代理协作六要素契约"
+    },
+    {
+      "path": "docs/agents/interaction-protocol-examples.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "交互协议判定示例（逐字承接原 AGENTS.md §7）",
+      "editable": true,
+      "source_of_truth_for": "交互协议使用示例"
+    },
+    {
+      "path": "docs/agents/agents-md-change-control.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "根契约变更控制：验收清单、标识保护清单（原附录 B 逐字副本）与基线计数",
+      "editable": true,
+      "source_of_truth_for": "根契约变更控制与标识保护"
+    },
+    {
+      "path": "docs/agents/planning-artifacts-policy.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "规划产物治理细则（承接原 AGENTS.md §4 细则）：处置三档、7 类工作产物、治理通道与机器边界",
+      "editable": true,
+      "source_of_truth_for": "规划产物治理细则"
+    },
+    {
+      "path": "docs/adr/adr-009-agents-md-progressive-disclosure.md",
+      "role": "decision-record",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "决策：AGENTS.md 渐进式披露重构（判定核心内联、细则与附录外置，411 → 177 行）",
+      "editable": true,
+      "source_of_truth_for": ""
     }
   ],
   "header_scope": [

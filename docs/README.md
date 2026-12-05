@@ -84,6 +84,10 @@
 | 文档体系维护（登记、状态、准入） | `agents/documentation-ssot-standards.md` | 机器登记：`agents/quality/docs_registry.json`；门禁：`scripts/quality/docs_registry_gate.py` | 未登记即无效；冲突裁决见 §2 |
 | 文档退役（判定、处置、审计） | `agents/document-retirement-policy.md` | 策略：`agents/quality/document_retirement_policy.json`；归档登记：`archive/archive-registry.md`；审计日志：`archive/retirement-audit.jsonl`；执行器：`scripts/quality/document_retirement.py` | 三级处置 + 月度扫描 + 人工终审，零自动删除；数值以策略 JSON 为准 |
 | 代理入口与项目说明 | `AGENTS.md` | 项目说明：`README.md`；术语：`GLOSSARY.md`；落地映射：`CONTRACT_NOTES.md` | 根契约 L0：只给入口，不重述细则 |
+| 多代理协作契约（六要素） | `agents/multi-agent-contract.md` | 来源：原 `AGENTS.md` §6 + §9（ADR-009 外置）；入口：`AGENTS.md` §1.3 R5 | 入口确认不预豁免内嵌确认点 |
+| 交互协议使用示例 | `agents/interaction-protocol-examples.md` | 来源：原 `AGENTS.md` §7（ADR-009 外置）；入口：`AGENTS.md` §1.3 R6 | 示例不构成新规范源 |
+| 根契约变更控制（验收清单 + 标识保护清单） | `agents/agents-md-change-control.md` | 来源：原 `AGENTS.md` §8 + §10（ADR-009 外置）；字面值权威清单与基线计数 | 变更根契约前必载 |
+| 规划产物治理细则 | `agents/planning-artifacts-policy.md` | 来源：原 `AGENTS.md` §4 细则（ADR-009 外置）；判定核心仍在根契约 §4 | 处置三档 + 7 类 + 治理通道 + 机器边界 |
 | 代理配置（领域文档、issue、分诊标签） | `agents/domain.md` | `agents/issue-tracker.md`；`agents/triage-labels.md` | AGENTS.md 的 G0 配置项 |
 | 治理不降级（精简判定） | `agents/quality/governance-nondegradation-flow.md` | 策略：`agents/quality/commit_gate_policy.json` | 覆盖集合不变式；禁止以“精简”为名降级门禁 |
 | 靶机目标值处理 | `agents/security/target-value-handling.md` | — | 脱敏与占位符规则，影响所有报告 |
