@@ -1,0 +1,13 @@
+{
+  "id": "20261205083003-1f7bdd",
+  "fingerprint": "01fcd8cd3714371ca266ae5e802b568587fba5a5d4d6923055734b2d28f4b57c",
+  "decision": "architecture",
+  "approver": "开发者本人",
+  "approved_at": "2026-12-05T08:39:44+08:00",
+  "after_hashes": {
+    "docs/design/alignment/policy.json": "3a582e33fe2290a63f77e44446eb077b62a98067f36b46de31b73545b77c5a9c"
+  },
+  "attested_git_user": "hmbphxkw76-byte",
+  "attested_git_email": "hmbphxkw76@privaterelay.appleid.com",
+  "attested_at": "2026-12-05T08:39:44+08:00"
+}
