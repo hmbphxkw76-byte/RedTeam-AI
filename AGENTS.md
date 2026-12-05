@@ -2,6 +2,8 @@
 
 > 文档类型：仓库级多代理协作契约（repository-level, cross-IDE）
 > 生效范围：本仓库全部会话、全部 IDE 与模型平台
+> 版本标识：v2.1 ｜ 结构基线：2026-12-05（ADR-009 重构）｜ 最后审核：2026-12-05（审查批次，change-control §2 验收清单全项通过）
+> 定期校准：每季度首周执行 `docs/agents/agents-md-change-control.md` §2 验收清单全项复核并登记结果；外置文档发生结构性变更（章节重排、路径更名）时即时复核指针。
 > 标识保护声明：受保护字面值的权威清单与基线计数外置于 `docs/agents/agents-md-change-control.md`；本文件任何变更前必须先载入该文档并执行其验收清单（原附录 B 全量字面值在该文档逐字保留）。
 > 渐进式披露声明：本文件为 L0 判定核心（§2–§4）+ L1 路由索引（§1.3、§5）+ L2 指针区（§6）；细则与附录按场景路由外置。2026-12-05 重构决策：`docs/adr/adr-009-agents-md-progressive-disclosure.md`。
 
@@ -22,14 +24,14 @@
 
 ### 1.1 目的与效力
 
-本文档定义本仓库会话级行为契约、唤醒词流水线入口与产物治理边界；规则优先于助手默认行为，跨 IDE 与模型平台持续生效。多代理协作细则、使用示例、本文件变更验收与标识保护清单等低频内容经 §6 指针区外置、按需加载；本文件仅保留每轮判定所需最小集合。
+本文档定义本仓库会话级行为契约、唤醒词流水线入口与产物治理边界；规则优先于助手默认行为，跨 IDE 与模型平台持续生效。多代理协作细则、使用示例、本文件变更验收与标识保护清单等低频内容经 §6 指针区外置、按需加载；本文件仅保留每轮判定所需最小集合。根目录配套约定：`README.md`（项目说明）、`GLOSSARY.md`（术语 SSOT）、`CONTRACT_NOTES.md`（落地映射与偏差）。
 
 ### 1.2 术语表（精简版）
 
 | 术语 | 定义 |
 | --- | --- |
 | 优化提示词 | 指令型输入经完整意图解析后产出、等待 `确认` 的交付物；其本身不含原任务执行结果 |
-| 唤醒词 | 命中即直接触发对应流水线的双字指令；共七个，见 §3 |
+| 唤醒词 | 命中即直接触发对应流水线的固定指令词（主词双字，别名与全文见 §3）；共七个 |
 | SSOT | Single Source of Truth，唯一权威来源；同一主题只允许一个权威文档 |
 | 工作产物 | 价值随会话或决策耗尽的过程性文件，仅存于 `.planning/` |
 | 工程产物 | 需要长期维护、版本控制与门禁校验的规范性文件或交付物，存于受控位置并注册 |
@@ -115,7 +117,7 @@
 
 ## 3. Wake-word registry (cross-IDE)
 
-七个双字唤醒词共用同一语法：`必研`（研究门禁 G1–G5）、`必设`（研究→设计对齐 S0–S7 + design_guard）、`必落`（spec-pipeline G0–G9；别名 `规范落地` / `/spec-pipeline`）、`同清`（repo sync-clean；别名 `仓库同清` / `仓库同步清理` / `repo-sync-clean`）、`全跑`（end-to-end F0–F7 chain）、`必审`（prompt audit Steps 0–7）、`必治`（deviation→governance loop）。命中唤醒词即直接执行流水线；疑问句与 `/` 指令见 §2 豁免条款。
+七个双字唤醒词共用同一语法：`必研`（研究门禁 G1–G5）、`必设`（研究→设计对齐 S0–S7 + design_guard）、`必落`（spec-pipeline G0–G9；别名 `规范落地` / `/spec-pipeline`）、`同清`（repo sync-clean；别名 `仓库同清` / `仓库同步清理` / `repo-sync-clean`）、`全跑`（end-to-end F0–F7 chain）、`必审`（prompt audit Steps 0–7；别名 `提示词审计` / `/prompt-audit` / `prompt audit`）、`必治`（deviation→governance loop）。命中唤醒词即直接执行流水线；疑问句与 `/` 指令见 §2 豁免条款。
 
 - 可复制完整提示词（自包含、与 IDE/模型无关）：`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`。路径展开说明：花括号组按 bash 展开读取；`repo-sync-clean.md` 位于 `docs/agents/prompts/` 根目录，其余六份位于 `docs/agents/prompts/wake-words/`。
 - 编排定义与交接凭证：`docs/agents/full-chain-pipeline.md`（F0–F7、C1–C3、HF-01–HF-06）；WorkBuddy 专用薄封装 `.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md` 仅指针，跨 IDE 使用从不依赖它们。
@@ -143,25 +145,29 @@
 
 ## 5. Agent skills
 
-能力域索引：详细条款以所链接权威文档为准，索引本身不替代权威文档；每行给出「权威文档与关键规则 | 禁止动作」。
+能力域索引：详细条款以所链接权威文档为准，索引本身不替代权威文档；每行给出「权威文档与关键规则 | 禁止动作」。未列入本表的 L1 权威文档，以 `docs/README.md` §4 主题映射为兜底路由（指针失效视为门禁失败）。
 
 | 能力域 | 权威文档与关键规则 | 禁止动作 |
 | --- | --- | --- |
 | Issue tracker | `docs/agents/issue-tracker.md`；Issues 与 specs 以 GitHub issues 形式存在于 `hmbphxkw76-byte/ai300`，通过 `gh` CLI 管理 | 脱离 `gh` CLI 另建跟踪渠道 |
 | Triage labels | `docs/agents/triage-labels.md`；五个 canonical triage roles 与 canonical label names 1:1 映射 | 自定义标签替代 canonical 名称 |
-| Domain docs | `docs/agents/domain.md`；单上下文入口：仓库根目录 `GLOSSARY.md` 与 `docs/adr/` | — |
+| Domain docs | `docs/agents/domain.md`；单上下文入口：仓库根目录 `GLOSSARY.md` 与 `docs/adr/` | 无显式禁止动作 |
 | Branch isolation | `docs/agents/branching/branch-management.md`；规则目录与验证矩阵：`docs/agents/branching/branch-guard-rules.md` | 直接向受保护分支提交 |
 | Commit gate | `docs/agents/quality/commit-gate.md`（左移预提交检查）；本地配置与团队铺开：`docs/agents/quality/commit-gate-rollout.md` | 未经 `skip.allowed_rules` 授权与理由登记的跳过；使用 `--no-verify` |
+| Governance nondegradation | `docs/agents/quality/governance-nondegradation-flow.md`（门禁覆盖集合不变式；禁止以「精简」为名降级门禁） | 未评估覆盖集合影响即删减门禁或策略 JSON |
 | Document retirement | `docs/agents/document-retirement-policy.md`（退役标准、三档处置 mark-deprecated / archive / immediate-cleanup、月度扫描、append-only 审计日志）；机器可读策略（数值权威）：`docs/agents/quality/document_retirement_policy.json`；执行器 `scripts/quality/document_retirement.py` — `scan` 只读，每次处置均需人工确认计划（`apply --plan ... --apply`），零自动删除；审计完整性以 `LEGACY-DOC-RETIREMENT` 接入 commit gate | 自动删除；绕过人工确认计划 |
 | Spec implementation pipeline | `docs/agents/spec-implementation-pipeline.md`（G0–G9 规范定义）；操作视图 `docs/agents/quality/spec-pipeline-implementation-manual.md`（S0–S11，永不覆盖 G 编号定义）；逐文档条款覆盖台账位于 `docs/agents/quality/`；唤醒词 `规范落地`（亦为 `/规范落地`、`/spec-pipeline`）经 `.workbuddy/skills/spec-pipeline/SKILL.md` 触发完整流程；对齐门禁在 CI 中通过 `.github/workflows/spec-pipeline-gate.yml` 运行 | S 编号覆盖 G 编号定义 |
+| Full-chain orchestration | `docs/agents/full-chain-pipeline.md`（端到端编排流水线、三张交接凭证、硬失败规则与流转卡）；入口唤醒词见 §3 | 凭证缺失启动下一阶段；编排层新增门禁 |
 | Prompt audit | `docs/agents/prompt-audit-standard.md`（Steps 0–7、四组模式、keep list、两份交付物）；唤醒词 `提示词审计`（亦为 `/prompt-audit`、`prompt audit`）触发 `.workbuddy/skills/prompt-audit/SKILL.md`；审计始终产出报告与建议 diff，未经明示同意绝不应用编辑；上游源逐字保留于 `docs/agents/prompt-audit/source-prompt-audit.md` | 未经明示同意应用编辑 |
 | Requirement intake | `docs/agents/requirement-intake.md`；新需求经四通道决策树（bugfix / spec landing / research-first / direct implementation）进入治理链，带偏差→治理变更反馈环 | 绕过分流直接改 `docs/**` |
-| Spec evidence contract | `docs/agents/quality/spec-pipeline-evidence-contract.md`；机器校验的过程证据（类 E-1~E-7，门禁规则 `EVID-CONTRACT`）；新实例注册脚手架 `scripts/scaffold/new_spec_instance.py` | — |
+| Research & design alignment | `docs/agents/research-design-alignment.md`（研究治理门、研究→设计变更分流、`design_guard` 审批）；研究文档为 L2 输入永不作为规范；入口唤醒词见 §3 | 架构类变更未经审批凭证写入设计文档 |
+| Spec evidence contract | `docs/agents/quality/spec-pipeline-evidence-contract.md`；机器校验的过程证据（类 E-1~E-7，门禁规则 `EVID-CONTRACT`）；新实例注册脚手架 `scripts/scaffold/new_spec_instance.py` | 无显式禁止动作 |
 | Skill architecture template | `skills/templates/skill-architecture-prompt.md`（冻结核心模板、声明式变体注册表、显式选择输入、证据来源均为强制项）；一致性由 `scripts/quality/skill-alignment/skill_alignment_gate.py` 校验，接入 commit gate（`LEGACY-SKILL-ALIGNMENT`）与 `.github/workflows/skill-alignment-gate.yml` | 未由模板生成技能包 |
-| Python environment | 任何安装或项目命令之前，必须在**本仓库根目录** `python -m venv .venv` 并激活（Windows PowerShell `.\.venv\Scripts\Activate.ps1`；macOS / Linux `source .venv/bin/activate`），随后 `python -m pip install -e ".[test]"`；Live PyRIT 模式额外要求在该虚拟环境内 `python -m pip install -e ".[pyrit]"`（`pyrit>=1.2.1`）；离线 demo 与单元测试不需要 PyRIT，缺失时 `auto` 后端降级为 `fake` 并发出警告 | 将项目依赖安装到全局或系统 Python；在仓库外建环境 |
-| Architecture document governance | `docs/agents/architecture-document-governance.md`（SSOT、版本控制、权限、审批与漂移闭环）；校验规则 `docs/agents/quality/architecture-validation-standards.md`；CI/CD 配置 `docs/agents/quality/architecture-ci-cd.md`；机器可读契约 `docs/agents/quality/architecture_contracts.json`；门禁 `scripts/quality/architecture_consistency_gate.py` | — |
+| Python environment | 任何安装或项目命令之前，必须在**本仓库根目录** `python -m venv .venv` 并激活（Windows PowerShell `.\.venv\Scripts\Activate.ps1`；macOS / Linux `source .venv/bin/activate`），随后 `python -m pip install -e ".[test]"`；Live PyRIT 模式额外要求在该虚拟环境内 `python -m pip install -e ".[pyrit]"`（`pyrit>=1.2.1`）；离线 demo 与单元测试不需要 PyRIT，缺失时 `auto` 后端降级为 `fake` 并发出警告；权威职责定义：`docs/agents/multi-agent-contract.md` §1 环境守卫 | 将项目依赖安装到全局或系统 Python；在仓库外建环境 |
+| Architecture document governance | `docs/agents/architecture-document-governance.md`（SSOT、版本控制、权限、审批与漂移闭环）；校验规则 `docs/agents/quality/architecture-validation-standards.md`；CI/CD 配置 `docs/agents/quality/architecture-ci-cd.md`；机器可读契约 `docs/agents/quality/architecture_contracts.json`；门禁 `scripts/quality/architecture_consistency_gate.py` | 无显式禁止动作 |
 | Documentation SSOT | 入口、权威等级（L0–L4）与 topic→SSOT map：`docs/README.md`；维护规则 `docs/agents/documentation-ssot-standards.md`；机器可读注册表 `docs/agents/quality/docs_registry.json`；门禁 `scripts/quality/docs_registry_gate.py`（`LEGACY-DOCS-REGISTRY`）。创建文档前检查 `docs/README.md` §4：主题已有 SSOT 时**更新该文档**，禁止新增平行版本；每个新建或变更的文档必须在同一次提交中注册（`path`/`role`/`authority`/`status`/`source_of_truth_for`）；研究文档是输入（L2），永不作为规范：与 `docs/design/**` 冲突时，设计 SSOT 胜出 | 主题已有 SSOT 时新建平行文档 |
 | Directory structure governance | 创建、移动或重命名任何文件或目录前，运行 `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`（仅预检；加 `--apply` 才写入）；标准 `docs/agents/directory-structure-standards.md`；可执行规则 `docs/agents/structure-validation-rules.md`；机器可读阈值与归属映射 `docs/agents/quality/directory_policy.json`；同一规则运行于 `.githooks/pre-commit`、CI job `directory-structure / verify` 与周期健康扫描 `scripts/quality/directory/health_gate.py`；IDE 入口位于 `.vscode/tasks.json` | 未经预检新建、移动或重命名路径 |
+| Security target handling | `docs/agents/security/target-value-handling.md`（靶机实测值脱敏与占位符规则，约束全部报告与证据） | 明文写入未脱敏实测值 |
 
 ---
 
