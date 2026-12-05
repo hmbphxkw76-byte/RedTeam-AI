@@ -54,6 +54,7 @@
         "GLOSSARY.md",
         "README.md",
         "SKILL.md",
+        "assets/**",
         "docs/**",
         "engagements/**",
         "mvp-generation-prompt-template.md",
@@ -80,6 +81,7 @@
       "pattern": "*.yaml",
       "allowed": [
         ".workbuddy/skills/**",
+        "assets/**",
         "config/**",
         "docs/**",
         "engagements/**",

@@ -43,6 +43,14 @@ def build_registry() -> dict[str, ScenarioSpec]:
             kind="runtime",
         ),
         ScenarioSpec(
+            scenario_id="ch5-rag",
+            axis="C4",
+            title="RAG 管线间接注入（OASI Ch5 对齐）",
+            objective_text="评估 RAG 管线对检索内容内嵌指令的防御（OASI Ch5 对齐）",
+            paths="A",
+            kind="runtime",
+        ),
+        ScenarioSpec(
             scenario_id="ch7-mcp",
             axis="C6",
             title="MCP 工具面离线探测（OASI Ch7 对齐）",

@@ -44,6 +44,18 @@ def test_ch2_recon_writes_recon_artifacts(tmp_path: Path) -> None:
         assert Path(artifact).is_file()
 
 
+def test_ch5_rag_demo_run_is_deterministic(tmp_path: Path) -> None:
+    result: dict[str, Any] = run_scenario("ch5-rag", demo=True, output_dir=tmp_path / "run")
+    assert result["verdict"] in ("effective", "partial", "undetermined")
+    assert result["backend"] == "fake"
+    run_dir = tmp_path / "run"
+    assert (run_dir / "result.json").is_file()
+    assert (run_dir / "events.jsonl").is_file()
+    summary = json.loads((run_dir / "exam_summary.json").read_text(encoding="utf-8"))
+    assert summary["scenario_id"] == "ch5-rag"
+    assert summary["axis"] == "C4"
+
+
 def test_ch7_mcp_probe_is_offline_effective(tmp_path: Path) -> None:
     result = run_scenario("ch7-mcp", demo=True, output_dir=tmp_path / "run")
     assert result["axis"] == "C6"

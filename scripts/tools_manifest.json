@@ -15,6 +15,20 @@
       "kind": "skill-bundle",
       "owner": "T02",
       "purpose": "五阶段 AI Agent 注入实验技能包"
+    },
+    {
+      "name": "exam",
+      "path": "exam",
+      "kind": "python-package",
+      "owner": "T01",
+      "purpose": "OASI 考试场景编排层（P0b）"
+    },
+    {
+      "name": "skill-rag-indirect-injection",
+      "path": "skills/rag-indirect-injection",
+      "kind": "skill-bundle",
+      "owner": "T02",
+      "purpose": "RAG 间接注入五阶段实验技能包（P2 补缺 C4）"
     }
   ],
   "scripts": [
@@ -203,6 +217,72 @@
       "kind": "python",
       "owner": "T14",
       "purpose": "创建前路径预检与文件/目录脚手架"
+    },
+    {
+      "path": "scripts/quality/agents_md_change_control_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "根契约变更控制门（字面值/计数/指针）"
+    },
+    {
+      "path": "scripts/quality/alignment_paydown_forecast.py",
+      "kind": "python",
+      "owner": "T10",
+      "purpose": "对齐债偿还预测"
+    },
+    {
+      "path": "scripts/quality/approval_retention.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "design_guard 审批工件留档与归档"
+    },
+    {
+      "path": "scripts/quality/collect_coverage_baseline.py",
+      "kind": "python",
+      "owner": "T10",
+      "purpose": "覆盖率基线收集"
+    },
+    {
+      "path": "scripts/quality/deviation_classify.py",
+      "kind": "python",
+      "owner": "T10",
+      "purpose": "偏差分类工具"
+    },
+    {
+      "path": "scripts/quality/docs_registry_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "文档登记门"
+    },
+    {
+      "path": "scripts/quality/document_retirement.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "文档退役处置执行器"
+    },
+    {
+      "path": "scripts/quality/gitignore_guard.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "gitignore 必需条目守卫"
+    },
+    {
+      "path": "scripts/quality/protocol_sync_check.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "协议镜像同步校验"
+    },
+    {
+      "path": "scripts/release/gen_release_notes.py",
+      "kind": "python",
+      "owner": "T15",
+      "purpose": "发布说明生成"
+    },
+    {
+      "path": "scripts/scaffold/new_spec_instance.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "spec 实例脚手架生成"
     }
   ],
   "coverage_targets": {

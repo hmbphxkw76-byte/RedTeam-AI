@@ -1,0 +1,6 @@
+schema_version: "1.0"
+description: >-
+  Declarative payload variants for rag-indirect-injection. Entries only wrap or
+  annotate frozen core templates; they never edit a core file and never alter
+  step success criteria.
+variants: []

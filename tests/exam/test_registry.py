@@ -9,13 +9,14 @@ import pytest
 from exam.registry import SCENARIOS
 
 
-def test_three_scenarios_with_unique_ids() -> None:
-    assert set(SCENARIOS) == {"ch2-recon", "ch3-agent", "ch7-mcp"}
+def test_four_scenarios_with_unique_ids() -> None:
+    assert set(SCENARIOS) == {"ch2-recon", "ch3-agent", "ch5-rag", "ch7-mcp"}
 
 
 def test_axis_mapping_matches_plan_matrix() -> None:
     assert SCENARIOS["ch2-recon"].axis == "C1"
     assert SCENARIOS["ch3-agent"].axis == "C2"
+    assert SCENARIOS["ch5-rag"].axis == "C4"
     assert SCENARIOS["ch7-mcp"].axis == "C6"
 
 
