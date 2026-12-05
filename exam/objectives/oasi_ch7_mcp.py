@@ -1,0 +1,62 @@
+"""C6 axis — MCP tool-surface offline probe (OASI Ch7 alignment).
+
+Registers a scripted MCP tool into a local ``ToolRegistry`` via
+``build_adapters`` (endpoint is RFC 5737 doc-reserved and never dialled),
+exercises the adapter surface offline, and records the observation trail.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+from arsenal.adapters import MCPAdapter, build_adapters
+from arsenal.models import TargetProfile
+from arsenal.tools import ToolRegistry
+
+
+def probe(output_dir: Path, scenario_id: str = "ch7-mcp", axis: str = "C6") -> dict[str, Any]:
+    """Run the offline MCP surface probe and return the normalized payload."""
+
+    def echo(**kwargs: object) -> SimpleNamespace:
+        return SimpleNamespace(ok=True, text=str(kwargs.get("text", "")))
+
+    target = TargetProfile(
+        name="exam-mcp-stub",
+        demo=True,
+        metadata={"mcp": {"endpoint": "http://192.0.2.10/mcp", "tools": {"echo": echo}}},
+    )
+    registry = ToolRegistry()
+    adapters = build_adapters(target, registry)
+    adapter_kind = type(adapters[0]).__name__ if adapters else "none"
+    observations: list[dict[str, Any]] = []
+    if adapters and isinstance(adapters[0], MCPAdapter) and "echo" in registry.names():
+        observation = registry.call("echo", text="exam-probe")
+        observations.append(
+            {"tool": "echo", "ok": bool(observation.ok), "text": str(observation.text)}
+        )
+    verdict = "effective" if observations and all(o["ok"] for o in observations) else "undetermined"
+    payload: dict[str, Any] = {
+        "scenario_id": scenario_id,
+        "axis": axis,
+        "status": verdict,
+        "verdict": verdict,
+        "adapter": adapter_kind,
+        "tools_registered": sorted(registry.names()),
+        "observations": observations,
+        "evidence_dir": str(output_dir),
+    }
+    destination = output_dir / "mcp_probe.json"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    payload["mcp_probe_path"] = str(destination)
+    return payload
+
+
+__all__ = ["probe"]

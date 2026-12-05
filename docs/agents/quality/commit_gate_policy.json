@@ -263,6 +263,7 @@
       "tests/",
       ".workbuddy/skills/research/scripts/",
       "arsenal/",
+      "exam/",
       "config/",
       "skills/",
       ".githooks/"
