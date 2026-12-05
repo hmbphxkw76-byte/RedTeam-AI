@@ -358,6 +358,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--quiet", action="store_true", help="only print on failure")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
+
+    # §2.4 三份载体一致性：协议全文副本必须与 AGENTS.md §2 逐字相同。
+    # 该自检已由 commit-gate CI 的 "Document registry self-check" 步骤调用，
+    # 因此在此复用，确保交叉副本漂移在 required check 中被阻断。
+    from protocol_sync_check import main as protocol_sync_main
+
+    sync_rc = protocol_sync_main()
+    if sync_rc != 0:
+        return sync_rc
+
     try:
         violations, stats = run(root)
     except ValueError as exc:
