@@ -149,7 +149,7 @@
 
 | 能力域 | 权威文档与关键规则 | 禁止动作 |
 | --- | --- | --- |
-| Issue tracker | `docs/agents/issue-tracker.md`；Issues 与 specs 以 GitHub issues 形式存在于 `hmbphxkw76-byte/ai300`，通过 `gh` CLI 管理 | 脱离 `gh` CLI 另建跟踪渠道 |
+| Issue tracker | `docs/agents/issue-tracker.md`；Issues 与 specs 以 GitHub issues 形式存在于 `hmbphxkw76-byte/RedTeam-AI`，通过 `gh` CLI 管理 | 脱离 `gh` CLI 另建跟踪渠道 |
 | Triage labels | `docs/agents/triage-labels.md`；五个 canonical triage roles 与 canonical label names 1:1 映射 | 自定义标签替代 canonical 名称 |
 | Domain docs | `docs/agents/domain.md`；单上下文入口：仓库根目录 `GLOSSARY.md` 与 `docs/adr/` | 无显式禁止动作 |
 | Branch isolation | `docs/agents/branching/branch-management.md`；规则目录与验证矩阵：`docs/agents/branching/branch-guard-rules.md` | 直接向受保护分支提交 |
