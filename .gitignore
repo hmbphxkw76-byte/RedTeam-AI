@@ -50,3 +50,7 @@ docs/agents/reports/deviation-classification-report.json
 
 # 门禁报告本地输出区（E5 证据纪律：报告出库不入库；4 份 append-only 台账仍入库于 docs/agents/reports/）
 .reports/
+
+# 工作区记忆日志（会话级 append-only，路径契约见 .workbuddy/memory/）
+# 历史已跟踪的记忆文件不受影响；新增日志只在本地留档，不入库
+.workbuddy/memory/
