@@ -9,11 +9,11 @@
 |---|---|---|---|---|
 | `commit-gate.yml` | PR 四类事件、全分支 push | `verify`（L0–L6 门禁） | `contents: read` | 是：`commit-gate / verify` |
 | `branch-guard.yml` | PR、全分支 push、`v*` 标签 | `branch-name`、`commit-format`、`merge-conflict`、`tag-integrity` | `contents: read` | 前三项是 |
-| `architecture-governance.yml` | `docs/design/**` 等路径 push/PR；每周定时；手动 | `consistency`、`alert` | `contents: read`；`alert` 额外 `issues: write` | 否（判定由 `commit-gate` 承担） |
+| `architecture-governance.yml` | `docs/design/**` 等路径 push/PR；每周定时；手动 | `consistency`、`alert`、`directory_health`、`policy_audit`（+`policy_alert`）、`coverage_baseline`（report-only）、`supply_chain_audit`（warn-only） | 顶层 `contents: read`、`issues: write`；`alert`/`policy_alert` 额外 `issues: write` | 否（判定由 `commit-gate` 承担） |
 | `research-to-design-sync.yml` | `docs/research/**` push | `classify`、`notify`（创建 Issue） | `contents: read`、`issues: write` | 否 |
 | `design-alignment.yml` | 仅手动 | `align`（对齐报告） | `contents: read` | 否 |
 | `spec-pipeline-gate.yml` | 仅手动 | 对齐门 + 单测 | `contents: read` | 否 |
-| `structure-gate.yml` | 仅手动 | 结构门 | `contents: read` | 否 |
+| `structure-gate.yml` | PR 四类事件、全分支 push、手动 | `verify`（结构门禁） | `contents: read` | 是：`directory-structure / verify` |
 | `research-gate.yml` | 仅手动 | 路径门 + 研究门 | `contents: read` | 否 |
 | `portability.yml` | 平台敏感路径 PR/push、每周、手动 | 三 OS 矩阵 | `contents: read` | 否 |
 | `skill-alignment-gate.yml` | `skills/**` 等技能路径 PR/push、手动 | `verify`（技能架构对齐 + 契约测试） | `contents: read` | 否（阻断由路径触发的作业失败与 `commit-gate` 的 `LEGACY-SKILL-ALIGNMENT` 承担） |
@@ -38,7 +38,7 @@
 wip/* 本地编辑
   └─ git commit → pre-commit → commit-gate（L0–L6，含 LEGACY-ARCH-CONSISTENCY）
        └─ git push → pre-push → 分支/合并/提交区间门禁
-            └─ PR/push → CI 必需检查：branch-name / commit-format / merge-conflict / commit-gate / verify
+            └─ PR/push → CI 必需检查：branch-name / commit-format / merge-conflict / commit-gate / verify / directory-structure
                  └─ docs/design/** 变更 → architecture-governance 路径触发（报告 + 通知）
                       └─ 每周定时 → 全量重跑 → 失败建 Issue → 认领整改 → 关闭
 ```
@@ -92,7 +92,7 @@ python -m pytest
    升级顺序：先改 `requirements.txt` 范围（PR 审核），再同步选点，最后跑三 OS portability 矩阵。
 2. **pip-audit 升级为阻断的触发条件**（登记于 `architecture-governance.yml` supply_chain_audit 注释，
    升级时删除该作业中的 `exit 0` 并按退出码失败）：
-   - 连续 2 个周期（月度定时运行）退出码 0 且无漏洞输出，之后再稳定 1 个月；
+   - 连续 2 个周期（定时运行；当前每周与每月双 cron 均触发本作业）退出码 0 且无漏洞输出，之后再稳定 1 个月；
    - 或出现 HIGH+ 漏洞且 7 天内无可用修复版本，人工评估后改为阻断并对无法修复项作可审计豁免。
    升级属治理增强，须按 `governance-nondegradation-flow.md` 补承接登记。
 3. **本边界**：约束文件只覆盖 CI 目标解释器（Python 3.13）实测安装的包；3.11 以下的条件依赖
