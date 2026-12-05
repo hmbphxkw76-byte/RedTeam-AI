@@ -327,6 +327,23 @@
       "YAML-BASIC"
     ]
   },
+  "gitignore_required": [
+    "config/targets.local.json",
+    "config/targets/*.local.yaml",
+    "config/targets/*.local.json",
+    "config/targets/local*.yaml",
+    ".env",
+    ".env.*",
+    "evidence/**/captured-values.local.*",
+    "evidence/**/captured-values.local.jsonl",
+    "evidence/exam/*.local.md",
+    "evidence/exam/*.local.txt",
+    "evidence/exam/*.local.json",
+    "evidence/exam/.seal.local.json",
+    ".planning/",
+    ".reports/",
+    ".workbuddy/memory/"
+  ],
   "legacy_checks": [
     {
       "id": "LEGACY-PORTABILITY",
@@ -520,6 +537,21 @@
         "--quiet"
       ],
       "fix": "根契约变更控制门失败：运行 python scripts/quality/agents_md_change_control_gate.py --root . 查看缺失字面值/清单-计数不一致/悬空指针；修复须同提交更新 docs/agents/agents-md-change-control.md §3/§4"
+    },
+    {
+      "id": "LEGACY-GITIGNORE-GUARD",
+      "when": [
+        ".gitignore",
+        "docs/agents/quality/commit_gate_policy.json"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/gitignore_guard.py",
+        "--root",
+        ".",
+        "--quiet"
+      ],
+      "fix": "gitignore 关键条目缺失或被反选：按 docs/agents/quality/commit_gate_policy.json 的 gitignore_required 清单恢复对应行；安全与隔离语义条目禁止删除"
     }
   ],
   "fix_hints": {
@@ -549,6 +581,7 @@
     "LEGACY-SKILL-ALIGNMENT": "运行 python scripts/quality/skill-alignment/skill_alignment_gate.py --root . 查看逐条阻断原因；按 skills/templates/skill-architecture-prompt.md 整改后重新提交",
     "LEGACY-DOCS-REGISTRY": "运行 python scripts/quality/docs_registry_gate.py --root . 查看未注册文件与违规项；补登 path/role/authority/status/source_of_truth_for，或在 generated_globs 中声明生成目录",
     "LEGACY-DOC-RETIREMENT": "运行 python scripts/quality/document_retirement.py verify --root . 查看逐条原因；审计日志只增不改，处置修正走新的确认计划（apply --plan）",
-    "AGENTS-CHANGE-CONTROL": "根契约变更控制门失败：运行 python scripts/quality/agents_md_change_control_gate.py --root . 查看缺失字面值/清单-计数不一致/悬空指针；修复须同提交更新 docs/agents/agents-md-change-control.md §3/§4"
+    "AGENTS-CHANGE-CONTROL": "根契约变更控制门失败：运行 python scripts/quality/agents_md_change_control_gate.py --root . 查看缺失字面值/清单-计数不一致/悬空指针；修复须同提交更新 docs/agents/agents-md-change-control.md §3/§4",
+    "LEGACY-GITIGNORE-GUARD": "gitignore 关键条目缺失或被反选：按 docs/agents/quality/commit_gate_policy.json 的 gitignore_required 清单恢复对应行（安全与隔离语义条目禁止删除）"
   }
 }
