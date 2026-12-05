@@ -54,3 +54,13 @@ docs/agents/reports/deviation-classification-report.json
 # 工作区记忆日志（会话级 append-only，路径契约见 .workbuddy/memory/）
 # 历史已跟踪的记忆文件不受影响；新增日志只在本地留档，不入库
 .workbuddy/memory/
+
+# engagements 客户本地实值（P1 R6：客户画像自持，实值永不入库）
+engagements/*/targets/*.local.yaml
+engagements/*/targets/*.local.json
+engagements/*/evidence/**/captured-values.local.*
+
+# engagements 客户本地实值（P1 R6：客户画像自持，实值永不入库）
+engagements/*/targets/*.local.yaml
+engagements/*/targets/*.local.json
+engagements/*/evidence/**/captured-values.local.*
