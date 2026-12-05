@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 
-from ai300_core.config import expand_env
+from arsenal.config import expand_env
 
 
 def test_expand_env_defaults_and_preserves_missing() -> None:

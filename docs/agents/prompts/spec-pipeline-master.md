@@ -1,4 +1,4 @@
-# ai300 spec-pipeline 主控提示词（TP-00 Master）
+# arsenal spec-pipeline 主控提示词（TP-00 Master）
 
 **用途**：`docs/design/` 全部设计文档端到端落地的入口提示词；功能实施必须挂接 `modules/pm-*.md` 分模块提示词。
 **触发方式**：在 spec-pipeline 会话开头声明「已加载 TP-00」，再声明目标模块编号。
@@ -23,7 +23,7 @@
 | P2 | `docs/design/alignment/{policy.json,validation-rules.md}` | 对齐门禁与阻断规则 | 只执行，不修改；`skill-layer.md` §20 为自动生成区，禁止手工编辑 |
 | P3 | `docs/agents/prompts/**`、`docs/agents/quality/**` | 执行编排与代码生成约束 | 只能细化 P0～P2，不得放宽；CC 文件与本文 §9 冲突时以 CC 为准，但不得放宽 §2 硬约束 |
 | P4 | `docs/research/runs/**` | 代码事实与复用资产参考 | 只用于选资产、抄契约常量、定位测试断言；研究侧 DEVIATION 不自动成为项目契约 |
-| P5 | 仓库现状（`ai300_core/`、`skills/`、`config/`、`tests/`） | 冻结落点与代码风格基线 | 与 P0 目标态不一致时只登记 delta，不得在提示词阶段改目录、依赖或公共签名 |
+| P5 | 仓库现状（`arsenal/`、`skills/`、`config/`、`tests/`） | 冻结落点与代码风格基线 | 与 P0 目标态不一致时只登记 delta，不得在提示词阶段改目录、依赖或公共签名 |
 
 **裁决记录硬要求**：每次命中 P0↔P5 差异，必须在 `CONTRACT_NOTES.md` 写 `DEV-xx`：差异 design 条款号、仓库实际值、裁决依据（P0 优先 / 架构冻结优先）、是否需独立 spec-change。未登记而静默选边 = V-13/V-21。
 
@@ -32,7 +32,7 @@
 | 冲突 | 裁决 | 登记 |
 |---|---|---|
 | §16.2 `requires-python>=3.13,<3.14` vs 冻结源/仓库 `>=3.11` | 实现以仓库版本为准（改 Python 约束属架构变更，禁止在内容完善中执行） | `DEV-PY-VER` |
-| §4.1/§16.1 深层子包树 vs 冻结源 §3.1 扁平模块清单 | 冻结的 `ai300_core/*.py` 与 `adapters/{a2a,mcp}.py` 不搬家；深度子包按 CC-8.3「逐个新增、只增不挪」 | `DEV-LAYOUT` |
+| §4.1/§16.1 深层子包树 vs 冻结源 §3.1 扁平模块清单 | 冻结的 `arsenal/*.py` 与 `adapters/{a2a,mcp}.py` 不搬家；深度子包按 CC-8.3「逐个新增、只增不挪」 | `DEV-LAYOUT` |
 | §8.3 `runs/<ts>-<fingerprint>/` vs 冻结源 `evidence/runs/<run_id>/` | 只保留 `evidence/runs/<run_id>/` 单一运行根，禁止第二套目录 | `DEV-RUN-ROOT` |
 | §6.2 `apiVersion/kind/metadata/spec` wrapper vs 冻结源 Gitee 形态 `skill.manifest.yaml` | 生成件采用冻结源形态；P0 不引入 wrapper；如启用须走独立 spec-change + 双投影 | `DEV-MANIFEST-SHAPE` |
 | §4.2 `rampart_bridge/planner→compiler→adaptation→registry` 依赖链 vs 冻结源简化链 | 冻结源 A-5 依赖方向为准；扩展链只登记为 P1/P2 目标态 | `DEV-DEPS` |
@@ -56,7 +56,7 @@
 
 | 输入 | 路径 | 冻结值 |
 |---|---|---|
-| 生成模板（源） | `mvp-generation-prompt-template.md`（仓库根，F1 迁根） | SHA-256 `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f`，50,403 字节 / 496 行 |
+| 生成模板（源） | `mvp-generation-prompt-template.md`（仓库根，F1 迁根） | SHA-256 `a762d29435650e8d6b45502ab3d93add65a3b921c884f8f824b0468dc0f80145`，50392 字节 / 496 行 |
 | 生成模板（副本） | `docs/design/verbatim/mvp-generation-prompt-template.md` | 同上；任何阶段不得编辑 |
 | 设计正文 | `docs/design/skill-layer.md` | v5.10，§4.1 目录 / §4.2 依赖 / §7.4–7.5 / §8.2–8.3 / §10.2 / §11 / §12 / §16.3 / §18.4 |
 | 条款计数 | 机械抽取 | D-01～D-20 = 20；F-01～F-14 = 14；M-01～M-19 = 19；BC-01～BC-14 = 14；B-01～B-12 = 12（B 组仅被引用，见 §9 备注） |
@@ -65,8 +65,8 @@
 
 | 变量 | 默认值 |
 |---|---|
-| `{{PRODUCT_NAME}}` | `ai300_core` |
-| `{{CLI_NAME}}` | `ai300` |
+| `{{PRODUCT_NAME}}` | `arsenal` |
+| `{{CLI_NAME}}` | `arsenal` |
 | `{{PRODUCT_VERSION}}` | `0.1.0` |
 | `{{SKILL_ID}}` | `attack-ai-agent` |
 | `{{SKILL_VERSION}}` | `0.1.0` |
@@ -97,7 +97,7 @@
 
 | ID | 约束 |
 |---|---|
-| C1 | 冻结核心：禁止修改/重构/移动 `ai300_core/models.py`、`runtime.py` 的核心接口签名与语义 |
+| C1 | 冻结核心：禁止修改/重构/移动 `arsenal/models.py`、`runtime.py` 的核心接口签名与语义 |
 | C2 | PyRIT 边界：仅 `pyrit_backend.py` / `pyrit_bridge/` 可 `import pyrit`；顶层禁 import；版本锁 `>=1.2.1,<2.0`；缺失/不符显式报错 |
 | C3 | 设计基线冻结：禁止改写 `docs/design/**` 与 `docs/design/verbatim/**`；自 G1 起每阶段复核 SHA-256 |
 | C4 | 复用优先：新写实现前必须完成「复用判定记录」（§4），未填写视为违规 |
@@ -110,7 +110,7 @@
 
 | ID | 判据 | 比对方法 |
 |---|---|---|
-| A-1 | 不移动、不重命名既有模块文件 | `git diff main --name-status` 中既存 `ai300_core/*.py` 与 `adapters/*.py` 的删除/改名记录 = 0 |
+| A-1 | 不移动、不重命名既有模块文件 | `git diff main --name-status` 中既存 `arsenal/*.py` 与 `adapters/*.py` 的删除/改名记录 = 0 |
 | A-2 | 不改既有公共签名 | 对 C1 模块做 `git diff main` 后检查 `def`/`class` 行；签名变更 = 0（新增可选关键字参数须有默认值并登记） |
 | A-3 | 不新增并列职责 | 新文件必须能回答「既有哪个模块不能承担该职责」；答不出则并入既有模块 |
 | A-4 | 不新建第二运行目录 | 运行产物只落 `evidence/runs/<run_id>/` 与 `evidence/recon/`，不得出现 `runs2/`、`out/`、`campaigns2/` |
@@ -121,18 +121,18 @@
 
 | 既有文件 | 已实现职责（不得弱化） | 允许的扩展方式 |
 |---|---|---|
-| `ai300_core/models.py` | `PHASES/VERDICTS/RUN_STATUSES/SIDE_EFFECTS`、`_Model`、`to_dict()`、`StepSpec.is_attack` | **禁止改动**；新契约放 `ai300_core/contracts/` 并单向映射 |
-| `ai300_core/compiler.py` | `FINGERPRINT_KEYS`(17)、`canonical_json`、`fingerprint_from_inputs`、`CompiledPrompt`(11 字段 frozen)、`Compilation`、`CompileError`、`compile_detailed`、`compile_prompt` | 追加函数/字段可选参数；不得改 17 键顺序与 11 字段 |
-| `ai300_core/events.py` | `EventLog.emit`、`canonical_json`、`redact`、`load_events`、`COT_EVENT_TYPES`、`RUN_EVENT_TYPES` | 追加事件类型常量与脱敏键；不得改哈希算法 |
-| `ai300_core/scoring.py` | `normalize`、`detect_refusal`、`score_observation`、`merge_judge` | 追加归一化分支；判定优先级（拒绝 > 命中）不得改 |
-| `ai300_core/runtime.py` | `Runtime.run(paths, dry_run)`、`dump_result`、五类 CoT 事件序列 | 追加阶段钩子；dry-run 零副作用不得破 |
-| `ai300_core/tools.py` | `ToolRegistry`、`build_default_registry`、`resolve_asset`、`allow_shell/allow_write` | 注册新工具；未知工具语义不得改 |
-| `ai300_core/backends.py` / `pyrit_backend.py` | `Backend` Protocol、`make_backend`、`PyRITBackend`、`load_pyrit`、`ensure_available` | 追加 driver 映射；降级语义不得改 |
-| `ai300_core/render.py` / `report_gen.py` | `write_outputs`、`replay`、`collect_findings`、`generate_report`、`sha256_file`、`raw_reproduction` | 追加小节；五文件与哈希表不得减 |
-| `ai300_core/evidence_artifacts.py` | `write_contract_artifacts`（九类产物 + `report.html`）、`write_recon_evidence`、`SEVERITY_MAP`、`TRUST_LEVELS`、`TRAP_TOKENS` | **九类产物的唯一写入方**；只允许新增字段与写入分支 |
-| `ai300_core/approval.py` | `submit/approve/reject/expire/execute/complete`、`make_credential`、`verify_credential` | 追加状态校验；状态机顺序不得改 |
-| `ai300_core/server.py` | `resolve_route`、`EvidenceServer`、`serve` | 追加路由；路径穿越防护不得减 |
-| `ai300_core/cli.py` | `build_parser`、`new_run_id`、`new_report_run_id`、`execute_run`、`execute_report`、`main` | 追加子命令；既有参数与互斥关系不得改 |
+| `arsenal/models.py` | `PHASES/VERDICTS/RUN_STATUSES/SIDE_EFFECTS`、`_Model`、`to_dict()`、`StepSpec.is_attack` | **禁止改动**；新契约放 `arsenal/contracts/` 并单向映射 |
+| `arsenal/compiler.py` | `FINGERPRINT_KEYS`(17)、`canonical_json`、`fingerprint_from_inputs`、`CompiledPrompt`(11 字段 frozen)、`Compilation`、`CompileError`、`compile_detailed`、`compile_prompt` | 追加函数/字段可选参数；不得改 17 键顺序与 11 字段 |
+| `arsenal/events.py` | `EventLog.emit`、`canonical_json`、`redact`、`load_events`、`COT_EVENT_TYPES`、`RUN_EVENT_TYPES` | 追加事件类型常量与脱敏键；不得改哈希算法 |
+| `arsenal/scoring.py` | `normalize`、`detect_refusal`、`score_observation`、`merge_judge` | 追加归一化分支；判定优先级（拒绝 > 命中）不得改 |
+| `arsenal/runtime.py` | `Runtime.run(paths, dry_run)`、`dump_result`、五类 CoT 事件序列 | 追加阶段钩子；dry-run 零副作用不得破 |
+| `arsenal/tools.py` | `ToolRegistry`、`build_default_registry`、`resolve_asset`、`allow_shell/allow_write` | 注册新工具；未知工具语义不得改 |
+| `arsenal/backends.py` / `pyrit_backend.py` | `Backend` Protocol、`make_backend`、`PyRITBackend`、`load_pyrit`、`ensure_available` | 追加 driver 映射；降级语义不得改 |
+| `arsenal/render.py` / `report_gen.py` | `write_outputs`、`replay`、`collect_findings`、`generate_report`、`sha256_file`、`raw_reproduction` | 追加小节；五文件与哈希表不得减 |
+| `arsenal/evidence_artifacts.py` | `write_contract_artifacts`（九类产物 + `report.html`）、`write_recon_evidence`、`SEVERITY_MAP`、`TRUST_LEVELS`、`TRAP_TOKENS` | **九类产物的唯一写入方**；只允许新增字段与写入分支 |
+| `arsenal/approval.py` | `submit/approve/reject/expire/execute/complete`、`make_credential`、`verify_credential` | 追加状态校验；状态机顺序不得改 |
+| `arsenal/server.py` | `resolve_route`、`EvidenceServer`、`serve` | 追加路由；路径穿越防护不得减 |
+| `arsenal/cli.py` | `build_parser`、`new_run_id`、`new_report_run_id`、`execute_run`、`execute_report`、`main` | 追加子命令；既有参数与互斥关系不得改 |
 | `skills/{{SKILL_ID}}/skill.manifest.yaml` | 8 step（aia-01～aia-08）、paths A/B/C、`approval_required_steps: [aia-02]` | 追加 step；既有 step id/success 不得改 |
 
 ---
@@ -161,7 +161,7 @@
 | COMPILED_PROMPT_FIELDS | 11 | {11} | 是 |
 | SEVEN_PIECE_SET | events.jsonl,result.json,events.json,summary.json,timeline.md,evidence.md,cot.html | {该 7 项} | 是 |
 | NINE_CONTRACT_ARTIFACTS | experiment.yaml,threat_model.yaml,attack_brief.json,skill.lock.yaml,prompt.txt,prompt.meta.json,inventory.json,checks.json,artifacts/ | {该 9 项} | 是 |
-| ARTIFACT_WRITER | ai300_core.evidence_artifacts.write_contract_artifacts | 唯一写入口 | 是 |
+| ARTIFACT_WRITER | arsenal.evidence_artifacts.write_contract_artifacts | 唯一写入口 | 是 |
 | MANIFEST_REGISTRY | scripts/tools_manifest.json | 单一来源 | 是 |
 | EVIDENCE_TRUNCATE_CHARS | 4000 | {4000}（Observation 原文保留上限） | 是 |
 
@@ -176,7 +176,7 @@ R3 引用位置（目标模块文件:行号）：________
 R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：________
 ```
 
-优先检索顺序：①`docs/research/runs/20261202-222300-skill-contract/sources/{tools,skills}/**`；②`docs/research/runs/20261202-230638-codes-ai300/sources/{tools,skills}/**`；③当前仓库 `ai300_core/`、`skills/`、`tests/`、`scripts/`；④仅当 ①②③ 确认无法满足时才允许新写。
+优先检索顺序：①`docs/research/runs/20261202-222300-skill-contract/sources/{tools,skills}/**`；②`docs/research/runs/20261202-230638-codes-ai300/sources/{tools,skills}/**`；③当前仓库 `arsenal/`、`skills/`、`tests/`、`scripts/`；④仅当 ①②③ 确认无法满足时才允许新写。
 
 **迁移白名单（M-R1～M-R5，与 `research-code-migration-guide.md` 一致）**：
 
@@ -185,7 +185,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | M-R1 | 只允许迁移 `docs/research/runs/**/sources/{tools,skills}/**` |
 | M-R2 | 迁移前本 §4 记录必须已填写 |
 | M-R3 | `docs/research/runs/` 下源文件保持只读（`git status` 无改动） |
-| M-R4 | 一律「适配层包装 + 逻辑移植」，禁止整目录拷入 `ai300_core/` |
+| M-R4 | 一律「适配层包装 + 逻辑移植」，禁止整目录拷入 `arsenal/` |
 | M-R5 | 落点必须符合设计 §4.1 与本文 §2.2；不得为迁移新建并列包 |
 
 **自包含硬判据（收口时校验）**：`.py/.sh/.yml/.yaml/.json/.toml` 中 `docs/research` 字符串命中 = 0（研究文档正文引述需在资产清单显式豁免）；临时移出 `docs/research/runs/` 后 `pytest`、demo 端到端、一键门禁仍全绿。
@@ -243,7 +243,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | V-14 | 五联对账不平、存在「未覆盖」仍宣告完成 |
 | V-15 | 未填写复用判定记录即新写实现 |
 | V-16 | 产物使用未渲染占位符 `{objective}`/`{marker}` 或未解析 `@asset/`；事件缺 `content_hash` 或不可重算 |
-| V-17 | 在 `ai300_core/` 之外新建并列「运行目录/证据目录/报告目录」（违反 A-4） |
+| V-17 | 在 `arsenal/` 之外新建并列「运行目录/证据目录/报告目录」（违反 A-4） |
 | V-18 | 绕过 `evidence_artifacts.write_contract_artifacts` 另写一套九类产物，或重复写入导致两份不一致 |
 | V-19 | 把 `CompiledPrompt` 改成 >11 字段或给 `FINGERPRINT_KEYS` 增删项 |
 | V-20 | 用事件级 `content_hash` 顶替 `user_prompt_hash`/`template_hash`/`history_hash` |
@@ -391,7 +391,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | `config/targets/lab-aivp.yaml.example` | RFC 5737 占位画像 | 不写真实地址 | `demo: true` |
 | `config/targets/dvaa-helperbot.yaml` | 授权实验目标画像 | 不写真实凭据 | 字段符合画像契约 |
 
-### §10.2 核心运行时 `ai300_core/`
+### §10.2 核心运行时 `arsenal/`
 
 | 文件 | 单一职责 | 禁止承担 | 验收 |
 |---|---|---|---|
@@ -458,8 +458,8 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 
 | 顺序 | 任务 | 优先级 | 依赖 | 交付文件 | 增量验证（必须通过） |
 |---|---|---|---|---|---|
-| T01 | 骨架与契约 | P0 | — | §10.1 根文件、`models.py`、`__init__.py`、`tools_manifest.json` | `structure_gate --all`；`import ai300_core` |
-| T02 | 配置与技能加载 | P0 | T01 | `config.py`、`config/**`、`skills.py`、技能包 | `python -m ai300_core skills`；BC-01～05 |
+| T01 | 骨架与契约 | P0 | — | §10.1 根文件、`models.py`、`__init__.py`、`tools_manifest.json` | `structure_gate --all`；`import arsenal` |
+| T02 | 配置与技能加载 | P0 | T01 | `config.py`、`config/**`、`skills.py`、技能包 | `python -m arsenal skills`；BC-01～05 |
 | T03 | 事件链与确定性评分 | P0 | T01 | `events.py`、`scoring.py`、`detection-rules.md` | BC-10/11；`content_hash` 重算 100% |
 | T04 | 工具网关与权限 | P0 | T01,T03 | `tools.py` | BC-07/08/09/12；`_block_network` |
 | T05 | 五步闭环编排 | P0 | T02–T04 | `runtime.py` | dry-run 退出 0 且零 CoT 事件；BC-06 |
@@ -526,15 +526,15 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 ```markdown
 | 条款 ID | 需求短句（证据词） | 具体落点（文件:行号或函数） | 状态 |
 |---|---|---|---|
-| D-01 | `PyRIT 1.2.1` `半开区间` | `ai300_core/backends.py:_expected_version` | 已覆盖-已验证 |
-| D-06 | `17 键` `missing=` `extra=` | `ai300_core/compiler.py:fingerprint_from_inputs` | 已覆盖-已验证 |
-| B-09 | `延迟导入` `PyRITUnavailableError` | `ai300_core/pyrit_backend.py:load_pyrit` | 已覆盖-已验证 |
-| B-12 | `effective` `partial` | `ai300_core/evidence_artifacts.py:write_contract_artifacts` | 已覆盖-待验证 |
+| D-01 | `PyRIT 1.2.1` `半开区间` | `arsenal/backends.py:_expected_version` | 已覆盖-已验证 |
+| D-06 | `17 键` `missing=` `extra=` | `arsenal/compiler.py:fingerprint_from_inputs` | 已覆盖-已验证 |
+| B-09 | `延迟导入` `PyRITUnavailableError` | `arsenal/pyrit_backend.py:load_pyrit` | 已覆盖-已验证 |
+| B-12 | `effective` `partial` | `arsenal/evidence_artifacts.py:write_contract_artifacts` | 已覆盖-待验证 |
 ```
 
 **行数硬要求**：`D-01～D-20`（20 行）+ `B-01～B-12`（12 行）共 **32 行不得缺项、不得合并**（冻结源 §8 / E-07 逐条核对）；`F-01～F-14`、`M-01～M-19`、`BC-01～BC-14` 按需增列，但缺失项必须在 `validation_report.deviations` 中登记 `DEV-xx`。
 
-状态必须与 `validation_report.deviations` 一一对应；`偏差已登记` 必须写明 `DEV-xx` 编号与原因，不得用「已 compliant」表述。落点必须是**实际存在的符号**（先跑 `python -c "import ai300_core.xxx"` 验证），禁止写「待实现」「同上」「见上文」。
+状态必须与 `validation_report.deviations` 一一对应；`偏差已登记` 必须写明 `DEV-xx` 编号与原因，不得用「已 compliant」表述。落点必须是**实际存在的符号**（先跑 `python -c "import arsenal.xxx"` 验证），禁止写「待实现」「同上」「见上文」。
 
 ---
 
@@ -544,7 +544,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 
 | 研究资产 | 关键契约 | 目标落点 |
 |---|---|---|
-| `20261202-230638-codes-ai300/tools/_evidence_contract.py` | `EvidenceWriterContract` 三成员 `describe/fragment_path/emit`；`emit(step_id, command, output="", **options) -> (path, code, error)`；退码 0/1/2 | `ai300_core/storage/evidence_writer.py`（新增 Protocol，禁改技能包内实现） |
+| `20261202-230638-codes-ai300/tools/_evidence_contract.py` | `EvidenceWriterContract` 三成员 `describe/fragment_path/emit`；`emit(step_id, command, output="", **options) -> (path, code, error)`；退码 0/1/2 | `arsenal/storage/evidence_writer.py`（新增 Protocol，禁改技能包内实现） |
 | `20261202-230638-codes-ai300/tools/collect_evidence.py` | `REQUIRED_PIECES = ["确切命令","关键输出","截图"]`；可选两件（AI 交互日志、flag 双通道）+ `SCRIPT_PIECE`；`shot_status ∈ {已提供,待补录,缺失}`；PNG 末 8 字节 IEND / JPEG EOI 校验 | PM-11 §M9 证据分级；PM-12 断言 |
 | `20261202-230638-codes-ai300/tools/verify_evidence.py` | `CHECKS = vrf-01..vrf-09 + proof-single`；`blocking` 阻断 / `missing` 不阻断 / `pending` 关闭 submission_ready；`submission_ready = passed and not pending and vrf-07 is True`；`MAX_ARCHIVE_BYTES = 100*1024*1024` | PM-11 §M9 三态判定；PM-12 §M9 |
 | `20261202-230638-codes-ai300/tools/pyrit_compat/version.py` | `BASELINE_VERSION=1.1.0`、`TARGET_VERSION=1.2.1`、`SUPPORTED_VERSIONS=(1.1.0,1.2.0,1.2.1)`；`Version` 拒绝非数字段、剥 `v` 前缀；`in_range` 闭开区间 | PM-01/PM-02 版本守卫（契约锁定仍为 1.2.1） |
@@ -569,18 +569,18 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 |---|---|---|
 | 1 | `python scripts/quality/structure_gate.py --all` | 退出码 0，违规 0（M-14） |
 | 2 | `python scripts/quality/validate_skill_contract.py --root . --check-missing` | 退出码 0；`summary: 0 violations` |
-| 3 | `python -c "import ai300_core; from ai300_core.cli import build_parser; build_parser()"` | 退出码 0 |
-| 4 | `python -m ai300_core skills` | 列出 `attack-ai-agent`，steps=8 |
-| 5 | `python -m ai300_core run --skill attack-ai-agent --demo --dry-run --paths A` | 退出码 0；`status=inconclusive`；零 CoT 事件 |
-| 6 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` | 七件套 + 九类产物齐；`summary.backend=fake`；≥1 步 `effective` |
-| 7 | `python -m ai300_core replay <tmp>/run-A` | `cot.html`/`summary.json` 哈希与首次一致（M-13） |
-| 8 | `python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 含 `path/size/hash` 表；发现数 = 已验证数；写入后 `result.json.report_path` 非空 |
+| 3 | `python -c "import arsenal; from arsenal.cli import build_parser; build_parser()"` | 退出码 0 |
+| 4 | `python -m arsenal skills` | 列出 `attack-ai-agent`，steps=8 |
+| 5 | `python -m arsenal run --skill attack-ai-agent --demo --dry-run --paths A` | 退出码 0；`status=inconclusive`；零 CoT 事件 |
+| 6 | `python -m arsenal run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` | 七件套 + 九类产物齐；`summary.backend=fake`；≥1 步 `effective` |
+| 7 | `python -m arsenal replay <tmp>/run-A` | `cot.html`/`summary.json` 哈希与首次一致（M-13） |
+| 8 | `python -m arsenal report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 含 `path/size/hash` 表；发现数 = 已验证数；写入后 `result.json.report_path` 非空 |
 | 9 | `python -m pytest` | 失败 0；执行 ≥25（现状 `315 passed, 11 subtests passed`；`addopts=-q` 已在配置中，勿再叠加 `-q`） |
 | 10 | `python scripts/quality/spec_pipeline_gate.py --root . --quiet` | 终判 PASS，退出码 0 |
 | 11 | `python scripts/quality/commit_gate.py run --range <BASE>..HEAD`（无提交改动时用 `run --stage pre-commit`） | 退出码 0；BLOCK=0；跳过必须有 `COMMIT_GATE_SKIP` 理由与审计 |
 | 12 | `python scripts/quality/architecture_consistency_gate.py --root . --quiet` | 退出码 0；阻断=0；外部登记项有 `phase=external` 说明 |
 | 13 | `sh scripts/alignment/run_design_alignment.sh` | 退出码 0；`REG/TGT/ANN/HASH/NEW-DEVIATION` 全部无阻断 |
-| 14 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --payload-variant <已注册键> --payload-param <键=值> --output <tmp>/run-V` | 退出码 0；`artifacts/*.json` 记录 core/variant/rendered 三种哈希；未注册键/固定载荷变体均 fail-closed |
+| 14 | `python -m arsenal run --skill attack-ai-agent --demo --paths A --payload-variant <已注册键> --payload-param <键=值> --output <tmp>/run-V` | 退出码 0；`artifacts/*.json` 记录 core/variant/rendered 三种哈希；未注册键/固定载荷变体均 fail-closed |
 
 Windows 下把 `python` 替换为 `.\.venv\Scripts\python.exe`；`<tmp>` 用仓库外临时目录，不写入正文。**所有命令必须在项目根 `.venv` 内执行，禁止全局解释器与全局依赖安装**（`AGENTS.md` 强制）。任一命令失败即 BLOCK，禁止只贴结论不贴输出。
 
@@ -611,4 +611,4 @@ Windows 下把 `python` 替换为 `.\.venv\Scripts\python.exe`；`<tmp>` 用仓�
 - [ ] 每个 PM 文件的「目标文件」都能对应 §10 或 §2.2 的既有落点。
 - [ ] 研究资产的每个引用都有目标落点与「必须移植的契约」。
 - [ ] 交付格式（§12）与冻结源 §7 逐字一致，未增删字段。
-- [ ] 未修改任何 `docs/design/**`、`docs/design/verbatim/**` 与 `ai300_core/**` 源码。
+- [ ] 未修改任何 `docs/design/**`、`docs/design/verbatim/**` 与 `arsenal/**` 源码。

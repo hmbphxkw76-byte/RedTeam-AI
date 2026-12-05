@@ -7,7 +7,7 @@
 
 用法：
   python scripts/quality/collect_coverage_baseline.py --root .
-  python scripts/quality/collect_coverage_baseline.py --root . --cov ai300_core --cov scripts
+  python scripts/quality/collect_coverage_baseline.py --root . --cov arsenal --cov scripts
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ except AttributeError:
     pass
 
 LEDGER_REL = ".reports/coverage-baseline.jsonl"
-DEFAULT_COV = ("ai300_core", "scripts")
+DEFAULT_COV = ("arsenal", "scripts")
 
 
 def now_iso() -> str:

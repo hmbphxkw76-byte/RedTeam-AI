@@ -72,7 +72,7 @@
 
 ---
 
-## 本项目专用门禁与审计口径（ai300）
+## 本项目专用门禁与审计口径（RedTeam-AI）
 
 - 第 5 步债务扫描的**豁免登记路径**为 `docs/agents/reports/commit-gate-skip.jsonl`（仅 `COMMIT_GATE_SKIP` + ≥8 字理由的规则可豁免；`SEC/SCOPE/CM/LEGACY` 不可跳过）；其他豁免必须在执行日志中写明对象、理由与授权来源。
 - 第 6 步“项目门禁/单测”至少执行：`python scripts/quality/commit_gate.py run --range <BASE>..HEAD`、`python scripts/quality/structure_gate.py --all`、`python scripts/quality/spec_pipeline_gate.py --root . --quiet`、`python scripts/quality/architecture_consistency_gate.py --root . --quiet`、`python -m pytest`（均用项目根 `.venv`）。

@@ -38,7 +38,7 @@
 - **门禁标识**：`EVID-CONTRACT`、`LEGACY-DOC-RETIREMENT`、`LEGACY-SKILL-ALIGNMENT`、`LEGACY-DOCS-REGISTRY`、`directory-structure / verify`。
 - **路径与文件**：`.planning/`、`.planning/documents/`、`.planning/README.md`、`docs/**`、`docs/design/**`、`docs/README.md` §4、`docs/README.md` §8、`docs_registry.json`、`GLOSSARY.md`、`docs/adr/`、`.venv`、`.gitignore`、`.githooks/pre-commit`、`.vscode/tasks.json`、`skills/`、`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`、`.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md`、`.workbuddy/skills/spec-pipeline/SKILL.md`、`.workbuddy/skills/prompt-audit/SKILL.md`、`.github/workflows/spec-pipeline-gate.yml`、`.github/workflows/skill-alignment-gate.yml`、`docs/agents/prompts/wake-words/prompt-polishing-protocol.md`。
 - **脚本与命令**：`python -m venv .venv`、`python -m pip install -e ".[test]"`、`python -m pip install -e ".[pyrit]"`、`pyrit>=1.2.1`、`apply --plan ... --apply`、`python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`、`--apply`、`scripts/quality/document_retirement.py`、`scripts/scaffold/new_spec_instance.py`、`scripts/quality/skill-alignment/skill_alignment_gate.py`、`scripts/quality/architecture_consistency_gate.py`、`scripts/quality/docs_registry_gate.py`、`scripts/quality/directory/health_gate.py`。
-- **注册字段与状态标记**：`path`/`role`/`authority`/`status`/`source_of_truth_for`、`> STATUS: migration pending`、`auto`、`fake`、`gh`、`hmbphxkw76-byte/ai300`、`scan`。
+- **注册字段与状态标记**：`path`/`role`/`authority`/`status`/`source_of_truth_for`、`> STATUS: migration pending`、`auto`、`fake`、`gh`、`hmbphxkw76-byte/RedTeam-AI`、`scan`。
 - **章节引用**：`§2 exemptions`、`docs/README.md` §4、`docs/README.md` §8。
 
 ## 4. 字面值基线计数（2026-12-05 重构前 `AGENTS.md`，411 行）
@@ -124,7 +124,7 @@
 | 73 | `auto` | 2 |
 | 74 | `fake` | 2 |
 | 75 | `gh` | 6 |
-| 76 | `hmbphxkw76-byte/ai300` | 4 |
+| 76 | `hmbphxkw76-byte/RedTeam-AI` | 3 |
 | 77 | `scan` | 6 |
 | 78 | `§2 exemptions` | 1 |
 

@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from ai300_core import cli
-from ai300_core.events import COT_EVENT_TYPES
-from ai300_core.skills import load_skill
-from ai300_core.tools import ToolRegistry
+from arsenal import cli
+from arsenal.events import COT_EVENT_TYPES
+from arsenal.skills import load_skill
+from arsenal.tools import ToolRegistry
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILL_DIR = ROOT / "skills" / "attack-ai-agent"

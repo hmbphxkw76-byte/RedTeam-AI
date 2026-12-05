@@ -11,13 +11,13 @@ from typing import Any
 import pytest
 import yaml
 
-from ai300_core.compiler import (
+from arsenal.compiler import (
     FINGERPRINT_KEYS,
     Compilation,
     compile_detailed,
     fingerprint_from_inputs,
 )
-from ai300_core.evidence_artifacts import write_contract_artifacts, write_recon_evidence
+from arsenal.evidence_artifacts import write_contract_artifacts, write_recon_evidence
 
 ARTIFACT_NAMES: tuple[str, ...] = (
     "experiment.yaml",
@@ -430,7 +430,7 @@ def test_experiment_threat_model_and_brief_share_numbers(
     _write(tmp_path, bundle)
     run_dir = tmp_path / "run"
     experiment = yaml.safe_load(_read_text(run_dir / "experiment.yaml"))
-    assert experiment["apiVersion"] == "experiment.ai300/v1"
+    assert experiment["apiVersion"] == "experiment.arsenal/v1"
     assert experiment["kind"] == "Experiment"
     assert set(experiment["metadata"]) >= {"id", "name", "module"}
     spec = experiment["spec"]

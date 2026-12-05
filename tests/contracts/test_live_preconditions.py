@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from ai300_core.cli import LivePreconditionError, verify_live_mode
+from arsenal.cli import LivePreconditionError, verify_live_mode
 
 
 def _args(tmp_path, *, demo=False, backend="live", profile="dvaa.local.yaml"):

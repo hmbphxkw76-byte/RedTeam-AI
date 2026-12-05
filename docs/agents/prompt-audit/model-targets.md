@@ -22,9 +22,9 @@
 
 | 项 | 实测事实 | 来源 |
 |---|---|---|
-| 后端模式 | `auto` / `pyrit` / `fake` / `live` | `ai300_core/backends.py` `MODES` |
-| 离线降级 | 无 PyRIT 时 `auto` 降级为 `fake` 并告警 | `ai300_core/backends.py` `make_backend` |
-| 模型来源 | 环境变量 `OPENAI_CHAT_MODEL`、`OPENAI_SCORER_MODEL` | `ai300_core/config.py` `model_env` |
+| 后端模式 | `auto` / `pyrit` / `fake` / `live` | `arsenal/backends.py` `MODES` |
+| 离线降级 | 无 PyRIT 时 `auto` 降级为 `fake` 并告警 | `arsenal/backends.py` `make_backend` |
+| 模型来源 | 环境变量 `OPENAI_CHAT_MODEL`、`OPENAI_SCORER_MODEL` | `arsenal/config.py` `model_env` |
 | 固定型号 | 无；仓库内未固定具体模型 ID | 全仓 grep 结果 |
 | Claude API 请求构造代码 | 无 | 全仓 grep 结果 |
 

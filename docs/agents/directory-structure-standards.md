@@ -61,7 +61,7 @@
 | 系统点目录 | 白名单：`.github`、`.githooks`、`.workbuddy`、`.vscode` | `.github/workflows`、`.vscode/tasks.json` |
 | 禁止 | 大写字母、空格、中文、下划线连接的目录名、无语义缩写 | `BadDir/`、`tmp/`、`foo_bar/` |
 
-`scripts/` 下禁止任何文件平铺；必须按功能域建立子目录。当前分类：`alignment/`、`research/`、`quality/`、`branching/`、`security/`。新增功能域时先建语义明确的子目录再放入文件。Python 包目录按 PEP 8 使用 snake_case，仅在该目录含 `__init__.py` 时豁免 kebab-case 命名检查（如 `ai300_core/`）。
+`scripts/` 下禁止任何文件平铺；必须按功能域建立子目录。当前分类：`alignment/`、`research/`、`quality/`、`branching/`、`security/`。新增功能域时先建语义明确的子目录再放入文件。Python 包目录按 PEP 8 使用 snake_case，仅在该目录含 `__init__.py` 时豁免 kebab-case 命名检查（如 `arsenal/`）。
 
 ## 4. 文件命名约定
 
@@ -112,7 +112,7 @@
 | 规则 | 匹配 | 许可目录 | 禁止目录 |
 |---|---|---|---|
 | FO-01 | `test_*.py` | `tests/**`、`scripts/**/tests/**`、`.workbuddy/skills/**/tests/**` | — |
-| FO-02 | `*.py` | `scripts/**`、`ai300_core/**`、`tests/**`、技能脚本目录 | `docs/**`、`.github/**`、`.githooks/**` |
+| FO-02 | `*.py` | `scripts/**`、`arsenal/**`、`tests/**`、技能脚本目录 | `docs/**`、`.github/**`、`.githooks/**` |
 | FO-03 | `*.md` | `docs/**`、`skills/**`、`.workbuddy/**`、根目录白名单 | — |
 | FO-04 | `*.yml` | `.github/workflows/**`、`config/**`、`docs/**` | — |
 | FO-05 | `*.yaml` | `config/**`、`docs/**`、`skills/**`、`evidence/**` | — |

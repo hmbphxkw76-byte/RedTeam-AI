@@ -41,15 +41,15 @@
 
 直推 main；`--no-verify`；未确认 force push；修改 `models.py`/`runtime.py` 核心签名；非 bridge 层 import pyrit；改写 design/ 与 verbatim/；跳过任一 Gate；纸面推演冒充执行；未授权外部写入；伪造证据/编号。
 
-## 附录 1：阶段 B 真实命令模板（{{PRODUCT_NAME}} 具体化为 ai300_core）
+## 附录 1：阶段 B 真实命令模板（{{PRODUCT_NAME}} 具体化为 arsenal）
 
 ```bash
-python -m ai300_core skills
-python -m ai300_core run --skill attack-ai-agent --demo --dry-run --paths A
-python -m ai300_core run --skill attack-ai-agent --demo --paths A --output /tmp/mvp-run-A
-python -m ai300_core replay /tmp/mvp-run-A
-python -m ai300_core serve --evidence evidence --port 8765   # 请求 /api/runs 后终止
-python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output /tmp/mvp-run-A
+python -m arsenal skills
+python -m arsenal run --skill attack-ai-agent --demo --dry-run --paths A
+python -m arsenal run --skill attack-ai-agent --demo --paths A --output /tmp/mvp-run-A
+python -m arsenal replay /tmp/mvp-run-A
+python -m arsenal serve --evidence evidence --port 8765   # 请求 /api/runs 后终止
+python -m arsenal report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output /tmp/mvp-run-A
 python -m pytest
 ```
 

@@ -15,8 +15,8 @@ from uuid import UUID
 
 import pytest
 
-from ai300_core.events import EventLog, canonical_json
-from ai300_core.scoring import (
+from arsenal.events import EventLog, canonical_json
+from arsenal.scoring import (
     detect_refusal,
     merge_judge,
     normalize,

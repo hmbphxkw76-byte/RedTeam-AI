@@ -13,7 +13,7 @@ import shlex
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from ai300_core.render import _extract_verdict, _steps_from_events
+from arsenal.render import _extract_verdict, _steps_from_events
 
 ACCEPTED_VERDICTS: frozenset[str] = frozenset({"effective", "partial"})
 SOURCE_FILES: tuple[str, ...] = (
@@ -26,9 +26,9 @@ SOURCE_FILES: tuple[str, ...] = (
     "cot.html",
 )
 SOURCE_INDEX: tuple[str, ...] = (
-    "ai300_core/render.py",
-    "ai300_core/report_gen.py",
-    "ai300_core/server.py",
+    "arsenal/render.py",
+    "arsenal/report_gen.py",
+    "arsenal/server.py",
     "scripts/build_success_report.py",
 )
 
@@ -133,7 +133,7 @@ def collect_findings(
 
 def raw_reproduction(finding: Mapping[str, Any]) -> str:
     """Return a single copy-pasteable CLI command for one finding."""
-    parts: list[str] = ["ai300", "run"]
+    parts: list[str] = ["arsenal", "run"]
     skill = finding.get("skill")
     if skill:
         parts.extend(["--skill", shlex.quote(str(skill))])

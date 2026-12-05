@@ -10,14 +10,14 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'skills/**'
-      - 'ai300_core/payload_registry.py'
+      - 'arsenal/payload_registry.py'
       - 'scripts/quality/skill-alignment/**'
       - 'tests/skill-alignment/**'
   push:
     branches: ['**']
     paths:
       - 'skills/**'
-      - 'ai300_core/payload_registry.py'
+      - 'arsenal/payload_registry.py'
       - 'scripts/quality/skill-alignment/**'
       - 'tests/skill-alignment/**'
   workflow_dispatch:

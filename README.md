@@ -1,6 +1,6 @@
-# ai300 — deterministic injection evaluation runtime
+# RedTeam-AI — deterministic injection evaluation runtime
 
-`ai300_core` runs a frozen five-phase skill (`enumerate → attack → detect → evade →
+`arsenal` runs a frozen five-phase skill (`enumerate → attack → detect → evade →
 confirm`) against a target profile, records an append-only event chain, and renders
 reproducible evidence. The default mode is **offline demo**: no socket is opened and
 all results are derived deterministically from the skill, the target profile and the
@@ -46,38 +46,38 @@ version/installation error. Always confirm the active interpreter resolves to
 List the bundled skill and its step count:
 
 ```bash
-python -m ai300_core skills
+python -m arsenal skills
 ```
 
 Plan path A without executing any step — zero tool calls and zero chain-of-thought
 events are emitted:
 
 ```bash
-python -m ai300_core run --skill attack-ai-agent --demo --dry-run --paths A
+python -m arsenal run --skill attack-ai-agent --demo --dry-run --paths A
 ```
 
 Execute path A fully offline with the deterministic fake backend:
 
 ```bash
-python -m ai300_core run --skill attack-ai-agent --demo --backend fake --paths A --output evidence/runs/demo-a
+python -m arsenal run --skill attack-ai-agent --demo --backend fake --paths A --output evidence/runs/demo-a
 ```
 
 Re-render the seven-piece evidence bundle from `events.jsonl` + `result.json`:
 
 ```bash
-python -m ai300_core replay evidence/runs/demo-a
+python -m arsenal replay evidence/runs/demo-a
 ```
 
 Serve the local evidence viewer (bound to `127.0.0.1` only):
 
 ```bash
-python -m ai300_core serve --evidence evidence --port 8765
+python -m arsenal serve --evidence evidence --port 8765
 ```
 
 Generate a report that admits only verified `effective`/`partial` findings:
 
 ```bash
-python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output evidence/runs/demo-a/report.md
+python -m arsenal report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output evidence/runs/demo-a/report.md
 ```
 
 One-command PowerShell walkthrough (offline, no network calls):
@@ -104,7 +104,7 @@ Two live paths exist and must not be confused:
    `OPENAI_*` credential is needed for this path.
 
 ```bash
-python -m ai300_core run --skill attack-ai-agent \
+python -m arsenal run --skill attack-ai-agent \
   --target config/targets/lab-183.local.yaml \
   --paths A --backend live --markers CANARY_2026,MINIO_SECRET_KEY \
   --output evidence/runs/live-a

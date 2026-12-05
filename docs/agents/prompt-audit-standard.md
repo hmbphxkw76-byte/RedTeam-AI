@@ -34,7 +34,7 @@
 | `/claude-api prompt-audit` 技能入口 | `.workbuddy/skills/prompt-audit/SKILL.md` | 唤醒词与参数契约见技能文件 |
 | 原文全文 | [source-prompt-audit.md](prompt-audit/source-prompt-audit.md) | 冻结输入，逐字节只读；不可就地修正 |
 
-本仓库当前**没有** Claude API 请求构造代码（后端由 `ai300_core/backends.py` 在 `fake` / `pyrit` 间选择，模型来自环境变量 `OPENAI_CHAT_MODEL` / `OPENAI_SCORER_MODEL`，未固定具体型号）。因此 Step 4 Group 4 中与 Claude 请求参数相关的条目默认判为 `not applicable`；不得把上游原文中的具体模型断言当作本仓库事实。
+本仓库当前**没有** Claude API 请求构造代码（后端由 `arsenal/backends.py` 在 `fake` / `pyrit` 间选择，模型来自环境变量 `OPENAI_CHAT_MODEL` / `OPENAI_SCORER_MODEL`，未固定具体型号）。因此 Step 4 Group 4 中与 Claude 请求参数相关的条目默认判为 `not applicable`；不得把上游原文中的具体模型断言当作本仓库事实。
 
 ## 2. 审计步骤（Step 0–7）
 

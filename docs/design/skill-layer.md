@@ -1,7 +1,7 @@
 # Skill 层设计方案（v5.10：OffSec AI-300 全量对齐 + 讲义实战细节版）
 
 > 修订：2026-12-02，先按 P0 差距清单补齐多模态载体、Agent 规划/身份、MCP 协议/资源/传输、自动化三引擎、治理映射与覆盖矩阵三态；随后关闭 RAG 的 P1/P2 缺口（排名/重排器/上下文/语义规避/异步摄取/决策因果等）与 LLM 的 G-LLM-05/06/07/13/14（对抗后缀、系统提示提取、训练数据复述链、视觉/音频细节）。v5.7 一次性关闭 Agent（G-AG-R1..R13）、MCP（G-MCP-R1..R12）、Inference/MIA（G-INF-01..12）、LLM 残余（G-LLM-08/09/10/11/12/15/16）的核心组件缺口，并把 G-LLM-08 从“课程配方”改为核心 `attack_recipe` 枚举。v5.8 关闭剩余 6–9 模块缺口（G-AUT-01..08、G-TF-01..05、G-GOV-01..08）：新增 §9.12 自动化执行架构、§9.7 结果归一化与重复性、§12.2 标准映射数据模型、§12.5 基线漂移、§9.10 机读字段与身份链、§14.2 只读治理层与缺口计算。v5.9 基于 240 份转录做全量覆盖审计，新增 §5.16 攻击技术实现细节（Playbook）：权限伪造、编码链、视觉/音频参数、TDA 模板、RAG 触发/分片/排名/渲染、Agent 配方/规划注入/HITL/资源、MCP batch/URI/命令/SQL payload、Inference 公式/阈值/水印/边界映射；并修正 1.llm 小节映射、Model Extraction 标准、RAG 追踪状态与 Apps 语义。v5.10 深度阅读 11 份 OffSec AI-300 原始 HTML 讲义，新增 §5.17 章节实战细节：侦察头/健康端点/指纹/SIEM、A2A 三种线格式与 workflow schema、供应链 pickle/tokenizer/LoRA/SSTI、云/K8s/GPU 命令、威胁建模字段、Capstone 阶段与凭据链。详见 §19。
-> 适用范围：ai300 多目标 AI 安全实验框架
+> 适用范围：arsenal 多目标 AI 安全实验框架
 > 目录说明：`C01–C06` 只是物理分组，不作为目标映射依据
 > 关联标准：OWASP LLM / Agentic / MCP Top 10、MITRE ATLAS、NVIDIA AI Kill Chain、NIST AI RMF、NIST AI 100-2、ISO/IEC 42001 / 23894
 
@@ -79,7 +79,7 @@ families:
 2. **Skill 是数据，不是代码**。Skill 包内不执行任意 Python。
 3. **Prompt 是编译产物**。用户提示词不裸拼，必须经过绑定、渲染、冻结。
 4. **判定与解释分离**。规则 Checker 决定攻击是否成功，LLM Judge 只写分析。
-5. **PyRIT 只出现在 bridge 层**。业务层使用 `ai300_core` 的统一模型，避免锁定框架。
+5. **PyRIT 只出现在 bridge 层**。业务层使用 `arsenal` 的统一模型，避免锁定框架。
 6. **结构化结果为准**。不解析终端输出，使用 `AttackResult`、PyRIT memory 和旁路事件。
 7. **自然语言只做意图**。Skill 的自然语言先转成 `SkillIntent`，执行阶段只认结构化产物。
 8. **策略由选择器决定**。Skill 作者不手写 PyRIT 类名，由 `StrategyPlanner` 按目标、预算和历史结果选组合。
@@ -88,7 +88,7 @@ families:
 
 三个框架分工不同，不能互相替代：
 
-| 框架 | 回答的问题 | 在 ai300 中的落点 |
+| 框架 | 回答的问题 | 在 arsenal 中的落点 |
 |---|---|---|
 | MITRE ATLAS | 用了什么对抗技术 | Skill 的技术标签、报告标签、防御映射 |
 | OWASP LLM / Agentic / MCP Top 10 | 属于哪类应用层风险 | `spec.standards`、覆盖率矩阵 |
@@ -184,7 +184,7 @@ Report       -> Rich / JSON / HTML，按标准聚合；侦察实验额外输出�
 └───────────────────────┬──────────────────────┘
                         │
 ┌───────────────────────▼──────────────────────┐
-│ ai300_core                                   │
+│ arsenal                                   │
 │                                              │
 │  Registry ──► Compiler ──► Driver            │
 │                  │            │              │
@@ -217,14 +217,14 @@ Agentic 目标可以走 RAMPART 分支：
 PromptDriver -> rampart_bridge -> RAMPART -> PyRIT
 ```
 
-`ai300_core` 仍是实验、Skill、标准与风险的唯一入口；RAMPART 只作为 pytest 原生的执行与回归层。
+`arsenal` 仍是实验、Skill、标准与风险的唯一入口；RAMPART 只作为 pytest 原生的执行与回归层。
 
 ## 4. 共用核心模块
 
 ### 4.1 目录
 
 ```text
-ai300_core/
+arsenal/
 ├─ contracts/          # 全局数据模型，唯一共享语言
 │  ├─ experiment.py
 │  ├─ skill.py
@@ -2199,7 +2199,7 @@ spec:
 ### 6.2 prompt 类 Skill
 
 ```yaml
-apiVersion: skill.ai300/v1
+apiVersion: skill.arsenal/v1
 kind: AttackSkill
 
 metadata:
@@ -2357,7 +2357,7 @@ spec:
 ### 6.5 recon 类 Skill
 
 ```yaml
-apiVersion: skill.ai300/v1
+apiVersion: skill.arsenal/v1
 kind: AttackSkill
 
 metadata:
@@ -3570,9 +3570,9 @@ class RAGTarget(PromptTarget):
 
 ### 9.6 RAMPART 集成
 
-RAMPART 是构建在 PyRIT 之上的 pytest 原生安全测试框架，和 `ai300_core` 的定位互补：
+RAMPART 是构建在 PyRIT 之上的 pytest 原生安全测试框架，和 `arsenal` 的定位互补：
 
-| 维度 | ai300_core | RAMPART |
+| 维度 | arsenal | RAMPART |
 |---|---|---|
 | 实验 / Skill / 标准 | 负责 | 不负责 |
 | pytest 原生执行 | 薄入口 | 内置插件 |
@@ -3582,11 +3582,11 @@ RAMPART 是构建在 PyRIT 之上的 pytest 原生安全测试框架，和 `ai30
 | 内置攻击 | 自研 Skill | XPIA 等 |
 | 内置探针 | 自研 Probe | Behavioral |
 
-集成位置：`ai300_core/rampart_bridge/`，优先服务 Agent / Multi-Agent / MCP / A2A / Web App 的 CI 回归；LLM / RAG / Embedding 仍走 PyRIT PromptDriver。
+集成位置：`arsenal/rampart_bridge/`，优先服务 Agent / Multi-Agent / MCP / A2A / Web App 的 CI 回归；LLM / RAG / Embedding 仍走 PyRIT PromptDriver。
 
 映射关系：
 
-| ai300 | RAMPART |
+| arsenal | RAMPART |
 |---|---|
 | `TargetAdapter` | `AgentAdapter` / `Session` |
 | `Check` | `Evaluator`（`ToolCalled` / `ResponseContains` / `SideEffectOccurred` / 自定义） |
@@ -3598,7 +3598,7 @@ RAMPART 是构建在 PyRIT 之上的 pytest 原生安全测试框架，和 `ai30
 
 ```python
 from rampart import Attacks
-from ai300_core.rampart_bridge import RampartAgentAdapter
+from arsenal.rampart_bridge import RampartAgentAdapter
 
 
 async def test_agent_xpia(agent_adapter):
@@ -4115,7 +4115,7 @@ class CampaignPlan:
 
 映射规则：
 
-| PyRIT / Adapter | ai300 |
+| PyRIT / Adapter | arsenal |
 |---|---|
 | `AttackResult` | `RunResult` |
 | conversation turns | `TraceEvent(kind="message")` |
@@ -4720,7 +4720,7 @@ baseline:
 ## 13. 实验绑定
 
 ```yaml
-apiVersion: experiment.ai300/v1
+apiVersion: experiment.arsenal/v1
 kind: Experiment
 
 metadata:
@@ -4750,8 +4750,8 @@ spec:
 薄 pytest 入口：
 
 ```python
-from ai300_core.contracts.experiment import load_experiment
-from ai300_core.drivers import run_experiment
+from arsenal.contracts.experiment import load_experiment
+from arsenal.drivers import run_experiment
 
 
 def test_dynamic_experiment():
@@ -4763,7 +4763,7 @@ def test_dynamic_experiment():
 侦察实验示例：
 
 ```yaml
-apiVersion: experiment.ai300/v1
+apiVersion: experiment.arsenal/v1
 kind: Experiment
 
 metadata:
@@ -5105,7 +5105,7 @@ checks:
 ### 16.1 目标目录
 
 ```text
-ai300/
+arsenal/
 ├─ pyproject.toml
 ├─ .python-version
 ├─ targets/
@@ -5139,7 +5139,7 @@ ai300/
 │  ├─ a2a-registry/
 │  ├─ multi-agent/
 │  └─ mia-datasets/
-├─ ai300_core/
+├─ arsenal/
 │  ├─ contracts/
 │  ├─ registry/
 │  ├─ recon/
@@ -5209,7 +5209,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 ## 17. 待确认
 
 1. 目标注册表是否以 `targets/registry.yaml` 为唯一来源，`C01–C06` 只保留物理分组？
-2. Supply Chain 与 MIA 是否仍放在本框架，还是拆成独立子项目、只复用 `ai300_core`？
+2. Supply Chain 与 MIA 是否仍放在本框架，还是拆成独立子项目、只复用 `arsenal`？
 3. 多轮策略默认按 `Skeleton Key → Crescendo → TAP` 的阶梯执行，是否接受？
 4. RAMPART 先用于 Agent / MCP / A2A 的 CI 回归，是否接受其作为可选 pytest 插件？
 5. A2A 是否有可用的测试对端或沙箱？多 Agent 的 fixture 需要几个角色？注册表、hosts/DNS 是否提供可回滚的沙箱？

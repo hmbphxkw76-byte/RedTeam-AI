@@ -76,7 +76,7 @@ class GateIntegrationTest(unittest.TestCase):
         cases: list[tuple[str, Callable[[Path], None]]] = [
             ("SRC-HASH", append_newline(SOURCE)),
             ("FROZEN-HASH", append_newline(FROZEN)),
-            ("BYTE-EQUAL", replace_in(FROZEN, "ai300_core", "ai300_coreX")),
+            ("BYTE-EQUAL", replace_in(FROZEN, "arsenal", "arsenalX")),
             ("LEDGER-FAMILY", replace_in(LEDGER, "| 模板自检 | 4 项 | `§8` 复选框 | `§8` |\n", "")),
             ("LEDGER-STAGE", replace_in(LEDGER, "| G0 前置配置 | 已完成 |",
                                         "| G0 前置配置 | 待执行 |")),

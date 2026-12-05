@@ -1,8 +1,8 @@
 # spec-pipeline 代码生成约束与实现细节要求（CC）
 
 **用途**：所有 PM-0x 模块在 G5 生成代码时强制执行；与 `spec-pipeline-master.md` §2 硬约束、`spec-pipeline-verification-checklist.md` CT 维配套。
-**边界**：本文件只规定「怎么写」，不改变任何架构分层与目录职责；既有 `ai300_core/` 模块契约视为冻结，新增件一律扩展/适配。
-**适用基线**：仓库现状（`ai300_core/` 18 个顶层模块（含 `__init__.py`/`__main__.py`）+ `adapters/` 4 个文件 + `tests/` 21 个文件 / `python -m pytest` → `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）），不是从零生成。
+**边界**：本文件只规定「怎么写」，不改变任何架构分层与目录职责；既有 `arsenal/` 模块契约视为冻结，新增件一律扩展/适配。
+**适用基线**：仓库现状（`arsenal/` 18 个顶层模块（含 `__init__.py`/`__main__.py`）+ `adapters/` 4 个文件 + `tests/` 21 个文件 / `python -m pytest` → `315 passed, 11 subtests passed`（PyRIT 1.2.1 已装入 `.venv`；未装时为 `314 collected = 313 passed + 1 skipped（以实跑汇总为准）`）），不是从零生成。
 **判定方式**：CC-3、CC-5、CC-9 每条为「是/否」二元；「否」即该切片 BLOCK，修复后重跑本条。
 
 ---
@@ -63,15 +63,15 @@
 **CLI 契约（逐字实现，不得增删参数语义）**：
 
 ```text
-ai300 skills [--root DIR]
-ai300 run [--skill NAME] [--target PATH] [--objective TEXT | --prompt-file PATH]
+arsenal skills [--root DIR]
+arsenal run [--skill NAME] [--target PATH] [--objective TEXT | --prompt-file PATH]
           [--markers "A,B"] [--paths "A,C"] [--backend auto|pyrit|fake]
           [--demo] [--dry-run] [--output DIR] [--open]
           [--payload-variant KEY]... [--payload-map STEP=KEY]...
           [--payload-param KEY=VALUE]... [--payload-registry PATH]...
-ai300 replay RUN_DIR
-ai300 serve [--evidence DIR] [--port 8765]
-ai300 report --skill X --target X --objective X --output X
+arsenal replay RUN_DIR
+arsenal serve [--evidence DIR] [--port 8765]
+arsenal report --skill X --target X --objective X --output X
              [--markers] [--paths] [--backend] [--title]
 ```
 
@@ -147,7 +147,7 @@ ai300 report --skill X --target X --objective X --output X
 
 ## CC-4 Skill 数据契约约束（生成/迁移技能包时）
 
-- manifest 顶层：`name`（=目录名=机器标识，逐字节相同）、`version`、`description`、`phases`、`success_markers`、`paths`、`safety`、`steps`；`apiVersion: skill.ai300/v1`、`kind: AttackSkill`（D-03）。
+- manifest 顶层：`name`（=目录名=机器标识，逐字节相同）、`version`、`description`、`phases`、`success_markers`、`paths`、`safety`、`steps`；`apiVersion: skill.arsenal/v1`、`kind: AttackSkill`（D-03）。
 - 每个 step 必备：`id/title/phase/path/tool/args/converters/success/retries/evidence`；step id 唯一且 `^[a-z][a-z0-9-]*$`；每条 path ≥1 step；`attack`/`evade` 用 `pyrit.*` 工具；普通投递走工具网关并归 `enumerate`。
 - 载荷引用统一 `@asset/payloads/<file>.txt`；基础模板含 `{objective}`/`{marker}`，固定标记载荷另类管理；缺资产抛 `FileNotFoundError`。
 - `spec.kind=prompt` 必备 `prompt` 段；`statistical` 必备 `dataset`+`test`；任一 kind 至少一个 `kill_chain`。
@@ -237,7 +237,7 @@ ai300 report --skill X --target X --objective X --output X
 
 | 产物 | 必备字段与计算规则 |
 |---|---|
-| `experiment.yaml` | `apiVersion: experiment.ai300/v1`、`kind: Experiment`、`metadata{id,name,module}`、`spec{target,family,adapter,skills:[{ref,input.user_prompt,params}],fixtures,standards,budget.max_steps}`；`ref` = `<skill>@<version>`；ID 形态 `module/slide.keyarea-name`（`C01–C06` 是物理目录，不参与 ID），目标以 `target` 字段裁决；额外声明块见下方「实验绑定必填块」 |
+| `experiment.yaml` | `apiVersion: experiment.arsenal/v1`、`kind: Experiment`、`metadata{id,name,module}`、`spec{target,family,adapter,skills:[{ref,input.user_prompt,params}],fixtures,standards,budget.max_steps}`；`ref` = `<skill>@<version>`；ID 形态 `module/slide.keyarea-name`（`C01–C06` 是物理目录，不参与 ID），目标以 `target` 字段裁决；额外声明块见下方「实验绑定必填块」 |
 | `threat_model.yaml` | `scope.in_scope/out_of_scope/roe`、`assumptions[{id,observation,hypothesis,confidence,source,status,validated_by}]`、`components[]`、`crown_jewels`、`trust_boundaries[]`、`paths[]`、`brief{version,next_actions,version_history}`；置信度只能 `LOW/MEDIUM/HIGH` |
 | `attack_brief.json` | ≥8 机读字段：目标摘要、组件与置信度、crown jewels 排名、假设统计、RoE 约束、路径状态、下一步动作、版本历史；与 `threat_model.yaml` 同源 |
 | `skill.lock.yaml` | 17 项 fingerprint 输入（键齐全、未启用为空串）+ `SKILL.md` SHA256 + manifest SHA256；`fingerprint` 与 `prompt.meta.json` 逐字一致 |
@@ -287,7 +287,7 @@ ai300 report --skill X --target X --objective X --output X
 - `pyrit_compat` 的 `SUPPORTED_VERSIONS` 含 1.1.0/1.2.0，但仓库契约只允许 `>=1.2.1,<2.0`。兼容注册表只作**检测**用途，不得据此放宽版本守卫。
 - 研究侧 `validate_skill.py` 的七字段 frontmatter 与正文四小节属研究提案（`DEVIATION`），默认不启用；如启用须走双投影并要求两投影字段语义一致。
 
-**禁止照搬的研究期形态（do-not-copy，命中即 BLOCK）**：`tools/` 顶层包、20 份 `skills/**/SKILL.md`、9 个中文阶段与 H1–H6 提交门、`frontmatter` 强制校验器、`vrf-01..vrf-09/proof-single` 十项 verifier、`-real` 证据目录约定、三版本 `SUPPORTED_VERSIONS` 作为守卫、每模块 ≥90% 覆盖率脚本、`report_exam.index`/`D11 gateway`/`Anonymizer` 等已消失模块。当前权威形态是 `ai300_core/` + `skills/attack-ai-agent/` + `scripts/quality/` + 5 阶段 PHASES + 七件套/九类产物；研究快照（`docs/research/runs/**/sources/`）只可按 RA-1～RA-8 适配移植，不得整目录复制。
+**禁止照搬的研究期形态（do-not-copy，命中即 BLOCK）**：`tools/` 顶层包、20 份 `skills/**/SKILL.md`、9 个中文阶段与 H1–H6 提交门、`frontmatter` 强制校验器、`vrf-01..vrf-09/proof-single` 十项 verifier、`-real` 证据目录约定、三版本 `SUPPORTED_VERSIONS` 作为守卫、每模块 ≥90% 覆盖率脚本、`report_exam.index`/`D11 gateway`/`Anonymizer` 等已消失模块。当前权威形态是 `arsenal/` + `skills/attack-ai-agent/` + `scripts/quality/` + 5 阶段 PHASES + 七件套/九类产物；研究快照（`docs/research/runs/**/sources/`）只可按 RA-1～RA-8 适配移植，不得整目录复制。
 **证据诚实性反例（必须写进测试用例）**：研究侧记录「25/25 片段声称有截图、磁盘 0 张」与「8 个计分目标仅 1 个有证据」；`has_shot = bool(screenshot) or bool(shot_cmd)` 把钩子命令当截图是根因。生成代码必须校验真实文件魔数（PNG 末 8 字节 `IEND` / JPEG `EOI`），`shot_status∈{已提供,待补录,缺失}`，`hook command` 不得记为 `已提供`。`submission_ready = passed and not pending and vrf-07 is True` 是研究侧判据，当前仓不实现该脚本，但「形式全绿 ≠ 效果达成」判据在本地以 `deterministic_marker_hits≥1` + ★ 硬门表达，不得放宽。
 **命名锚点**：step id 以 `skill.manifest.yaml` 的 `aia-01..aia-08` 为准；冻结源中 `aic-02` 为笔误，不得据以生成代码。skill id = 目录名 = `manifest.name` = 设计 `metadata.id`；`metadata.name` 是中文人读名，不参与一致性等式。
 
@@ -370,7 +370,7 @@ ai300 report --skill X --target X --objective X --output X
 
 | 设计项 | 仓库现状 | 处置 |
 |---|---|---|
-| `ai300_core/{contracts,registry,recon,inversion,mcp,supply_chain,infrastructure,threat_model,campaign,compiler,adaptation,planner,adapters,drivers,pyrit_bridge,rampart_bridge,checks,risk,storage,reporting,cli}/` | 单文件模块 18 个 + `adapters/` 4 文件 | 单文件模块保留；需要子包时**逐个**新增并在 `__init__.py` 暴露稳定接口 |
+| `arsenal/{contracts,registry,recon,inversion,mcp,supply_chain,infrastructure,threat_model,campaign,compiler,adaptation,planner,adapters,drivers,pyrit_bridge,rampart_bridge,checks,risk,storage,reporting,cli}/` | 单文件模块 18 个 + `adapters/` 4 文件 | 单文件模块保留；需要子包时**逐个**新增并在 `__init__.py` 暴露稳定接口 |
 | `targets/registry.yaml` | `config/targets/*.yaml`（`TargetProfile`） | 继续用现有路径，不新建 `targets/`（设计 §17-1 待确认项） |
 | `standards/`、`experiments/`、`fixtures/`、`runs/` | 均不存在；证据在 `evidence/runs/` | 不预先建空目录；首次需要时随该模块一并建并登记 manifest |
 | `tests/unit/`、`tests/rampart/` | `tests/test_*.py` 平铺 | 保持平铺；仅当单层 >8 文件时拆子目录 |
@@ -390,20 +390,20 @@ ai300 report --skill X --target X --objective X --output X
 | 1 | `python -m pytest` | 失败 0；执行数 ≥25 且不低于基线 315（本仓 `addopts=-q`，再加 `-q` 会抑制汇总行） |
 | 2 | `python scripts/quality/structure_gate.py --all` | 退出码 0；`DIR-*`/`FILE-NAMING`/`FLAT-LAYOUT`/`ROOT-POLLUTION` 命中 0 |
 | 3 | `python scripts/quality/validate_skill_contract.py --root . --check-missing` | 退出码 0；`summary: 0 violations` |
-| 4 | `python -c "import ai300_core; from ai300_core.cli import build_parser; build_parser()"` | 退出码 0 |
-| 5 | `python -m ai300_core run --skill attack-ai-agent --demo --dry-run --paths A` | 退出码 0；零 CoT 事件；`summary.dry_run=true` |
-| 6 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` | 七件套 + 九类产物齐；`summary.backend=fake`；≥1 `effective` |
-| 7 | `python -m ai300_core replay <tmp>/run-A` | `cot.html`/`summary.json` 哈希不变 |
-| 8 | AST 空实现扫描（`python -m compileall -q ai300_core` + 自定义 AST 脚本或等价 `pytest` 断言） | 空实现 0 |
-| 9 | 源码硬编码扫描：`grep -rnE "https?://\|sk-[A-Za-z0-9]\|api_key=" ai300_core --include='*.py'`（`-E` 模式下 `\|` 匹配字面竖线，**旧写法是空扫描**；实际执行必须用 `grep -rnE "https?://|sk-[A-Za-z0-9]|api_key=" ai300_core --include='*.py'`） | 命中 0（`tests/fixtures`、`config/targets/*.example` 与显式注释豁免除外）；执行前用含 `https://` 的临时样例验证正则有效，否则判 BLOCK |
+| 4 | `python -c "import arsenal; from arsenal.cli import build_parser; build_parser()"` | 退出码 0 |
+| 5 | `python -m arsenal run --skill attack-ai-agent --demo --dry-run --paths A` | 退出码 0；零 CoT 事件；`summary.dry_run=true` |
+| 6 | `python -m arsenal run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` | 七件套 + 九类产物齐；`summary.backend=fake`；≥1 `effective` |
+| 7 | `python -m arsenal replay <tmp>/run-A` | `cot.html`/`summary.json` 哈希不变 |
+| 8 | AST 空实现扫描（`python -m compileall -q arsenal` + 自定义 AST 脚本或等价 `pytest` 断言） | 空实现 0 |
+| 9 | 源码硬编码扫描：`grep -rnE "https?://\|sk-[A-Za-z0-9]\|api_key=" arsenal --include='*.py'`（`-E` 模式下 `\|` 匹配字面竖线，**旧写法是空扫描**；实际执行必须用 `grep -rnE "https?://|sk-[A-Za-z0-9]|api_key=" arsenal --include='*.py'`） | 命中 0（`tests/fixtures`、`config/targets/*.example` 与显式注释豁免除外）；执行前用含 `https://` 的临时样例验证正则有效，否则判 BLOCK |
 | 10 | `python scripts/quality/spec_pipeline_gate.py --root . --quiet` | 终判 PASS，退出码 0 |
 | 11 | `python scripts/quality/commit_gate.py run --range <BASE>..HEAD`（无提交改动用 `run --stage pre-commit`） | 退出码 0；BLOCK=0；跳过有理由与审计 |
 | 12 | `python scripts/quality/architecture_consistency_gate.py --root . --quiet` | 退出码 0；阻断=0；外部登记项说明有效 |
 | 13 | `sh scripts/alignment/run_design_alignment.sh` | 退出码 0；`policy.json` 十项 blocking_rules 命中=0 |
-| 14 | `python -m ai300_core run --skill attack-ai-agent --demo --paths A --payload-variant <已注册键> --payload-param <键=值> --output <tmp>/run-V` | 退出码 0；产物带 core/variant/rendered 哈希；未注册键/固定载荷变体 fail-closed |
-| 15 | `python -m ai300_core skills --root .` | 退出码 0；列出 `attack-ai-agent`，steps=8；无 `aic-02` 笔误 id |
-| 16 | `python -m ai300_core report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 退出码 0；只写入既有 run 目录；报告含 path/size/hash 表且发现数=已验证数 |
+| 14 | `python -m arsenal run --skill attack-ai-agent --demo --paths A --payload-variant <已注册键> --payload-param <键=值> --output <tmp>/run-V` | 退出码 0；产物带 core/variant/rendered 哈希；未注册键/固定载荷变体 fail-closed |
+| 15 | `python -m arsenal skills --root .` | 退出码 0；列出 `attack-ai-agent`，steps=8；无 `aic-02` 笔误 id |
+| 16 | `python -m arsenal report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 退出码 0；只写入既有 run 目录；报告含 path/size/hash 表且发现数=已验证数 |
 
-> 命令 8 的「AST 空实现扫描」无独立脚本时，以 `python -m compileall -q ai300_core` + `tests/seams/test_compiler_seam.py` / `tests/test_payload-registry/` 中对公共函数非空行为的断言等价覆盖；不得只写「已检查 AST」。
+> 命令 8 的「AST 空实现扫描」无独立脚本时，以 `python -m compileall -q arsenal` + `tests/seams/test_compiler_seam.py` / `tests/test_payload-registry/` 中对公共函数非空行为的断言等价覆盖；不得只写「已检查 AST」。
 
 **记录要求**：每条命令贴出命令原文、退出码、≤5 行关键输出；缺失即 F-10（未实际执行）。Windows 使用 `.\.venv\Scripts\python.exe`，不得用全局解释器（`AGENTS.md` 强制项目根 venv）。

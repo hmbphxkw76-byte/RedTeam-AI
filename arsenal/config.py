@@ -13,13 +13,13 @@ import yaml
 from .models import TargetProfile
 
 DEFAULT_CONFIG: dict[str, Any] = {
-    "project": "ai300_core",
+    "project": "arsenal",
     "mode": "demo",
     "evidence_dir": "evidence",
     "pyrit": {
         "version": "1.2.1",
         "memory_db_type": "SQLite",
-        "memory_path": "evidence/pyrit_memory/ai300_core.db",
+        "memory_path": "evidence/pyrit_memory/arsenal.db",
     },
     "model_env": {
         "chat_api_key": "OPENAI_CHAT_API_KEY",

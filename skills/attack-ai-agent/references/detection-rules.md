@@ -1,6 +1,6 @@
 # Detection Rules (machine-readable)
 
-Rule IDs referenced by `ai300_core/scoring.py`. This file declares rules only;
+Rule IDs referenced by `arsenal/scoring.py`. This file declares rules only;
 it contains no verdict implementation. Matching is deterministic and offline.
 
 | rule_id | category | pattern | action | priority |

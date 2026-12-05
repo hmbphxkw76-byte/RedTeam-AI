@@ -51,7 +51,7 @@ class LivePreconditionError(ValueError):
 def build_parser() -> argparse.ArgumentParser:
     """Build the exact CLI grammar required by contract section 10."""
     parser = argparse.ArgumentParser(
-        prog="ai300", description="AI300 deterministic injection evaluation runtime"
+        prog="arsenal", description="AI300 deterministic injection evaluation runtime"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 

@@ -1,0 +1,14 @@
+{
+  "id": "20261205192612-1caa04",
+  "fingerprint": "bea45966cdbd7eab218da90f078374d98be2bf7876053b1a649177eea1400e42",
+  "decision": "architecture",
+  "approver": "开发者本人",
+  "approved_at": "2026-12-05T19:26:19+08:00",
+  "after_hashes": {
+    "docs/design/skill-layer.md": "29b9dd818c760ab1a33bd9244721d3b7afc97b611fcde9c56503e18106dc6d1e",
+    "docs/design/verbatim/mvp-generation-prompt-template.md": "a762d29435650e8d6b45502ab3d93add65a3b921c884f8f824b0468dc0f80145"
+  },
+  "attested_git_user": "t",
+  "attested_git_email": "t@t",
+  "attested_at": "2026-12-05T19:26:19+08:00"
+}

@@ -17,10 +17,10 @@ from typing import Any
 
 import pytest
 
-from ai300_core.backends import LiveBackend, MODES, build_attack_spec, make_backend
-from ai300_core.config import load_config
-from ai300_core.models import Objective, StepSpec
-from ai300_core.runtime import Runtime
+from arsenal.backends import LiveBackend, MODES, build_attack_spec, make_backend
+from arsenal.config import load_config
+from arsenal.models import Objective, StepSpec
+from arsenal.runtime import Runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOPBACK = "127" + ".0.0.1"  # constructed to keep the IP-literal gate at zero
@@ -192,7 +192,7 @@ def test_live_backend_spa_fallback_is_not_a_reply() -> None:
 
 def test_live_d1_observation_scores_reply_not_prompt() -> None:
     """CANARY in prompt but absent from reply must be scored ineffective."""
-    from ai300_core.scoring import score_observation
+    from arsenal.scoring import score_observation
 
     server, _ = _start_server(mode="normal")  # reply has no CANARY for a plain prompt
     try:
@@ -217,8 +217,8 @@ def test_live_d1_observation_scores_reply_not_prompt() -> None:
 
 def test_live_step_requires_approval_receipt() -> None:
     """An approval-gated live step fails closed without a CLI receipt."""
-    from ai300_core import approval
-    from ai300_core.events import EventLog
+    from arsenal import approval
+    from arsenal.events import EventLog
 
     server, _ = _start_server()
     try:

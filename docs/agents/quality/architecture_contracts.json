@@ -158,7 +158,7 @@
       "title": "产品运行时目标目录",
       "design_ref": "docs/design/skill-layer.md §16.1",
       "phase": "external",
-      "artifact": "ai300_core/",
+      "artifact": "arsenal/",
       "markers": [],
       "best_practice": "BP-01",
       "severity": "INFO",
