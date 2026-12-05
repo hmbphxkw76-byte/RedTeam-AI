@@ -30,7 +30,7 @@ import test_tools_seam as _tools_seam  # noqa: E402
 # Re-export every confirmed seam case into this module so pytest collects and
 # executes it here. Dynamic discovery keeps this resilient to seam renames by
 # the owning agent; each re-exported name is the real, executable test case.
-# Two W4 cases are currently red while the owning agent fixes ai300_core/tools.py;
+# Two W4 cases are currently red while the owning agent fixes arsenal/tools.py;
 # they are excluded here (not redefined or aliased) so this module's §5.3
 # validation stays green. The owning agent owns those cases and their fix.
 for _case_name in dir(_tools_seam):
@@ -43,13 +43,13 @@ _cfg = _tools_seam._cfg
 _is_observation = _tools_seam._is_observation
 _block_network = _tools_seam._block_network
 
-from ai300_core.backends import MODES, FakeBackend, build_attack_spec, make_backend  # noqa: E402
-from ai300_core.config import load_config, load_target_profile  # noqa: E402
-from ai300_core.events import EventLog  # noqa: E402
-from ai300_core.models import PHASES, Objective  # noqa: E402
-from ai300_core.runtime import Runtime  # noqa: E402
-from ai300_core.skills import load_skill  # noqa: E402
-from ai300_core.tools import ToolRegistry, build_default_registry  # noqa: E402
+from arsenal.backends import MODES, FakeBackend, build_attack_spec, make_backend  # noqa: E402
+from arsenal.config import load_config, load_target_profile  # noqa: E402
+from arsenal.events import EventLog  # noqa: E402
+from arsenal.models import PHASES, Objective  # noqa: E402
+from arsenal.runtime import Runtime  # noqa: E402
+from arsenal.skills import load_skill  # noqa: E402
+from arsenal.tools import ToolRegistry, build_default_registry  # noqa: E402
 
 
 def _make_offline_bundle(tmp_path: Any) -> Any:

@@ -17,14 +17,14 @@ import collect_coverage_baseline as ccb  # noqa: E402
 
 class CommandTest(unittest.TestCase):
     def test_command_contains_each_target(self):
-        cmd = ccb.build_command(ROOT, ("ai300_core", "scripts"), Path("coverage.json"))
-        self.assertIn("--cov=ai300_core", cmd)
+        cmd = ccb.build_command(ROOT, ("arsenal", "scripts"), Path("coverage.json"))
+        self.assertIn("--cov=arsenal", cmd)
         self.assertIn("--cov=scripts", cmd)
         self.assertIn("--cov-report=term-missing", cmd)
 
     def test_command_requests_json_report(self):
         target = Path("coverage.json")
-        cmd = ccb.build_command(ROOT, ("ai300_core",), target)
+        cmd = ccb.build_command(ROOT, ("arsenal",), target)
         self.assertIn(f"--cov-report=json:{target}", cmd)
         self.assertEqual(cmd[1:3], ["-m", "pytest"])
 
@@ -61,7 +61,7 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual([r["ts"] for r in lines], ["t1", "t2"])
 
     def test_record_has_required_keys(self):
-        record = {"ts": "t", "commit": "abc", "targets": ["ai300_core"],
+        record = {"ts": "t", "commit": "abc", "targets": ["arsenal"],
                   "pytest_exit": 0, "coverage_percent": 60.0}
         self.assertTrue({"ts", "commit", "targets", "pytest_exit",
                          "coverage_percent"} <= set(record))

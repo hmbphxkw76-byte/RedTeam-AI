@@ -23,7 +23,7 @@ REQUIRED_STEP_FIELDS = (
 
 
 def _skill_module() -> Any:
-    from ai300_core import skills
+    from arsenal import skills
 
     return skills
 
@@ -60,7 +60,7 @@ def test_load_skill_success() -> None:
 
 def test_step_ids_unique_and_phases_legal(tmp_path: Path) -> None:
     skills = _skill_module()
-    from ai300_core.models import PHASES as CONTRACT_PHASES
+    from arsenal.models import PHASES as CONTRACT_PHASES
 
     skill = skills.load_skill(SKILL_DIR)
     ids = [step.id for step in skill.steps]

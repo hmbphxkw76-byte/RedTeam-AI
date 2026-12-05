@@ -17,14 +17,14 @@ INDEX_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ai300 evidence</title>
+<title>arsenal evidence</title>
 <style>
 body { font-family: system-ui, sans-serif; margin: 2rem; }
 #runs a { display: block; padding: .25rem 0; }
 </style>
 </head>
 <body>
-<h1>ai300 evidence runs</h1>
+<h1>arsenal evidence runs</h1>
 <div id="runs"></div>
 <script src="/static/app.js"></script>
 </body>
@@ -169,7 +169,7 @@ class EvidenceHandler(BaseHTTPRequestHandler):
     """Request handler delegating all routing to :func:`resolve_route`."""
 
     protocol_version = "HTTP/1.1"
-    server_version = "ai300-evidence/0.1"
+    server_version = "arsenal-evidence/0.1"
 
     def do_GET(self) -> None:  # noqa: N802 - stdlib handler name
         status, headers, body = resolve_route(self.path, self.server.evidence_dir)

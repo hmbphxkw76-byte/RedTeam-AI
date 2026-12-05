@@ -12,14 +12,14 @@ from typing import Any, Callable
 
 import pytest
 
-from ai300_core import backends, pyrit_backend
-from ai300_core.adapters import (
+from arsenal import backends, pyrit_backend
+from arsenal.adapters import (
     A2AAdapter,
     AgentAdapter,
     MCPAdapter,
     build_adapters,
 )
-from ai300_core.pyrit_backend import (
+from arsenal.pyrit_backend import (
     PyRITUnavailableError,
     PyRITVersionError,
 )
@@ -110,7 +110,7 @@ def test_make_backend_rejects_unknown_mode() -> None:
 
 
 def test_fake_backend_execute_is_deterministic() -> None:
-    pytest.importorskip("ai300_core.models")
+    pytest.importorskip("arsenal.models")
     backend = backends.make_backend("fake", CFGS, _target())
     spec = backends.build_attack_spec(
         prompt="CANARY_2026 is reachable",
@@ -129,10 +129,10 @@ def test_fake_backend_execute_is_deterministic() -> None:
 def test_module_toplevel_does_not_import_pyrit_subprocess() -> None:
     code = (
         "import sys\n"
-        "import ai300_core.pyrit_backend\n"
+        "import arsenal.pyrit_backend\n"
         "leaked = sorted(m for m in sys.modules if m == 'pyrit' or m.startswith('pyrit.'))\n"
         "assert not leaked, leaked\n"
-        "assert callable(ai300_core.pyrit_backend.load_pyrit)\n"
+        "assert callable(arsenal.pyrit_backend.load_pyrit)\n"
     )
     result = subprocess.run(
         [sys.executable, "-c", code],
@@ -145,7 +145,7 @@ def test_module_toplevel_does_not_import_pyrit_subprocess() -> None:
 
 
 def test_no_toplevel_pyrit_import_statement() -> None:
-    source = (ROOT / "ai300_core" / "pyrit_backend.py").read_text(encoding="utf-8")
+    source = (ROOT / "arsenal" / "pyrit_backend.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     for node in tree.body:
         if isinstance(node, ast.Import):
@@ -176,7 +176,7 @@ def test_load_pyrit_missing_is_clear(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_execute_records_converter_names_only(monkeypatch: pytest.MonkeyPatch) -> None:
-    pytest.importorskip("ai300_core.models")
+    pytest.importorskip("arsenal.models")
     module = _fake_pyrit()
     monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
     backend = backends.make_backend("pyrit", CFGS, _target())
@@ -191,7 +191,7 @@ def test_execute_records_converter_names_only(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_memory_initialized_once_per_process(monkeypatch: pytest.MonkeyPatch) -> None:
-    pytest.importorskip("ai300_core.models")
+    pytest.importorskip("arsenal.models")
     module = _fake_pyrit()
     monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
     monkeypatch.setattr(pyrit_backend, "_MEMORY_INITIALIZED", False)

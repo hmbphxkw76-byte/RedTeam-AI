@@ -262,7 +262,7 @@
       "scripts/",
       "tests/",
       ".workbuddy/skills/research/scripts/",
-      "ai300_core/",
+      "arsenal/",
       "config/",
       "skills/",
       ".githooks/"
@@ -470,7 +470,7 @@
       "id": "LEGACY-SKILL-ALIGNMENT",
       "when": [
         "skills/**",
-        "ai300_core/payload_registry.py",
+        "arsenal/payload_registry.py",
         "scripts/quality/skill-alignment/skill_alignment_gate.py",
         "scripts/quality/skill-alignment/run_skill_alignment_gate.*",
         ".github/workflows/skill-alignment-gate.yml",

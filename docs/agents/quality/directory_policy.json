@@ -34,11 +34,11 @@
       ],
       "allowed": [
         "scripts/**",
-        "ai300_core/**",
+        "arsenal/**",
         "tests/**",
         ".workbuddy/skills/**/scripts/**"
       ],
-      "suggest": "scripts/<domain>/<name>.py（工具）或 ai300_core/<name>.py（产品运行时）",
+      "suggest": "scripts/<domain>/<name>.py（工具）或 arsenal/<name>.py（产品运行时）",
       "rationale": "源码不得散落在文档与 CI 配置目录。"
     },
     {

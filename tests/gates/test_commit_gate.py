@@ -140,7 +140,7 @@ class UnitTestTriggerTest(unittest.TestCase):
     """H-01：核心代码目录变更必须触发真实单测，而非合成 PASS。"""
 
     TRIGGER_FILES = (
-        "ai300_core/backends.py",
+        "arsenal/backends.py",
         "config/settings.json",
         "skills/attack-ai-agent/manifest.yaml",
         ".githooks/pre-commit",

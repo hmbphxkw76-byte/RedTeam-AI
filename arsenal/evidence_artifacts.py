@@ -870,7 +870,7 @@ def _render_report(
     lines.append("</section>")
     lines.append("<section><h2>附源码索引</h2>")
     lines.append(
-        "<p>ai300_core.evidence_artifacts / compiler / events / scoring / render "
+        "<p>arsenal.evidence_artifacts / compiler / events / scoring / render "
         "(imported only; no source was modified).</p>"
     )
     lines.append(
@@ -980,12 +980,12 @@ def write_contract_artifacts(
     except (TypeError, ValueError):
         max_steps = 16
     experiment = {
-        "apiVersion": "experiment.ai300/v1",
+        "apiVersion": "experiment.arsenal/v1",
         "kind": "Experiment",
         "metadata": {
             "id": run_id,
             "name": f"{skill_id}@{skill_version}",
-            "module": "ai300_core",
+            "module": "arsenal",
         },
         "spec": {
             "target": target_label,

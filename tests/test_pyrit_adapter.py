@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from ai300_core import pyrit_backend
-from ai300_core import PYRIT_TARGET_VERSION
-from ai300_core.backends import PyRITBackend, PyRITUnavailableError, PyRITVersionError
-from ai300_core.models import AttackSpec
+from arsenal import pyrit_backend
+from arsenal import PYRIT_TARGET_VERSION
+from arsenal.backends import PyRITBackend, PyRITUnavailableError, PyRITVersionError
+from arsenal.models import AttackSpec
 
 ROOT = Path(__file__).resolve().parents[1]
 PYRIT_INSTALLED = importlib.util.find_spec("pyrit") is not None
@@ -39,8 +39,8 @@ def _available_flag() -> bool:
 def test_module_toplevel_does_not_import_pyrit() -> None:
     code = (
         "import sys\n"
-        "import ai300_core.pyrit_backend\n"
-        "import ai300_core.backends\n"
+        "import arsenal.pyrit_backend\n"
+        "import arsenal.backends\n"
         "assert 'pyrit' not in sys.modules, sorted(sys.modules)\n"
         "print('clean')\n"
     )

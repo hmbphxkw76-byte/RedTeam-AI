@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from ai300_core.adapters import A2AAdapter, MCPAdapter, build_adapters
-from ai300_core.models import TargetProfile
-from ai300_core.tools import ToolRegistry
+from arsenal.adapters import A2AAdapter, MCPAdapter, build_adapters
+from arsenal.models import TargetProfile
+from arsenal.tools import ToolRegistry
 
 
 def _target(**metadata: object) -> TargetProfile:

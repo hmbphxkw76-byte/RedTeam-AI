@@ -3,8 +3,8 @@
   "description": "编译清单与覆盖率目标的单一来源（D-20）；新增包/脚本必须先登记。",
   "packages": [
     {
-      "name": "ai300_core",
-      "path": "ai300_core",
+      "name": "arsenal",
+      "path": "arsenal",
       "kind": "python-package",
       "owner": "T01",
       "purpose": "核心运行时与全局数据契约"

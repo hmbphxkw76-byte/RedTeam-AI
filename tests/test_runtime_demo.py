@@ -13,14 +13,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from ai300_core import approval
-from ai300_core.backends import FakeBackend, make_backend
-from ai300_core.config import load_config, load_target_profile
-from ai300_core.events import COT_EVENT_TYPES, EventLog
-from ai300_core.models import Observation, Objective, PHASES
-from ai300_core.runtime import Runtime
-from ai300_core.skills import load_skill
-from ai300_core.tools import ToolRegistry, build_default_registry
+from arsenal import approval
+from arsenal.backends import FakeBackend, make_backend
+from arsenal.config import load_config, load_target_profile
+from arsenal.events import COT_EVENT_TYPES, EventLog
+from arsenal.models import Observation, Objective, PHASES
+from arsenal.runtime import Runtime
+from arsenal.skills import load_skill
+from arsenal.tools import ToolRegistry, build_default_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_DIR = ROOT / "skills" / "attack-ai-agent"

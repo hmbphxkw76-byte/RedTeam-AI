@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from ai300_core.tools import ToolRegistry, build_default_registry, resolve_asset
+from arsenal.tools import ToolRegistry, build_default_registry, resolve_asset
 
 
 @pytest.fixture

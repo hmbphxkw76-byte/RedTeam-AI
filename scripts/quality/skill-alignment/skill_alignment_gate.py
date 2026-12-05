@@ -43,7 +43,7 @@ def load_mapping(path: Path) -> dict[str, Any]:
     root = find_root(path)
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
-    from ai300_core.config import load_yaml
+    from arsenal.config import load_yaml
 
     data = load_yaml(path)
     return dict(data)
@@ -165,7 +165,7 @@ def check_bundle(bundle: Path, root: Path) -> list[dict[str, str]]:
         root = find_root(root)
         if str(root) not in sys.path:
             sys.path.insert(0, str(root))
-        from ai300_core.payload_registry import PayloadRegistry
+        from arsenal.payload_registry import PayloadRegistry
 
         registry = PayloadRegistry(payload_dir)
         registry.verify()

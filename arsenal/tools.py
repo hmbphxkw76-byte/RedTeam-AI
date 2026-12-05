@@ -253,7 +253,7 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
         headers = dict(_field(target, "headers", {}) or {})
         if header_overrides:
             headers.update({str(k): str(v) for k, v in header_overrides.items()})
-        headers.setdefault("User-Agent", "ai300-core-live/1.0")
+        headers.setdefault("User-Agent", "arsenal-live/1.0")
         body: bytes | None = None
         if payload is not None:
             if isinstance(payload, (Mapping, list, tuple)):

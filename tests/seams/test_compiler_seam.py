@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from ai300_core.compiler import (
+from arsenal.compiler import (
     FINGERPRINT_KEYS,
     CompiledPrompt,
     CompileError,

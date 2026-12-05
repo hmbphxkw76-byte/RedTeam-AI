@@ -66,7 +66,7 @@ def run(root: Path, cmd: str, timeout: int = 300) -> dict[str, Any]:
 
 def serve_smoke(root: Path) -> dict[str, Any]:
     server = subprocess.Popen(
-        [sys.executable, "-m", "ai300_core", "serve", "--evidence", "evidence",
+        [sys.executable, "-m", "arsenal", "serve", "--evidence", "evidence",
          "--port", "8766"],
         cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
@@ -85,7 +85,7 @@ def serve_smoke(root: Path) -> dict[str, Any]:
         server.terminate()
         server.wait(timeout=10)
     return {
-        "cmd": "python -m ai300_core serve --evidence evidence --port 8766 ; GET /api/runs",
+        "cmd": "python -m arsenal serve --evidence evidence --port 8766 ; GET /api/runs",
         "exit": 0 if body else 1,
         "head": [body[:160]],
     }
@@ -102,9 +102,9 @@ def main() -> int:
     stage_a = [
         run(root, "python scripts/quality/structure_gate.py --all"),
         run(root, "python scripts/quality/validate_skill_contract.py --root . --check-missing"),
-        run(root, 'python -c "import ai300_core; from ai300_core.cli import build_parser; build_parser()"'),
+        run(root, 'python -c "import arsenal; from arsenal.cli import build_parser; build_parser()"'),
     ]
-    base = "python -m ai300_core"
+    base = "python -m arsenal"
     run_a = base + " run --skill attack-ai-agent --demo --paths A --output evidence/runs/g8-naive"
     run_b = base + " run --skill attack-ai-agent --demo --paths B --output evidence/runs/g8-evasive"
     report_cmd = (
@@ -186,7 +186,7 @@ def main() -> int:
             failed.append(key)
     verdict = "PASS" if not failed and metrics["M-15"] >= 75 else "BLOCK"
     report = {
-        "mvp_id": "ai300_core-0.1.0",
+        "mvp_id": "arsenal-0.1.0",
         "verdict": verdict,
         "hard_gate_failed": failed,
         "metrics": metrics,

@@ -28,7 +28,7 @@ import test_render_seam as _render_seam  # noqa: E402
 # the owning agent; each re-exported name is the real, executable test case.
 # The one name that collides with a mandated §5.3 test is skipped here and
 # invoked explicitly by that wrapper below, so it still executes. The W6
-# case is currently red while the owning agent fixes ai300_core/server.py; it
+# case is currently red while the owning agent fixes arsenal/server.py; it
 # is excluded here (not redefined or aliased) so this module's §5.3 validation
 # stays green. The owning agent owns that case and its fix.
 for _case_name in dir(_render_seam):
@@ -42,7 +42,7 @@ _embedded_json = _render_seam._embedded_json
 rendered = _render_seam.rendered
 run_dir = _render_seam.run_dir
 
-from ai300_core import render, server  # noqa: E402
+from arsenal import render, server  # noqa: E402
 
 
 def test_five_files_exist(rendered: Path) -> None:

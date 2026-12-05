@@ -1,4 +1,4 @@
-"""``python -m ai300_core`` entry point; no business logic lives here."""
+"""``python -m arsenal`` entry point; no business logic lives here."""
 
 from __future__ import annotations
 

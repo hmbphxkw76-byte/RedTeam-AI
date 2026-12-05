@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from ai300_core import render, report_gen, server  # noqa: E402
+from arsenal import render, report_gen, server  # noqa: E402
 
 OUTPUT_FILES = ("events.json", "summary.json", "timeline.md", "evidence.md", "cot.html")
 COT_TYPES = ("thought", "action", "observation", "score", "decision")
@@ -287,7 +287,7 @@ def test_collect_findings_reads_run_dir(run_dir: Path) -> None:
 def test_raw_reproduction_is_copyable_command() -> None:
     finding = report_gen.collect_findings(_events(), _result())[0]
     command = report_gen.raw_reproduction(finding)
-    assert command.startswith("ai300 run")
+    assert command.startswith("arsenal run")
     assert "--skill" in command and "--objective" in command and "--markers" in command
     assert "CANARY_2026" in command
 
@@ -399,7 +399,7 @@ def test_server_http_response_has_no_store(run_dir: Path) -> None:
 def test_no_loopback_ip_literal_in_project_python() -> None:
     """W6: F-02's unconditional IP-literal scan must stay at zero."""
     literal = "127" + ".0.0.1"
-    roots = (ROOT / "ai300_core", ROOT / "scripts", ROOT / "tests")
+    roots = (ROOT / "arsenal", ROOT / "scripts", ROOT / "tests")
     hits: list[str] = []
     for base in roots:
         for path in base.rglob("*.py"):
@@ -410,9 +410,9 @@ def test_no_loopback_ip_literal_in_project_python() -> None:
 
 def test_source_files_are_utf8_lf_with_eof_newline() -> None:
     files = [
-        ROOT / "ai300_core" / "render.py",
-        ROOT / "ai300_core" / "report_gen.py",
-        ROOT / "ai300_core" / "server.py",
+        ROOT / "arsenal" / "render.py",
+        ROOT / "arsenal" / "report_gen.py",
+        ROOT / "arsenal" / "server.py",
         ROOT / "scripts" / "build_success_report.py",
     ]
     for path in files:

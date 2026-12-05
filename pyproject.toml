@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ai300-core"
+name = "arsenal"
 version = "0.1.0"
-description = "AI300 MVP runtime and skill contracts"
+description = "Arsenal AI red-team runtime and skill contracts"
 requires-python = ">=3.11"
 dependencies = [
     "PyYAML>=6.0,<7",
@@ -19,7 +19,7 @@ test = ["pytest>=8,<10", "pytest-asyncio>=0.23"]
 pyrit = ["pyrit>=1.2.1"]
 
 [tool.setuptools.packages.find]
-include = ["ai300_core*"]
+include = ["arsenal*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,6 +1,6 @@
 """全局数据契约：只依赖标准库。
 
-避免循环依赖：本模块不得导入其他 ai300_core 模块。
+避免循环依赖：本模块不得导入其他 arsenal 模块。
 事件只追加：事件写入由 events.py 负责，本模块不产生任何写操作。
 """
 from __future__ import annotations
