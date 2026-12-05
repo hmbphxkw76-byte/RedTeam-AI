@@ -33,11 +33,12 @@
         ".githooks/**"
       ],
       "allowed": [
-        "scripts/**",
+        ".workbuddy/skills/**/scripts/**",
         "arsenal/**",
+        "engagements/**",
         "exam/**",
-        "tests/**",
-        ".workbuddy/skills/**/scripts/**"
+        "scripts/**",
+        "tests/**"
       ],
       "suggest": "scripts/<domain>/<name>.py（工具）或 arsenal/<name>.py（产品运行时）",
       "rationale": "源码不得散落在文档与 CI 配置目录。"
@@ -46,16 +47,17 @@
       "id": "FO-03",
       "pattern": "*.md",
       "allowed": [
-        "docs/**",
-        "skills/**",
-        ".workbuddy/skills/**",
         ".workbuddy/memory/**",
+        ".workbuddy/skills/**",
         "AGENTS.md",
-        "README.md",
-        "GLOSSARY.md",
         "CONTRACT_NOTES.md",
+        "GLOSSARY.md",
+        "README.md",
         "SKILL.md",
-        "mvp-generation-prompt-template.md"
+        "docs/**",
+        "engagements/**",
+        "mvp-generation-prompt-template.md",
+        "skills/**"
       ],
       "suggest": "docs/<domain>/<name>.md",
       "rationale": "文档统一归入 docs/ 或技能包目录。"
@@ -77,11 +79,12 @@
       "id": "FO-05",
       "pattern": "*.yaml",
       "allowed": [
+        ".workbuddy/skills/**",
         "config/**",
         "docs/**",
-        "skills/**",
-        ".workbuddy/skills/**",
-        "evidence/**"
+        "engagements/**",
+        "evidence/**",
+        "skills/**"
       ],
       "suggest": "config/<name>.yaml",
       "rationale": "结构化配置归入 config/，冻结证据保留原目录。"
@@ -90,14 +93,15 @@
       "id": "FO-06",
       "pattern": "*.json",
       "allowed": [
+        ".vscode/**",
+        ".workbuddy/**",
         "config/**",
         "docs/**",
-        "scripts/**",
+        "engagements/**",
         "evidence/**",
-        "skills/**",
-        ".workbuddy/**",
-        ".vscode/**",
-        "pyproject.json"
+        "pyproject.json",
+        "scripts/**",
+        "skills/**"
       ],
       "suggest": "config/<name>.json 或 docs/agents/quality/<name>.json",
       "rationale": "数据配置与治理配置按领域归类，不进入根目录。"
@@ -140,8 +144,9 @@
       "id": "FO-10",
       "pattern": "*.jsonl",
       "allowed": [
-        "docs/**",
         "config/**",
+        "docs/**",
+        "engagements/**",
         "evidence/**"
       ],
       "suggest": "docs/agents/reports/<name>.jsonl",
