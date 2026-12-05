@@ -37,7 +37,7 @@
   "baseline": {
     "file": "docs/design/alignment/baseline.json",
     "enabled": true,
-    "expires_on": "2027-03-01",
+    "expires_on": "2027-09-01",
     "purpose": "记录存量对齐债的签名；CI 只新增阻断，不追溯性阻断",
     "allowed_reason_codes": [
       "DESIGN_INCREMENT_PENDING",
@@ -48,11 +48,11 @@
     ]
   },
   "paydown_cadence": {
-    "description": "存量对齐债偿还节奏（R-06/GA-06）：月度偿还下限 + 到期缺口预测，防止基线到期（2027-03-01）时集中暴露。属量化承诺层，不新增阻断规则。",
+    "description": "存量对齐债偿还节奏（R-06/GA-06，2026-12-05 P0-3 裁决修正）：实际可偿集合为 D3 排期 397 条（docs/README.md D-1：D1=14 已裁决排除、D2=163 表述差异不改设计、D3=397 进入排期），60 条/月自 2026-12-01 起，2027-06 中旬偿清 D3；expires_on 延至 2027-09-01 提供 2.5 个月缓冲；D1/D2 177 条按 D-1 裁决永久排除，等价 ACCEPTED_TRADEOFF 语义，不计入偿还义务。防止基线到期时集中暴露；属量化承诺层，不新增阻断规则。",
     "period": "month",
     "per_period_min": 60,
     "start_on": "2026-12-01",
-    "metric": "baseline 内 DEVIATION 条目转入 ALIGNED 的净减少数（以 registry evaluation.status 复核）",
+    "metric": "D3 排期集合内 baseline DEVIATION 条目转入 ALIGNED 的净减少数（以 registry evaluation.status 复核；D1/D2 依 docs/README.md D-1 排除）",
     "forecast_executor": "scripts/quality/alignment_paydown_forecast.py",
     "new_content_guidance": "新增设计内容优先落入已对齐章节，避免进入存量债务章节"
   },
