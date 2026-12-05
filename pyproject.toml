@@ -24,3 +24,7 @@ include = ["ai300_core*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# Pin the event-loop scope for async fixtures explicitly: pytest-asyncio >= 1
+# emits a PytestDeprecationWarning when this is unset and will change the
+# default in a future release. "function" keeps the current behaviour.
+asyncio_default_fixture_loop_scope = "function"
