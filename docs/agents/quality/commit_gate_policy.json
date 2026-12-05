@@ -73,7 +73,8 @@
         "LEGACY-SKILL-ALIGNMENT",
         "LEGACY-DOCS-REGISTRY",
         "LEGACY-DOC-RETIREMENT",
-        "AGENTS-CHANGE-CONTROL"
+        "AGENTS-CHANGE-CONTROL",
+        "BOUNDARY-DIRECTIONS"
       ]
     }
   ],
@@ -556,6 +557,25 @@
         "--quiet"
       ],
       "fix": "gitignore 关键条目缺失或被反选：按 docs/agents/quality/commit_gate_policy.json 的 gitignore_required 清单恢复对应行；安全与隔离语义条目禁止删除"
+    },
+    {
+      "id": "BOUNDARY-DIRECTIONS",
+      "when": [
+        "exam/**",
+        "engagements/**",
+        "arsenal/**",
+        "assets/**",
+        "skills/**",
+        "tests/gates/test_boundary_directions.py"
+      ],
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/gates/test_boundary_directions.py",
+        "-q"
+      ],
+      "fix": "违反 R1–R6 边界方向（计划 v1.1 §4.3）：运行 python -m pytest tests/gates/test_boundary_directions.py -q 查看逐条原因；import 方向与客户数据隔离红线不可豁免"
     }
   ],
   "fix_hints": {
