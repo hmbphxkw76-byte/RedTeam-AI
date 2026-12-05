@@ -80,3 +80,53 @@ jobs:
             docs/research/reports/gate-report.json
             docs/research/reports/gate-report.md
           if-no-files-found: warn
+
+  alert:
+    name: schedule-failure / alert
+    needs: [portability]
+    if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create or update portability drift issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '[portability-drift] schedule run failed';
+            const found = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'portability-drift',
+              per_page: 100
+            });
+            const body = [
+              'portability 定时/手动矩阵失败，请按治理规则认领并闭环。',
+              '',
+              '- 触发：' + context.eventName,
+              '- 提交：' + context.sha,
+              '- 证据：本次运行的 portability-report-* 产物',
+              '- 规则：docs/agents/quality/architecture-ci-cd.md §1'
+            ].join('\n');
+            const existing = found.data.find(issue => issue.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: '重复告警：' + body
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['portability-drift']
+              });
+            }
