@@ -1,0 +1,36 @@
+{
+  "id": "20261205083003-1f7bdd",
+  "status": "completed",
+  "decision": "architecture",
+  "approver": "开发者本人",
+  "reasons": [
+    "结构性操作：replace_file"
+  ],
+  "source": "manual",
+  "created_at": "2026-12-05T08:30:03+08:00",
+  "expires_at": "2026-12-06T08:30:03+08:00",
+  "fingerprint": "01fcd8cd3714371ca266ae5e802b568587fba5a5d4d6923055734b2d28f4b57c",
+  "plan": {
+    "source": "manual",
+    "reason": "P0-3 对齐债缺口裁决：expires_on 延至 2027-09-01 并按 D-1 分解修正偿还口径（D3 397 为实际可偿集合）",
+    "sync_alignment": true,
+    "changes": [
+      {
+        "op": "replace_file",
+        "path": "docs/design/alignment/policy.json",
+        "content": "{\n  \"version\": \"1.0.0\",\n  \"updated\": \"2026-12-04\",\n  \"description\": \"research→design 对齐验证策略。基线用于渐进收敛：已登记偏差不阻断，新增偏差必须阻断。\",\n  \"design_doc\": \"docs/design/skill-layer.md\",\n  \"research_root\": \"docs/research\",\n  \"annex\": {\n    \"start_marker\": \"<!-- RESEARCH-ALIGNMENT:START -->\",\n    \"end_marker\": \"<!-- RESEARCH-ALIGNMENT:END -->\",\n    \"heading\": \"20. 研究—设计对齐追溯矩阵\",\n    \"managed\": true\n  },\n  \"thresholds\": {\n    \"strong_term_weight\": 2,\n    \"normal_term_weight\": 1,\n    \"covered_ratio\": 0.6,\n    \"min_weight_for_covered\": 3,\n    \"summary_chars\": 150\n  },\n  \"blocking_rules\": [\n    \"REG-MISSING\",\n    \"ANN-MISSING\",\n    \"ANN-ORPHAN\",\n    \"TGT-MISSING\",\n    \"ID-DUPLICATE\",\n    \"HASH-DRIFT\",\n    \"BASELINE-EXPIRED\",\n    \"NEW-DEVIATION\",\n    \"NEW-COVERAGE-LOSS\",\n    \"REVIEW-UNRESOLVED\"\n  ],\n  \"warning_rules\": [\n    \"TGT-INEXACT\",\n    \"DOC-UNREGISTERED\",\n    \"BASELINE-USED\"\n  ],\n  \"baseline\": {\n    \"file\": \"docs/design/alignment/baseline.json\",\n    \"enabled\": true,\n    \"expires_on\": \"2027-09-01\",\n    \"purpose\": \"记录存量对齐债的签名；CI 只新增阻断，不追溯性阻断\",\n    \"allowed_reason_codes\": [\n      \"DESIGN_INCREMENT_PENDING\",\n      \"SOURCE_NOT_ELABORATED\",\n      \"PLANNED_SECTION\",\n      \"EXTERNAL_EVIDENCE\",\n      \"ACCEPTED_TRADEOFF\"\n    ]\n  },\n  \"paydown_cadence\": {\n    \"description\": \"存量对齐债偿还节奏（R-06/GA-06，2026-12-05 P0-3 裁决修正）：实际可偿集合为 D3 排期 397 条（docs/README.md D-1：D1=14 已裁决排除、D2=163 表述差异不改设计、D3=397 进入排期），60 条/月自 2026-12-01 起，2027-06 中旬偿清 D3；expires_on 延至 2027-09-01 提供 2.5 个月缓冲；D1/D2 177 条按 D-1 裁决永久排除，等价 ACCEPTED_TRADEOFF 语义，不计入偿还义务。防止基线到期时集中暴露；属量化承诺层，不新增阻断规则。\",\n    \"period\": \"month\",\n    \"per_period_min\": 60,\n    \"start_on\": \"2026-12-01\",\n    \"metric\": \"D3 排期集合内 baseline DEVIATION 条目转入 ALIGNED 的净减少数（以 registry evaluation.status 复核；D1/D2 依 docs/README.md D-1 排除）\",\n    \"forecast_executor\": \"scripts/quality/alignment_paydown_forecast.py\",\n    \"new_content_guidance\": \"新增设计内容优先落入已对齐章节，避免进入存量债务章节\"\n  },\n  \"strict_mode\": {\n    \"description\": \"--strict 忽略基线，要求所有条目语义覆盖；用于版本发布门\",\n    \"release_uses_strict\": false\n  },\n  \"verdict\": {\n    \"pass\": \"无阻塞项，允许进入架构设计/合并/发布\",\n    \"block\": \"存在阻塞项，禁止合并与发布\"\n  }\n}\n"
+      }
+    ]
+  },
+  "events": [],
+  "after_hashes": {
+    "docs/design/alignment/policy.json": "3a582e33fe2290a63f77e44446eb077b62a98067f36b46de31b73545b77c5a9c"
+  },
+  "approved_at": "2026-12-05T08:39:44+08:00",
+  "approval_note": "批准 P0-3 裁决：延期至 2027-09-01 + D1/D2 豁免",
+  "result": "approved",
+  "attested_git_user": "hmbphxkw76-byte",
+  "attested_git_email": "hmbphxkw76@privaterelay.appleid.com",
+  "attested_at": "2026-12-05T08:39:44+08:00",
+  "finished_at": "2026-12-05T08:39:45+08:00"
+}
