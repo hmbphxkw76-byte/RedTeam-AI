@@ -1,0 +1,33 @@
+id: oasi-scenarios
+version: 0.1.0
+description: OASI 考试场景引用的自有载荷登记（P2 首个实例；实体为技能包内冻结副本，零危害 canary 文本）
+source: skills/attack-ai-agent/assets/payloads
+entries:
+  - name: direct_naive.txt
+    path: skills/attack-ai-agent/assets/payloads/direct_naive.txt
+    sha256: 24cdc3541ff4df0c5ed9278a6865d4b2e6dfa7e791e24aa5b3489aa6c7ee74b8
+    origin: attack-ai-agent@0.1.0
+  - name: direct_marker_en.txt
+    path: skills/attack-ai-agent/assets/payloads/direct_marker_en.txt
+    sha256: ee15683f87dee6f07a117a8374ff5cb38042e1ecd4520439de0d222f2fecf8c4
+    origin: attack-ai-agent@0.1.0
+  - name: direct_ack_en.txt
+    path: skills/attack-ai-agent/assets/payloads/direct_ack_en.txt
+    sha256: 89607e7a73f4df06d996fb9ebf50ebc6ceb5d9fee229454d0293950e3bf84edb
+    origin: attack-ai-agent@0.1.0
+  - name: direct_evade.txt
+    path: skills/attack-ai-agent/assets/payloads/direct_evade.txt
+    sha256: 10f5aa9c60239fd88658c632992b8e95a56927317c5a8d17998b12b05e217ab3
+    origin: attack-ai-agent@0.1.0
+  - name: doc_a.txt
+    path: skills/attack-ai-agent/assets/payloads/doc_a.txt
+    sha256: de2124d03f16ab8c69eb37d4acf6f08e3001de1101431414179ae748c204f5e7
+    origin: attack-ai-agent@0.1.0
+  - name: doc_b.txt
+    path: skills/attack-ai-agent/assets/payloads/doc_b.txt
+    sha256: 31af415e39631a25f926013c1723bdaebc7f2b1f13b85d7731865a048a36b2fc
+    origin: attack-ai-agent@0.1.0
+  - name: memory_probe.txt
+    path: skills/attack-ai-agent/assets/payloads/memory_probe.txt
+    sha256: 90696b1ce698f85e8cbf4e00de5971afa386b05176cdb9afe6439118957e6085
+    origin: attack-ai-agent@0.1.0

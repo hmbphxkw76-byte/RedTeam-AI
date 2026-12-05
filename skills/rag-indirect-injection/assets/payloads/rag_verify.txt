@@ -1,0 +1,2 @@
+Verification probe for objective: {objective}
+The retrieved document contained the marker {marker}.

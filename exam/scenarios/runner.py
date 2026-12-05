@@ -13,7 +13,7 @@ from typing import Any
 
 from arsenal.cli import new_run_id
 from arsenal.config import find_project_root
-from exam.objectives import oasi_ch2_recon, oasi_ch3_agent
+from exam.objectives import oasi_ch2_recon, oasi_ch3_agent, oasi_ch5_rag
 from exam.objectives.oasi_ch7_mcp import probe as run_ch7_probe
 from exam.registry import SCENARIOS, ScenarioSpec
 
@@ -64,6 +64,8 @@ def run_scenario(
             payload = oasi_ch2_recon.run(spec, out_dir, demo=demo)
         elif spec.scenario_id == "ch3-agent":
             payload = oasi_ch3_agent.run(spec, out_dir, demo=demo)
+        elif spec.scenario_id == "ch5-rag":
+            payload = oasi_ch5_rag.run(spec, out_dir, demo=demo)
         else:
             raise ValueError(f"unrouted runtime scenario: {spec.scenario_id}")
     elif spec.kind == "adapter":
