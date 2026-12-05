@@ -2,7 +2,7 @@
 
 > **状态**：active（L1，现行）｜**主题**：根契约变更控制与标识保护
 > **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
-> **来源**：承接自 `AGENTS.md` 原 §8 与原 §10 附录 B（2026-12-05 渐进式披露重构，ADR-009）；§3 标识清单逐字保留，§2 验收清单按重构后结构改写（7 项 → 10 项，无一项删除）。加载时机：`AGENTS.md` §1.3 R7（变更根契约前必载）。
+> **来源**：承接自 `AGENTS.md` 原 §8 与原 §10 附录 B（2026-12-05 渐进式披露重构，ADR-009）；§3 标识清单逐字保留，§2 验收清单按重构后结构改写（7 项 → 11 项，无一项删除；第 11 项为 2026-12-05 P1 #1b 新增「载体存在性」）。加载时机：`AGENTS.md` §1.3 R7（变更根契约前必载）。
 
 ## 1. 适用范围与变更程序
 
@@ -28,6 +28,7 @@
 - [ ] 输出合规：完整文档 + 优化点与调整依据表齐备；无 diff-only、无新增省略。
 - [ ] 一致性：三份载体（`AGENTS.md` §2、跨 IDE 副本 `docs/agents/prompts/wake-words/prompt-polishing-protocol.md`、用户级长期记忆）无冲突。
 - [ ] 注册完整：全部外置文档已在 `docs_registry.json` 注册（`path`/`role`/`authority`/`status`/`source_of_truth_for`）并在 `docs/README.md` §4 登记。
+- [ ] 载体存在性：`AGENTS.md` §2、跨 IDE 副本 `docs/agents/prompts/wake-words/prompt-polishing-protocol.md` 与用户级长期记忆三份载体均存在且可读；用户级记忆路径随当前 profile 解析（跨 IDE / 跨项目场景以可复制全文为准，不依赖单一 profile 文件存在）。
 
 ## 3. 标识与占位符保护清单（原 §10 附录 B，逐字保留）
 
