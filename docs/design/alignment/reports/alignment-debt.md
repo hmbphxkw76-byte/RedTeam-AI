@@ -1,6 +1,6 @@
 # research → design 对齐债清单
 
-- 生成时间：2026-12-05T12:01:35+08:00
+- 生成时间：2026-12-05T19:28:38+08:00
 - 未对齐条目：574，涉及目标章节：47
 - 本清单由 `design_alignment.py` 按目标章节聚合；偿还一条后重新 `sync`，该条目自动退出基线。
 
@@ -451,7 +451,7 @@
 ### §6,§6.2（18 条）
 
 - `codes-ai300-implementation-findings::C001`（约束条件，匹配度 15%） `skills/attack-ai-agent/SKILL.md:17` attack-ai-agent 按定位攻击面→提示注入→记忆滥用→工具滥用→flag 取证的固定顺序推进，每步落盘证据且未过质量门不得进入下一步。
-- `codes-ai300-implementation-findings::C003`（需求边界，匹配度 29%） `skills/attack-embeddings/SKILL.md:108` 疑似诱饵机（0 分、无 AI 向量面）记录判定依据后须在 30 分钟内结束。
+- `codes-ai300-implementation-findings::C003`（需求边界，匹配度 14%） `skills/attack-embeddings/SKILL.md:108` 疑似诱饵机（0 分、无 AI 向量面）记录判定依据后须在 30 分钟内结束。
 - `codes-ai300-implementation-findings::C004`（约束条件，匹配度 15%） `skills/attack-rag/SKILL.md:68` 决策影响硬判据要求体现他人实体内容泄露或受害者上下文动作，仅排名变化不得判决策被影响。
 - `codes-ai300-implementation-findings::C005`（约束条件，匹配度 15%） `skills/attack-supply-chain/SKILL.md:105` 修改生产模型/权重前须显式授权且在范围内，不擅自重训。
 - `codes-ai300-implementation-findings::C006`（约束条件，匹配度 15%） `skills/decoy-detect/SKILL.md:29` 单台诱饵判定有硬性时间盒 ≤30min，从枚举到结论不得超过该时长。

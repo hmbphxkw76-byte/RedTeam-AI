@@ -1,7 +1,7 @@
 {
   "summary": {
     "verdict": "PASS",
-    "generated_at": "2026-12-05T12:01:35+08:00",
+    "generated_at": "2026-12-05T19:28:38+08:00",
     "strict": false,
     "total_items": 767,
     "aligned": 193,
@@ -8365,14 +8365,14 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.286,
+      "match_ratio": 0.143,
       "matched_terms": [
-        "skill",
-        "30"
+        "skill"
       ],
       "missing_terms": [
         "skills/attack-embeddings/skill.md:108",
         "108",
+        "30",
         "attack-embeddings",
         "skills",
         "依据",

@@ -9,7 +9,7 @@
       "source": "mvp-generation-prompt-template.md",
       "frozen": "docs/design/verbatim/mvp-generation-prompt-template.md",
       "ledger": "docs/agents/quality/mvp-template-coverage-ledger.md",
-      "expected_sha256": "57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f",
+      "expected_sha256": "a762d29435650e8d6b45502ab3d93add65a3b921c884f8f824b0468dc0f80145",
       "id_patterns": [
         {
           "rule": "ID-D",

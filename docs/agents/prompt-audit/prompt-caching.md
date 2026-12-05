@@ -29,7 +29,7 @@
 ```bash
 grep -RInE \
   '(datetime|now\(\)|timestamp|uuid|uuid4|random\.uuid|nonce|session[_ -]?id|user[_ -]?id|turn[_ -]?count|budget)' \
-  ai300_core/ scripts/ --include='*.py' --include='*.yaml' --include='*.yml'
+  arsenal/ scripts/ --include='*.py' --include='*.yaml' --include='*.yml'
 ```
 
 命中不等于发现：须确认该值确实进入模型请求、且位于稳定内容之前。否则在报告中记为"信号命中、非发现"。

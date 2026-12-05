@@ -44,7 +44,7 @@
 |---|---|---|
 | 逐模型具体行为断言（原文多处） | 不写入 L1 正文，改指针；无证据时 `flag` | 本仓库无对应迁移文档，不得凭记忆断言 |
 | Group 1g 归属句原文及实测代价 | 只 `flag` | 源文件 `shared/model-migration.md` 不在本仓库 |
-| Group 4 Claude 请求参数条目 | `not applicable` | `ai300_core/backends.py` 无 Claude API 请求构造代码 |
+| Group 4 Claude 请求参数条目 | `not applicable` | `arsenal/backends.py` 无 Claude API 请求构造代码 |
 | 上游"不要向用户复述" | 保留在冻结原文，规范正文不采纳 | 与仓库交互协议（指令型输入先润色）冲突；本地技能以 `SKILL.md` 为准 |
 
 ## 3. 验证命令

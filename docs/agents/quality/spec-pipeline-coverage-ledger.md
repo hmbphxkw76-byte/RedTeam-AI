@@ -4,7 +4,7 @@
 
 **校验时间**：2026-12-03（第三轮：skill-layer 章节重点对齐 + 复验）
 **校验对象**：`docs/agents/prompts/**`（TP-00 主控、CC 代码约束、TP-MOD 模块模板、PM-01～PM-12）+ `docs/agents/quality/{spec-pipeline-verification-checklist,spec-pipeline-implementation-manual,research-code-migration-guide}.md`
-**比对基准**：仓库根 `mvp-generation-prompt-template.md`（冻结源，496 行 / SHA-256 `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f`；2026-12-04 F1 迁根）、`docs/design/skill-layer.md` v5.10、`docs/research/runs/{20261202-222300-skill-contract,20261202-230638-codes-ai300,20261202-224700-offsec-ai300}/sources/**`；原指令集比对基准（T01–T16 / §2 文件职责矩阵）已随 2026-12-04 F2 实例退役移除
+**比对基准**：仓库根 `mvp-generation-prompt-template.md`（冻结源，496 行 / SHA-256 `a762d29435650e8d6b45502ab3d93add65a3b921c884f8f824b0468dc0f80145`；2026-12-04 F1 迁根）、`docs/design/skill-layer.md` v5.10、`docs/research/runs/{20261202-222300-skill-contract,20261202-230638-codes-ai300,20261202-224700-offsec-ai300}/sources/**`；原指令集比对基准（T01–T16 / §2 文件职责矩阵）已随 2026-12-04 F2 实例退役移除
 
 ## 1. 校验方法（第二轮改为机械可执行）
 
@@ -12,8 +12,8 @@
 2. 覆盖扫描：扫描 `prompts/**` + `quality/*.md` 全文，统计各 ID 字面出现情况，输出 `missing` 列表（判定标准为 `missing=[]`）。
 3. 结构扫描：统计每个 `pm-*.md` 的 `^## §M` 段数，校验 `§M8`～`§M12` 五段骨架齐备。
 4. 交叉引用：抽取主控中 `PM-xx §Mx` 引用，逐个回查对应 PM 文件是否存在该标题。
-5. 引用真实性：抽取提示词中 `docs/research/runs/...` 路径（花括号展开后逐个 `Path.exists()`）与 `ai300_core/*.py:符号`（`def/class/赋值` 正则匹配）。
-6. 数值核对：用仓库 `.venv` 实测 `FINGERPRINT_KEYS`、`CompiledPrompt` 字段数、`SEVERITY_MAP`、`python -m ai300_core skills` 的 steps 数、8 步 `phase/path/tool`、7 个载荷的占位符分布。
+5. 引用真实性：抽取提示词中 `docs/research/runs/...` 路径（花括号展开后逐个 `Path.exists()`）与 `arsenal/*.py:符号`（`def/class/赋值` 正则匹配）。
+6. 数值核对：用仓库 `.venv` 实测 `FINGERPRINT_KEYS`、`CompiledPrompt` 字段数、`SEVERITY_MAP`、`python -m arsenal skills` 的 steps 数、8 步 `phase/path/tool`、7 个载荷的占位符分布。
 
 ## 2. 第二轮校验结果（可复现数字）
 
@@ -70,7 +70,7 @@
 | G-9 | CC 只有 6 节，缺证据产物 schema、研究适配细则、交付校验命令 | CC 扩为 CC-1～CC-9（新增 CC-7 七件套/九类产物字段表、CC-8 RA-1～RA-8 研究适配、CC-9 十条校验命令） |
 | G-10 | 研究资产路径写作 `sources/...`，无仓库根前缀，执行者无从定位 | 统一为 `docs/research/runs/<run>/sources/...`，主控 §13 全部 16 行同步 |
 | G-11 | 引用了 3 个不存在的研究文件（`attack_ai_agent/{evidence,grade}.py`、`attack_infra/scope.py`、`capstone_rehearse/stage_manifest.py`） | 替换为真实文件（`paths/backends/validation_gap`；`ch9_scope/ch9_runner/evidence`；`stage_manifest.json`） |
-| G-12 | 基线写成「198 用例」「19 个模块」 | 统一为 `python -m pytest` `306 passed`（未装 PyRIT 时 `305 collected = 304 passed + 1 skipped`）、`ai300_core/` 18 个顶层模块 |
+| G-12 | 基线写成「198 用例」「19 个模块」 | 统一为 `python -m pytest` `306 passed`（未装 PyRIT 时 `305 collected = 304 passed + 1 skipped`）、`arsenal/` 18 个顶层模块 |
 | G-13 | B-01～B-12 仅汇总一行、无法逐条核对 | TP-00 §9 拆为 12 行逐条索引；§12.3 明确 CONTRACT_NOTES 至少 32 行（D20+B12）不得缺项 |
 | G-14 | 判定口径误引研究项编号（C002/C003/C004/C006/C007/C008/C010/C014/C085 实际指向课程 claim，与所引规则无关） | 全部改为真实出处：`skills/recon-ai`、`skills/decoy-detect`、`skills/attack-rag`、`skills/attack-multi-agent`、`skills/foothold-ad`、`collect_evidence.py::_is_real_screenshot` |
 | G-15 | 7 载荷占位符分布描述错误（误称 `direct_marker_en.txt` 为固定措辞） | 更正为 `direct_ack_en.txt` + `direct_evade.txt` 固定措辞（首行 `verify_challenge: L1-03`），其余 5 个含占位符 |
@@ -89,7 +89,7 @@
 
 结构门上一轮报告的 17 项阻塞已不再复现，原因**不在本轮文档修改**：
 
-- `ai300_core.egg-info/`（editable 安装副产物）现已被 `.gitignore` 的 `*.egg-info/` 覆盖，结构门不再计入；
+- `arsenal.egg-info/`（editable 安装副产物）现已被 `.gitignore` 的 `*.egg-info/` 覆盖，结构门不再计入；
 - 分模块提示词目录（12 文件）已在 commit `1e650a8`（`docs(pipeline): add spec-pipeline prompt modules and validation guides`，非本轮提交）中被加入 `FLAT_EXEMPT_DIRS`，理由为「分模块提示词按编号平铺，主控文档按文件名逐字引用」。
 - 2026-12-04 F2 重构批次：上述模块目录（12 文件）随 MVP 编排退役整体删除，`structure_gate.py` `FLAT_EXEMPT_DIRS` 与 `directory_policy.json` EX-009 中的对应条目已同步移除；本台账对应扫描范围一并缩减（prompt-audit 专项保留不受影响）。
 
@@ -110,6 +110,6 @@
 
 ## 8. 未涉及项声明
 
-- 本台账为文档级交叉校验；**未修改** `docs/design/` 冻结基线、未修改 `ai300_core/` 任何源码、未调整架构分层/目录职责（A-1～A-6 不变性判据全部成立）。
+- 本台账为文档级交叉校验；**未修改** `docs/design/` 冻结基线、未修改 `arsenal/` 任何源码、未调整架构分层/目录职责（A-1～A-6 不变性判据全部成立）。
 - 设计 → 仓库的落点冲突（设计列 `contracts/ compiler/ reporting/ storage/`，仓库为 `models.py`/`compiler.py`/`evidence_artifacts.py`+`render.py`+`report_gen.py`）按「扩展既有落点、只增不挪」处置，已写入 CC-2 落点对照表与 PM-01/PM-11 §M1。
 - 校验中未发现「设计要求条目在提示词体系中完全缺失」；G-1～G-24 均为完整性/准确性增强项，已全部处置并复验（§2 六项机械检查）。

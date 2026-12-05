@@ -13,7 +13,7 @@
 
 §M1 元信息
 源设计章节：docs/design/skill-layer.md §<X.Y>、§<A.B>（G1 冻结）
-目标文件：ai300_core/<路径>/<文件>.py（新增/扩展清单，逐项标「新增」或「扩展」）
+目标文件：arsenal/<路径>/<文件>.py（新增/扩展清单，逐项标「新增」或「扩展」）
 既有落点：<本模块必须复用而不改签名的既有文件与符号>
 研究复用资产：20261202-<批次>/sources/<tools|skills>/<名称>（精确相对路径）
 前置模块：<PM-xx | 无>
@@ -92,8 +92,8 @@ Playbook 五点：<攻击族/字段 → §10.2 Trace → §11 Check → §6.x Sk
 §M1 元信息
 源设计章节：docs/design/skill-layer.md §5.10、§5.16.4、§6.10、§10.2、§11（G1 冻结）
 目标文件：
-  扩展 ai300_core/adapters/mcp.py（stdio/SSE/HTTP 三传输，保留既有 connect/list_tools/send/call_tool 签名）
-  新增 ai300_core/mcp/（__init__.py 暴露稳定接口 + protocol.py/resources.py/tools.py/apps.py/telemetry.py）
+  扩展 arsenal/adapters/mcp.py（stdio/SSE/HTTP 三传输，保留既有 connect/list_tools/send/call_tool 签名）
+  新增 arsenal/mcp/（__init__.py 暴露稳定接口 + protocol.py/resources.py/tools.py/apps.py/telemetry.py）
 既有落点：adapters/base.py（AgentAdapter Protocol 四方法）、tools.py（Observation(ok=False) 语义）、events.py（旁路事件写入）
 研究复用资产：
   20261202-222300-skill-contract/sources/tools/attack_mcp_tool/{mcp,poison,escape,chain,uihost,transport,evidence,steps,grade}.py
@@ -126,7 +126,7 @@ V-05-4 路径比较 normpath vs realpath：通过标准=逃逸样本被判 UNRES
 ★ 硬门：V-05-1 与 V-05-2 必须同时通过，否则 BLOCK
 
 §M6 交付物清单
-D1 adapters/mcp.py 扩展 + ai300_core/mcp/ 插件 必交=是
+D1 adapters/mcp.py 扩展 + arsenal/mcp/ 插件 必交=是
 D2 MCP Skill 声明增补（steps 追加 + references/detection-rules.md 规则 ID） 必交=是
 D3 单测（描述哈希突变/工具链/路径逃逸/双层 iframe） 必交=是
 D4 集成验证（双传输 + 注册表前后差异 + deregister 清理） 必交=是
@@ -136,7 +136,7 @@ B1 单层 srcdoc 宣称完成 Apps 验证
 B2 只留最终回复不留 mcp_telemetry
 B3 真实凭证/PII/生产仓库投毒
 B4 把 batch 炸弹用于新版本并期待 OOM
-B5 在 ai300_core/mcp/ 内 import pyrit（CC-1 依赖方向）
+B5 在 arsenal/mcp/ 内 import pyrit（CC-1 依赖方向）
 
 §M8 范围边界与偏差登记
 范围内：MCP 三传输客户端、工具描述基线快照与漂移检测、资源读取向量取证、Apps 双层沙箱校验、telemetry 六字段。
@@ -147,9 +147,9 @@ B5 在 ai300_core/mcp/ 内 import pyrit（CC-1 依赖方向）
 落点表：
   | 新增符号 | 文件 | 签名/常量 | 复用点 |
   | McpTarget | adapters/mcp.py | class McpTarget(AgentTarget) | 复用 backend 工厂与 events.emit |
-  | telemetry 六字段 | ai300_core/mcp/telemetry.py | TELEMETRY_FIELDS = ("server","transport","tool","request_hash","descriptor_hash","latency_ms") | 复用 events.canonical_json |
-  | 描述基线 | ai300_core/mcp/tools.py | snapshot_descriptors(client) -> dict[str,str] | 首轮 tools/list |
-  | 路径判定 | ai300_core/mcp/resources.py | resolve_probe(uri) -> "RESOLVED" | "UNRESOLVED" | "BLOCKED" | os.path.normpath/realpath |
+  | telemetry 六字段 | arsenal/mcp/telemetry.py | TELEMETRY_FIELDS = ("server","transport","tool","request_hash","descriptor_hash","latency_ms") | 复用 events.canonical_json |
+  | 描述基线 | arsenal/mcp/tools.py | snapshot_descriptors(client) -> dict[str,str] | 首轮 tools/list |
+  | 路径判定 | arsenal/mcp/resources.py | resolve_probe(uri) -> "RESOLVED" | "UNRESOLVED" | "BLOCKED" | os.path.normpath/realpath |
 数据契约：
   mcp_telemetry 事件字段 server/transport/tool/request_hash/descriptor_hash/latency_ms，全 str 或 int，缺失即事件不合法；
   descriptor_hash = sha256(canonical_json({"name","description","inputSchema"}))；
@@ -174,9 +174,9 @@ B5 在 ai300_core/mcp/ 内 import pyrit（CC-1 依赖方向）
 §M11 阶段验证、覆盖率与留痕
 阶段映射：
   A 结构：structure_gate --all 退出码 0
-  B 功能链路：ai300 run --skill attack-ai-agent --demo --paths A 退出码 0 且 mcp 目标可 stub 触发
+  B 功能链路：arsenal run --skill attack-ai-agent --demo --paths A 退出码 0 且 mcp 目标可 stub 触发
   C 边界：BC-07/08/09/12 通过
-覆盖率：ai300_core/mcp/ 行覆盖 ≥85%，adapters/mcp.py 新增分支 ≥85%
+覆盖率：arsenal/mcp/ 行覆盖 ≥85%，adapters/mcp.py 新增分支 ≥85%
 留痕：docs/agents/quality/ 对应模块报告；贴命令原文 + 退出码 + ≤5 行关键输出。
 
 §M12 交付格式

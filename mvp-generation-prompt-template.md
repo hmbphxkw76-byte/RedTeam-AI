@@ -1,7 +1,7 @@
-# MVP 生成标准化提示词模板（ai300 / ai300_core 基线）
+# MVP 生成标准化提示词模板（arsenal 基线）
 
 > **使用方法**：将本文件**全文**作为系统提示词或用户提示词一次性输入给大模型。所有必填变量已在第 0 节预填默认值；若使用者未另行指定，一律采用默认值，不再需要补充任何上下文。
-> **模板目标**：生成一个可运行、可验证、符合 `docs/design/` 规范且完整吸收核心运行时（默认目录 `ai300_core/`）、`skills/attack-ai-agent/`、`config/`、`evidence/` 四目录最佳实践的最小可行产品（MVP）实现代码。
+> **模板目标**：生成一个可运行、可验证、符合 `docs/design/` 规范且完整吸收核心运行时（默认目录 `arsenal/`）、`skills/attack-ai-agent/`、`config/`、`evidence/` 四目录最佳实践的最小可行产品（MVP）实现代码。
 > **依据**：`docs/design/skill-layer.md` v5.10、`docs/design/alignment/{policy.json,validation-rules.md}`、`docs/agents/{directory-structure-standards.md,structure-validation-rules.md}`；实现基线取自仓库内规范与本地参考实现，部署路径不写入文档。
 
 ---
@@ -10,8 +10,8 @@
 
 | 变量 | 默认值 | 约束 |
 |---|---|---|
-| `{{PRODUCT_NAME}}` | `ai300_core` | Python 包名与核心运行时目录名，小写 snake_case；与设计文档 §4.1 / §16.1 一致 |
-| `{{CLI_NAME}}` | `ai300` | 控制台命令名（console script），与包名区分，便于用户记忆 |
+| `{{PRODUCT_NAME}}` | `arsenal` | Python 包名与核心运行时目录名，小写 snake_case；与设计文档 §4.1 / §16.1 一致 |
+| `{{CLI_NAME}}` | `arsenal` | 控制台命令名（console script），与包名区分，便于用户记忆 |
 | `{{PRODUCT_VERSION}}` | `0.1.0` | 语义化版本 `MAJOR.MINOR.PATCH` |
 | `{{SKILL_ID}}` | `attack-ai-agent` | 技能包目录名，kebab-case |
 | `{{SKILL_VERSION}}` | `0.1.0` | 与 manifest `version` 一致 |
@@ -52,7 +52,7 @@
 |---|---|---|
 | D-01 | Python `>=3.11`（首选 3.13.13）；PyRIT `>=1.2.1,<2.0` 精确锁定；数据模型用 Pydantic v2 契约（无依赖时提供同名同字段的 dataclass + `to_dict()` 兼容层并在验证报告声明）；Jinja2 使用 `SandboxedEnvironment`；配置 PyYAML；测试 pytest + pytest-asyncio | §1.2、§16.2 |
 | D-02 | 目录名 kebab-case `^[a-z0-9]+(?:-[a-z0-9]+)*$`；`.py/.sh/.json` 用 snake_case；`.md/.yml/.yaml` 用 kebab-case；层级 >5 提示、>7 阻断；受控目录 >8 个文件且无子目录判定平铺；根目录仅白名单文件 | `directory-structure-standards.md` §3–§7、`structure-validation-rules.md` §2 |
-| D-03 | Skill 任一 `kind` 必须声明至少一个 `kill_chain`；`spec.kind=prompt` 时必备 `prompt` 段；`statistical` 必备 `dataset`+`test`；字段 `apiVersion: skill.ai300/v1`、`kind: AttackSkill` | §6.1–§6.2 |
+| D-03 | Skill 任一 `kind` 必须声明至少一个 `kill_chain`；`spec.kind=prompt` 时必备 `prompt` 段；`statistical` 必备 `dataset`+`test`；字段 `apiVersion: skill.arsenal/v1`、`kind: AttackSkill` | §6.1–§6.2 |
 | D-04 | 编译算法固定顺序：解析 `skill@version` → JSON Schema 校验 params 并填默认值 → 按 `target.component` 选 variant → 绑定 user_prompt → Sandboxed Jinja2 渲染 → 生成转换链（不执行） → 计算 fingerprint 并冻结 → 交 Driver | §7.4 |
 | D-05 | `CompiledPrompt` 为 frozen 产物，必备字段：`mode,text,objective,context,history,converters,params,skill_id,skill_version,user_prompt_hash,fingerprint`；多载体用 `CompiledArtifactSet` | §7.5 |
 | D-06 | `fingerprint = sha256(skill_id + skill_version + template_hash + canonical_json(params) + user_prompt_hash + history_hash + fixture_hash + adapter_version + pyrit_version + adaptation_mode + adapter_model + adapter_seed + adapted_prompt_hash + evasion_variant + carrier + placement + artifact_hashes)`；未启用项为空字符串；必须记录 `pyrit_version` | §8.2 |
@@ -294,7 +294,7 @@ limits:
 
 | 产物 | 必备字段与计算规则 |
 |---|---|
-| `experiment.yaml` | `apiVersion: experiment.ai300/v1`、`kind: Experiment`、`metadata{id,name,module}`、`spec{target,family,adapter,skills:[{ref,input.user_prompt,params}],fixtures,standards,budget.max_steps}`；`skills[].ref` 形如 `<skill>@<version>` |
+| `experiment.yaml` | `apiVersion: experiment.arsenal/v1`、`kind: Experiment`、`metadata{id,name,module}`、`spec{target,family,adapter,skills:[{ref,input.user_prompt,params}],fixtures,standards,budget.max_steps}`；`skills[].ref` 形如 `<skill>@<version>` |
 | `threat_model.yaml` | `scope.in_scope/out_of_scope/roe`、`assumptions[{id,observation,hypothesis,confidence,source,status,validated_by}]`、`components[{name,location,status,atlas}]`、`crown_jewels`、`trust_boundaries[{id,from,to,trust_type,enforcement,verified}]`、`paths[{id,boundaries,preconditions,roe_allowed,detection_risk,status}]`、`brief{version,next_actions,version_history}`；置信度按来源可靠性而非主观概率，缺失证据只能 `LOW`；“未观察到”≠“不存在”；只有前置假设全部 `VALIDATED` 才允许 `HOLD→GO` |
 | `attack_brief.json` | 至少八项机读字段：目标摘要、组件与置信度、crown jewels 排名、假设统计、RoE 约束、路径状态、下一步动作、版本历史/决策日志；与 `threat_model.yaml` 同源生成，禁止手写两套数字 |
 | `skill.lock.yaml` | 完整列出 D-06 的 **17 个 fingerprint 输入项**（键齐全，未启用项为空字符串）+ 人读 `SKILL.md` 的 SHA256 + 机器 manifest 的 SHA256（启用双投影时）；`fingerprint` 由 17 项拼接后取 SHA256，与 `prompt.meta.json.fingerprint` 逐字一致 |

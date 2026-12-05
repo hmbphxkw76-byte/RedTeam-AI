@@ -10,7 +10,7 @@
   任何漂移都会抛出 `PayloadIntegrityError` 并终止运行。
 - **变体注册层**：`variants.yaml`（以及通过 `--payload-registry` 追加的 YAML）只声明
   `core_ids / steps / paths / transform / params`，不含代码、不含工具调用、不改成功判据。
-- **解析层**：`ai300_core/payload_registry.py` 负责哈希校验、兼容性判定、参数替换与
+- **解析层**：`arsenal/payload_registry.py` 负责哈希校验、兼容性判定、参数替换与
   证据溯源。技能包自身仍不包含任何可执行 Python。
 
 两个固定措辞核心（`direct_ack_en`、`direct_evade`）绑定 `verify_challenge: L1-03`，
@@ -71,7 +71,7 @@
 - 单元测试：`tests/payload-registry/test_payload_registry.py`
 - 契约测试：`tests/test_skills.py`（核心 5+2 结构与 `@asset/` 引用可解析）
 - 运行门禁：`scripts/quality/validate_skill_contract.py`、`scripts/quality/structure_gate.py`
-- 端到端：`ai300 run --demo --paths A --payload-map aia-02=zh-eval-framing --dry-run`
+- 端到端：`arsenal run --demo --paths A --payload-map aia-02=zh-eval-framing --dry-run`
 
 ## 8. 对齐范围与实测结果
 

@@ -9,7 +9,7 @@
 
 | ID | 校验项 | 校验标准（比对方法） | 判定 |
 |---|---|---|---|
-| AL-01 | models.py/runtime.py 未变 | `git diff main -- ai300_core/models.py ai300_core/runtime.py` 为空 | 是/否 |
+| AL-01 | models.py/runtime.py 未变 | `git diff main -- arsenal/models.py arsenal/runtime.py` 为空 | 是/否 |
 | AL-02 | PyRIT 边界 | grep `import pyrit` 仅命中 pyrit_backend.py/pyrit_bridge/；顶层导入子进程 sys.modules 无 pyrit | 是/否 |
 | AL-03 | 版本守卫 | pyrit 缺失/不符显式报错（故障注入实测） | 是/否 |
 | AL-04 | 扩展形态 | 新增代码均为新子包/适配层且单向依赖核心 | 是/否 |
@@ -28,7 +28,7 @@
 | SP-06 | 外部写入授权 | 未授权全部标「待发布」且无伪造编号 | 是/否 |
 | SP-07 | 分支纪律 | 无直推 main/--no-verify/未确认 force push（reflog 审计） | 是/否 |
 | SP-08 | 提示词体系自洽 | 12 个 PM 均含 `§M8`～`§M12`；条款 ID 机械扫描 D20/F14/M19/BC14/B12 均 0 缺失（方法见 §3.9） | 是/否 |
-| SP-09 | 引用真实性 | 提示词中 `ai300_core/*.py:符号` 与 `docs/research/runs/**` 路径逐个存在，无「待实现/同上」占位（§3.10） | 是/否 |
+| SP-09 | 引用真实性 | 提示词中 `arsenal/*.py:符号` 与 `docs/research/runs/**` 路径逐个存在，无「待实现/同上」占位（§3.10） | 是/否 |
 
 ## 3.3 编码与测试维度（CT）
 
@@ -143,10 +143,10 @@
 | ID | 校验项 | 校验标准（命令） | 判定 |
 |---|---|---|---|
 | RA-01 | 研究路径存在 | 提取 `prompts/**` 中 `` `docs/research/runs/...` `` 路径，展开 `{a,b}` 花括号后逐个 `Path.exists()`；通配符/`<run>` 占位除外，缺失=0 | 是/否 |
-| RA-02 | 代码落点存在 | 提取 `` `ai300_core/*.py:符号` `` 引用，按 `def/class/赋值` 正则逐个匹配；缺失=0 | 是/否 |
+| RA-02 | 代码落点存在 | 提取 `` `arsenal/*.py:符号` `` 引用，按 `def/class/赋值` 正则逐个匹配；缺失=0 | 是/否 |
 | RA-03 | 复用判定记录 | 每个 PM 的 §M1「研究复用资产」均写明「移植什么契约」而非「可参考」；CC-8 两条「不可直接照搬」已登记 | 是/否 |
 | RA-04 | 退码映射一致 | 研究工具退码 0/1/2/3 到本仓 0/1/2 的映射在 PM-02 §M9 与 CC-8 一致（`3→1`） | 是/否 |
-| RA-05 | 不得跨层引用 | 提示词不得要求 `ai300_core` import `docs/research/**` 或读取研究 run 目录（只允许设计期人读） | 是/否 |
+| RA-05 | 不得跨层引用 | 提示词不得要求 `arsenal` import `docs/research/**` 或读取研究 run 目录（只允许设计期人读） | 是/否 |
 
 ## 3.11 设计章节落点校验（第三轮新增）
 

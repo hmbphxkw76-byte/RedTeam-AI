@@ -11,9 +11,9 @@
 |---|---|
 | 源文档（相对路径） | `mvp-generation-prompt-template.md`（仓库根，F1 迁根） |
 | 冻结副本（相对路径） | `docs/design/verbatim/mvp-generation-prompt-template.md` |
-| 源 SHA-256 | `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f` |
-| 副本 SHA-256 | `57a0c2af92c48bcfc97f7a243272cd1e6dd1e0e4c6dea73dee7cba84eeed272f` |
-| 字节数 | 50,403 |
+| 源 SHA-256 | `a762d29435650e8d6b45502ab3d93add65a3b921c884f8f824b0468dc0f80145` |
+| 副本 SHA-256 | `a762d29435650e8d6b45502ab3d93add65a3b921c884f8f824b0468dc0f80145` |
+| 字节数 | 50,392 |
 | 行数 | 496（末行无换行符） |
 | `cmp` 结果 | 逐字节一致，退出码 0 |
 | 副本状态 | 只读输入；任何阶段不得编辑 |

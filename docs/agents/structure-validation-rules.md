@@ -44,7 +44,7 @@
 | `*/reports/**` | 平铺、文件命名放宽 | 自动生成的可再生报告 |
 | `.github/workflows/**` | 平铺 | GitHub 要求 workflow 文件平铺在该目录根级 |
 | `docs/agents/quality/**` | 平铺 | 策略、门禁与校验标准按功能域平铺，不按子目录分组 |
-| 含 `__init__.py` 的 Python 包目录 | 目录命名 | PEP 8 要求 snake_case 包名（如 `ai300_core/`） |
+| 含 `__init__.py` 的 Python 包目录 | 目录命名 | PEP 8 要求 snake_case 包名（如 `arsenal/`） |
 | `SKILL.md` / `skill.manifest.yaml` | 文件命名 | 技能包框架约定的固定文件名 |
 | `AGENTS.md` / `README.md` / `.gitignore` | 文件命名 | 通用约定 |
 | 被 `.gitignore` 忽略的路径 | 全部规则 | 用户明确要求：忽略项自动例外，由 `git check-ignore --stdin` 统一过滤 |

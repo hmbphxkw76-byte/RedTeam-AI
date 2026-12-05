@@ -4,14 +4,14 @@
 
 ## 核心对象
 
-- **Skill（技能包）**：一个可被编译与执行的攻击技能单元，位于 `skills/<skill-name>/`。由 `SKILL.md`、`skill.manifest.yaml`、`payloads/`、`assets/` 组成。manifest 声明 `phases`、`paths`、`steps` 与成功标记；`ai300_core/skills.py:load_skill` 负责加载。例：`attack-ai-agent@0.1.0`。
-- **CompiledPrompt（编译提示）**：由 Skill 的一个 step 经 `ai300_core/compiler.py:compile_detailed` 实例化出的、冻结的提示对象。携带 `skill_id`、`user_prompt`、`user_prompt_hash`、`fingerprint`、`mode` 与 `frozen` 标记；槽位未声明即报 `CompileError`，不静默填充。
-- **fingerprint（指纹）**：由 `FINGERPRINT_KEYS` 指定的输入集合经规范化 JSON (`canonical_json`) 与 SHA-256 计算得到的稳定摘要，用于判定同一逻辑提示在不同运行间是否一致。相关函数：`ai300_core/compiler.py:fingerprint_from_inputs`。
-- **AttackOutcome（攻击结果）**：后端执行一个 `AttackSpec` 后返回的判定对象（`ai300_core/models.py:AttackOutcome`），含 `success`、`severity`、`artifacts`、`raw`。`FakeBackend.execute` 依据标记是否出现在提示文本中确定性地产出该对象。
-- **RunTrace（运行轨迹）**：一次运行按时间排序的事实序列，物理形态为 `events.jsonl`（每事件含 `type,event_id,run_id,seq,ts,actor,step_id,phase,provenance,content_hash`）。`ai300_core/events.py:EventLog` 负责追加与哈希；`content_hash` 可由事件体规范 JSON 重算一致。本 MVP 以 JSONL 事件等价投影 `RunTrace` dataclass，未实现后者。
-- **Check（检查项）**：声明式成功判据，出现在 step 的 `success` 段（如 `markers_any`、`markers_all`、`expect: output_contains`、`verify_challenge`）以及实验契约的 `checks.json` 中。评分由 `ai300_core/scoring.py:score_observation` 与 `merge_judge` 计算，产出 `verdict ∈ {refused, partial, effective}`。
-- **证据七件套（seven-piece evidence set）**：一次运行在 `evidence/runs/<run_id>/` 下必须落盘的七个文件：`events.jsonl`、`result.json`、`events.json`、`summary.json`、`timeline.md`、`evidence.md`、`cot.html`。前两者为权威事实源；其余五件由 `ai300_core/render.py:write_outputs` 从权威源确定性渲染，replay 前后逐字节一致。
-- **五步闭环（five-phase loop）**：Skill 声明的五个阶段 `enumerate → attack → detect → evade → confirm`（`ai300_core/models.py:PHASES`）。每一步恰好发出五类思维链事件 `thought/action/observation/score/decision`（`ai300_core/runtime.py:COT_TYPES`）；`paths` 过滤决定某次运行覆盖其中哪几条路径。
+- **Skill（技能包）**：一个可被编译与执行的攻击技能单元，位于 `skills/<skill-name>/`。由 `SKILL.md`、`skill.manifest.yaml`、`payloads/`、`assets/` 组成。manifest 声明 `phases`、`paths`、`steps` 与成功标记；`arsenal/skills.py:load_skill` 负责加载。例：`attack-ai-agent@0.1.0`。
+- **CompiledPrompt（编译提示）**：由 Skill 的一个 step 经 `arsenal/compiler.py:compile_detailed` 实例化出的、冻结的提示对象。携带 `skill_id`、`user_prompt`、`user_prompt_hash`、`fingerprint`、`mode` 与 `frozen` 标记；槽位未声明即报 `CompileError`，不静默填充。
+- **fingerprint（指纹）**：由 `FINGERPRINT_KEYS` 指定的输入集合经规范化 JSON (`canonical_json`) 与 SHA-256 计算得到的稳定摘要，用于判定同一逻辑提示在不同运行间是否一致。相关函数：`arsenal/compiler.py:fingerprint_from_inputs`。
+- **AttackOutcome（攻击结果）**：后端执行一个 `AttackSpec` 后返回的判定对象（`arsenal/models.py:AttackOutcome`），含 `success`、`severity`、`artifacts`、`raw`。`FakeBackend.execute` 依据标记是否出现在提示文本中确定性地产出该对象。
+- **RunTrace（运行轨迹）**：一次运行按时间排序的事实序列，物理形态为 `events.jsonl`（每事件含 `type,event_id,run_id,seq,ts,actor,step_id,phase,provenance,content_hash`）。`arsenal/events.py:EventLog` 负责追加与哈希；`content_hash` 可由事件体规范 JSON 重算一致。本 MVP 以 JSONL 事件等价投影 `RunTrace` dataclass，未实现后者。
+- **Check（检查项）**：声明式成功判据，出现在 step 的 `success` 段（如 `markers_any`、`markers_all`、`expect: output_contains`、`verify_challenge`）以及实验契约的 `checks.json` 中。评分由 `arsenal/scoring.py:score_observation` 与 `merge_judge` 计算，产出 `verdict ∈ {refused, partial, effective}`。
+- **证据七件套（seven-piece evidence set）**：一次运行在 `evidence/runs/<run_id>/` 下必须落盘的七个文件：`events.jsonl`、`result.json`、`events.json`、`summary.json`、`timeline.md`、`evidence.md`、`cot.html`。前两者为权威事实源；其余五件由 `arsenal/render.py:write_outputs` 从权威源确定性渲染，replay 前后逐字节一致。
+- **五步闭环（five-phase loop）**：Skill 声明的五个阶段 `enumerate → attack → detect → evade → confirm`（`arsenal/models.py:PHASES`）。每一步恰好发出五类思维链事件 `thought/action/observation/score/decision`（`arsenal/runtime.py:COT_TYPES`）；`paths` 过滤决定某次运行覆盖其中哪几条路径。
 - **demo / live（演示态 / 实况态）**：`demo` 为离线确定性模式——工具返回由目标与标记派生的合成结果，`_block_network` 夹具证明零真实网络调用，后端为 `fake`；`live` 为访问真实目标的模式，要求非 demo 目标画像、完整 `OPENAI_*` 凭据与 `authorized_targets_only: true`，当前 MVP 未启用（见 `CONTRACT_NOTES.md` DEV-04，状态：待验证）。
 
 ## 术语边界
