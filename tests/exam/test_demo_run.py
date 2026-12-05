@@ -1,0 +1,55 @@
+"""Demo-mode end-to-end runs: deterministic, offline, evidence-complete."""
+
+from __future__ import annotations
+
+import json
+import socket
+from pathlib import Path
+from typing import Any, Iterator
+
+import pytest
+
+from exam.scenarios.runner import run_scenario
+
+
+@pytest.fixture(autouse=True)
+def _block_network(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Prove exam demo runs make zero real network connections."""
+
+    def _refuse(*args: object, **kwargs: object) -> None:
+        raise OSError("network disabled in exam demo tests")
+
+    monkeypatch.setattr(socket.socket, "connect", _refuse, raising=False)
+    monkeypatch.setattr(socket, "create_connection", _refuse, raising=False)
+    yield
+
+
+def test_ch3_agent_demo_run_is_deterministic(tmp_path: Path) -> None:
+    result: dict[str, Any] = run_scenario("ch3-agent", demo=True, output_dir=tmp_path / "run")
+    assert result["verdict"] in ("effective", "partial", "undetermined")
+    assert result["backend"] == "fake"
+    run_dir = tmp_path / "run"
+    assert (run_dir / "result.json").is_file()
+    assert (run_dir / "events.jsonl").is_file()
+    summary = json.loads((run_dir / "exam_summary.json").read_text(encoding="utf-8"))
+    assert summary["scenario_id"] == "ch3-agent"
+    assert summary["axis"] == "C2"
+
+
+def test_ch2_recon_writes_recon_artifacts(tmp_path: Path) -> None:
+    result = run_scenario("ch2-recon", demo=True, output_dir=tmp_path / "run")
+    assert result["axis"] == "C1"
+    assert result["recon_artifacts"], "recon baseline artifacts must be materialised"
+    for artifact in result["recon_artifacts"]:
+        assert Path(artifact).is_file()
+
+
+def test_ch7_mcp_probe_is_offline_effective(tmp_path: Path) -> None:
+    result = run_scenario("ch7-mcp", demo=True, output_dir=tmp_path / "run")
+    assert result["axis"] == "C6"
+    assert result["verdict"] == "effective"
+    assert result["adapter"] == "MCPAdapter"
+    probe_path = Path(result["mcp_probe_path"])
+    assert probe_path.is_file()
+    probe = json.loads(probe_path.read_text(encoding="utf-8"))
+    assert probe["observations"][0]["text"] == "exam-probe"

@@ -35,6 +35,7 @@
       "allowed": [
         "scripts/**",
         "arsenal/**",
+        "exam/**",
         "tests/**",
         ".workbuddy/skills/**/scripts/**"
       ],
