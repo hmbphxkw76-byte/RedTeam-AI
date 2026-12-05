@@ -45,6 +45,11 @@ jobs:
         # 但登记表本身可能已被改坏，因此无条件跑一次。
         run: |
           python scripts/quality/docs_registry_gate.py --root .
+      - name: Protocol copy sync check (AGENTS.md §2 vs prompt-polishing-protocol.md)
+        shell: bash
+        # 根契约 §2.4 三份载体一致性：协议全文副本必须与 AGENTS.md §2 逐字相同。
+        run: |
+          python scripts/quality/protocol_sync_check.py
       - name: Run layered commit gate on commit range
         shell: bash
         run: |
