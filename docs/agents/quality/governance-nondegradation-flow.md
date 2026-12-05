@@ -92,7 +92,7 @@
 
 ## 7. 验证清单
 
-- [ ] 10 条 workflow 均已核对 trigger、permissions、timeout、artifact 条件
+- [ ] 全部 workflow（以 `.github/workflows/*.yml` 实际数量为准，2026-12-05 时点为 12 个）均已核对 trigger、permissions、timeout、artifact 条件
 - [ ] 4 个手动 workflow 不再在 PR/push 触发
 - [ ] `commit-gate` 的 legacy 门 `when` 条件与原独立 workflow 路径过滤一致
 - [ ] `branch_policy.required_checks` 与远端保护一致
