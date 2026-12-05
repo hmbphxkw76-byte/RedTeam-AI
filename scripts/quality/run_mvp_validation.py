@@ -2,6 +2,11 @@
 # -*- coding: utf-8 -*-
 """G8 validation driver: execute A/B/C/D phases and emit machine-readable evidence.
 
+STATUS: deprecated（2026-12-05，治理评估批次 F4 裁定，human_final_approval 确认）
+MVP（G8/M0–M5）验收已由 docs/agents/quality/spec-pipeline-verification-checklist.md
+与 CI 门禁承接；本脚本无工作流/钩子/门禁调用，仅 tools_manifest.json 登记保留。
+文件保留至后续清理裁定（退役策略 lifecycle：禁止直接物理删除）。
+
 Usage: python scripts/quality/run_mvp_validation.py --root .
 Outputs: .reports/mvp-validation-report.json, mvp-command-evidence.md,
 mvp-boundary-report.md. Exit 0 when the validation_report verdict is PASS.
