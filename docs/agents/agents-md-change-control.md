@@ -12,8 +12,8 @@
 
 1. 载入本文件（`AGENTS.md` §1.3 R7 触发）。
 2. 逐项执行 §2 验收清单。
-3. 改写完成后按 §4 口径运行字面值并集比对：确认零丢失，并登记落点与计数变化。
-4. 运行 `python scripts/quality/docs_registry_gate.py --root .`（内含 protocol sync 自检）与 structure / commit 门禁。
+3. 改写完成后按 §4 口径运行字面值并集比对：确认零丢失，并登记落点与计数变化（已由 `scripts/quality/agents_md_change_control_gate.py` 机器执行，见 §4 末段）。
+4. 运行 `python scripts/quality/agents_md_change_control_gate.py --root .`（门禁 `AGENTS-CHANGE-CONTROL`）、`python scripts/quality/docs_registry_gate.py --root .`（内含 protocol sync 自检）与 structure / commit 门禁。
 5. 变更 `AGENTS.md` §2 时，同步 `docs/agents/prompts/wake-words/prompt-polishing-protocol.md` 与用户级长期记忆（§2.4 三份载体）。
 
 ## 2. 验收清单（原 §8，按重构后结构改写）
@@ -44,6 +44,8 @@
 ## 4. 字面值基线计数（2026-12-05 重构前 `AGENTS.md`，411 行）
 
 计数口径：全文子串计数（`str.count`）；`.planning/` 等前缀字面值按包含关系计数，前后批次口径一致。字面值清单自原 §10 附录 B 反引号片段自动提取、去重保序，共 78 项。验证方法：对「`AGENTS.md` + `docs/agents/multi-agent-contract.md` + `docs/agents/interaction-protocol-examples.md` + 本文件 + `docs/agents/planning-artifacts-policy.md`」五文件并集逐一计数，每项 ≥ 1 即零丢失；计数增减逐项登记于当次变更批次记录。
+
+上述口径已由 `scripts/quality/agents_md_change_control_gate.py`（门禁 `AGENTS-CHANGE-CONTROL`，接入 commit-gate L6）机器执行：字面值有意义覆盖（并集扣除本文件 §3/§4 平凡命中区，例外清单见该脚本 `LIST_ONLY_LITERALS`）、§3/§4 一致性与根契约指针有效性为提交级强制校验；有意增删字面值须同提交同步更新 §3 与 §4。
 
 | # | 字面值 | 基线计数 |
 | --- | --- | --- |
