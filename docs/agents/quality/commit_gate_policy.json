@@ -296,11 +296,8 @@
     "docs/design/alignment/reports/**",
     "docs/research/reports/**"
   ],
-  "ci_skips": [
-    "MD-FENCE",
-    "PY-STYLE"
-  ],
-  "ci_skip_reason": "CI 对迁移存量债务的显式豁免，理由详见 docs/agents/reports/commit-gate-skip.jsonl；max_skips=4 为限时过渡，到期日 2026-12-31，届时清偿 MD-FENCE/PY-STYLE 存量债务并恢复为 2",
+  "ci_skips": [],
+  "ci_skip_reason": "2026-12-05 存量清偿完成：全仓 399 个 tracked 文件扫描 MD-FENCE/PY-STYLE 违规均为 0（扫描器复用 commit_gate 规则函数，口径一致），CI 恢复对两规则的常规执行；skip.allowed_rules 仍允许显式带理由跳过，max_skips 过渡上限由 expires_at=2026-12-31/expires_to=2 机制自动收紧（governance-nondegradation-flow.md §3.1 B-04）",
   "skip": {
  "enabled": true,
  "env_var": "COMMIT_GATE_SKIP",
