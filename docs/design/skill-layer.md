@@ -210,7 +210,6 @@ Report       -> Rich / JSON / HTML，按标准聚合；侦察实验额外输出�
 ```
 
 图为简化视图；`recon`、`inversion`、`mcp`、`supply_chain`、`infrastructure`、`threat_model`、`campaign` 等模块见 §4.1。
-```
 
 Agentic 目标可以走 RAMPART 分支：
 

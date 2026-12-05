@@ -296,10 +296,8 @@
     "docs/design/alignment/reports/**",
     "docs/research/reports/**"
   ],
-  "ci_skips": [
-    "MD-FENCE"
-  ],
-  "ci_skip_reason": "2026-12-05 P0-5 修正：PY-STYLE 存量已清偿（399 文件扫描违规 0）并收缩出 ci_skips；MD-FENCE 载体定位为 docs/design/skill-layer.md（145 个奇数围栏，受冻结哈希/design_guard 凭证/§20 托管区块三重锁定，就地修复须 spec-change 并重冻结，成本等同 D-2），2026-12-31 到期前走专项 spec-change 批次清偿；到期自动恢复机制 expires_at/expires_to 不变（N-07 单测锁定）",
+  "ci_skips": [],
+  "ci_skip_reason": "2026-12-05 MD-FENCE 存量清偿完成（design_guard 凭证 20261205094808-c54241）：根因为 skill-layer.md L213 孤立裸围栏（编辑残留，145→144 恢复平衡，72 块零伪块），CI 与本地恢复对该规则全仓常规执行；PY-STYLE 已于同日先行清偿。skip.allowed_rules 仍允许显式带理由跳过；max_skips 过渡上限由 expires_at=2026-12-31/expires_to=2 机制自动收紧（N-07 单测锁定）",
   "skip": {
  "enabled": true,
  "env_var": "COMMIT_GATE_SKIP",

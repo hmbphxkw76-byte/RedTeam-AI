@@ -1,0 +1,13 @@
+{
+  "id": "20261205094808-c54241",
+  "fingerprint": "156654d6799e2cad26e7e5d36b0817c026859577a5810afadaf64450ec42834d",
+  "decision": "architecture",
+  "approver": "开发者本人",
+  "approved_at": "2026-12-05T09:53:04+08:00",
+  "after_hashes": {
+    "docs/design/skill-layer.md": "063206541cf1539b35490f81329ef4c6344826ee2a0f97938a97acf56d7792f7"
+  },
+  "attested_git_user": "t",
+  "attested_git_email": "t@t",
+  "attested_at": "2026-12-05T09:53:04+08:00"
+}
