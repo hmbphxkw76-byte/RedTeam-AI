@@ -225,7 +225,7 @@ def test_live_mode_refuses_when_preconditions_are_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """M6b: live runs require a non-demo target and a complete env credential set."""
-    target = tmp_path / "live.yaml"
+    target = tmp_path / "live.local.yaml"
     target.write_text("name: live\nbase_url: ''\ndemo: false\nmetadata: {}\n", encoding="utf-8")
     env_names = (
         "OPENAI_CHAT_API_KEY", "OPENAI_CHAT_ENDPOINT", "OPENAI_CHAT_MODEL",
@@ -249,7 +249,7 @@ def test_live_mode_refuses_when_skill_is_not_target_restricted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """M6b: authorized_targets_only must be true for a live run."""
-    target = tmp_path / "live.yaml"
+    target = tmp_path / "live.local.yaml"
     target.write_text("name: live\nbase_url: ''\ndemo: false\nmetadata: {}\n", encoding="utf-8")
     for name in (
         "OPENAI_CHAT_API_KEY", "OPENAI_CHAT_ENDPOINT", "OPENAI_CHAT_MODEL",
