@@ -101,7 +101,7 @@
 
 ### C. Step 3 落账通道：一切增量走 PR
 
-- 会话级增量（记忆日志、台账追加）不得直接提交 main；统一走 `flow.py start <task> → wip 提交 → finish → push → gh pr create → gh pr merge <n> --squash --auto`。
+- 会话级增量中的**台账追加**不得直接提交 main；统一走 `flow.py start <task> → wip 提交 → finish → push → gh pr create → gh pr merge <n> --squash --auto`。工作区记忆日志（`.workbuddy/memory/`）已被 `.gitignore` 忽略，本地 append-only、不入库。
 - 自动合并挂起后用 `gh pr checks <n> --watch --interval 30` 监控；全部必需检查通过即自动合并。
 - **网络坑位**：git push 间歇失败根因是 HTTP/2 连接重置；固定使用 `git -c http.version=HTTP/1.1 push`（gh api 直连通常正常）。
 
@@ -132,7 +132,7 @@ gh api repos/<owner>/<repo>/branches/main/protection/required_status_checks --jq
 ### G. Step 9 收口标准
 
 - 收口前最后一轮：还原门禁再生文件 → 本地 main 快进 → 删除本轮任务分支 → `git rev-parse main origin/main | sort -u | wc -l` 必须等于 1。
-- 同清运行自身的记忆日志条目也经 PR 落账（不得留在工作区）；全部落账后重新执行最终验证，确保 0 待提交 / 0 待推送 / 0 待拉取 / 0 开放 PR / 0 stash，再输出「会话可安全关闭」结论。
+- 工作区记忆日志（`.workbuddy/memory/`，已被 `.gitignore` 忽略）按会话 append-only 本地留存、不入库、不随 PR 落账；PR 仅承载台账与受控文档增量。全部落账后重新执行最终验证，确保 0 待提交 / 0 待推送 / 0 待拉取 / 0 开放 PR / 0 stash，再输出「会话可安全关闭」结论。
 
 ## 跨 IDE 使用说明
 
