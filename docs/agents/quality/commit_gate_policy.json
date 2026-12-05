@@ -272,7 +272,10 @@
     "-----BEGIN (?:RSA|OPENSSH|EC|DSA|PGP) PRIVATE KEY-----",
     "(?i)aws_access_key_id\\s*[:=]\\s*['\"][A-Za-z0-9/+]{16,}['\"]",
     "(?i)aws_secret_access_key\\s*[:=]\\s*['\"][A-Za-z0-9/+]{24,}['\"]",
-    "(?i)(?:api[_-]?key|access[_-]?token|password|secret)\\s*[:=]\\s*['\"][^'\"\\s]{12,}['\"]"
+    "(?i)(?:api[_-]?key|access[_-]?token|password|secret)\\s*[:=]\\s*['\"][^'\"\\s]{12,}['\"]",
+    "(?i)\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\\b",
+    "(?i)\\bgithub_pat_[A-Za-z0-9_]{22,}\\b",
+    "(?i)\\bbearer\\s+[A-Za-z0-9._~+/=-]{20,}"
   ],
   "dangerous_patterns": [
     "\\beval\\s*\\(",

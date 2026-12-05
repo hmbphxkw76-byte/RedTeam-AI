@@ -88,6 +88,28 @@ class SecurityRulesTest(unittest.TestCase):
                                                       POLICY["allow_markers"]), [])
         self.assertEqual(commit_gate.marked_lines(line, POLICY["target_value_marker"]), [1])
 
+    def test_github_pat_detection(self):
+        # 运行时拼接，避免夹具源码本身命中新 pattern
+        classic = "token: " + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8\n"
+        self.assertEqual(commit_gate.sensitive_lines(classic, POLICY["secret_patterns"],
+                                                      POLICY["allow_marker"]), [1])
+        safe = "ghp prefix alone is not a token\n"
+        self.assertEqual(commit_gate.sensitive_lines(safe, POLICY["secret_patterns"],
+                                                      POLICY["allow_marker"]), [])
+
+    def test_github_fine_grained_pat_detection(self):
+        fine = "Authorization: " + "github_pat_" + "A1b2" * 8 + "\n"
+        self.assertEqual(len(commit_gate.sensitive_lines(fine, POLICY["secret_patterns"],
+                                                         POLICY["allow_marker"])), 1)
+
+    def test_bearer_header_detection(self):
+        jwt = "authorization: Bearer " + "eyJhbGciOi" + "x" * 10 + "." + "S3cr3t" + "x" * 14 + "\n"
+        self.assertEqual(len(commit_gate.sensitive_lines(jwt, POLICY["secret_patterns"],
+                                                         POLICY["allow_marker"])), 1)
+        plain = "Bearer authentication is required\n"
+        self.assertEqual(commit_gate.sensitive_lines(plain, POLICY["secret_patterns"],
+                                                      POLICY["allow_marker"]), [])
+
 
 class PolicyRulesTest(unittest.TestCase):
     def test_file_classification(self):
