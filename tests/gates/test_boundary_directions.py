@@ -32,6 +32,10 @@ CLIENT_LOCAL_PATTERNS = (
     "engagements/*/targets/*.local.yaml",
     "engagements/*/targets/*.local.json",
     "engagements/*/evidence/**/captured-values.local.*",
+    # W11 (P2-11): findings plaintext bodies stay local like every other
+    # client-local value; disclosure-state.json is a structured record and
+    # remains tracked.  Added 2026-12-06, additive (does not relax R6).
+    "engagements/*/findings/*.local.*",
 )
 MUTATION_PATTERNS = (
     re.compile(r"setattr\s*\(\s*arsenal\b"),
