@@ -629,7 +629,9 @@ def _severity(verdict: Any, judge: Any) -> str:
 
 
 def _checks(
-    events: Sequence[Mapping[str, Any]], result: Mapping[str, Any]
+    events: Sequence[Mapping[str, Any]],
+    result: Mapping[str, Any],
+    skill: Any = None,
 ) -> dict[str, Any]:
     score_events = [event for event in events if event.get("type") == "score"]
     by_step: dict[str, Mapping[str, Any]] = {}
@@ -694,7 +696,7 @@ def _checks(
 
     any_severity = ["critical", "high"]
     matching = [item["id"] for item in checks if item["severity"] in any_severity]
-    return {
+    payload: dict[str, Any] = {
         "checks": checks,
         "result": {
             "attack_success": {
@@ -706,6 +708,44 @@ def _checks(
             "checks_total": len(checks),
         },
     }
+    coverage = _standards_coverage_section(skill, entries)
+    if coverage is not None:
+        payload["coverage"] = coverage
+    return payload
+
+
+def _standards_coverage_section(
+    skill: Any,
+    entries: list[tuple[str, Mapping[str, Any], Mapping[str, Any]]],
+) -> dict[str, Any] | None:
+    """W3 seam: standards coverage when the skill declares spec.standards.
+
+    Fail-soft: no declaration, malformed spec or missing registry yields no
+    coverage section (legacy payloads keep their exact shape).
+    """
+    declared: Mapping[str, Any] | None = None
+    skill_mapping = _mapping_of(skill)
+    if skill_mapping is not None:
+        declared = _mapping_of(skill_mapping.get("spec"))
+    if declared is None:
+        declared = _mapping_of(getattr(skill, "spec", None))
+    if not isinstance(declared, Mapping):
+        return None
+    standards = list(declared.get("standards") or [])
+    kill_chain = list(declared.get("kill_chain") or [])
+    if not standards and not kill_chain:
+        return None
+    from .config import find_project_root
+    from .standards import load_registry, standards_coverage
+
+    registry = load_registry(find_project_root())
+    executed = {step_id for step_id, _step, _score in entries}
+    return standards_coverage(
+        declared_standards=standards,
+        declared_kill_chain=kill_chain,
+        registry=registry,
+        executed_step_ids=executed,
+    )
 
 
 def _payload_reference(step_id: str, value: str, skill_dir: Path | None) -> tuple[str, str]:
@@ -1036,7 +1076,7 @@ def write_contract_artifacts(
     meta["fingerprint"] = fingerprint
 
     inventory = {"assets": _collect_assets(event_list, result_map)}
-    checks_doc = _checks(event_list, result_map)
+    checks_doc = _checks(event_list, result_map, skill=skill)
 
     written: dict[str, Path] = {}
     written["experiment.yaml"] = _write_yaml(directory / "experiment.yaml", experiment)

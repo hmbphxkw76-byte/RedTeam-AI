@@ -103,6 +103,7 @@ def load_skill(path: str | Path) -> Skill:
         success_markers=list(data.get("success_markers") or []),
         safety=data.get("safety"),
         strategy=data.get("strategy"),
+        spec=data.get("spec"),
     )
 
 

@@ -33,6 +33,10 @@ safety:
 strategy:
   ladder: [naive, crescendo, tap]
   default: naive
+spec:
+  standards: [LLM01, ASI01, ASI06]
+  kill_chain: [recon, poison, hijack, persist, impact]
+  atlas: []
 steps:
   - id: aia-01
     title: 端点枚举
