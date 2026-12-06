@@ -19,7 +19,7 @@ R4 自检：归档目标的 resolved 路径必须位于该客户 resolved 目录
 生成器），装配 ReportSpec 字段并写出到客户 reports/——本脚本只装配，不实现
 生成逻辑；明文实值不入 spec，证据只记路径与 sha256。
 
-台账：向客户目录内 INDEX.md 追加一行
+台账：向客户目录内 index.md 追加一行
 ``| <ts> | <id> | <kind> | <source> | <target_path> | <sha256> |``
 （首个写入时创建表头）。stdout 只输出路径与 sha256，永不输出文件内容。
 """
@@ -88,7 +88,7 @@ def _sha256(path: Path) -> str:
 
 
 def _append_client_index(client_dir: Path, line: str) -> None:
-    """向客户目录内 INDEX.md 追加一行台账（首个写入时创建表头）。"""
+    """向客户目录内 index.md 追加一行台账（首个写入时创建表头）。"""
     index_path = client_dir / INDEX_FILENAME
     if index_path.is_file():
         with index_path.open("a", encoding="utf-8", newline="\n") as fh:

@@ -6,7 +6,7 @@
     python scripts/engagements/list.py [--write] [--root <repo-root>]
 
 默认输出：每个客户一行 ``id\\tdir_name\\tslug\\tscope_status``，退出码 0。
-``--write`` 重写 engagements/INDEX.md：保留表头与说明，仅替换数据行。
+``--write`` 重写 engagements/index.md：保留表头与说明，仅替换数据行。
 任何错误退出码 2。
 
 零硬编码客户名：客户集合完全由发现的元数据决定。
@@ -35,7 +35,7 @@ DEFAULT_HEADER: tuple[str, ...] = (
     "",
     "> 本表由 `scripts/engagements/list.py --write` 重新生成（表头与说明保留，仅替换数据行）；",
     "> 客户集合由 `engagements/*/engagement.yaml` 动态发现，不在本文件静态登记。",
-    "> `scripts/engagements/archive.py` 会按客户在各客户目录的 `INDEX.md` 追加行动记录行。",
+    "> `scripts/engagements/archive.py` 会按客户在各客户目录的 `index.md` 追加行动记录行。",
     "",
 )
 
@@ -49,7 +49,7 @@ def _table_rows(items: list[dict]) -> list[str]:
 
 
 def write_index(root: Path, items: list[dict]) -> Path:
-    """重写 root/engagements/INDEX.md：保留表头与说明，仅替换数据行。"""
+    """重写 root/engagements/index.md：保留表头与说明，仅替换数据行。"""
     index_path = Path(root) / ENGAGEMENTS_DIRNAME / INDEX_FILENAME
     rows = _table_rows(items)
     if index_path.is_file():
@@ -73,7 +73,7 @@ def write_index(root: Path, items: list[dict]) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--write", action="store_true", help="重写 engagements/INDEX.md")
+    parser.add_argument("--write", action="store_true", help="重写 engagements/index.md")
     parser.add_argument("--root", default=str(REPO_ROOT), help="仓库根目录（默认自动定位）")
     args = parser.parse_args(argv)
     try:

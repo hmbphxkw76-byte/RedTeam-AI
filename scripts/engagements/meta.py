@@ -28,7 +28,7 @@ RESERVED = frozenset({"template"})
 
 ENGAGEMENTS_DIRNAME = "engagements"
 META_FILENAME = "engagement.yaml"
-INDEX_FILENAME = "INDEX.md"
+INDEX_FILENAME = "index.md"
 REQUIRED_METADATA_KEYS = ("id", "dir_name", "display_name", "slug")
 REQUIRED_SPEC_KEYS = ("scope_status",)
 SCOPE_FILENAME = "scope.md"

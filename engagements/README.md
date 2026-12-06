@@ -12,15 +12,12 @@
 
 ## 新增客户（照做清单）
 
-1. 复制脚手架：`cp -r engagements/template engagements/<新客户名>`（目录名 kebab-case）；
+1. 创建客户脚手架（推荐）：`python scripts/engagements/new.py --slug <新客户名>`——自动从 `engagements/template` 复制、生成 `engagement.yaml`（含动态生成的 id）并校验 slug；手动回退：`cp -r engagements/template engagements/<新客户名>`（目录名 kebab-case），然后按 `engagements/template/engagement.yaml.example` 填写元数据；
 2. 填写 `scope.md`：授权范围、时间窗、禁止项与授权凭证引用——**status 保持 UNSIGNED，签署前禁止任何攻击/探测**；
 3. 在 `targets/` 下按命名约定新增客户画像（实值 `*.local.yaml` 自动被 .gitignore 排除）；
 4. 运行边界门确认隔离成立：`python -m pytest tests/gates/test_boundary_directions.py -q`；
 5. 行动证据与报告落本客户目录内，永不写入全局 `evidence/` 或其他客户目录。
 
-## 当前客户
+## 当前客户（动态发现）
 
-| 目录 | 状态 |
-| --- | --- |
-| `a/` | 脚手架已初始化，scope UNSIGNED |
-| `b/` | 脚手架已初始化，scope UNSIGNED |
+客户集合不再静态登记于本文件：由 `scripts/engagements/list.py` 扫描 `engagements/*/engagement.yaml` 动态发现（隐藏目录与 `template/` 自然排除），并汇总为 append-only 人类可读索引 [`engagements/index.md`](index.md)——该索引由 `scripts/engagements/list.py --write` 重新生成（表头与说明保留，仅替换数据行）；`scripts/engagements/archive.py` 会按客户在各客户目录的 `index.md` 中追加行动台账行。
