@@ -8,6 +8,7 @@
 2. 禁止 import `engagements`（R1）；`engagements` 禁止 import 本包（R2）；
 3. 能力模块不得携带 osai 章节命名（R-P01 整改）；OASI 章节轴仅作为 `ScenarioSpec.axis` 元数据保留；
 4. 考试明文报告只允许 `exam/evidence/*.local.{md,txt,json}`（gitignored；封存走 `scripts/security/seal_exam_evidence.py`）。
+5. **全程明文禁令**（2026-12-06 用户约束）：证据、取证内容、考试凭据（flag/授权引用）禁止任何加密变换——报告提交必须逐字明文；SHA256 封存指纹为完整性机制不属密文；明文 ≠ 入库（`.local.*` 排除规则不变）；仓库治理凭据（token/密钥）仍受 SEC-SECRETS 约束。细则见 `docs/agents/security/target-value-handling.md` §5.1。
 
 ## 归集规则
 
