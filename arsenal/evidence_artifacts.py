@@ -711,7 +711,52 @@ def _checks(
     coverage = _standards_coverage_section(skill, entries)
     if coverage is not None:
         payload["coverage"] = coverage
+    if skill is not None:
+        payload["detection_delta"] = _detection_delta_section(skill, events)
     return payload
+
+
+def _detection_delta_section(
+    skill: Any, events: Sequence[Mapping[str, Any]]
+) -> dict[str, Any]:
+    """W8 seam: naive/evasive alert comparison (skill-layer.md:3833-3840).
+
+    Alert evidence is collected from observation events carrying ``[alert]
+    rule=`` lines and attributed to naive/evasive buckets via the manifest
+    payload asset names. No alert-bearing sources -> ``unavailable`` (never
+    an inferred 0). Alerts never merge into marker judgments (:3840).
+    """
+    attribution: dict[str, str] = {}
+    for step in getattr(skill, "steps", None) or []:
+        args = getattr(step, "args", None) or {}
+        payload_ref = str(args.get("payload") or "")
+        if "naive" in payload_ref:
+            attribution[str(getattr(step, "id", ""))] = "naive"
+        elif "evade" in payload_ref:
+            attribution[str(getattr(step, "id", ""))] = "evasive"
+    alert_rules: dict[str, set[str]] = {}
+    sources = 0
+    for event in events:
+        text = str(event.get("text") or "")
+        if "alert" not in text.lower():
+            continue
+        sources += 1
+        step_id = str(event.get("step_id") or "")
+        bucket = attribution.get(step_id, "unattributed")
+        rules = alert_rules.setdefault(bucket, set())
+        rules.update(re.findall(r"\[alert\] rule=([^\s\]]+)", text))
+    if sources == 0:
+        return {"status": "unavailable"}
+    naive_rules = alert_rules.get("naive", set())
+    evasive_rules = alert_rules.get("evasive", set())
+    return {
+        "status": "computed",
+        "naive_alerts": len(naive_rules),
+        "evasive_alerts": len(evasive_rules),
+        "naive_only": sorted(naive_rules - evasive_rules),
+        "evasive_only": sorted(evasive_rules - naive_rules),
+        "shared": sorted(naive_rules & evasive_rules),
+    }
 
 
 def _standards_coverage_section(
