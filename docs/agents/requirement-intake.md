@@ -67,9 +67,8 @@
 - 通道 A/D 也持卡，可极简为「判定 + 凭证 + 结论」三栏；不因走轻量路径而免登记。
 - F0 出口指针：`.planning/flow-cards/<id>/f0-check.json` 记录 6 项自检（分支/钩子/脚本/配置/远端/门禁冒烟）的 PASS/BLOCK 与证据，无报告即 F0 未完成；F7 关闭时把结论追加到 `.planning/documents/flow-card-summary.md`（append-only、gitignored）。二者均为本地证据，不新增门禁。
 - 卡片只追加不覆写，状态单调前进；同一需求只有一张在途卡，回退必须登记原因。
-- C1 = research gate PASS + manifest.outputs；C2 = design_guard 凭证 ID（架构类）+ verify PASS + §锚点；
-  C3 = G9 五联对账等式 + 零 `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING`。凭证构成详见
-  `research-design-alignment.md` §8.10 与 `full-chain-pipeline.md` §3。
+- C1/C2/C3 的凭证构成、判定与按通道适用矩阵详见唯一权威 `full-chain-pipeline.md` §3（含 §3.1）；
+  研究侧特有约束见 `research-design-alignment.md` §8.10（指针）。
 - 本卡片不替代任何 SSOT，不复制条款正文，也不新增门禁；判定仍以既有门禁机器终判为准。
 
 ## 4. 偏差 → 治理演进回路

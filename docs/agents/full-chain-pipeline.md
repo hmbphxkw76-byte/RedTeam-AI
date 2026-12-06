@@ -45,6 +45,25 @@ F0 环境自检 → F1 需求受理与分流 → F2 研究执行（通道 C）
 | C2 | 设计 → 落地 | design_guard 凭证 ID（架构类）+ `design_alignment verify` PASS + 设计章节 §锚点 = G1 冻结源 | 缺则不进 F5；锚点无法解析退回 F3 |
 | C3 | 落地 → 收口 | spec-pipeline G9 五联对账等式 + 零 `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING` | 不平则不进 F7 |
 
+### 3.1 凭证适用矩阵（按通道）
+
+按 `requirement-intake.md` §2 通道语义（F2「仅通道 C」、F3「通道 B/D 校验锚点后跳过研究」、Q1「通道 A 不需要 spec-pipeline」）显式化各通道的凭证适用性；本矩阵只澄清既有语义，不新增、不删减任何门禁。
+
+| 通道 | C1（研究 → 设计） | C2（设计 → 落地） | C3（落地 → 收口） |
+|---|---|---|---|
+| A 缺陷修复 | N/A（不经研究） | N/A（直达修复，不经设计对齐） | N/A（不经 spec-pipeline；质量兜底 = commit-gate L0–L6 + pytest + G8 仓库门禁链） |
+| B 规范落地 | N/A（Q2 命中即无研究阶段） | `design_alignment verify` PASS + 设计章节 §锚点（非架构类，design_guard 不适用） | 适用 |
+| C 研究先行 | **适用**（本轮 research gate 终判 PASS + 本轮 `run_id` + `manifest.outputs` 登记） | 适用；架构类必含 design_guard 凭证 ID | 适用 |
+| D 直接实现 | N/A（校验锚点后跳过研究） | `design_alignment verify` PASS + 设计章节 §锚点 | 适用 |
+
+判定规则：
+
+- **N/A 登记制**：凡矩阵标 N/A 的凭证，流转卡须登记「N/A + 通道语义理由 + 指向本矩阵条目」；登记后不视为凭证缺失，不触发 HF-03，不得以伪造凭证替代登记。
+- 「缺则不进 F5 / 不进 F7」仅适用于矩阵中标「适用」的凭证；N/A 凭证不构成阻断。
+- 架构信号命中（`research-design-alignment.md` §8.2 白名单同语义）时，C2 必须含 design_guard 凭证 ID，任何通道不得豁免。
+- 通道 A 的 F2–F5 全部跳过，F6 起回归主链；其流转卡按决议 D3 持卡，可极简三栏（判定 + 凭证 N/A 登记 + 结论）。
+- 实跑证据：通道 B 行已由试点卡 `20261206-protocol-examples-p2-14` 实证（C1=N/A 登记、C2=verify PASS + §锚点、C3=对账成立，HF 零触发）。
+
 ## 4. 流转卡与硬失败规则
 
 - **位置**：`.planning/flow-cards/<YYYYMMDD>-<slug>.md`（本地、gitignore；不入库）。
