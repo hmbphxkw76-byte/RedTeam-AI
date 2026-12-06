@@ -1,0 +1,13 @@
+schema_version: 1
+kind: Engagement
+metadata:
+  id: eng-20261206-bb02
+  dir_name: b
+  display_name: Engagement B
+  slug: b
+spec:
+  scope_status: UNSIGNED
+  authorization_ref: ""
+  owner: ""
+  created_at: "2026-12-06T20:58:00+08:00"
+  tags: []
