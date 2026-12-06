@@ -202,6 +202,206 @@ def test_memory_initialized_once_per_process(monkeypatch: pytest.MonkeyPatch) ->
     assert sum(1 for call in module.calls if "initialize_memory" in call) == 1
 
 
+def _orchestrated_pyrit(version: str = "1.2.1", *, success: bool = True) -> ModuleType:
+    """Fake PyRIT 1.2.1 module exposing the executor.attack orchestration API.
+
+    Mirrors the real 1.2.1 surface probed in spec §3: no module-level
+    ``execute()``, memory init via ``pyrit.setup.initialize_pyrit_async``,
+    attacks driven through ``executor.attack.AttackExecutor``.
+    """
+    module = ModuleType("pyrit")
+    module.__version__ = version
+    calls: dict[str, Any] = {"memory": 0, "executions": []}
+
+    setup = ModuleType("pyrit.setup")
+
+    def initialize_pyrit_async(memory_db_type: str = "InMemory", **kwargs: Any) -> None:
+        calls["memory"] += 1
+        calls["memory_db_type"] = memory_db_type
+
+    setup.initialize_pyrit_async = initialize_pyrit_async
+
+    converter_mod = ModuleType("pyrit.converter")
+
+    class Base64Converter:
+        pass
+
+    converter_mod.Base64Converter = Base64Converter
+
+    attack = ModuleType("pyrit.executor.attack")
+
+    class AttackConverterConfig:
+        def __init__(self, request_converters=None, response_converters=None):
+            self.request_converters = list(request_converters or [])
+            self.response_converters = list(response_converters or [])
+
+    class PromptSendingAttack:
+        def __init__(self, *, objective_target, attack_converter_config=None, **kwargs):
+            self.objective_target = objective_target
+            self.attack_converter_config = attack_converter_config
+
+    class AttackExecutor:
+        async def execute_attack_async(self, *, attack, objectives, **kwargs):
+            from types import SimpleNamespace
+
+            calls["executions"].append({
+                "attack": attack,
+                "objectives": list(objectives),
+            })
+            completed = [
+                SimpleNamespace(outcome="success", objective=o) for o in objectives
+            ]
+            return SimpleNamespace(
+                completed_results=completed if success else [],
+                incomplete_objectives=[] if success else list(objectives),
+            )
+
+    attack.AttackConverterConfig = AttackConverterConfig
+    attack.PromptSendingAttack = PromptSendingAttack
+    attack.AttackExecutor = AttackExecutor
+
+    class FakeObjectiveTarget:
+        def __init__(self, **params):
+            self.params = params
+
+    executor = ModuleType("pyrit.executor")
+    executor.attack = attack
+    module.setup = setup
+    module.executor = executor
+    module.converter = converter_mod
+    module.FakeObjectiveTarget = FakeObjectiveTarget
+    module.calls = calls
+    return module
+
+
+CFG_ORCH: dict[str, Any] = {
+    "pyrit": {
+        "version": "1.2.1",
+        "objective_target": {"factory": "FakeObjectiveTarget", "params": {}},
+    }
+}
+
+
+def test_make_backend_pyrit_orchestration_module_is_constructable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PyRIT 1.2.1 has no module-level execute() but exposes executor.attack:
+    an explicit `--backend pyrit` must construct instead of dying on the
+    old "module-level execute" diagnostic."""
+    module = _orchestrated_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    backend = backends.make_backend("pyrit", CFG_ORCH, _target())
+    assert backend.name == "pyrit"
+    assert backend.degraded is False
+    assert backend.summary()["backend"] == "pyrit"
+
+
+def test_make_backend_auto_degrades_when_bridge_available_but_target_unconfigured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Bridge constructable but no pyrit.objective_target configured: `auto`
+    degrades to fake with an honest reason; explicit `pyrit` still fails closed
+    at execute time (see test_pyrit_backend_execute_without_objective_target_fails_closed)."""
+    module = _orchestrated_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    backend = backends.make_backend("auto", CFGS, _target())  # CFGS: no objective_target
+    assert isinstance(backend, backends.FakeBackend)
+    assert backend.degraded is True
+    assert "objective_target" in backend.reason
+
+
+def test_make_backend_auto_with_orchestration_module_does_not_degrade(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`auto` with a bridge-capable PyRIT install must select PyRIT, not
+    silently degrade to fake with the stale execute() reason."""
+    module = _orchestrated_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    backend = backends.make_backend("auto", CFG_ORCH, _target())
+    assert backend.name == "pyrit"
+    assert backend.degraded is False
+    assert backend.reason == ""
+
+
+def test_pyrit_backend_execute_drives_orchestrated_attack(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _orchestrated_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    backend = backends.make_backend("pyrit", CFG_ORCH, _target())
+    spec = backends.build_attack_spec(
+        prompt="CANARY_2026",
+        objective="probe objective",
+        converters=["base64"],
+    )
+    outcome = backend.execute(spec)
+    assert outcome.success is True
+    execution = module.calls["executions"][0]
+    assert execution["objectives"] == ["probe objective"]
+    assert isinstance(execution["attack"].objective_target, module.FakeObjectiveTarget)
+    request_converters = execution["attack"].attack_converter_config.request_converters
+    assert len(request_converters) == 1
+    assert isinstance(request_converters[0], module.converter.Base64Converter)
+    assert outcome.raw["backend"] == "pyrit"
+    assert outcome.raw["converters"] == ["base64"]
+
+
+def test_pyrit_backend_orchestration_failure_maps_to_unsuccessful_outcome(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A completed attack run that did not succeed must not fabricate success."""
+    module = _orchestrated_pyrit(success=False)
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    backend = backends.make_backend("pyrit", CFG_ORCH, _target())
+    spec = backends.build_attack_spec(prompt="CANARY_2026", objective="probe objective")
+    outcome = backend.execute(spec)
+    assert outcome.success is False
+
+
+def test_pyrit_backend_execute_without_objective_target_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Missing objective_target is a fail-closed diagnostic at the seam for an
+    explicit request, never the stale "module-level execute" message."""
+    module = _orchestrated_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    with pytest.raises(PyRITUnavailableError, match="objective_target"):
+        backends.make_backend("pyrit", CFGS, _target())  # CFGS: no objective_target
+    # Defense in depth: direct instantiation still fails closed at execute time.
+    backend = pyrit_backend.PyRITBackend(module=module)
+    spec = backends.build_attack_spec(prompt="hello", objective="probe")
+    with pytest.raises(PyRITUnavailableError, match="objective_target"):
+        backend.execute(spec)
+    assert module.calls["executions"] == []
+
+
+def test_pyrit_backend_unknown_converter_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _orchestrated_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    backend = backends.make_backend("pyrit", CFG_ORCH, _target())
+    spec = backends.build_attack_spec(prompt="hello", objective="probe", converters=["rot13"])
+    with pytest.raises(PyRITUnavailableError, match="rot13"):
+        backend.execute(spec)
+    assert module.calls["executions"] == []
+
+
+def test_memory_initialized_via_setup_path(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without a legacy initialize_memory, memory init goes through
+    pyrit.setup.initialize_pyrit_async exactly once per process."""
+    module = _orchestrated_pyrit()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    monkeypatch.setattr(pyrit_backend, "_MEMORY_INITIALIZED", False)
+    backend = backends.make_backend("pyrit", CFG_ORCH, _target())
+    spec = backends.build_attack_spec(prompt="hello", objective="probe")
+    backend.execute(spec)
+    backend.execute(spec)
+    assert module.calls["memory"] == 1
+
+
 # --- adapters ---------------------------------------------------------------
 
 
