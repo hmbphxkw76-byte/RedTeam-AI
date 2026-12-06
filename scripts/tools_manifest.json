@@ -267,6 +267,12 @@
       "purpose": "gitignore 必需条目守卫"
     },
     {
+      "path": "scripts/quality/governance_drift_check.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "治理漂移检查门（三策略结构/三向对账/触发面覆盖/豁免台账）"
+    },
+    {
       "path": "scripts/quality/protocol_sync_check.py",
       "kind": "python",
       "owner": "T14",
