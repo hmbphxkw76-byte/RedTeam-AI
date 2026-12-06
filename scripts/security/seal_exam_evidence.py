@@ -21,7 +21,7 @@ except AttributeError:
     pass
 
 ROOT = Path(__file__).resolve().parents[2]
-EXAM_DIR = ROOT / "evidence" / "exam"
+EXAM_DIR = ROOT / "exam" / "evidence"
 SEAL = EXAM_DIR / ".seal.local.json"
 PATTERNS = ("*.local.md", "*.local.txt", "*.local.json")
 
@@ -46,7 +46,7 @@ def sha256(path: Path) -> str:
 
 
 def seal(root: Path, rotate: bool) -> int:
-    exam = root / "evidence" / "exam"
+    exam = root / "exam" / "evidence"
     target = exam / ".seal.local.json"
     if target.exists() and not rotate:
         print(f"[seal] 已有封存文件，拒绝覆盖：{target.relative_to(root).as_posix()}")
@@ -71,7 +71,7 @@ def seal(root: Path, rotate: bool) -> int:
 
 
 def verify(root: Path) -> int:
-    exam = root / "evidence" / "exam"
+    exam = root / "exam" / "evidence"
     target = exam / ".seal.local.json"
     if not target.exists():
         print("[seal] 未找到封存文件，请先执行 seal")

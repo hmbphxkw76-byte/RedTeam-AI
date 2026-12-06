@@ -18,7 +18,7 @@ class SealTest(unittest.TestCase):
     def test_seal_verify_and_rotate(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            exam = root / "evidence" / "exam"
+            exam = root / "exam" / "evidence"
             exam.mkdir(parents=True)
             report = exam / "report.local.md"
             report.write_text("api_key: VALUE @target-value-observed\n", encoding="utf-8")

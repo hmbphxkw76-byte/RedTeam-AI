@@ -54,7 +54,7 @@ report_line = report_value("target_api_key", values)   # 需要 ALLOW_PLAINTEXT_
 
 ## 5. 明文报告防覆盖
 
-明文报告统一放在 `evidence/exam/`，使用 `.local.md` / `.local.txt` / `.local.json` 后缀（已被 `.gitignore` 排除）。
+明文报告统一放在 `exam/evidence/`（2026-12-06 M4 迁移，原 `evidence/exam/` 源文件保留至二次确认删除），使用 `.local.md` / `.local.txt` / `.local.json` 后缀（已被 `.gitignore` 排除）。
 
 ```bash
 python scripts/security/seal_exam_evidence.py seal      # 首次封存，拒绝覆盖已有封存

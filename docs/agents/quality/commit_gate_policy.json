@@ -310,13 +310,13 @@
   "ci_skips": [],
   "ci_skip_reason": "2026-12-05 MD-FENCE 存量清偿完成（design_guard 凭证 20261205094808-c54241）：根因为 skill-layer.md L213 孤立裸围栏（编辑残留，145→144 恢复平衡，72 块零伪块），CI 与本地恢复对该规则全仓常规执行；PY-STYLE 已于同日先行清偿。skip.allowed_rules 仍允许显式带理由跳过；max_skips 过渡上限由 expires_at=2026-12-31/expires_to=2 机制自动收紧（N-07 单测锁定）",
   "skip": {
- "enabled": true,
- "env_var": "COMMIT_GATE_SKIP",
- "reason_env_var": "COMMIT_GATE_SKIP_REASON",
- "min_reason_length": 8,
- "max_skips": 4,
- "expires_at": "2026-12-31",
- "expires_to": 2,
+    "enabled": true,
+    "env_var": "COMMIT_GATE_SKIP",
+    "reason_env_var": "COMMIT_GATE_SKIP_REASON",
+    "min_reason_length": 8,
+    "max_skips": 4,
+    "expires_at": "2026-12-31",
+    "expires_to": 2,
     "allowed_rules": [
       "MD-FENCE",
       "PY-STYLE",
@@ -352,7 +352,11 @@
     "evidence/exam/.seal.local.json",
     ".planning/",
     ".reports/",
-    ".workbuddy/memory/"
+    ".workbuddy/memory/",
+    "exam/evidence/*.local.md",
+    "exam/evidence/*.local.txt",
+    "exam/evidence/*.local.json",
+    "exam/evidence/.seal.local.json"
   ],
   "legacy_checks": [
     {
