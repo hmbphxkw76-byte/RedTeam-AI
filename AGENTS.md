@@ -117,7 +117,7 @@
 
 ## 3. Wake-word registry (cross-IDE)
 
-七个双字唤醒词共用同一语法：`必研`（研究门禁 G1–G5）、`必设`（研究→设计对齐 S0–S7 + design_guard）、`必落`（spec-pipeline G0–G9；别名 `规范落地` / `/spec-pipeline`）、`同清`（repo sync-clean；别名 `仓库同清` / `仓库同步清理` / `repo-sync-clean`）、`全跑`（end-to-end F0–F7 chain）、`必审`（prompt audit Steps 0–7；别名 `提示词审计` / `/prompt-audit` / `prompt audit`）、`必治`（deviation→governance loop）。命中唤醒词即直接执行流水线；疑问句与 `/` 指令见 §2 豁免条款。
+七个双字唤醒词共用同一语法：`必研`（研究门禁 G1–G5）、`必设`（研究→设计对齐 S0–S7 + design_guard）、`必落`（spec-pipeline G0–G9；别名 `规范落地` / `/规范落地` / `/spec-pipeline`）、`同清`（repo sync-clean；别名 `仓库同清` / `仓库同步清理` / `repo-sync-clean`）、`全跑`（end-to-end F0–F7 chain）、`必审`（prompt audit Steps 0–7；别名 `提示词审计` / `/prompt-audit` / `prompt audit`）、`必治`（deviation→governance loop）。命中唤醒词即直接执行流水线；疑问句与 `/` 指令见 §2 豁免条款。
 
 - 可复制完整提示词（自包含、与 IDE/模型无关）：`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`。路径展开说明：花括号组按 bash 展开读取；`repo-sync-clean.md` 位于 `docs/agents/prompts/` 根目录，其余六份位于 `docs/agents/prompts/wake-words/`。
 - 编排定义与交接凭证：`docs/agents/full-chain-pipeline.md`（F0–F7、C1–C3、HF-01–HF-06）；WorkBuddy 专用薄封装 `.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md` 仅指针，跨 IDE 使用从不依赖它们。
