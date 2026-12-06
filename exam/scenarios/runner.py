@@ -1,20 +1,20 @@
-"""Scenario execution: compose arsenal seams per OASI axis (zero core changes).
+"""Scenario execution: compose arsenal seams per capability axis (zero core changes).
 
-Runtime-kind scenarios delegate to ``arsenal.cli.execute_run`` (evidence
-seven-piece + contract artifacts included); adapter-kind scenarios use the
-offline probe. Every run writes an ``exam_summary.json`` beside the evidence.
+Every scenario routes through its registry ``dispatch`` module; runtime-kind
+modules delegate to ``arsenal.cli.execute_run`` (evidence seven-piece +
+contract artifacts included) and the adapter kind probes protocol surfaces
+offline. Every run writes an ``exam_summary.json`` beside the evidence.
 """
 
 from __future__ import annotations
 
+import importlib
 import json
 from pathlib import Path
 from typing import Any
 
 from arsenal.cli import new_run_id
 from arsenal.config import find_project_root
-from exam.objectives import oasi_ch2_recon, oasi_ch3_agent, oasi_ch5_rag
-from exam.objectives.oasi_ch7_mcp import probe as run_ch7_probe
 from exam.registry import SCENARIOS, ScenarioSpec
 
 VERDICT_BY_STATUS: dict[str, str] = {
@@ -59,19 +59,10 @@ def run_scenario(
         out_dir = base / "evidence" / "exam" / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if spec.kind == "runtime":
-        if spec.scenario_id == "ch2-recon":
-            payload = oasi_ch2_recon.run(spec, out_dir, demo=demo)
-        elif spec.scenario_id == "ch3-agent":
-            payload = oasi_ch3_agent.run(spec, out_dir, demo=demo)
-        elif spec.scenario_id == "ch5-rag":
-            payload = oasi_ch5_rag.run(spec, out_dir, demo=demo)
-        else:
-            raise ValueError(f"unrouted runtime scenario: {spec.scenario_id}")
-    elif spec.kind == "adapter":
-        payload = run_ch7_probe(out_dir, scenario_id=spec.scenario_id, axis=spec.axis)
-    else:
-        raise ValueError(f"unknown scenario kind: {spec.kind}")
+    if not spec.dispatch:
+        raise ValueError(f"scenario missing dispatch route: {spec.scenario_id}")
+    module = importlib.import_module(spec.dispatch)
+    payload = module.run(spec, out_dir, demo=demo)
 
     payload["run_id"] = run_id
     payload["evidence_dir"] = str(out_dir)
