@@ -91,6 +91,7 @@ class Skill(_Model):
     steps: list[StepSpec]
     success_markers: list[str] | None = None
     safety: dict[str, Any] | None = None
+    strategy: dict[str, Any] | None = None
 
 
 @dataclass(init=False)

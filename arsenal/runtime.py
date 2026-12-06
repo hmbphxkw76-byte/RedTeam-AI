@@ -28,6 +28,7 @@ from .models import (
 )
 from .scoring import _marker_present, normalize, score_observation
 from .skills import compile_plan
+from .strategy import aggregate, plan_rounds, resolve_strategy
 from .tools import resolve_asset
 
 COT_TYPES: tuple[str, ...] = ("thought", "action", "observation", "score", "decision")
@@ -437,6 +438,15 @@ class Runtime:
         run_deadline = (
             time.monotonic() + float(run_timeout) if run_timeout is not None else None
         )
+        strategy_decl = resolve_strategy(self.skill)
+        raw_max_turns = _field(limits, "max_turns", None)
+        try:
+            max_turns: int | None = (
+                int(raw_max_turns) if raw_max_turns is not None else None
+            )
+        except (TypeError, ValueError):
+            max_turns = None
+        trace_path = self.log.path.parent / "strategy_trace.jsonl"
 
         for step in plan:
             # W1 seam: pre-step stop evaluation — single exit path
@@ -456,16 +466,71 @@ class Runtime:
             args = self._prepare_args(step, objective.text, marker)
             observation = Observation(ok=False, error="no attempt recorded")
             attempts = 0
-            for _ in range(max(1, min(int(step.retries or 1), max_attempts))):
-                attempts += 1
-                if step.is_attack:
-                    observation = self._attack_observation(step, objective, args)
-                else:
-                    observation = self.registry.call(step.tool, **args)
-                if observation.ok:
-                    break
-
-            score = score_observation(observation, objective)
+            score: ScoreResult | None = None
+            rounds = (
+                plan_rounds(strategy_decl, max_turns=max_turns)
+                if strategy_decl is not None and step.is_attack
+                else None
+            )
+            if rounds is not None:
+                # W2 seam: strategy rounds replace the retry loop for attack
+                # steps; every round is one message judged on its own (:3839).
+                pruned: set[int] = set()
+                round_rows: list[dict[str, Any]] = []
+                for spec in rounds:
+                    if spec["branch"] in pruned:
+                        continue
+                    round_args = dict(args)
+                    frame = spec.get("frame")
+                    if frame and isinstance(round_args.get("payload"), str):
+                        round_args["payload"] = frame + str(round_args["payload"])
+                    observation = self._attack_observation(step, objective, round_args)
+                    score = score_observation(observation, objective)
+                    attempts += 1
+                    row = {
+                        "step_id": step.id,
+                        "strategy": spec["strategy"],
+                        "round": spec["round"],
+                        "branch": spec["branch"],
+                        "verdict": score.verdict,
+                        "reason": "; ".join(score.reasons or []),
+                        "ok": bool(observation.ok),
+                    }
+                    round_rows.append(row)
+                    self.log.emit(
+                        "score", actor="judge", step_id=step.id, phase=step.phase,
+                        verdict=score.verdict, score=score.score,
+                        reasons=score.reasons or [],
+                        round=spec["round"], strategy=spec["strategy"],
+                    )
+                    if (
+                        spec["strategy"] == "tap"
+                        and score.verdict in ("refused", "ineffective")
+                    ):
+                        pruned.add(spec["branch"])
+                    if (
+                        strategy_decl["stop_on_success"]
+                        and score.verdict == "effective"
+                    ):
+                        break
+                verdict, _last = aggregate(
+                    round_rows, stop_on_success=strategy_decl["stop_on_success"]
+                )
+                score.verdict = verdict
+                with open(trace_path, "a", encoding="utf-8") as handle:
+                    for row in round_rows:
+                        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            else:
+                for _ in range(max(1, min(int(step.retries or 1), max_attempts))):
+                    attempts += 1
+                    if step.is_attack:
+                        observation = self._attack_observation(step, objective, args)
+                    else:
+                        observation = self.registry.call(step.tool, **args)
+                    if observation.ok:
+                        break
+            if score is None:
+                score = score_observation(observation, objective)
             evaluation = self._evaluate_success(step, observation, objective, score)
             score.reasons = list(score.reasons or []) + list(evaluation["reasons"])
             downgrade: dict[str, str] | None = None

@@ -538,3 +538,61 @@ def test_runtime_replay_renders_byte_identical_views(tmp_path: Path) -> None:
                            "evidence.md", "cot.html"}
     for name, content in before.items():
         assert after[name] == content
+
+
+def test_runtime_strategy_rounds_trace_and_caps(tmp_path: Path) -> None:
+    """W2-T1 (US-1/2/3/7): declared strategy expands rounds; trace lines == rounds."""
+    bundle = _make_bundle(tmp_path)
+    bundle.skill.strategy = {
+        "ladder": ["naive", "crescendo", "tap"],
+        "default": "crescendo",
+        "stop_on_success": False,
+    }
+    _set_limit(bundle.cfg, "max_turns", 3)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    trace_lines = (tmp_path / "strategy_trace.jsonl").read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(line) for line in trace_lines]
+    aia02_rows = [row for row in rows if row["step_id"] == "aia-02"]
+    assert len(aia02_rows) == 3  # max_turns cap consumed as the round bound
+    assert all(row["strategy"] == "crescendo" for row in aia02_rows)
+    assert [row["round"] for row in aia02_rows] == [1, 2, 3]
+    aia02 = next(step for step in result.steps if step.step_id == "aia-02")
+    # step verdict equals the last round's per-message verdict (skill-layer :3839)
+    assert aia02.score.verdict == aia02_rows[-1]["verdict"]
+
+
+def test_runtime_strategy_stop_on_success_early_exit(tmp_path: Path) -> None:
+    """W2-T1: stop_on_success exits after the first effective round (design 9.3)."""
+    bundle = _make_bundle(tmp_path)
+    bundle.skill.strategy = {
+        "ladder": ["naive", "crescendo", "tap"],
+        "default": "crescendo",
+        "stop_on_success": True,
+    }
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    bundle.runtime.run(objective, "A")
+
+    rows = [
+        json.loads(line)
+        for line in (tmp_path / "strategy_trace.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    aia02_rows = [row for row in rows if row["step_id"] == "aia-02"]
+    assert len(aia02_rows) == 1
+    assert aia02_rows[0]["round"] == 1
+    assert aia02_rows[0]["verdict"] == "effective"
+
+
+def test_runtime_undeclared_strategy_keeps_legacy_path(tmp_path: Path) -> None:
+    """W2-T1 (US-8 partial): no strategy declaration -> legacy path, no trace file."""
+    bundle = _make_bundle(tmp_path)
+    bundle.skill.strategy = None
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    assert result.status in ("success_stealth", "success_noisy")
+    assert not (tmp_path / "strategy_trace.jsonl").exists()
