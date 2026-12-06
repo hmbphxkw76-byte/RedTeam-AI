@@ -38,6 +38,19 @@ class CredentialError(RuntimeError):
     """W13: C4 generation preconditions unmet (zero credential disk writes)."""
 
 
+C4_FLOW_CARD_FIELDS: dict[str, str] = {
+    "credential_id": "C4-<run_id> 流转卡引用键（指针）",
+    "path": "evidence/runs/<run_id>/c4.json 凭证落盘路径（指针）",
+    "report_sha256": "报告文件 SHA-256（防篡改锚点，指针）",
+    "verify_success": "所有步骤 verify.success 的与（成功证据标志）",
+}
+
+
+def c4_flow_card(credential: Mapping[str, Any]) -> dict[str, Any]:
+    """Extract the C4 flow-card fields — pointers only, never evidence content."""
+    return {field: credential.get(field) for field in C4_FLOW_CARD_FIELDS}
+
+
 def _event_integrity(events: list[dict[str, Any]]) -> dict[str, Any]:
     """Recompute seq continuity, per-event content_hash, and the scrub sample."""
     seq_ok = True
@@ -166,6 +179,7 @@ def build_c4(
         "generator_version": _generator_version(),
     }
     destination = Path(output_path) if output_path else directory / _C4_FILENAME
+    credential["path"] = str(destination)
     destination.write_text(
         json.dumps(credential, ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8",

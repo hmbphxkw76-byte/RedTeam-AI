@@ -105,3 +105,23 @@ def test_build_c4_fails_when_verify_all_false(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError):
         build_c4(run_dir, report)
     assert not (run_dir / "c4.json").exists()
+
+
+def test_c4_flow_card_fields_are_pointers_only(tmp_path: Path) -> None:
+    """W13-T2 (US-6): the C4 flow-card extraction carries pointers, never evidence."""
+    from arsenal.credential import C4_FLOW_CARD_FIELDS, c4_flow_card
+
+    assert set(C4_FLOW_CARD_FIELDS) == {
+        "credential_id",
+        "path",
+        "report_sha256",
+        "verify_success",
+    }
+    run_dir, report = _build_run(tmp_path)
+    credential = build_c4(run_dir, report)
+    card = c4_flow_card(credential)
+    assert card["credential_id"] == "C4-w13-case"
+    assert card["path"] == str(run_dir / "c4.json")
+    assert card["verify_success"] is True
+    # 指针字段不复制证据正文
+    assert "CANARY_2026" not in json.dumps(card)
