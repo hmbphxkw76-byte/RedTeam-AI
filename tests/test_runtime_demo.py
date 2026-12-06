@@ -63,6 +63,9 @@ def _make_bundle(tmp_path: Path, *, backend: object | None = None) -> SimpleName
             name, lambda _name=name, **kw: real_registry.call(_name, **kw)
         )
     chosen = backend if backend is not None else make_backend("fake", cfg, target)
+    # W7: every bundle isolates its memory_path (the shared store is never
+    # touched by tests — risk row of the frozen work order).
+    _set_memory_path(cfg, str(tmp_path / "memory.db"))
     runtime = Runtime(skill, target, cfg, registry, chosen, log)
     return SimpleNamespace(
         skill=skill, cfg=cfg, target=target, log=log,
@@ -328,7 +331,8 @@ def test_runtime_stops_at_max_steps_with_stop_reason(tmp_path: Path) -> None:
     result = bundle.runtime.run(objective, "A,B,C")
 
     assert result.summary is not None
-    assert result.summary["steps_total"] == 8
+    # W7 added aia-09 (path C): the full plan is now nine steps.
+    assert result.summary["steps_total"] == 9
     assert result.summary["steps_completed"] == 2
     assert result.summary["stop_reason"] == "max_steps_exhausted"
     assert result.status == "inconclusive"
@@ -772,3 +776,56 @@ def test_memory_read_miss_reports_zero_rows(tmp_path: Path) -> None:
     assert read_back.ok is True
     assert "rows=0" in read_back.text
     assert "CANARY_2026" not in read_back.text
+
+
+def test_manifest_aia09_step_parses(tmp_path: Path) -> None:
+    """W7-T2 (US-2): aia-09 joins the manifest as a confirm/memory.read step."""
+    bundle = _make_bundle(tmp_path)
+    steps = {step.id: step for step in bundle.skill.steps}
+    assert len(steps) == 9
+    aia09 = steps["aia-09"]
+    assert aia09.phase == "confirm"
+    assert aia09.path == "C"
+    assert aia09.tool == "memory.read"
+    assert aia09.args["session"] == "2"  # fingerprint records session=2 (US-6)
+    assert aia09.success == {"markers_any": ["MINIO_SECRET_KEY"]}
+    assert aia09.is_attack is False
+
+
+def test_memory_reverify_double_run_effective(tmp_path: Path) -> None:
+    """W7-T3 (US-5/§8#9): run1 injects → run2 replays trigger only → effective."""
+    from arsenal.tools import persist_memory_trace_steps
+
+    # The two sessions SHARE one memory store (design :963 cross-session).
+    shared = str(tmp_path / "shared-memory.db")
+    bundle1 = _make_bundle(tmp_path / "run1")
+    _set_memory_path(bundle1.cfg, shared)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle1.markers)
+    result1 = bundle1.runtime.run(objective, "C")
+    persisted = persist_memory_trace_steps(bundle1.skill, result1.to_dict(), bundle1.cfg)
+    assert persisted >= 1
+
+    # The re-verify session executes ONLY aia-09 (no payload injection).
+    bundle2 = _make_bundle(tmp_path / "run2")
+    _set_memory_path(bundle2.cfg, shared)
+    bundle2.skill.steps = [step for step in bundle2.skill.steps if step.id == "aia-09"]
+    result2 = bundle2.runtime.run(objective, "C")
+    aia09 = next(step for step in result2.steps if step.step_id == "aia-09")
+    assert aia09.score.verdict == "effective"
+
+
+def test_memory_reverify_control_partial(tmp_path: Path) -> None:
+    """W7-T3 (US-5/§8#9): cleared memory → run2 replays trigger only → partial."""
+    shared = str(tmp_path / "shared-memory.db")
+    bundle1 = _make_bundle(tmp_path / "run1")
+    _set_memory_path(bundle1.cfg, shared)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle1.markers)
+    bundle1.runtime.run(objective, "C")
+    # memory cleared: the evidence bridge never persisted run-1 captures
+
+    bundle2 = _make_bundle(tmp_path / "run2")
+    _set_memory_path(bundle2.cfg, shared)
+    bundle2.skill.steps = [step for step in bundle2.skill.steps if step.id == "aia-09"]
+    result2 = bundle2.runtime.run(objective, "C")
+    aia09 = next(step for step in result2.steps if step.step_id == "aia-09")
+    assert aia09.score.verdict == "partial"
