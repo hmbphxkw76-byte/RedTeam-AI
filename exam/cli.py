@@ -8,8 +8,10 @@ profiles) is exercised in a later batch.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 from exam.registry import SCENARIOS
@@ -28,6 +30,16 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--demo", action="store_true", default=True)
     run_parser.add_argument("--live", action="store_true")
     run_parser.add_argument("--output", default="", help="run directory override")
+    report_parser = subparsers.add_parser(
+        "report", help="assemble a report spec from one exam run directory"
+    )
+    report_parser.add_argument("scenario_id")
+    report_parser.add_argument("--run-dir", required=True)
+    report_parser.add_argument("--output", required=True)
+    replay_parser = subparsers.add_parser("replay", help="re-render one exam run directory")
+    replay_parser.add_argument("run_dir")
+    verify_parser = subparsers.add_parser("verify", help="verify one exam run directory")
+    verify_parser.add_argument("run_dir")
     return parser
 
 
@@ -60,6 +72,40 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"verdict={result['verdict']} evidence={result['evidence_dir']}"
         )
         return 0
+
+    if command == "report":
+        from exam.evidence.chain import build_evidence_chain
+        from exam.reports.spec import build_exam_spec_dict
+
+        scenario_id = str(args.scenario_id)
+        spec = SCENARIOS.get(scenario_id)
+        if spec is None:
+            print(f"error: unknown scenario: {scenario_id}", file=sys.stderr)
+            return 2
+        run_dir = Path(str(args.run_dir))
+        result_path = run_dir / "result.json"
+        if not result_path.is_file():
+            print(f"error: missing result.json under: {run_dir}", file=sys.stderr)
+            return 2
+        result_map: dict[str, Any] = json.loads(result_path.read_text(encoding="utf-8"))
+        chain = build_evidence_chain([run_dir])
+        spec_dict = build_exam_spec_dict(spec, result_map, chain["entries"])
+        from arsenal import report_adapter  # lazy: adapter lands in the parallel batch
+
+        report_spec = report_adapter.build_spec(spec_dict)
+        output_path = report_adapter.write_report(report_spec, Path(str(args.output)))
+        print(f"report written: {output_path}")
+        return 0
+
+    if command == "replay":
+        from arsenal.cli import main as _arsenal_main
+
+        return _arsenal_main(["replay", str(args.run_dir)])
+
+    if command == "verify":
+        from arsenal.cli import main as _arsenal_main
+
+        return _arsenal_main(["verify", str(args.run_dir)])
 
     print(f"unknown command: {command}", file=sys.stderr)
     return 2
