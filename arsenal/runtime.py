@@ -8,6 +8,7 @@ exactly one thought/action/observation/score/decision sequence.
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
@@ -345,8 +346,15 @@ class Runtime:
         objective: Objective,
         paths: str | list[str] | tuple[str, ...] | None,
         dry_run: bool = False,
+        *,
+        run_timeout: float | None = None,
     ) -> RunResult:
-        """Execute the plan, or only plan it when ``dry_run`` is true."""
+        """Execute the plan, or only plan it when ``dry_run`` is true.
+
+        ``run_timeout`` (W1-T2): explicit run-level deadline override in
+        seconds; when omitted no deadline is constructed and the check is
+        inert (default-inert semantics, no config schema change).
+        """
         plan = compile_plan(self.skill, paths)
         backend_name = str(getattr(self.backend, "name", "fake"))
         degraded = bool(getattr(self.backend, "degraded", False))
@@ -407,12 +415,18 @@ class Runtime:
         except (TypeError, ValueError):
             max_steps = None
         stop_reason: str | None = None
+        run_deadline = (
+            time.monotonic() + float(run_timeout) if run_timeout is not None else None
+        )
 
         for step in plan:
             # W1 seam: pre-step stop evaluation — single exit path
             # (emit decision event -> summary stop_reason -> break -> inconclusive).
             if max_steps is not None and len(steps) >= max_steps:
                 stop_reason = "max_steps_exhausted"
+            elif run_deadline is not None and time.monotonic() >= run_deadline:
+                stop_reason = "timeout_exceeded"
+            if stop_reason is not None:
                 self.log.emit(
                     "decision", actor="runtime", step_id=step.id, phase=step.phase,
                     decision=f"stop:{stop_reason}", reason=stop_reason,

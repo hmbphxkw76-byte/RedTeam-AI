@@ -361,3 +361,29 @@ def test_runtime_dry_run_summary_carries_null_stop_reason(tmp_path: Path) -> Non
 
     assert result.summary is not None
     assert result.summary["stop_reason"] is None
+
+
+def test_runtime_timeout_exceeded_with_explicit_override(tmp_path: Path) -> None:
+    """W1-T2: explicit run-level timeout override stops with timeout_exceeded."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A", run_timeout=-1)
+
+    assert result.summary is not None
+    assert result.summary["stop_reason"] == "timeout_exceeded"
+    assert result.summary["steps_completed"] == 0
+    assert result.status == "inconclusive"
+    assert bundle.registry.calls == []
+
+
+def test_runtime_timeout_inert_without_override(tmp_path: Path) -> None:
+    """W1-T2: no explicit override constructs no deadline; the run completes."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    assert result.summary is not None
+    assert result.summary["stop_reason"] is None
+    assert result.status in ("success_stealth", "success_noisy")
