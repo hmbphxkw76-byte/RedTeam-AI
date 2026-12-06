@@ -1,0 +1,13 @@
+{
+  "id": "20261206205319-d0e89b",
+  "fingerprint": "bfdd78504c46d37bffafa9f529d0d89aee2271b1deb9633cf39371176e5372a5",
+  "decision": "architecture",
+  "approver": "开发者本人",
+  "approved_at": "2026-12-06T20:55:48+08:00",
+  "after_hashes": {
+    "docs/design/skill-layer.md": "52a02985c9e7b39a704182bb6741fc9f8c485685907e096763d4324b5507c159"
+  },
+  "attested_git_user": "hmbphxkw76-byte",
+  "attested_git_email": "hmbphxkw76@privaterelay.appleid.com",
+  "attested_at": "2026-12-06T20:55:48+08:00"
+}

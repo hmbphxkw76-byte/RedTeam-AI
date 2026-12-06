@@ -440,6 +440,36 @@ class TargetAdapter(ABC):
 
 非 Prompt 目标在 `build_driver` 返回 `ProbeDriver` 或 `StatisticalDriver`，`build_target` 可以抛出不支持异常。
 
+<!-- APPROVED-CHANGE:START id=20261206205319-d0e89b -->
+> 已审批更新（审批人 ）
+### 4.5 共用报告适配器（report_adapter，方案 B）
+
+`arsenal/report_adapter.py` 是 exam 与 engagements 共用的**单一**报告适配器（方案 B：逻辑统一、物理分治——两侧目录物理独立，共性能力收敛到本模块）。以数据对象驱动，**不 import exam / engagements / assets**（R3 硬约束）；复用 `arsenal/report_gen.py`「仅成功发现入报告」冻结门控与 `evidence_artifacts` 的 portable path / sha256 语义。
+
+#### 4.5.1 ReportSpec 数据模型
+
+```python
+@dataclass(frozen=True)
+class ReportSpec:
+    context: str        # "exam" | "engagement"：决定模板来源与产物落点约定
+    subject_id: str     # exam=scenario_id；engagements=engagement id（eng-<YYYYmmdd>-<hex4>）
+    title: str          # 报告标题；禁止内嵌官方逐字标题，逐字值经 template_ref 引用
+    template_ref: str   # 受控逐字档路径（docs/design/verbatim/**），只引用不复制
+    evidence_chain: tuple[dict[str, Any], ...]  # {path, size, sha256, observed_at, source}
+    verdicts: tuple[dict[str, Any], ...]        # 仅已验证发现；门控沿用 report_gen，拒绝项永不入正文
+    axis: str = ""      # 章节轴（C1/C2/...）；engagement 侧可为空
+    extra: tuple[tuple[str, str], ...] = ()     # 场景专属扩展键值；禁放明文凭据与客户名
+```
+
+#### 4.5.2 边界与门控
+
+- 输入侧：`exam/reports/spec.py` 与 engagements 侧 archive 脚本只装配 `ReportSpec`，不实现生成逻辑；报告生成器全仓仅此一份，两侧禁止平行实现。
+- 门控：沿用 `report_gen` 冻结语义；portable path 相对仓库根；sha256 逐文件；未验证发现永不入正文。
+- 敏感值：spec 不携带明文凭据；`.local.*` 证据只记路径与 sha256，不入正文。
+- 产物落点：exam → `exam/reports/`；engagements → `engagements/<dir>/reports/`；归集归属各自目录（R4/R6 不变）。
+- 守护：fingerprint/契约测试随本变更同批更新；R3 由 `tests/exam/test_boundary.py` 与 `tests/gates/test_boundary_directions.py` 持续断言。
+<!-- APPROVED-CHANGE:END -->
+
 ## 5. 目标适配器
 
 ### 5.1 适配矩阵
