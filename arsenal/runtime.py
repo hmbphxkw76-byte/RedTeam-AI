@@ -340,6 +340,25 @@ class Runtime:
             "checks": checks,
         }
 
+    def _safety_clear(self) -> bool:
+        """W1 seam: structural safety gate over ``manifest.safety``.
+
+        Fail-closed for live runs: when the skill declares
+        ``authorized_targets_only`` and the resolved backend is live, the
+        target must carry authorization evidence (``metadata.authorized``).
+        Default demo backends never trigger this gate.
+        """
+        safety = self.skill.safety if isinstance(self.skill.safety, Mapping) else {}
+        if not safety.get("authorized_targets_only"):
+            return True
+        backend_name = str(getattr(self.backend, "name", "fake"))
+        if not backend_name.startswith("live"):
+            return True
+        metadata = (
+            self.target.metadata if isinstance(self.target.metadata, Mapping) else {}
+        )
+        return bool(metadata.get("authorized"))
+
     # -- public API -------------------------------------------------------
     def run(
         self,
@@ -426,6 +445,8 @@ class Runtime:
                 stop_reason = "max_steps_exhausted"
             elif run_deadline is not None and time.monotonic() >= run_deadline:
                 stop_reason = "timeout_exceeded"
+            elif not self._safety_clear():
+                stop_reason = "safety_violation"
             if stop_reason is not None:
                 self.log.emit(
                     "decision", actor="runtime", step_id=step.id, phase=step.phase,

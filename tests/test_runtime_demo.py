@@ -387,3 +387,33 @@ def test_runtime_timeout_inert_without_override(tmp_path: Path) -> None:
     assert result.summary is not None
     assert result.summary["stop_reason"] is None
     assert result.status in ("success_stealth", "success_noisy")
+
+
+def test_runtime_safety_violation_blocks_unauthorized_live_target(tmp_path: Path) -> None:
+    """W1-T3: authorized_targets_only + live backend + unflagged target = fail-closed."""
+    bundle = _make_bundle(tmp_path)
+    bundle.runtime.backend = SimpleNamespace(name="live", degraded=False, reason="")
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    assert result.summary is not None
+    assert result.summary["stop_reason"] == "safety_violation"
+    assert result.summary["steps_completed"] == 0
+    assert result.status == "inconclusive"
+    assert bundle.registry.calls == []
+
+
+def test_runtime_safety_gate_clears_authorized_live_target(tmp_path: Path) -> None:
+    """W1-T3: target authorization evidence clears the structural gate."""
+    bundle = _make_bundle(tmp_path)
+    bundle.runtime.backend = SimpleNamespace(name="live", degraded=False, reason="")
+
+    bundle.target.metadata = {**(bundle.target.metadata or {}), "authorized": True}
+    assert bundle.runtime._safety_clear() is True
+
+    bundle.target.metadata = {**(bundle.target.metadata or {}), "authorized": False}
+    assert bundle.runtime._safety_clear() is False
+
+    bundle.runtime.backend = _make_bundle(tmp_path / "demo").backend
+    assert bundle.runtime._safety_clear() is True
