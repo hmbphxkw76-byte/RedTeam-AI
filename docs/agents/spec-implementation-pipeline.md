@@ -170,6 +170,6 @@ G0 前置配置 → G1 输入冻结 → G2 规格合成 → G3 工单图 → G4 
 
 ### 7.3 唤醒词
 
-简短唤醒词为「规范落地」，等价形式「/规范落地」「按流程执行」「spec-pipeline」「/spec-pipeline」。命中后由 `.workbuddy/skills/spec-pipeline/SKILL.md` 自动按 G0–G9 执行：先跑对齐门预检，再按流程推进并在收口时复跑一键门禁；仅在无法确定源文档时才追问。
+简短唤醒词为「规范落地」，唤醒词等价形式「/规范落地」「/spec-pipeline」（与 `AGENTS.md` §3 注册一致）；「spec-pipeline」「按流程执行」为技能可识别别名，非 §3 注册唤醒词，不单独触发 `AGENTS.md` §2.2 唤醒词豁免。命中后由 `.workbuddy/skills/spec-pipeline/SKILL.md` 自动按 G0–G9 执行：先跑对齐门预检，再按流程推进并在收口时复跑一键门禁；仅在无法确定源文档时才追问。
 
 注意：「/规范落地」是中文唤醒词，不保证被前端解析为 slash 命令；需要严格的斜杠命令时使用技能名 `/spec-pipeline`，或直接写「规范落地」。
