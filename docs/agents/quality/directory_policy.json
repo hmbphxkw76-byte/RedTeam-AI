@@ -57,6 +57,7 @@
         "assets/**",
         "docs/**",
         "engagements/**",
+        "exam/**",
         "mvp-generation-prompt-template.md",
         "skills/**"
       ],
@@ -85,6 +86,7 @@
         "config/**",
         "docs/**",
         "engagements/**",
+        "exam/**",
         "evidence/**",
         "skills/**"
       ],
@@ -100,6 +102,7 @@
         "config/**",
         "docs/**",
         "engagements/**",
+        "exam/**",
         "evidence/**",
         "pyproject.json",
         "scripts/**",
@@ -149,6 +152,7 @@
         "config/**",
         "docs/**",
         "engagements/**",
+        "exam/**",
         "evidence/**"
       ],
       "suggest": "docs/agents/reports/<name>.jsonl",

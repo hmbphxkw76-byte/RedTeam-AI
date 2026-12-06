@@ -118,8 +118,12 @@ def check_da(root: Path, cg: dict[str, Any], dp: dict[str, Any], sp: dict[str, A
     for path_ in REQUIRED_FO02_ALLOWED:
         if path_ not in fo02:
             f.append(f"D-A FO-02.allowed 缺少 {path_}")
-    for fo_id, needed in (("FO-03", ("engagements/**",)), ("FO-05", ("assets/**", "engagements/**")),
-                          ("FO-06", ("engagements/**",)), ("FO-10", ("engagements/**",))):
+    for fo_id, needed in (
+        ("FO-03", ("engagements/**", "exam/**")),
+        ("FO-05", ("assets/**", "engagements/**", "exam/**")),
+        ("FO-06", ("engagements/**", "exam/**")),
+        ("FO-10", ("engagements/**", "exam/**")),
+    ):
         allowed = set(fo.get(fo_id, {}).get("allowed", []))
         for path_ in needed:
             if path_ not in allowed:

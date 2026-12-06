@@ -16,7 +16,7 @@
 | L3 | 单元测试 | `UNIT-TESTS` | 触及 `scripts/`、`tests/`、research 脚本目录、`arsenal/`、`config/`、`skills/`、`.githooks/` 时运行 `python -m pytest` |
 | L4 | 安全扫描 | `SEC-SECRETS` / `SEC-DANGEROUS` / `SEC-BINARY` | 明文密钥/口令、eval/exec/os.system/shell=True/pickle、NUL 字节；可用 `@commit-gate-allow` 作可审计例外 |
 | L5 | 提交规范 | `CM-HOOKS` / `CM-WORK-BRANCH` / `CM-FORMAT` | 钩子安装状态、仅允许 `wip/*` 提交、Conventional Commits 格式 |
-| L6 | 既有治理门 | `LEGACY-*` / `AGENTS-CHANGE-CONTROL` / `BOUNDARY-DIRECTIONS` | 按路径条件触发环境无关性、路径约束、研究治理、研究→设计对齐、结构命名、设计审批、文档登记（`LEGACY-DOCS-REGISTRY`）、根契约变更控制（`AGENTS-CHANGE-CONTROL`：字面值/计数/指针，规格见 `docs/agents/agents-md-change-control.md`）、依赖边界方向（`BOUNDARY-DIRECTIONS`：R1–R6 import 方向与客户数据隔离）、资产完整性（`LEGACY-ASSET-MANIFEST`：assets manifest sha256 锚定）、治理漂移（`LEGACY-GOVERNANCE-DRIFT`：三策略结构/三向对账/触发面覆盖/豁免台账） |
+| L6 | 既有治理门 | `LEGACY-*` / `AGENTS-CHANGE-CONTROL` / `BOUNDARY-DIRECTIONS` / `EXAM-PATH-GUARD` | 按路径条件触发环境无关性、路径约束、研究治理、研究→设计对齐、结构命名、设计审批、文档登记（`LEGACY-DOCS-REGISTRY`）、根契约变更控制（`AGENTS-CHANGE-CONTROL`：字面值/计数/指针，规格见 `docs/agents/agents-md-change-control.md`）、依赖边界方向（`BOUNDARY-DIRECTIONS`：R1–R6 import 方向与客户数据隔离）、资产完整性（`LEGACY-ASSET-MANIFEST`：assets manifest sha256 锚定）、治理漂移（`LEGACY-GOVERNANCE-DRIFT`：三策略结构/三向对账/触发面覆盖/豁免台账）、exam 唯一归集守卫（`EXAM-PATH-GUARD`：R1 禁 osai/oasi 命名、R2 dispatch 目标存在、R3 index.md 登记全量、R4 明文 `.local.*` 且 gitignore 命中） |
 
 设计原则：全部使用 Python 标准库实现，不依赖 ruff/mypy/pytest/bandit/PyYAML；外部工具只作为可选增强，缺失时给出 WARN 而非阻断。
 
