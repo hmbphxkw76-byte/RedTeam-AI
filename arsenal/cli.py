@@ -97,6 +97,13 @@ def build_parser() -> argparse.ArgumentParser:
     serve_parser.add_argument("--port", type=int, default=8765)
 
     report_parser = subparsers.add_parser("report", help="generate a verified-findings report")
+    matrix_parser = subparsers.add_parser(
+        "matrix",
+        help="aggregate multiple run directories into a cross-target matrix",
+    )
+    matrix_parser.add_argument(
+        "run_dirs", nargs="+", help="run directories to aggregate (read-only)"
+    )
     report_parser.add_argument("--skill", required=True)
     report_parser.add_argument("--target", required=True)
     report_parser.add_argument("--objective", required=True)
@@ -542,6 +549,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         serve(args.evidence, port=args.port)
         return 0
 
+    if command == "matrix":
+        # W5 seam surface: read-only cross-target aggregation (P0-4).
+        from .matrix import group_by_fingerprint, load_run, render_matrix
+
+        rows = [load_run(Path(directory)) for directory in args.run_dirs]
+        groups = group_by_fingerprint(rows)
+        ordered = [row for group in groups.values() for row in group]
+        print(render_matrix(ordered))
+        return 0
     if command == "report":
         try:
             return execute_report(args)

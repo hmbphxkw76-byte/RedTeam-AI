@@ -38,7 +38,15 @@ def test_parser_subcommands_and_options() -> None:
         if isinstance(action, argparse._SubParsersAction)
     ]
     assert len(sub_actions) == 1
-    assert set(sub_actions[0].choices) == {"skills", "run", "replay", "serve", "report"}
+    # W5 (P0-4): the matrix subcommand joins the CLI contract (issue #178).
+    assert set(sub_actions[0].choices) == {
+        "skills",
+        "run",
+        "replay",
+        "serve",
+        "report",
+        "matrix",
+    }
 
     assert parser.parse_args(["skills"]).root is None
     run = parser.parse_args([
