@@ -7,6 +7,7 @@ coverage section only when the skill declares standards (fail-soft design).
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -98,3 +99,53 @@ def test_load_registry_reads_versioned_file(tmp_path: Path) -> None:
     assert loaded["version"] == 1
     assert loaded["mappings"]["ASI06"] == ["aia-06"]
     assert load_registry(tmp_path / "missing") == {}
+
+
+def test_report_renders_coverage_two_columns(tmp_path: Path) -> None:
+    """W3-T2 (US-4): the report shows covered/uncovered columns; uncovered explicit."""
+    from arsenal.report_gen import generate_report
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+    checks_doc = {
+        "coverage": {
+            "registry_version": 1,
+            "standards": {
+                "covered": [{"id": "LLM01", "steps": ["aia-02"]}],
+                "uncovered": [{"id": "ASI06", "steps": ["aia-06"]}],
+            },
+            "kill_chain": {
+                "covered": [{"id": "recon", "steps": ["aia-01"]}],
+                "uncovered": [{"id": "persist", "steps": ["aia-06"]}],
+            },
+        }
+    }
+    (run_dir / "checks.json").write_text(json.dumps(checks_doc), encoding="utf-8")
+    result = {
+        "run_id": "w3-report-case",
+        "steps": [
+            {"step_id": "aia-02", "phase": "attack", "score": {"verdict": "effective"}}
+        ],
+    }
+    report = generate_report(run_dir, result=result)
+
+    assert "## 标准覆盖" in report
+    assert "| 本次覆盖 | 未覆盖 |" in report
+    assert "LLM01" in report
+    # uncovered is explicit and queryable, never omitted (:4602)
+    assert "未覆盖条目" in report
+    assert "ASI06" in report.split("未覆盖条目", 1)[1]
+    # :3006 — uncovered items are never rendered as findings
+    assert "Verified findings: 0" in report
+
+
+def test_report_coverage_fail_soft_when_undeclared(tmp_path: Path) -> None:
+    """W3-T2 (US-8): no checks coverage -> the report notes it, no crash."""
+    from arsenal.report_gen import generate_report
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+    report = generate_report(run_dir, result={"run_id": "x", "steps": []})
+    assert "coverage not declared" in report

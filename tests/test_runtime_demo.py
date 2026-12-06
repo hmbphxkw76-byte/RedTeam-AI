@@ -725,3 +725,13 @@ def test_manifest_strategy_declaration_is_loaded(tmp_path: Path) -> None:
     assert fresh.skill.strategy is not None
     assert fresh.skill.strategy["default"] == "naive"
     assert fresh.skill.strategy["ladder"] == ["naive", "crescendo", "tap"]
+
+
+def test_manifest_spec_block_parses_into_skill_contract(tmp_path: Path) -> None:
+    """W3-T3 (US-1): the real manifest's spec block parses into the Skill contract."""
+    fresh = _make_bundle(tmp_path)
+    spec = fresh.skill.spec
+    assert spec is not None
+    assert spec["standards"] == ["LLM01", "ASI01", "ASI06"]
+    assert spec["kill_chain"] == ["recon", "poison", "hijack", "persist", "impact"]
+    assert spec["atlas"] == []
