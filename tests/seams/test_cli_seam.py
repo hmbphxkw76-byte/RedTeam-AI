@@ -41,6 +41,7 @@ def test_parser_subcommands_and_options() -> None:
     # W5 (P0-4): the matrix subcommand joins the CLI contract (issue #178).
     # W6 (P1-2): the audit subcommand joins the CLI contract (issue #180).
     # W9 (P1-9): the verify subcommand joins the CLI contract (issue #186).
+    # W15 (review finding #1): verify-alignment joins the contract (issue #194).
     assert set(sub_actions[0].choices) == {
         "skills",
         "run",
@@ -50,6 +51,7 @@ def test_parser_subcommands_and_options() -> None:
         "matrix",
         "audit",
         "verify",
+        "verify-alignment",
     }
 
     assert parser.parse_args(["skills"]).root is None

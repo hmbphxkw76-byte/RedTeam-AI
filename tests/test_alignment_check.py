@@ -102,3 +102,52 @@ def test_alignment_detects_evidence_pointer_on_uncovered(tmp_path: Path) -> None
     report = verify_alignment(SOLUTION, copy)
     assert report["alignment"] == "FAIL"
     assert any("P-23" in failure for failure in report["failures"])
+
+
+def test_cli_verify_alignment_end_to_end(tmp_path: Path) -> None:
+    """W15-T2 (US-7/§8#13): positive 0 / negative non-0 with localization."""
+    import os
+    import subprocess
+    import sys
+
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    positive = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "arsenal",
+            "verify-alignment",
+            "--principle-table",
+            str(SOLUTION),
+            "--matrix",
+            str(MATRIX),
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert positive.returncode == 0, positive.stderr
+    assert "rows=48 alignment=PASS" in positive.stdout
+
+    copy = _copy_matrix(tmp_path)
+    text = copy.read_text(encoding="utf-8")
+    copy.write_text(text.replace("| P-07 |", "| P-06 |", 1), encoding="utf-8")
+    negative = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "arsenal",
+            "verify-alignment",
+            "--principle-table",
+            str(SOLUTION),
+            "--matrix",
+            str(copy),
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert negative.returncode != 0
+    assert "row=" in negative.stdout
+    # the original documents are never mutated
+    assert MATRIX.read_text(encoding="utf-8") == text
