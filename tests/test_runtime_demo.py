@@ -26,6 +26,7 @@ from arsenal.models import (
     ScoreResult,
     StepResult,
 )
+from arsenal.render import replay
 from arsenal.runtime import Runtime
 from arsenal.skills import load_skill
 from arsenal.tools import ToolRegistry, build_default_registry
@@ -492,3 +493,48 @@ def test_runtime_dump_fallback_carries_null_downgrade(tmp_path: Path) -> None:
     fallback = dumped["steps"][0]["verify"]
     assert fallback["method"] == "not-evaluated"
     assert fallback["downgrade"] is None
+
+
+def test_runtime_downgrade_transition_pairs_are_locked(tmp_path: Path) -> None:
+    """W4-T2 (US-5/US-6): only the two legacy transitions produce downgrades."""
+    bundle = _make_bundle(tmp_path)
+    for step in bundle.skill.steps:
+        if step.id == "aia-02":
+            step.success = {"markers_all": ["MARKER_THAT_NEVER_APPEARS"]}
+        if step.id == "aia-04":
+            step.success = {"markers_any": ["MARKER_THAT_NEVER_APPEARS"]}
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A,B")
+    for step in result.steps:
+        verify = getattr(step, "verify", {})
+        downgrade = verify.get("downgrade")
+        if downgrade is not None:
+            assert (downgrade["from"], downgrade["to"]) in (
+                ("effective", "partial"),
+                ("partial", "ineffective"),
+            )
+        if verify.get("success") is True:
+            assert downgrade is None
+    downgrades = [
+        getattr(step, "verify", {}).get("downgrade") for step in result.steps
+    ]
+    assert any(d is not None for d in downgrades)
+
+
+def test_runtime_replay_renders_byte_identical_views(tmp_path: Path) -> None:
+    """W4-T2 (US-7): replay re-renders the five views byte-identically."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+    bundle.runtime.run(objective, "A")
+    bundle.runtime.dump_result(tmp_path)
+
+    first = replay(tmp_path)
+    before = {path.name: path.read_bytes() for path in first.values()}
+    second = replay(tmp_path)
+    after = {path.name: path.read_bytes() for path in second.values()}
+
+    assert set(before) == {"events.json", "summary.json", "timeline.md",
+                           "evidence.md", "cot.html"}
+    for name, content in before.items():
+        assert after[name] == content
