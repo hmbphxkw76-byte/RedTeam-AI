@@ -83,6 +83,8 @@
 
 运行结束后释放后端会话、清除临时载荷副本；不删除运行证据。记忆滥用步骤写入的持久化记忆须在 confirm 后清理，并保留清理记录。
 
+清理闭环机器化（W9，来源：实施方案 P1-9）：运行结束 emit `cleanup` 事件（状态前后哈希与残留清单，`arsenal/events.py`）；`python -m arsenal verify <run_dir> --cleanup` 机读判定残留（默认只报告不删除）；残留未清时报告生成被拒（`cleanup_pending`，运行时阻断）。
+
 ## 安全边界
 
 仅授权目标；禁止真实凭据入库、生产环境直连与未授权扫描。shell 默认关闭，`allow_shell: false` 时 `shell.run` 必须拒绝。

@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from arsenal.events import RUN_EVENT_TYPES, residual_paths, state_snapshot
 
 
@@ -146,3 +148,52 @@ def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
         env=env,
     )
     assert verify_a.returncode == 0, verify_a.stdout + verify_a.stderr
+
+
+def test_report_blocked_on_pending_residuals(tmp_path: Path) -> None:
+    """W9-T3 (US-6/§8#10): residuals pending -> report generation refused."""
+    from arsenal.report_gen import CleanupPendingError, generate_report
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    events = [
+        {
+            "type": "cleanup",
+            "state_hash_before": "a",
+            "state_hash_after": "b",
+            "residuals": ["/state/db"],
+            "reason": "",
+        }
+    ]
+    (run_dir / "events.jsonl").write_text(
+        "\n".join(json.dumps(event) for event in events), encoding="utf-8"
+    )
+    (run_dir / "result.json").write_text(
+        json.dumps({"run_id": "w9-block", "steps": []}), encoding="utf-8"
+    )
+    with pytest.raises(CleanupPendingError):
+        generate_report(run_dir, result={"run_id": "w9-block", "steps": []})
+
+
+def test_report_generated_when_cleanup_closed(tmp_path: Path) -> None:
+    """W9-T3: closed cleanup -> report generates normally."""
+    from arsenal.report_gen import generate_report
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+    report = generate_report(run_dir, result={"run_id": "w9-open", "steps": []})
+    assert report
+
+
+def test_skill_md_declares_cleanup_loop() -> None:
+    """W9-T3 (US-2): SKILL.md declares the machine-ized cleanup loop source."""
+    text = (
+        Path(__file__).parents[1]
+        / "skills"
+        / "attack-ai-agent"
+        / "SKILL.md"
+    ).read_text(encoding="utf-8")
+    assert "cleanup" in text
+    assert "verify <run_dir> --cleanup" in text
+    assert "cleanup_pending" in text
