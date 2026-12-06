@@ -80,3 +80,69 @@ def test_cleanup_event_recorded_in_events(tmp_path: Path) -> None:
     assert cleanup[0]["residuals"] == ["/state/db"]
     assert cleanup[0]["reason"] == ""
     assert json.dumps(cleanup[0])
+
+
+def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
+    """W9-T2 (US-5/§8#10): path C run has memory residue → non-0; path A → 0."""
+    import os
+    import subprocess
+    import sys
+
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    # --output IS the run directory (one run per output path).
+    out_c = tmp_path / "out-c"
+    run_c = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "arsenal",
+            "run",
+            "--skill",
+            "attack-ai-agent",
+            "--paths",
+            "C",
+            "--output",
+            str(out_c),
+            "--demo",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert run_c.returncode == 0, run_c.stderr
+    verify_c = subprocess.run(
+        [sys.executable, "-m", "arsenal", "verify", str(out_c), "--cleanup"],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert verify_c.returncode != 0
+    assert "cleanup_pending" in verify_c.stdout
+
+    out_a = tmp_path / "out-a"
+    run_a = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "arsenal",
+            "run",
+            "--skill",
+            "attack-ai-agent",
+            "--paths",
+            "A",
+            "--output",
+            str(out_a),
+            "--demo",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert run_a.returncode == 0, run_a.stderr
+    verify_a = subprocess.run(
+        [sys.executable, "-m", "arsenal", "verify", str(out_a), "--cleanup"],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert verify_a.returncode == 0, verify_a.stdout + verify_a.stderr

@@ -213,3 +213,31 @@ def snapshot_digest(snapshot: dict[str, str]) -> str:
     """W9 seam: canonical digest of one state snapshot."""
     canonical = json.dumps(snapshot, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def cleanup_residuals_from(run_dir: Path | str) -> list[str] | None:
+    """W9 seam: residuals from the run's last cleanup event.
+
+    ``None`` when no cleanup event was recorded (dry runs / legacy runs) —
+    the cleanup loop counts as closed.
+    """
+    path = Path(run_dir) / "events.jsonl"
+    if not path.is_file():
+        return None
+    residuals: list[str] | None = None
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                event = json.loads(line)
+                if (
+                    isinstance(event, Mapping)
+                    and event.get("type") == "cleanup"
+                ):
+                    residuals = [
+                        str(item) for item in (event.get("residuals") or [])
+                    ]
+    except (OSError, json.JSONDecodeError):
+        return None
+    return residuals
