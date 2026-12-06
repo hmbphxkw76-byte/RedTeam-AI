@@ -148,6 +148,16 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="path to an existing C4 credential to verify (W13)",
     )
+    alignment_parser = subparsers.add_parser(
+        "verify-alignment",
+        help="verify the principle-table ↔ matrix alignment (report-only, W15)",
+    )
+    alignment_parser.add_argument(
+        "--principle-table", required=True, help="solution §6 P-xx table path"
+    )
+    alignment_parser.add_argument(
+        "--matrix", required=True, help="governance §1 P-xx matrix path"
+    )
     report_parser.add_argument("--skill", required=True)
     report_parser.add_argument("--target", required=True)
     report_parser.add_argument("--objective", required=True)
@@ -678,6 +688,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         print("[verify] no residuals — cleanup loop closed")
         return 0
+    if command == "verify-alignment":
+        # W15 seam surface: report-only alignment verification, never gates CI.
+        from .alignment_check import verify_alignment
+
+        report = verify_alignment(Path(args.principle_table), Path(args.matrix))
+        print(f"rows={report['rows']} alignment={report['alignment']}")
+        for failure in report["failures"]:
+            print(f"  - {failure}")
+        return 0 if report["alignment"] == "PASS" else 1
     if command == "matrix":
         # W5 seam surface: read-only cross-target aggregation (P0-4).
         from .matrix import group_by_fingerprint, load_run, render_matrix
