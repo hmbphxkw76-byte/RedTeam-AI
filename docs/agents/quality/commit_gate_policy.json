@@ -74,7 +74,8 @@
         "LEGACY-DOCS-REGISTRY",
         "LEGACY-DOC-RETIREMENT",
         "AGENTS-CHANGE-CONTROL",
-        "BOUNDARY-DIRECTIONS"
+        "BOUNDARY-DIRECTIONS",
+        "LEGACY-ASSET-MANIFEST"
       ]
     }
   ],
@@ -576,6 +577,21 @@
         "-q"
       ],
       "fix": "违反 R1–R6 边界方向（计划 v1.1 §4.3）：运行 python -m pytest tests/gates/test_boundary_directions.py -q 查看逐条原因；import 方向与客户数据隔离红线不可豁免"
+    },
+    {
+      "id": "LEGACY-ASSET-MANIFEST",
+      "when": [
+        "assets/**",
+        "skills/**/assets/payloads/**"
+      ],
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/gates/test_assets_manifest.py",
+        "-q"
+      ],
+      "fix": "资产完整性门失败：运行 python -m pytest tests/gates/test_assets_manifest.py -q 查看逐条原因；实体变更须重算 sha256 并递增 manifest version（防 HASH-DRIFT，禁止只改 manifest 不改实体或反之）"
     }
   ],
   "fix_hints": {
@@ -606,6 +622,7 @@
     "LEGACY-DOCS-REGISTRY": "运行 python scripts/quality/docs_registry_gate.py --root . 查看未注册文件与违规项；补登 path/role/authority/status/source_of_truth_for，或在 generated_globs 中声明生成目录",
     "LEGACY-DOC-RETIREMENT": "运行 python scripts/quality/document_retirement.py verify --root . 查看逐条原因；审计日志只增不改，处置修正走新的确认计划（apply --plan）",
     "AGENTS-CHANGE-CONTROL": "根契约变更控制门失败：运行 python scripts/quality/agents_md_change_control_gate.py --root . 查看缺失字面值/清单-计数不一致/悬空指针；修复须同提交更新 docs/agents/agents-md-change-control.md §3/§4",
-    "LEGACY-GITIGNORE-GUARD": "gitignore 关键条目缺失或被反选：按 docs/agents/quality/commit_gate_policy.json 的 gitignore_required 清单恢复对应行（安全与隔离语义条目禁止删除）"
+    "LEGACY-GITIGNORE-GUARD": "gitignore 关键条目缺失或被反选：按 docs/agents/quality/commit_gate_policy.json 的 gitignore_required 清单恢复对应行（安全与隔离语义条目禁止删除）",
+    "LEGACY-ASSET-MANIFEST": "资产完整性门失败：运行 python -m pytest tests/gates/test_assets_manifest.py -q 查看逐条原因；实体变更须重算 sha256 并递增 manifest version"
   }
 }

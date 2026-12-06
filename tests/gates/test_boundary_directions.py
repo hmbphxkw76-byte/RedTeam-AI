@@ -7,6 +7,7 @@ Machine-checkable isolation rules for the dual-track layout:
 - R4 client paths stay inside their own client directory
 - R5 engagements never mutate arsenal semantics
 - R6 client-local target values never enter the repository
+- R6d (G1) non-README files under engagements/*/targets/ must use .local.* naming
 """
 
 from __future__ import annotations
@@ -143,6 +144,21 @@ def test_r6c_no_local_target_values_on_disk() -> None:
             continue
         leaked = [p for p in targets.iterdir() if ".local." in p.name]
         assert not leaked, f"R6 local values present: {leaked}"
+
+
+def test_r6d_targets_require_local_suffix() -> None:
+    """R6 hardening (G1/G-6): non-README files under engagements/*/targets/
+    must carry .local.* naming so real target values stay gitignored."""
+    for client in [ENGAGEMENTS_ROOT / "template", *_client_dirs()]:
+        targets = client / "targets"
+        if not targets.is_dir():
+            continue
+        for path in targets.iterdir():
+            if path.name == "README.md":
+                continue
+            assert ".local." in path.name, (
+                f"R6d: targets file must use .local.* naming (gitignored): {path}"
+            )
 
 
 def test_smoke_template_copy_to_new_client(tmp_path: Path) -> None:
