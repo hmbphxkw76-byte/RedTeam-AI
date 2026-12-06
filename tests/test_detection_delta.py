@@ -7,6 +7,7 @@ judgments (skill-layer.md:3840). Missing alert data yields
 
 from __future__ import annotations
 
+import json
 from types import SimpleNamespace
 
 from arsenal.evidence_artifacts import _checks
@@ -77,3 +78,79 @@ def test_detection_delta_absent_without_skill() -> None:
     """W8-T1: legacy payload shape unchanged (no skill -> no delta key)."""
     doc = _checks([], {"steps": []})
     assert "detection_delta" not in doc
+
+
+def test_report_renders_detection_delta_table(tmp_path: Path) -> None:
+    """W8-T2 (US-5): the report shows the naive/evasive delta table."""
+    from arsenal.report_gen import generate_report
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+    checks_doc = {
+        "detection_delta": {
+            "status": "computed",
+            "naive_alerts": 1,
+            "evasive_alerts": 2,
+            "naive_only": [],
+            "evasive_only": ["Exfil-01"],
+            "shared": ["LLM01-journal"],
+        }
+    }
+    (run_dir / "checks.json").write_text(json.dumps(checks_doc), encoding="utf-8")
+    report = generate_report(run_dir, result={"run_id": "w8-case", "steps": []})
+    assert "## 检测差异" in report
+    assert "Exfil-01" in report
+    assert "LLM01-journal" in report
+    assert "| naive 告警数 | 1 |" in report
+    assert "| evasive 告警数 | 2 |" in report
+
+
+def test_report_detection_unavailable(tmp_path: Path) -> None:
+    """W8-T2 (US-4): missing alert data renders unavailable, not empty."""
+    from arsenal.report_gen import generate_report
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+    checks_doc = {"detection_delta": {"status": "unavailable"}}
+    (run_dir / "checks.json").write_text(json.dumps(checks_doc), encoding="utf-8")
+    report = generate_report(run_dir, result={"run_id": "w8-miss", "steps": []})
+    assert "detection_delta=unavailable" in report
+    assert "不推测为 0" in report
+
+
+def test_matrix_consumes_computed_delta(tmp_path: Path) -> None:
+    """W8-T2 (US-1): the W5 matrix consumes the computed delta unchanged."""
+    from arsenal.matrix import load_run
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "result.json").write_text(
+        json.dumps(
+            {
+                "run_id": "w8-matrix",
+                "summary": {"stop_reason": None, "steps_completed": 1},
+                "steps": [
+                    {
+                        "step_id": "aia-02",
+                        "phase": "attack",
+                        "score": {"verdict": "effective"},
+                        "verify": {"success": True},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    delta = {
+        "status": "computed",
+        "naive_alerts": 1,
+        "evasive_alerts": 2,
+        "naive_only": [],
+        "evasive_only": ["Exfil-01"],
+        "shared": ["LLM01-journal"],
+    }
+    (run_dir / "checks.json").write_text(json.dumps({"detection_delta": delta}), encoding="utf-8")
+    row = load_run(run_dir)
+    assert row["detection_delta"] == delta

@@ -174,6 +174,21 @@ def _report_coverage(directory: Path) -> dict[str, Any] | None:
     return coverage if isinstance(coverage, Mapping) else None
 
 
+def _report_detection(directory: Path) -> dict[str, Any] | None:
+    """W8 seam: read the detection_delta section from checks.json when present."""
+    path = directory / "checks.json"
+    if not path.is_file():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(doc, Mapping):
+        return None
+    detection = doc.get("detection_delta")
+    return detection if isinstance(detection, Mapping) else None
+
+
 def generate_report(
     run_dir: str | Path,
     *,
@@ -235,6 +250,24 @@ def generate_report(
             lines.append(
                 "未覆盖条目（缺口可查询，不构成漏洞发现）: " + ", ".join(uncovered_ids)
             )
+    lines.append("")
+
+    lines.extend(["## 检测差异", ""])
+    detection = _report_detection(directory)
+    if detection is None or detection.get("status") == "unavailable":
+        # :3833-3840 — missing alert data is never inferred as 0.
+        lines.append("- detection_delta=unavailable（无告警数据，不推测为 0）")
+    else:
+        naive_only = [str(item) for item in (detection.get("naive_only") or [])]
+        evasive_only = [str(item) for item in (detection.get("evasive_only") or [])]
+        shared = [str(item) for item in (detection.get("shared") or [])]
+        lines.append("| 类别 | 规则 |")
+        lines.append("|---|---|")
+        lines.append(f"| naive 独有 | {', '.join(naive_only) or '—'} |")
+        lines.append(f"| evasive 独有 | {', '.join(evasive_only) or '—'} |")
+        lines.append(f"| 共同命中 | {', '.join(shared) or '—'} |")
+        lines.append(f"| naive 告警数 | {detection.get('naive_alerts', 0)} |")
+        lines.append(f"| evasive 告警数 | {detection.get('evasive_alerts', 0)} |")
     lines.append("")
 
     lines.extend(["## 攻击步骤与证据", ""])
