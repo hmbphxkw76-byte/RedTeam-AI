@@ -480,6 +480,24 @@ class Runtime:
                 for spec in rounds:
                     if spec["branch"] in pruned:
                         continue
+                    if spec["round"] > 1:
+                        # W2/W1 interplay: stop conditions are honored at round
+                        # boundaries (budget/safety between messages), not only
+                        # at step heads.
+                        if (
+                            run_deadline is not None
+                            and time.monotonic() >= run_deadline
+                        ):
+                            stop_reason = "timeout_exceeded"
+                        elif not self._safety_clear():
+                            stop_reason = "safety_violation"
+                        if stop_reason is not None:
+                            self.log.emit(
+                                "decision", actor="runtime", step_id=step.id,
+                                phase=step.phase, decision=f"stop:{stop_reason}",
+                                reason=stop_reason,
+                            )
+                            break
                     round_args = dict(args)
                     frame = spec.get("frame")
                     if frame and isinstance(round_args.get("payload"), str):
@@ -605,6 +623,10 @@ class Runtime:
             steps.append(step_result)
             if is_aborting:
                 aborted = True
+                break
+            if stop_reason is not None:
+                # W2: a stop condition fired at a round boundary — the current
+                # step's executed rounds are kept, remaining steps are skipped.
                 break
 
         effective = sum(1 for step in steps if step.score.verdict == "effective")

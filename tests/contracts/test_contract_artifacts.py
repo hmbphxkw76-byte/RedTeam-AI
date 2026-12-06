@@ -288,7 +288,7 @@ def test_all_nine_artifact_types_present_and_non_empty(tmp_path: Path, bundle: d
     assert "report.html" in written
 
 
-def test_17_fingerprint_keys_and_fingerprint_equality(
+def test_18_fingerprint_keys_and_fingerprint_equality(
     tmp_path: Path, bundle: dict[str, Any]
 ) -> None:
     _write(tmp_path, bundle)
@@ -296,7 +296,8 @@ def test_17_fingerprint_keys_and_fingerprint_equality(
     lock = yaml.safe_load(_read_text(run_dir / "skill.lock.yaml"))
     inputs = lock["fingerprint_inputs"]
     assert set(inputs) == set(FINGERPRINT_KEYS)
-    assert len(inputs) == 17
+    # W2 (P0-1): the strategy dimension joins the contract (issue #174).
+    assert len(inputs) == 18
     assert all(isinstance(value, str) for value in inputs.values())
     assert inputs["carrier"] == "prompt"
     assert inputs["placement"] == "inline"
