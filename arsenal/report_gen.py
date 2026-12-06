@@ -189,6 +189,22 @@ def _report_detection(directory: Path) -> dict[str, Any] | None:
     return detection if isinstance(detection, Mapping) else None
 
 
+class CleanupPendingError(RuntimeError):
+    """W9: the run's cleanup event records unresolved residual state."""
+
+
+def _assert_cleanup_closed(directory: Path) -> None:
+    """W9 seam: block report generation while residuals are pending (:112)."""
+    from .events import cleanup_residuals_from
+
+    residuals = cleanup_residuals_from(directory)
+    if residuals:
+        raise CleanupPendingError(
+            "cleanup_pending: "
+            f"{len(residuals)} residual state path(s) outside the run directory"
+        )
+
+
 def generate_report(
     run_dir: str | Path,
     *,
@@ -198,6 +214,7 @@ def generate_report(
 ) -> str:
     """Render the four-section Markdown report for one run directory."""
     directory = Path(run_dir)
+    _assert_cleanup_closed(directory)
     findings = collect_findings(events, result, run_dir=directory)
     if result is not None:
         result_map: Mapping[str, Any] = result

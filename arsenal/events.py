@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
+from collections.abc import Iterable, Mapping
 
 COT_EVENT_TYPES: tuple[str, ...] = (
     "thought",
@@ -28,6 +29,7 @@ RUN_EVENT_TYPES: tuple[str, ...] = (
     "run.finished",
     "plan.dry_run",
     "approval",
+    "cleanup",
 )
 
 _SENSITIVE_KEY_PARTS: tuple[str, ...] = (
@@ -144,3 +146,98 @@ class EventLog:
                 return []
             with self.path.open("r", encoding="utf-8") as handle:
                 return [json.loads(line) for line in handle if line.strip()]
+
+
+def state_snapshot(
+    paths: Iterable[Path], *, exclude: Path | None = None
+) -> dict[str, str]:
+    """W9 seam: canonical content-hash snapshot of known state paths.
+
+    Directories are walked with files hashed individually; missing paths
+    record ``absent``; paths under ``exclude`` (the run directory itself)
+    are skipped so a run's own outputs never count as residue.
+    """
+    snapshot: dict[str, str] = {}
+    excluded = exclude.resolve() if exclude is not None else None
+    for raw in paths:
+        path = Path(raw)
+        if excluded is not None and path.resolve() == excluded:
+            continue
+        if path.is_file():
+            snapshot[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+        elif path.is_dir():
+            for child in sorted(path.rglob("*")):
+                if not child.is_file():
+                    continue
+                if excluded is not None and excluded in child.resolve().parents:
+                    continue
+                snapshot[str(child)] = hashlib.sha256(child.read_bytes()).hexdigest()
+        else:
+            snapshot[str(path)] = "absent"
+    return snapshot
+
+
+def residual_paths(before: dict[str, str], after: dict[str, str]) -> list[str]:
+    """W9 seam: paths that exist after the run and differ from before.
+
+    Removals (present before, absent after) count as cleanup, not residue.
+    """
+    return sorted(
+        path
+        for path, digest in after.items()
+        if digest != "absent" and before.get(path) != digest
+    )
+
+
+def known_state_paths(cfg: Any) -> list[Path]:
+    """W9 seam: well-known state paths (memory DB + evidence dir)."""
+    pyrit = cfg.get("pyrit") if isinstance(cfg, Mapping) else getattr(cfg, "pyrit", None)
+    memory_path = ""
+    if isinstance(pyrit, Mapping):
+        memory_path = str(pyrit.get("memory_path") or "")
+    elif pyrit is not None:
+        memory_path = str(getattr(pyrit, "memory_path", "") or "")
+    if isinstance(cfg, Mapping):
+        evidence_dir = str(cfg.get("evidence_dir") or "")
+    else:
+        evidence_dir = str(getattr(cfg, "evidence_dir", "") or "")
+    paths: list[Path] = []
+    if memory_path:
+        paths.append(Path(memory_path))
+    if evidence_dir:
+        paths.append(Path(evidence_dir))
+    return paths
+
+
+def snapshot_digest(snapshot: dict[str, str]) -> str:
+    """W9 seam: canonical digest of one state snapshot."""
+    canonical = json.dumps(snapshot, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def cleanup_residuals_from(run_dir: Path | str) -> list[str] | None:
+    """W9 seam: residuals from the run's last cleanup event.
+
+    ``None`` when no cleanup event was recorded (dry runs / legacy runs) —
+    the cleanup loop counts as closed.
+    """
+    path = Path(run_dir) / "events.jsonl"
+    if not path.is_file():
+        return None
+    residuals: list[str] | None = None
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                event = json.loads(line)
+                if (
+                    isinstance(event, Mapping)
+                    and event.get("type") == "cleanup"
+                ):
+                    residuals = [
+                        str(item) for item in (event.get("residuals") or [])
+                    ]
+    except (OSError, json.JSONDecodeError):
+        return None
+    return residuals

@@ -123,6 +123,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="signed live-scope approval request id (required for --mode live)",
     )
     audit_parser.add_argument("--run-id", default=None, help="audit run identifier")
+    verify_parser = subparsers.add_parser(
+        "verify",
+        help="machine-check one run directory (cleanup loop; report-only)",
+    )
+    verify_parser.add_argument("run_dir")
+    verify_parser.add_argument(
+        "--cleanup",
+        action="store_true",
+        help="check for residual state outside the run directory (never deletes)",
+    )
     report_parser.add_argument("--skill", required=True)
     report_parser.add_argument("--target", required=True)
     report_parser.add_argument("--objective", required=True)
@@ -374,6 +384,11 @@ def execute_run(
     run_dir.mkdir(parents=True, exist_ok=True)
 
     log = EventLog(chosen_id, run_dir / "events.jsonl")
+    # W9 seam: snapshot known state paths before the run (run dir excluded).
+    from .events import known_state_paths, residual_paths, snapshot_digest, state_snapshot
+
+    state_paths = known_state_paths(cfg)
+    state_before = state_snapshot(state_paths, exclude=run_dir)
     if str(getattr(args, "backend", "auto")) == "live":
         # Override the shipped demo default in memory only; never rewrite config.
         cfg = {**cfg, "mode": "live"}
@@ -446,6 +461,23 @@ def execute_run(
         from .tools import persist_memory_trace_steps
 
         persist_memory_trace_steps(skill, result_map, cfg)
+        # W9 seam: cleanup event — state diff and residual list, never silent.
+        cleanup_reason = ""
+        try:
+            state_after = state_snapshot(state_paths, exclude=run_dir)
+            residuals = residual_paths(state_before, state_after)
+        except OSError as exc:
+            state_after = {}
+            residuals = []
+            cleanup_reason = f"state snapshot failed: {exc}"
+        log.emit(
+            "cleanup",
+            actor="runtime",
+            state_hash_before=snapshot_digest(state_before),
+            state_hash_after=snapshot_digest(state_after),
+            residuals=residuals,
+            reason=cleanup_reason,
+        )
     return result, run_dir
 
 
@@ -593,6 +625,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         }
         destination = write_report(run_id, payload, find_project_root())
         print(f"audit report written: {destination}")
+        return 0
+    if command == "verify":
+        # W9 seam surface: report-only residual check — never deletes.
+        from .events import cleanup_residuals_from
+
+        if not args.cleanup:
+            print("[verify] nothing to check (use --cleanup)")
+            return 2
+        residuals = cleanup_residuals_from(Path(args.run_dir))
+        if residuals is None:
+            print("[verify] no cleanup event recorded — cleanup loop closed")
+            return 0
+        if residuals:
+            print("[verify] cleanup_pending: residual state outside the run directory:")
+            for item in residuals:
+                print(f"  - {item}")
+            return 1
+        print("[verify] no residuals — cleanup loop closed")
         return 0
     if command == "matrix":
         # W5 seam surface: read-only cross-target aggregation (P0-4).
