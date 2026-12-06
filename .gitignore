@@ -66,3 +66,5 @@ engagements/*/evidence/**/captured-values.local.*
 engagements/*/targets/*.local.yaml
 engagements/*/targets/*.local.json
 engagements/*/evidence/**/captured-values.local.*
+# W11 披露状态机（P2-11）：findings 明文正文同样只留本地（disclosure-state.json 为结构记录，正常跟踪）
+engagements/*/findings/*.local.*
