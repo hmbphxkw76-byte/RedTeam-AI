@@ -44,13 +44,15 @@
 | B-11 | `sha256` `redact` `[REDACTED]` `content_hash` `hash` | `arsenal/events.py:redact`; `arsenal/render.py:redact_sensitive`; `arsenal/report_gen.py:sha256_file` | 已覆盖-待验证 |
 | B-12 | `collect_findings` `effective` `partial` `verify` `success` | `arsenal/report_gen.py:collect_findings`; `scripts/build_success_report.py:main` | 已覆盖-待验证 |
 
-## 2.1 已登记偏差（DEV-01～DEV-04、DEV-18）
+## 2.1 已登记偏差（DEV-01～DEV-04、DEV-18、DEV-19）
 
 - **DEV-01 / PyRIT 未安装**：`importlib.util.find_spec("pyrit")` 返回 `None`。`make_backend("auto")` 实测降级为 `fake`，`summary = {'backend': 'fake', 'degraded': True, 'reason': "PyRIT is not installed; install pyrit==1.2.1 to use the pyrit backend: No module named 'pyrit'"}`；stderr 打印 fallback 告警。惰性导入降级路径已实际执行；不得据此声明 live/PyRIT 成功。
 - **DEV-02 / 完整 13 类目标态产物未实现**：真实 run 目录（实测 `evidence/runs/g8-naive/`）已落盘 MVP 七件套（`events.jsonl,result.json,events.json,summary.json,timeline.md,evidence.md,cot.html`）、九类契约产物（`experiment.yaml, threat_model.yaml, attack_brief.json, skill.lock.yaml, prompt.txt, prompt.meta.json, inventory.json, checks.json, artifacts/`，9/9 齐备）以及 `report.html`；`arsenal/cli.py` 在 run 路径中调用 `write_contract_artifacts`。仅 `pyrit_result.json, trace.jsonl, analysis.md` 等目标态文件未实现，不宣称完整 13 类。
 - **DEV-03 / 研究 frontmatter profile 未启用**：七字段 frontmatter 与正文四小节仍为研究提案，未作为 profile 启用；`SKILL.md` 保持纯 Markdown、无 YAML frontmatter。双投影哈希未并入 `fingerprint`。
 - **DEV-04 / 无真实目标与 live 凭据（已闭合）**：早期验证使用 demo 画像与 RFC 5737 占位地址；2026-12-03 已通过原生 `--backend live` 直连授权实验室（DVAA 192.168.40.183:9000 / AIVP 192.168.40.189），`evidence/runs/live-dvaa-e/result.json` 记录 `backend=live`、`degraded=false`，AIVP SSE 捕获 request_id。`OPENAI_*` 变量仍未配置实值（live 通道不依赖它们），该约束转为「不入库真实凭据」的持续安全边界。证据：`evidence/reports/20261203-live-lab-attack-report.md`。
 - **DEV-18 / BC-01～14 仅 3 例（已闭合）**：`tests/contracts/test_boundary_negative.py` 现已收集 BC-01～14 全部 14 例（BC-01/02/04 本地实现，BC-03/05～14 为同一可执行测试的显式 re-export，无逻辑克隆），实测 `14 passed`（证据报告已随 2026-12-04 F2 出库/退役，历史快照见 git 历史）；当年 `mvp-validation-report.json` 记录 `boundary_passed: 14`、`C_boundary: PASS`、`deviations: []`。冻结模块模板要求的「14 例集中于指定文件」已实质满足，DEV-18 闭合。
+
+- **DEV-19 / 已合并提交主题超 72 字符（26 处，接受为不可变历史）**：main 全历史扫描（2026-12-06）实测 26 个已合并提交主题超 CM-FORMAT 72 字符上限——其中规则生效前历史提交 25 处、规则生效后 PR 标题超限 1 处（#177，squash 主题即 PR 标题）。处置=接受为不可变历史（linear history + 禁 force push 使已合并主题不可改写）；前瞻由 CM-FORMAT 门禁（提交主题）与 PR 标题 ≤72 纪律覆盖，2026-12-06 批次 18 个 PR 中 17 个达标、1 个（#177）已登记。全清单机读快照：`.planning/data/over-72-subjects-scan-20261206.txt`（工作产物，gitignored）。来源：同清第三次执行的历史债务清账指令（2026-12-06）。
 
 ## 3. 对齐检查实测结果（D-11 / 阶段 D）
 
