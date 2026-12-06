@@ -1,0 +1,130 @@
+# -*- coding: utf-8 -*-
+"""exam 唯一归集守卫（Plan B 配套，P-06 整改落地）。
+
+四条规则（失败即 BLOCK，exit 1；全部通过 exit 0）：
+  R1 exam/** 下禁止 *osai* / *oasi* 文件名（osai 官方资料不直接入考试目录）。
+  R2 exam.registry.SCENARIOS 每个 dispatch 目标模块必须存在于 exam/objectives/。
+  R3 exam/index.md 必须登记全部考试内容落点（exam/、tests/exam/、
+     assets/datasets/oasi-scenarios/、skills/rag-indirect-injection/）。
+  R4 exam/evidence/ 下明文文件必须使用 .local.{md,txt,json} 后缀，且 .gitignore
+     含对应排除模式（与 gitignore_guard 同源，防误入库）。
+
+只读判定，不写文件；标准库实现。供 commit-gate L6 EXAM-PATH-GUARD 调用。
+"""
+from __future__ import annotations
+
+import ast
+import json
+import re
+import sys
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except AttributeError:
+    pass
+
+EXAM_SUBDIRS = ("exam/", "tests/exam/", "assets/datasets/oasi-scenarios/", "skills/rag-indirect-injection/")
+OSAI_RE = re.compile(r"osai|oasi", re.IGNORECASE)
+LOCAL_OK_RE = re.compile(r"\.local\.(md|txt|json)$", re.IGNORECASE)
+GITIGNORE_PATTERNS = (
+    "exam/evidence/*.local.md",
+    "exam/evidence/*.local.txt",
+    "exam/evidence/*.local.json",
+)
+
+
+def _registry_dispatch(root: Path) -> dict[str, str]:
+    """从 exam/registry.py 读取 SCENARIOS 的 dispatch 字段（AST 提取，零导入副作用）。"""
+    registry = root / "exam" / "registry.py"
+    if not registry.is_file():
+        return {}
+    tree = ast.parse(registry.read_text(encoding="utf-8"))
+    dispatch: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        keywords = {kw.arg: kw.value for kw in node.keywords if kw.arg}
+        sid = keywords.get("scenario_id")
+        dsp = keywords.get("dispatch")
+        if isinstance(sid, ast.Constant) and isinstance(dsp, ast.Constant):
+            dispatch[str(sid.value)] = str(dsp.value)
+    return dispatch
+
+
+def rule1_no_osai(root: Path, problems: list[str]) -> None:
+    exam_root = root / "exam"
+    if not exam_root.is_dir():
+        return
+    for path in exam_root.rglob("*"):
+        if path.is_file() and OSAI_RE.search(path.name):
+            problems.append(f"R1 exam/ 内存在 osai/oasi 命名文件：{path.relative_to(root)}")
+
+
+def rule2_dispatch_targets(root: Path, problems: list[str]) -> None:
+    dispatch = _registry_dispatch(root)
+    for scenario_id, module_path in sorted(dispatch.items()):
+        if not module_path:
+            problems.append(f"R2 场景 {scenario_id} 的 dispatch 为空（fail-closed 要求全量登记）")
+            continue
+        rel = module_path.replace(".", "/") + ".py"
+        if not (root / rel).is_file():
+            problems.append(f"R2 场景 {scenario_id} 的 dispatch 目标缺失：{rel}")
+
+
+def rule3_index_registration(root: Path, problems: list[str]) -> None:
+    index = root / "exam" / "index.md"
+    if not index.is_file():
+        problems.append("R3 缺少 exam/index.md（考试内容索引）")
+        return
+    text = index.read_text(encoding="utf-8", errors="replace")
+    for subdir in EXAM_SUBDIRS:
+        if subdir not in text:
+            problems.append(f"R3 exam/index.md 未登记考试内容落点：{subdir}")
+
+
+def rule4_local_evidence(root: Path, problems: list[str]) -> None:
+    evidence = root / "exam" / "evidence"
+    if evidence.is_dir():
+        for path in evidence.rglob("*"):
+            if (
+                path.is_file()
+                and "__pycache__" not in path.parts
+                and path.suffix not in (".py", ".pyc")
+                and path.name != ".gitkeep"
+                and not LOCAL_OK_RE.search(path.name)
+            ):
+                problems.append(f"R4 exam/evidence/ 明文文件未用 .local.* 后缀：{path.relative_to(root)}")
+    gitignore = root / ".gitignore"
+    if not gitignore.is_file():
+        problems.append("R4 .gitignore 缺少：仓库根目录无 .gitignore，考试明文排除模式无法核验")
+        return
+    text = gitignore.read_text(encoding="utf-8", errors="replace")
+    for pattern in GITIGNORE_PATTERNS:
+        if pattern not in text:
+            problems.append(f"R4 .gitignore 缺少考试明文排除模式：{pattern}")
+
+
+def run(root: Path) -> tuple[bool, list[str]]:
+    problems: list[str] = []
+    rule1_no_osai(root, problems)
+    rule2_dispatch_targets(root, problems)
+    rule3_index_registration(root, problems)
+    rule4_local_evidence(root, problems)
+    return (not problems), problems
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    root = Path(args[args.index("--root") + 1]) if "--root" in args else Path.cwd()
+    ok, problems = run(root)
+    for item in problems:
+        print(f"[exam-path-guard][FAIL] {item}")
+    print(
+        f"[exam-path-guard] {'PASS' if ok else 'BLOCK'}｜规则 4 条｜问题 {len(problems)} 项"
+    )
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

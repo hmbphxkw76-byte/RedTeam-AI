@@ -40,9 +40,9 @@ def make_dp() -> dict:
         if i == 2:
             entry["allowed"] = list(gdc.REQUIRED_FO02_ALLOWED)
         if i in (3, 6, 10):
-            entry["allowed"] = ["engagements/**"]
+            entry["allowed"] = ["engagements/**", "exam/**"]
         if i == 5:
-            entry["allowed"] = ["assets/**", "engagements/**"]
+            entry["allowed"] = ["assets/**", "engagements/**", "exam/**"]
         fo.append(entry)
     return {"file_ownership": fo, "exemptions": [{"id": "EX-1", "expires": "2027-12-31"}]}
 

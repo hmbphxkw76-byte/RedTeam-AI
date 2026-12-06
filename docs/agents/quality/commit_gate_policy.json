@@ -583,6 +583,21 @@
       "fix": "违反 R1–R6 边界方向（计划 v1.1 §4.3）：运行 python -m pytest tests/gates/test_boundary_directions.py -q 查看逐条原因；import 方向与客户数据隔离红线不可豁免"
     },
     {
+      "id": "EXAM-PATH-GUARD",
+      "when": [
+        "exam/**",
+        "tests/exam/**",
+        "scripts/quality/exam_path_guard.py"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/exam_path_guard.py",
+        "--root",
+        "."
+      ],
+      "fix": "exam 唯一归集守卫失败：运行 python scripts/quality/exam_path_guard.py --root . 查看逐条原因；R1 禁 osai/oasi 命名、R2 registry dispatch 目标必须存在、R3 index.md 登记全部考试内容落点、R4 exam/evidence 明文必须 .local.* 且 gitignore 命中；四条为唯一归集语义，禁止豁免"
+    },
+    {
       "id": "LEGACY-ASSET-MANIFEST",
       "when": [
         "assets/**",
