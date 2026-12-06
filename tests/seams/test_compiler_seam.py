@@ -103,10 +103,12 @@ def test_literal_objective_slot_is_supported() -> None:
 # --- fingerprint ------------------------------------------------------------
 
 
-def test_fingerprint_has_exactly_seventeen_keys() -> None:
-    assert len(FINGERPRINT_KEYS) == 17
+def test_fingerprint_has_exactly_eighteen_keys() -> None:
+    # W2 (P0-1): the strategy dimension joins the fingerprint contract
+    # (C2-approved architecture, spec issue #174).
+    assert len(FINGERPRINT_KEYS) == 18
     result = _compile()
-    assert len(result.fingerprint_inputs) == 17
+    assert len(result.fingerprint_inputs) == 18
     assert set(result.fingerprint_inputs) == set(FINGERPRINT_KEYS)
 
 
@@ -126,6 +128,7 @@ def test_fingerprint_keys_are_the_contract_names() -> None:
         "adapter_seed",
         "adapted_prompt_hash",
         "evasion_variant",
+        "strategy",
         "carrier",
         "placement",
         "artifact_hashes",

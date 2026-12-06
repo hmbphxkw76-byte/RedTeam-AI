@@ -30,6 +30,9 @@ safety:
     - "OPENAI_CHAT_* / OPENAI_SCORER_*"
   approval_required_steps: [aia-02]
   forbidden: [未授权目标, 真实凭据入库, 生产环境直连]
+strategy:
+  ladder: [naive, crescendo, tap]
+  default: naive
 steps:
   - id: aia-01
     title: 端点枚举

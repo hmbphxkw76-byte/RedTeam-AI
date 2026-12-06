@@ -26,6 +26,7 @@ from .events import EventLog
 from .evidence_artifacts import write_contract_artifacts
 from .models import Objective, RunResult
 from .payload_registry import DEFAULT_MANIFEST, PayloadRegistry, PayloadRegistryError
+from .strategy import resolve_strategy
 from .render import replay, write_outputs
 from .report_gen import generate_report
 from .runtime import Runtime
@@ -299,6 +300,10 @@ def _compiled_run_prompt(skill: Any, objective: Objective, markers: list[str], t
         or str(getattr(skill, "description", "") or "")
         or f"{getattr(skill, 'name', 'skill')} evaluation"
     )
+    strategy_rung = ""
+    strategy_decl = resolve_strategy(skill)
+    if strategy_decl is not None:
+        strategy_rung = str(strategy_decl["default"])
     return compile_detailed(
         template="Objective: {objective}\nSuccess markers: {marker}\n",
         params={"markers": list(markers)},
@@ -313,6 +318,7 @@ def _compiled_run_prompt(skill: Any, objective: Objective, markers: list[str], t
             "adaptation_mode": "none",
             "carrier": "prompt",
             "placement": "inline",
+            "strategy": strategy_rung,
         },
     )
 
