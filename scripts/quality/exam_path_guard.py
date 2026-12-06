@@ -91,7 +91,7 @@ def rule4_local_evidence(root: Path, problems: list[str]) -> None:
                 path.is_file()
                 and "__pycache__" not in path.parts
                 and path.suffix not in (".py", ".pyc")
-                and path.name != ".gitkeep"
+                and path.name not in (".gitkeep", "README.md")
                 and not LOCAL_OK_RE.search(path.name)
             ):
                 problems.append(f"R4 exam/evidence/ 明文文件未用 .local.* 后缀：{path.relative_to(root)}")
