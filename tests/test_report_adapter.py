@@ -101,10 +101,22 @@ def test_build_spec_rejects_unknown_context() -> None:
 
 
 def test_build_spec_rejects_missing_required_field() -> None:
-    for key in ("context", "subject_id", "title", "template_ref"):
+    for key in ("context", "subject_id", "title"):
         data = {k: v for k, v in BASE_SPEC.items() if k != key}
         with pytest.raises(ValueError):
             build_spec(data)
+
+
+def test_build_spec_template_ref_optional_and_empty_allowed() -> None:
+    """template_ref 可选（方案 B 对齐）：缺省/空串合法，渲染省略指针行。"""
+    absent = build_spec({k: v for k, v in BASE_SPEC.items() if k != "template_ref"})
+    assert absent.template_ref == ""
+    empty = build_spec({**BASE_SPEC, "template_ref": ""})
+    assert empty.template_ref == ""
+    rendered = render_report(empty)
+    assert "Template ref" not in rendered
+    present = build_spec(BASE_SPEC)
+    assert f"- Template ref: `{present.template_ref}`" in render_report(present)
 
 
 def test_verified_verdicts_gate_matches_report_gen() -> None:

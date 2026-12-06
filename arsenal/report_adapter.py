@@ -66,7 +66,9 @@ def _as_dict_tuple(value: Any, key: str) -> tuple[dict[str, Any], ...]:
 def build_spec(data: Mapping[str, Any]) -> ReportSpec:
     """Build a :class:`ReportSpec` from a plain mapping.
 
-    Required keys: ``context``, ``subject_id``, ``title``, ``template_ref``.
+    Required keys: ``context``, ``subject_id``, ``title``.  ``template_ref`` is
+    optional (defaults to ``""`` — no controlled verbatim template is available
+    for every context yet; the pointer line is rendered only when non-empty).
     ``evidence_chain`` and ``verdicts`` default to empty tuples when absent;
     ``axis`` defaults to ``""`` and ``extra`` to an empty tuple.  Raises
     ``ValueError`` on an unknown ``context`` or malformed fields.
@@ -87,7 +89,7 @@ def build_spec(data: Mapping[str, Any]) -> ReportSpec:
         context=context,
         subject_id=str(_required(data, "subject_id")),
         title=str(_required(data, "title")),
-        template_ref=str(_required(data, "template_ref")),
+        template_ref=str(data.get("template_ref") or ""),
         evidence_chain=_as_dict_tuple(data.get("evidence_chain"), "evidence_chain"),
         verdicts=_as_dict_tuple(data.get("verdicts"), "verdicts"),
         axis=str(data.get("axis") or ""),
@@ -142,9 +144,11 @@ def render_report(spec: ReportSpec) -> str:
     lines.append(meta)
     lines.append("")
     # Pointer only: the controlled verbatim title lives behind template_ref
-    # and is never inlined into the report body.
-    lines.append(f"- Template ref: `{spec.template_ref}`")
-    lines.append("")
+    # and is never inlined into the report body.  Rendered only when a
+    # controlled template reference exists (empty = none registered yet).
+    if spec.template_ref:
+        lines.append(f"- Template ref: `{spec.template_ref}`")
+        lines.append("")
 
     lines.extend(["## Findings", ""])
     findings = verified_verdicts(spec.verdicts)
