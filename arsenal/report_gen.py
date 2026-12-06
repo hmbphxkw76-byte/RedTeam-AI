@@ -159,6 +159,21 @@ def _render_hash_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
     return lines
 
 
+def _report_coverage(directory: Path) -> dict[str, Any] | None:
+    """W3 seam: read the coverage section from checks.json when present."""
+    path = directory / "checks.json"
+    if not path.is_file():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(doc, Mapping):
+        return None
+    coverage = doc.get("coverage")
+    return coverage if isinstance(coverage, Mapping) else None
+
+
 def generate_report(
     run_dir: str | Path,
     *,
@@ -186,6 +201,40 @@ def generate_report(
     lines.append(f"- Run ID: {run_id}")
     lines.append(f"- Verified findings: {len(findings)}")
     lines.append("- Verdicts admitted: effective, partial (verification required)")
+    lines.append("")
+
+    lines.extend(["## 标准覆盖", ""])
+    coverage = _report_coverage(directory)
+    if coverage is None:
+        lines.append("- coverage not declared（未声明标准，覆盖矩阵留空）")
+    else:
+        standards = coverage.get("standards")
+        standards = standards if isinstance(standards, Mapping) else {}
+        chain = coverage.get("kill_chain")
+        chain = chain if isinstance(chain, Mapping) else {}
+        covered_ids = [str(item.get("id")) for item in (standards.get("covered") or [])]
+        uncovered_ids = [
+            str(item.get("id")) for item in (standards.get("uncovered") or [])
+        ]
+        chain_covered = [str(item.get("id")) for item in (chain.get("covered") or [])]
+        chain_uncovered = [
+            str(item.get("id")) for item in (chain.get("uncovered") or [])
+        ]
+        lines.append("| 本次覆盖 | 未覆盖 |")
+        lines.append("|---|---|")
+        lines.append(
+            f"| {', '.join(covered_ids) or '—'} | {', '.join(uncovered_ids) or '—'} |"
+        )
+        lines.append(
+            f"| {', '.join(chain_covered) or '—'} (kill_chain) "
+            f"| {', '.join(chain_uncovered) or '—'} (kill_chain) |"
+        )
+        if uncovered_ids:
+            # :4602 uncovered is explicit; :3006 gaps are queryable, not findings.
+            lines.append("")
+            lines.append(
+                "未覆盖条目（缺口可查询，不构成漏洞发现）: " + ", ".join(uncovered_ids)
+            )
     lines.append("")
 
     lines.extend(["## 攻击步骤与证据", ""])
