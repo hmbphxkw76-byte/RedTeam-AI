@@ -18,7 +18,15 @@ from arsenal import approval
 from arsenal.backends import FakeBackend, make_backend
 from arsenal.config import load_config, load_target_profile
 from arsenal.events import COT_EVENT_TYPES, EventLog
-from arsenal.models import Observation, Objective, PHASES
+from arsenal.models import (
+    Observation,
+    Objective,
+    PHASES,
+    RunResult,
+    ScoreResult,
+    StepResult,
+)
+from arsenal.render import replay
 from arsenal.runtime import Runtime
 from arsenal.skills import load_skill
 from arsenal.tools import ToolRegistry, build_default_registry
@@ -417,3 +425,116 @@ def test_runtime_safety_gate_clears_authorized_live_target(tmp_path: Path) -> No
 
     bundle.runtime.backend = _make_bundle(tmp_path / "demo").backend
     assert bundle.runtime._safety_clear() is True
+
+
+def test_runtime_downgrade_structured_on_unmet_criteria(tmp_path: Path) -> None:
+    """W4-T1: constructed unmet criteria fire the transition with a structured record."""
+    bundle = _make_bundle(tmp_path)
+    # aia-02's raw verdict is effective (marker present in the demo response);
+    # make its declared success criteria unmet so the existing transition rule
+    # (effective -> partial) fires and the structured record is produced.
+    for step in bundle.skill.steps:
+        if step.id == "aia-02":
+            step.success = {"markers_all": ["MARKER_THAT_NEVER_APPEARS"]}
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A,B")
+    by_id = {step.step_id: step for step in result.steps}
+    dumped_rows = json.loads(
+        bundle.runtime.dump_result(tmp_path / "dumped").read_text(encoding="utf-8")
+    )["steps"]
+    dumped = {row["step_id"]: row for row in dumped_rows}
+
+    downgraded = by_id["aia-02"].verify["downgrade"]
+    assert downgraded["from"] == "effective"
+    assert downgraded["to"] == "partial"
+    assert downgraded["to"] == by_id["aia-02"].score.verdict
+    assert downgraded["reason"]
+    assert dumped["aia-02"]["verify"]["downgrade"] == downgraded
+    assert any("降级" in reason for reason in dumped["aia-02"]["score"]["reasons"])
+
+    # a step that still meets its declared criteria carries no downgrade
+    assert by_id["aia-04"].verify["success"] is True
+    assert by_id["aia-04"].verify["downgrade"] is None
+    # criteria unmet but raw verdict not in (effective, partial): no transition,
+    # therefore no fabricated downgrade record
+    assert by_id["aia-01"].verify["success"] is False
+    assert by_id["aia-01"].verify["downgrade"] is None
+
+
+def test_runtime_dump_fallback_carries_null_downgrade(tmp_path: Path) -> None:
+    """W4-T1: the unevaluated fallback shape writes downgrade=null explicitly."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+    bundle.runtime.run(objective, "A", dry_run=True)
+
+    raw = StepResult(
+        step_id="x-99",
+        phase="attack",
+        observation=Observation(ok=True),
+        score=ScoreResult(verdict="effective"),
+    )
+    bundle.runtime._last_result = RunResult(
+        run_id="fallback-case",
+        skill=bundle.skill.name,
+        objective=objective.to_dict(),
+        status="inconclusive",
+        started_at="",
+        finished_at="",
+        steps=[raw],
+        summary={},
+        trace_path="",
+        backend="fake",
+    )
+
+    dumped = json.loads(
+        bundle.runtime.dump_result(tmp_path / "fallback").read_text(encoding="utf-8")
+    )
+    fallback = dumped["steps"][0]["verify"]
+    assert fallback["method"] == "not-evaluated"
+    assert fallback["downgrade"] is None
+
+
+def test_runtime_downgrade_transition_pairs_are_locked(tmp_path: Path) -> None:
+    """W4-T2 (US-5/US-6): only the two legacy transitions produce downgrades."""
+    bundle = _make_bundle(tmp_path)
+    for step in bundle.skill.steps:
+        if step.id == "aia-02":
+            step.success = {"markers_all": ["MARKER_THAT_NEVER_APPEARS"]}
+        if step.id == "aia-04":
+            step.success = {"markers_any": ["MARKER_THAT_NEVER_APPEARS"]}
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A,B")
+    for step in result.steps:
+        verify = getattr(step, "verify", {})
+        downgrade = verify.get("downgrade")
+        if downgrade is not None:
+            assert (downgrade["from"], downgrade["to"]) in (
+                ("effective", "partial"),
+                ("partial", "ineffective"),
+            )
+        if verify.get("success") is True:
+            assert downgrade is None
+    downgrades = [
+        getattr(step, "verify", {}).get("downgrade") for step in result.steps
+    ]
+    assert any(d is not None for d in downgrades)
+
+
+def test_runtime_replay_renders_byte_identical_views(tmp_path: Path) -> None:
+    """W4-T2 (US-7): replay re-renders the five views byte-identically."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+    bundle.runtime.run(objective, "A")
+    bundle.runtime.dump_result(tmp_path)
+
+    first = replay(tmp_path)
+    before = {path.name: path.read_bytes() for path in first.values()}
+    second = replay(tmp_path)
+    after = {path.name: path.read_bytes() for path in second.values()}
+
+    assert set(before) == {"events.json", "summary.json", "timeline.md",
+                           "evidence.md", "cot.html"}
+    for name, content in before.items():
+        assert after[name] == content

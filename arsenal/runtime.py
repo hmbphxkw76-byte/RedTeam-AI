@@ -468,12 +468,20 @@ class Runtime:
             score = score_observation(observation, objective)
             evaluation = self._evaluate_success(step, observation, objective, score)
             score.reasons = list(score.reasons or []) + list(evaluation["reasons"])
+            downgrade: dict[str, str] | None = None
             if not evaluation["success"] and score.verdict in ("effective", "partial"):
                 previous = score.verdict
                 score.verdict = "partial" if previous == "effective" else "ineffective"
-                score.reasons.append(
+                transition_reason = (
                     f"success 判据未满足，判定由 {previous} 降级为 {score.verdict}"
                 )
+                score.reasons.append(transition_reason)
+                # W4 seam: structured downgrade record alongside the legacy text.
+                downgrade = {
+                    "from": previous,
+                    "to": score.verdict,
+                    "reason": transition_reason,
+                }
             verify = {
                 "success": bool(
                     evaluation["success"]
@@ -484,6 +492,7 @@ class Runtime:
                 "method": evaluation["method"],
                 "reasons": list(evaluation["reasons"]),
                 "criteria": dict(_field(step, "success", None) or {}),
+                "downgrade": downgrade,
             }
             is_aborting = step.phase == "enumerate" and not observation.ok
             decision = self._decision(observation, score, is_aborting)
@@ -614,6 +623,7 @@ class Runtime:
                 "verdict": score.get("verdict") if isinstance(score, Mapping) else None,
                 "method": "not-evaluated",
                 "reasons": ["运行未对该步骤执行成功判据评估"],
+                "downgrade": None,
             }
         text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         destination.write_text(text, encoding="utf-8", newline="\n")
