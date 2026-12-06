@@ -89,7 +89,8 @@ def rule4_local_evidence(root: Path, problems: list[str]) -> None:
         for path in evidence.rglob("*"):
             if (
                 path.is_file()
-                and path.suffix != ".py"
+                and "__pycache__" not in path.parts
+                and path.suffix not in (".py", ".pyc")
                 and path.name != ".gitkeep"
                 and not LOCAL_OK_RE.search(path.name)
             ):
