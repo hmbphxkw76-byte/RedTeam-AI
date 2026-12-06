@@ -372,6 +372,7 @@ class Runtime:
                 "detected": 0,
                 "final_detected": 0,
                 "backend": backend_name,
+                "stop_reason": None,
             }
             if degraded:
                 summary["degraded"] = True
@@ -398,8 +399,25 @@ class Runtime:
         aborted = False
         limits = _field(self.config, "limits", None)
         max_attempts = max(1, int(_field(limits, "max_attempts_per_step", 1) or 1))
+        raw_max_steps = _field(limits, "max_steps", None)
+        try:
+            max_steps: int | None = (
+                int(raw_max_steps) if raw_max_steps is not None else None
+            )
+        except (TypeError, ValueError):
+            max_steps = None
+        stop_reason: str | None = None
 
         for step in plan:
+            # W1 seam: pre-step stop evaluation — single exit path
+            # (emit decision event -> summary stop_reason -> break -> inconclusive).
+            if max_steps is not None and len(steps) >= max_steps:
+                stop_reason = "max_steps_exhausted"
+                self.log.emit(
+                    "decision", actor="runtime", step_id=step.id, phase=step.phase,
+                    decision=f"stop:{stop_reason}", reason=stop_reason,
+                )
+                break
             args = self._prepare_args(step, objective.text, marker)
             observation = Observation(ok=False, error="no attempt recorded")
             attempts = 0
@@ -494,6 +512,10 @@ class Runtime:
 
         if aborted:
             status = "aborted"
+        elif stop_reason is not None:
+            # W1: a stop-condition-triggered run never completed its plan; the
+            # honest verdict is inconclusive even when the executed subset scored.
+            status = "inconclusive"
         elif not steps:
             status = "inconclusive"
         elif effective and detected:
@@ -513,6 +535,7 @@ class Runtime:
             "final_detected": final_detected,
             "backend": backend_name,
             "phases": [step.phase for step in steps],
+            "stop_reason": stop_reason,
         }
         if degraded:
             summary["degraded"] = True
