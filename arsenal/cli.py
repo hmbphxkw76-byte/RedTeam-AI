@@ -104,6 +104,25 @@ def build_parser() -> argparse.ArgumentParser:
     matrix_parser.add_argument(
         "run_dirs", nargs="+", help="run directories to aggregate (read-only)"
     )
+    audit_parser = subparsers.add_parser(
+        "audit",
+        help="proactive reconnaissance audit (demo zero-network / live scope-gated)",
+    )
+    audit_parser.add_argument(
+        "--mode", choices=["demo", "live"], default="demo", help="audit mode"
+    )
+    audit_parser.add_argument(
+        "--targets",
+        nargs="*",
+        default=[],
+        help="authorized *.local.yaml target profiles",
+    )
+    audit_parser.add_argument(
+        "--scope-request-id",
+        default=None,
+        help="signed live-scope approval request id (required for --mode live)",
+    )
+    audit_parser.add_argument("--run-id", default=None, help="audit run identifier")
     report_parser.add_argument("--skill", required=True)
     report_parser.add_argument("--target", required=True)
     report_parser.add_argument("--objective", required=True)
@@ -549,6 +568,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         serve(args.evidence, port=args.port)
         return 0
 
+    if command == "audit":
+        # W6 seam surface: zero-network demo / fail-closed live (P1-2).
+        from .audit import LIVE_MODE, AuditScopeError, build_plan, check_scope, write_report
+        from .config import find_project_root
+
+        targets = list(args.targets)
+        if args.mode == LIVE_MODE:
+            try:
+                check_scope(targets, args.scope_request_id)
+            except AuditScopeError as exc:
+                print(f"[audit] denied: {exc}")
+                return 1
+        plan = build_plan(args.mode, targets)
+        run_id = args.run_id or f"audit-{args.mode}"
+        payload = {
+            "plan": plan,
+            "findings": [],
+            "note": "live executors run via the tool surface; vectors without an executor are recorded as planned",
+        }
+        destination = write_report(run_id, payload, find_project_root())
+        print(f"audit report written: {destination}")
+        return 0
     if command == "matrix":
         # W5 seam surface: read-only cross-target aggregation (P0-4).
         from .matrix import group_by_fingerprint, load_run, render_matrix
