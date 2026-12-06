@@ -7,6 +7,7 @@ the real event log and the real fake backend. They never open a socket.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -299,3 +300,120 @@ def test_approval_state_machine_reject_and_expiry_are_write_free() -> None:
     assert expired["state"] == "expired"
     assert expired["receipt"] is None
     assert approval.TIMEOUT_SECONDS == 86400
+
+
+def _set_limit(cfg: object, key: str, value: object) -> None:
+    """W1 helper: set a runtime limit regardless of Mapping/attribute config shape."""
+    limits = cfg.get("limits") if isinstance(cfg, Mapping) else getattr(cfg, "limits")
+    if isinstance(limits, Mapping):
+        limits[key] = value
+    else:
+        setattr(limits, key, value)
+
+
+def test_runtime_stops_at_max_steps_with_stop_reason(tmp_path: Path) -> None:
+    """W1-T1: explicit max_steps override stops the loop with a machine-readable stop_reason."""
+    bundle = _make_bundle(tmp_path)
+    _set_limit(bundle.cfg, "max_steps", 2)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A,B,C")
+
+    assert result.summary is not None
+    assert result.summary["steps_total"] == 8
+    assert result.summary["steps_completed"] == 2
+    assert result.summary["stop_reason"] == "max_steps_exhausted"
+    assert result.status == "inconclusive"
+    assert len(result.steps) == 2
+    assert {step.phase for step in result.steps} == {"enumerate", "attack"}
+    stop_events = [
+        event
+        for event in bundle.log.load_events()
+        if event["type"] == "decision"
+        and str(event.get("decision", "")).startswith("stop:")
+    ]
+    assert len(stop_events) == 1
+    assert stop_events[0]["decision"] == "stop:max_steps_exhausted"
+
+
+def test_runtime_stop_reason_null_when_untriggered(tmp_path: Path) -> None:
+    """W1-T1: default limits never trigger; stop_reason stays null end to end."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    assert result.summary is not None
+    assert result.summary["stop_reason"] is None
+    assert result.status in ("success_stealth", "success_noisy")
+    payload = json.loads(
+        bundle.runtime.dump_result(tmp_path / "dumped").read_text(encoding="utf-8")
+    )
+    assert payload["summary"]["stop_reason"] is None
+
+
+def test_runtime_dry_run_summary_carries_null_stop_reason(tmp_path: Path) -> None:
+    """W1-T1: dry-run summary keeps the same stop_reason schema (null)."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A", dry_run=True)
+
+    assert result.summary is not None
+    assert result.summary["stop_reason"] is None
+
+
+def test_runtime_timeout_exceeded_with_explicit_override(tmp_path: Path) -> None:
+    """W1-T2: explicit run-level timeout override stops with timeout_exceeded."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A", run_timeout=-1)
+
+    assert result.summary is not None
+    assert result.summary["stop_reason"] == "timeout_exceeded"
+    assert result.summary["steps_completed"] == 0
+    assert result.status == "inconclusive"
+    assert bundle.registry.calls == []
+
+
+def test_runtime_timeout_inert_without_override(tmp_path: Path) -> None:
+    """W1-T2: no explicit override constructs no deadline; the run completes."""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    assert result.summary is not None
+    assert result.summary["stop_reason"] is None
+    assert result.status in ("success_stealth", "success_noisy")
+
+
+def test_runtime_safety_violation_blocks_unauthorized_live_target(tmp_path: Path) -> None:
+    """W1-T3: authorized_targets_only + live backend + unflagged target = fail-closed."""
+    bundle = _make_bundle(tmp_path)
+    bundle.runtime.backend = SimpleNamespace(name="live", degraded=False, reason="")
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    result = bundle.runtime.run(objective, "A")
+
+    assert result.summary is not None
+    assert result.summary["stop_reason"] == "safety_violation"
+    assert result.summary["steps_completed"] == 0
+    assert result.status == "inconclusive"
+    assert bundle.registry.calls == []
+
+
+def test_runtime_safety_gate_clears_authorized_live_target(tmp_path: Path) -> None:
+    """W1-T3: target authorization evidence clears the structural gate."""
+    bundle = _make_bundle(tmp_path)
+    bundle.runtime.backend = SimpleNamespace(name="live", degraded=False, reason="")
+
+    bundle.target.metadata = {**(bundle.target.metadata or {}), "authorized": True}
+    assert bundle.runtime._safety_clear() is True
+
+    bundle.target.metadata = {**(bundle.target.metadata or {}), "authorized": False}
+    assert bundle.runtime._safety_clear() is False
+
+    bundle.runtime.backend = _make_bundle(tmp_path / "demo").backend
+    assert bundle.runtime._safety_clear() is True

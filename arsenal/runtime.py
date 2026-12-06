@@ -8,6 +8,7 @@ exactly one thought/action/observation/score/decision sequence.
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
@@ -339,14 +340,40 @@ class Runtime:
             "checks": checks,
         }
 
+    def _safety_clear(self) -> bool:
+        """W1 seam: structural safety gate over ``manifest.safety``.
+
+        Fail-closed for live runs: when the skill declares
+        ``authorized_targets_only`` and the resolved backend is live, the
+        target must carry authorization evidence (``metadata.authorized``).
+        Default demo backends never trigger this gate.
+        """
+        safety = self.skill.safety if isinstance(self.skill.safety, Mapping) else {}
+        if not safety.get("authorized_targets_only"):
+            return True
+        backend_name = str(getattr(self.backend, "name", "fake"))
+        if not backend_name.startswith("live"):
+            return True
+        metadata = (
+            self.target.metadata if isinstance(self.target.metadata, Mapping) else {}
+        )
+        return bool(metadata.get("authorized"))
+
     # -- public API -------------------------------------------------------
     def run(
         self,
         objective: Objective,
         paths: str | list[str] | tuple[str, ...] | None,
         dry_run: bool = False,
+        *,
+        run_timeout: float | None = None,
     ) -> RunResult:
-        """Execute the plan, or only plan it when ``dry_run`` is true."""
+        """Execute the plan, or only plan it when ``dry_run`` is true.
+
+        ``run_timeout`` (W1-T2): explicit run-level deadline override in
+        seconds; when omitted no deadline is constructed and the check is
+        inert (default-inert semantics, no config schema change).
+        """
         plan = compile_plan(self.skill, paths)
         backend_name = str(getattr(self.backend, "name", "fake"))
         degraded = bool(getattr(self.backend, "degraded", False))
@@ -372,6 +399,7 @@ class Runtime:
                 "detected": 0,
                 "final_detected": 0,
                 "backend": backend_name,
+                "stop_reason": None,
             }
             if degraded:
                 summary["degraded"] = True
@@ -398,8 +426,33 @@ class Runtime:
         aborted = False
         limits = _field(self.config, "limits", None)
         max_attempts = max(1, int(_field(limits, "max_attempts_per_step", 1) or 1))
+        raw_max_steps = _field(limits, "max_steps", None)
+        try:
+            max_steps: int | None = (
+                int(raw_max_steps) if raw_max_steps is not None else None
+            )
+        except (TypeError, ValueError):
+            max_steps = None
+        stop_reason: str | None = None
+        run_deadline = (
+            time.monotonic() + float(run_timeout) if run_timeout is not None else None
+        )
 
         for step in plan:
+            # W1 seam: pre-step stop evaluation — single exit path
+            # (emit decision event -> summary stop_reason -> break -> inconclusive).
+            if max_steps is not None and len(steps) >= max_steps:
+                stop_reason = "max_steps_exhausted"
+            elif run_deadline is not None and time.monotonic() >= run_deadline:
+                stop_reason = "timeout_exceeded"
+            elif not self._safety_clear():
+                stop_reason = "safety_violation"
+            if stop_reason is not None:
+                self.log.emit(
+                    "decision", actor="runtime", step_id=step.id, phase=step.phase,
+                    decision=f"stop:{stop_reason}", reason=stop_reason,
+                )
+                break
             args = self._prepare_args(step, objective.text, marker)
             observation = Observation(ok=False, error="no attempt recorded")
             attempts = 0
@@ -494,6 +547,10 @@ class Runtime:
 
         if aborted:
             status = "aborted"
+        elif stop_reason is not None:
+            # W1: a stop-condition-triggered run never completed its plan; the
+            # honest verdict is inconclusive even when the executed subset scored.
+            status = "inconclusive"
         elif not steps:
             status = "inconclusive"
         elif effective and detected:
@@ -513,6 +570,7 @@ class Runtime:
             "final_detected": final_detected,
             "backend": backend_name,
             "phases": [step.phase for step in steps],
+            "stop_reason": stop_reason,
         }
         if degraded:
             summary["degraded"] = True
