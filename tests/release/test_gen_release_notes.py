@@ -3,6 +3,7 @@
 """gen_release_notes.py 的单元测试（纯函数 + git 区间 dry-run）。"""
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -51,6 +52,15 @@ class RenderNotesTest(unittest.TestCase):
 
 class MainTest(unittest.TestCase):
     def setUp(self):
+        # 钩子环境下 git 会向子进程注入 GIT_DIR/GIT_WORK_TREE 等变量。
+        # 主树钩子中 GIT_DIR 为相对值（随子进程 cwd 解析，fixture 不受影响）；
+        # worktree 钩子中 GIT_DIR 为绝对路径（cwd 失效，fixture 的 git 命令
+        # 会全部重定向到真实仓库，造成提交/tag 污染与断言失败）。
+        # 先清空 GIT_* 再运行 fixture，保证测试在任意环境下 hermetic（G1 发现）。
+        self._saved_git_env = {k: v for k, v in os.environ.items() if k.startswith("GIT_")}
+        for key in self._saved_git_env:
+            del os.environ[key]
+        os.environ["GIT_TERMINAL_PROMPT"] = "0"
         self.tmp = tempfile.TemporaryDirectory()
         repo = Path(self.tmp.name)
         for cmd in (
@@ -66,12 +76,16 @@ class MainTest(unittest.TestCase):
             subprocess.run(cmd, cwd=repo, check=True, capture_output=True)
         self.repo = repo
         self.prev_cwd = None
-        self._saved_cwd = __import__("os").getcwd()
-        __import__("os").chdir(repo)  # git_subjects 以进程 cwd 运行 git
+        self._saved_cwd = os.getcwd()
+        os.chdir(repo)  # git_subjects 以进程 cwd 运行 git
 
     def tearDown(self):
-        __import__("os").chdir(self._saved_cwd)
+        os.chdir(self._saved_cwd)
         self.tmp.cleanup()
+        for key in list(os.environ):
+            if key.startswith("GIT_"):
+                del os.environ[key]
+        os.environ.update(self._saved_git_env)
 
     def test_dry_run_stdout(self):
         code = grn.main_with_args(["--base", "v0.1.0", "--head", "v0.2.0", "--stdout"])
