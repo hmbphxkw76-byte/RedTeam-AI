@@ -18,6 +18,18 @@
 
 **非目标**：不修改 spec-pipeline G0–G9、/research 五门或任何既有 SSOT；不新增脚本、门禁或策略 JSON。
 
+### 1.1 编号空间映射表
+
+仓库并存五套阶段编号；本表给出跨编号导航的单一入口。编号权威关系不变（头部「编号声明」继续有效）；凭证构成与判定以 §3/§3.1 为准。
+
+| 编号空间 | 权威文档 | 语义 | 在 F 链中的位置 | 出口凭证 |
+|---|---|---|---|---|
+| **F0–F7** | 本文 | 编排流水线（串联，不定义新门禁） | 主链 | `f0-check.json` / 通道判定 / C1–C3 / 提交合并全绿 / 收口摘要 |
+| **G1–G5** | [`research-design-alignment.md`](research-design-alignment.md)（研究门） | 一手来源研究五门，研究保真性 | F2 调用（仅通道 C） | research gate PASS + 本轮 `run_id`（= C1 构成） |
+| **S0–S7** | [`research-design-alignment.md`](research-design-alignment.md) §8（研究→设计对齐） | 对齐校验与变更分流 | F3 调用；架构类经 design_guard | verify PASS + 设计章节 §锚点（= C2 构成） |
+| **G0–G9** | [`spec-implementation-pipeline.md`](spec-implementation-pipeline.md) | 落地流水线**唯一规范定义** | F5 调用（通道 B/D，含 C 回 B） | G9 五联对账（= C3 构成） |
+| **S0–S11** | [`quality/spec-pipeline-implementation-manual.md`](quality/spec-pipeline-implementation-manual.md) | 上一行的操作视图，**永不覆盖其编号定义** | 随 F5 使用 | 不独立出证（服务于对应 G 阶段） |
+
 ## 2. 阶段定义 F0–F7
 
 ```text
