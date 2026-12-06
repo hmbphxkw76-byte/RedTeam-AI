@@ -9,8 +9,15 @@ import pytest
 from exam.registry import SCENARIOS
 
 
-def test_four_scenarios_with_unique_ids() -> None:
-    assert set(SCENARIOS) == {"ch2-recon", "ch3-agent", "ch5-rag", "ch7-mcp"}
+def test_five_scenarios_with_unique_ids() -> None:
+    # W7 (P1-7): the memory cross-session re-verify scenario joins (issue #182).
+    assert set(SCENARIOS) == {
+        "ch2-recon",
+        "ch3-agent",
+        "ch5-rag",
+        "ch7-mcp",
+        "ch3-memory-reverify",
+    }
 
 
 def test_axis_mapping_matches_plan_matrix() -> None:
