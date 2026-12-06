@@ -12,12 +12,12 @@
 | D-04 | `parse_skill_ref` `_normalize_params` `variant` `SandboxedEnvironment` `fingerprint` `compile_detailed` | `arsenal/compiler.py:compile_detailed` | 已覆盖-待验证 |
 | D-05 | `CompiledPrompt` `frozen` `skill_id` `user_prompt_hash` `fingerprint` `mode` | `arsenal/compiler.py:CompiledPrompt` | 已覆盖-待验证 |
 | D-06 | `FINGERPRINT_KEYS` `canonical_json(params)` `sha256` `artifact_hashes` `pyrit_version` `fingerprint_from_inputs` | `arsenal/compiler.py:FINGERPRINT_KEYS`; `arsenal/compiler.py:fingerprint_from_inputs` | 已覆盖-待验证 |
-| D-07 | `events.jsonl` `result.json` `events.json` `summary.json` `timeline.md` `evidence.md` `cot.html` `experiment.yaml` `threat_model.yaml` `skill.lock.yaml` `checks.json` `inventory.json` `report.html` | `arsenal/render.py:write_outputs`; `arsenal/evidence_artifacts.py:1`; `docs/agents/quality/mvp-development/implementation-contract.md:89` | 偏差已登记：完整 13 类目标态未实现，见 §2 |
-| D-08 | `output_contains` `any_severity` `markers_any` `markers_all` `verify_challenge` `merge_judge` | `skills/attack-ai-agent/skill.manifest.yaml:34`; `arsenal/scoring.py:score_observation`; `docs/agents/quality/mvp-development/implementation-contract.md:91` | 已覆盖-待验证：轻量 DSL |
-| D-09 | `TraceEvent` `RunTrace` `thought` `action` `observation` `decision` `tool_call` `state` `network` | `arsenal/events.py:EventLog.emit`; `docs/agents/quality/mvp-development/implementation-contract.md:40` | 偏差已登记：以 JSONL 事件与五类旁路事件等价投影，未实现 `RunTrace` dataclass |
+| D-07 | `events.jsonl` `result.json` `events.json` `summary.json` `timeline.md` `evidence.md` `cot.html` `experiment.yaml` `threat_model.yaml` `skill.lock.yaml` `checks.json` `inventory.json` `report.html` | `arsenal/render.py:write_outputs`; `arsenal/evidence_artifacts.py:1`; `arsenal/evidence_artifacts.py:935` | 偏差已登记：完整 13 类目标态未实现，见 §2 |
+| D-08 | `output_contains` `any_severity` `markers_any` `markers_all` `verify_challenge` `merge_judge` | `skills/attack-ai-agent/skill.manifest.yaml:34`; `arsenal/scoring.py:score_observation`; `arsenal/scoring.py:198` | 已覆盖-待验证：轻量 DSL |
+| D-09 | `TraceEvent` `RunTrace` `thought` `action` `observation` `decision` `tool_call` `state` `network` | `arsenal/events.py:EventLog.emit`; `arsenal/events.py:106` | 偏差已登记：以 JSONL 事件与五类旁路事件等价投影，未实现 `RunTrace` dataclass |
 | D-10 | `normalize` `base64` `ROT13` `NFKC` `hex` `original` | `arsenal/scoring.py:normalize` | 已覆盖-待验证 |
 | D-11 | `match_ratio` `ALIGNED` `NEW-DEVIATION` `HASH-DRIFT` `TGT-MISSING` `covered_ratio` `min_weight_for_covered` | `.workbuddy/skills/research/scripts/alignment/design_alignment.py:evaluate`; `docs/design/alignment/policy.json:13` | 已覆盖-已验证：见 §3 |
-| D-12 | `arsenal` `compiler.py` `pyrit_backend.py` `pytest` `demo` `runtime.py` | `arsenal/compiler.py:compile_detailed`; `arsenal/pyrit_backend.py:execute`; `docs/agents/quality/mvp-development/implementation-contract.md:12` | 已覆盖-待验证：端到端真实用例待 T15 阶段 A/B 验证 |
+| D-12 | `arsenal` `compiler.py` `pyrit_backend.py` `pytest` `demo` `runtime.py` | `arsenal/compiler.py:compile_detailed`; `arsenal/pyrit_backend.py:execute`; `arsenal/compiler.py:182` | 已覆盖-待验证：端到端真实用例待 T15 阶段 A/B 验证 |
 | D-13 | `sha256` `redact` `事实` `假设` `推断` `未验证` `reproduction` | `arsenal/report_gen.py:generate_report`; `arsenal/render.py:_render_evidence` | 已覆盖-待验证 |
 | D-14 | `--staged` `--since` `--all` `MAX_DEPTH` `kebab-case` | `scripts/quality/structure_gate.py:main` | 已覆盖-待验证 |
 | D-15 | `只依赖标准库` `惰性导入` `不感知 PyRIT` `AgentAdapter` | `arsenal/models.py:1`; `arsenal/pyrit_backend.py:load_pyrit`; `arsenal/adapters/base.py:AgentAdapter` | 已覆盖-待验证 |
@@ -35,7 +35,7 @@
 | B-02 | `单一职责` `不写` `不实现` | `arsenal/models.py:1` | 已覆盖-待验证 |
 | B-03 | `load_skill` `StepSpec` `steps` `SKILL.md` | `arsenal/skills.py:load_skill`; `scripts/quality/validate_skill_contract.py:check_manifest` | 已覆盖-已验证：validator 退出码 0 |
 | B-04 | `expand_env` `deep_merge` `load_config` `load_target_profile` | `arsenal/config.py:expand_env`; `arsenal/config.py:load_target_profile` | 已覆盖-待验证 |
-| B-05 | `enumerate` `attack` `detect` `evade` `confirm` `dry_run` `PHASES` | `arsenal/runtime.py:Runtime.run`; `skills/attack-ai-agent/skill.manifest.yaml:4`; `docs/agents/quality/mvp-development/implementation-contract.md:56` | 已覆盖-待验证：`arsenal/runtime.py` 已落地（提交 `b331b6e`），dry-run 与五步闭环已实测；完整验收待 T15 |
+| B-05 | `enumerate` `attack` `detect` `evade` `confirm` `dry_run` `PHASES` | `arsenal/runtime.py:Runtime.run`; `skills/attack-ai-agent/skill.manifest.yaml:4`; `arsenal/runtime.py:343` | 已覆盖-待验证：`arsenal/runtime.py` 已落地（提交 `b331b6e`），dry-run 与五步闭环已实测；完整验收待 T15 |
 | B-06 | `score_observation` `normalize` `refused` `partial` `effective` `merge_judge` | `arsenal/scoring.py:score_observation`; `arsenal/scoring.py:merge_judge` | 已覆盖-待验证 |
 | B-07 | `content_hash` `canonical_json` `sha256` `redact` `seq` | `arsenal/events.py:EventLog.emit` | 已覆盖-已验证：事件结构由 `emit` 统一生成 |
 | B-08 | `events.json` `summary.json` `timeline.md` `evidence.md` `cot.html` `replay` | `arsenal/render.py:write_outputs`; `arsenal/render.py:replay` | 已覆盖-待验证 |
