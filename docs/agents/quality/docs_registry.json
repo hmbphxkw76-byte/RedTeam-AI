@@ -169,6 +169,16 @@
       "source_of_truth_for": "分支策略"
     },
     {
+      "path": "docs/agents/coding-standards.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "编码规范叙述权威：Python 风格、文档格式、架构契约入口；数值以 commit_gate_policy.json 等机器策略为准",
+      "editable": true,
+      "source_of_truth_for": "编码规范"
+    },
+    {
       "path": "docs/agents/directory-structure-standards.md",
       "role": "engineering-standard",
       "authority": "L1",
@@ -519,6 +529,16 @@
       "summary": "结构校验器规则实现方案（structure_gate）",
       "editable": true,
       "source_of_truth_for": "结构校验规则实现"
+    },
+    {
+      "path": "docs/agents/testing-standards.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "测试规范叙述权威：分层、命名、覆盖判据与 G8 默认四段式验证协议；数值以 commit_gate_policy.json 为准",
+      "editable": true,
+      "source_of_truth_for": "测试规范"
     },
     {
       "path": "docs/agents/triage-labels.md",

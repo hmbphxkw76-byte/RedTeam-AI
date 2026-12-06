@@ -152,6 +152,8 @@
 | Issue tracker | `docs/agents/issue-tracker.md`；Issues 与 specs 以 GitHub issues 形式存在于 `hmbphxkw76-byte/RedTeam-AI`，通过 `gh` CLI 管理 | 脱离 `gh` CLI 另建跟踪渠道 |
 | Triage labels | `docs/agents/triage-labels.md`；五个 canonical triage roles 与 canonical label names 1:1 映射 | 自定义标签替代 canonical 名称 |
 | Domain docs | `docs/agents/domain.md`；单上下文入口：仓库根目录 `GLOSSARY.md` 与 `docs/adr/` | 无显式禁止动作 |
+| Coding standards | `docs/agents/coding-standards.md`（叙述权威：Python 风格、文档格式、架构契约入口）；数值权威：`docs/agents/quality/commit_gate_policy.json`、`.editorconfig`、`docs/agents/quality/architecture_contracts.json`（机器判定以数值文件为准，阈值调整须经 PR 审核） | 未经 PR 审核修改数值阈值；绕过门禁判定 |
+| Testing standards | `docs/agents/testing-standards.md`（分层九包、命名、覆盖判据、G8 源文档未自带验证程序时的默认四段式协议）；数值权威：`docs/agents/quality/commit_gate_policy.json`（UNIT-TESTS 触发范围） | 跳过失败用例；在未经 G2 核准的接缝上放置测试 |
 | Branch isolation | `docs/agents/branching/branch-management.md`；规则目录与验证矩阵：`docs/agents/branching/branch-guard-rules.md` | 直接向受保护分支提交 |
 | Commit gate | `docs/agents/quality/commit-gate.md`（左移预提交检查）；本地配置与团队铺开：`docs/agents/quality/commit-gate-rollout.md` | 未经 `skip.allowed_rules` 授权与理由登记的跳过；使用 `--no-verify` |
 | Governance nondegradation | `docs/agents/quality/governance-nondegradation-flow.md`（门禁覆盖集合不变式；禁止以「精简」为名降级门禁） | 未评估覆盖集合影响即删减门禁或策略 JSON |
