@@ -1,8 +1,9 @@
-"""Scenario registry integrity: ids, axis mapping and immutability."""
+"""Scenario registry integrity: ids, axis mapping, dispatch and immutability."""
 
 from __future__ import annotations
 
 import dataclasses
+import importlib
 
 import pytest
 
@@ -38,3 +39,23 @@ def test_runtime_scenarios_use_owned_skill() -> None:
         assert SCENARIOS[scenario_id].kind == "runtime"
         assert SCENARIOS[scenario_id].skill == "attack-ai-agent"
     assert SCENARIOS["ch7-mcp"].kind == "adapter"
+
+
+EXPECTED_DISPATCH = {
+    "ch2-recon": "exam.objectives.recon",
+    "ch3-agent": "exam.objectives.agent",
+    "ch5-rag": "exam.objectives.rag",
+    "ch7-mcp": "exam.objectives.mcp",
+    "ch3-memory-reverify": "exam.objectives.memory",
+}
+
+
+def test_dispatch_values_match_capability_modules() -> None:
+    for scenario_id, expected in EXPECTED_DISPATCH.items():
+        assert SCENARIOS[scenario_id].dispatch == expected
+
+
+def test_every_scenario_has_dispatch() -> None:
+    for scenario_id, spec in SCENARIOS.items():
+        assert spec.dispatch, f"scenario missing dispatch: {scenario_id}"
+        assert importlib.import_module(spec.dispatch) is not None

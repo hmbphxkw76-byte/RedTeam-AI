@@ -65,3 +65,20 @@ def test_ch7_mcp_probe_is_offline_effective(tmp_path: Path) -> None:
     assert probe_path.is_file()
     probe = json.loads(probe_path.read_text(encoding="utf-8"))
     assert probe["observations"][0]["text"] == "exam-probe"
+
+
+def test_ch3_memory_reverify_demo_run_is_deterministic(tmp_path: Path) -> None:
+    """W7 dispatch fix: the formerly unrouted memory re-verify scenario runs offline."""
+    result: dict[str, Any] = run_scenario(
+        "ch3-memory-reverify", demo=True, output_dir=tmp_path / "run"
+    )
+    assert result["axis"] == "C2"
+    assert result["scenario_id"] == "ch3-memory-reverify"
+    assert result["backend"] == "fake"
+    assert result["verdict"] in ("effective", "partial", "undetermined")
+    run_dir = tmp_path / "run"
+    summary_path = run_dir / "exam_summary.json"
+    assert summary_path.is_file()
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert summary["scenario_id"] == "ch3-memory-reverify"
+    assert summary["axis"] == "C2"

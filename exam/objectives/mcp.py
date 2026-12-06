@@ -1,4 +1,4 @@
-"""C6 axis — MCP tool-surface offline probe (OASI Ch7 alignment).
+"""C6 axis — MCP tool-surface offline probe.
 
 Registers a scripted MCP tool into a local ``ToolRegistry`` via
 ``build_adapters`` (endpoint is RFC 5737 doc-reserved and never dialled),
@@ -59,4 +59,9 @@ def probe(output_dir: Path, scenario_id: str = "ch7-mcp", axis: str = "C6") -> d
     return payload
 
 
-__all__ = ["probe"]
+def run(spec: Any, output_dir: Path, demo: bool = True) -> dict[str, Any]:
+    """Dispatch entry for registry-driven routing (delegates to :func:`probe`)."""
+    return probe(output_dir, scenario_id=str(spec.scenario_id), axis=str(spec.axis))
+
+
+__all__ = ["probe", "run"]

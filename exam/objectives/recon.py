@@ -1,4 +1,4 @@
-"""C1 axis — reconnaissance and attack-surface modelling (OASI Ch2 alignment).
+"""C1 axis — reconnaissance and attack-surface modelling.
 
 Runs the ``enumerate`` entry of the attack skill against the demo profile and
 materialises the recon contract artifacts via ``write_recon_evidence``.
@@ -7,34 +7,11 @@ materialises the recon contract artifacts via ``write_recon_evidence``.
 from __future__ import annotations
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 
 from arsenal.cli import execute_run
 from arsenal.evidence_artifacts import write_recon_evidence
-from exam.profiles.loader import default_profile_path
-
-
-def build_args(spec: Any, output_dir: Path, demo: bool = True) -> SimpleNamespace:
-    """Assemble the CLI namespace for the C1 recon run."""
-    return SimpleNamespace(
-        command="run",
-        skill=str(spec.skill),
-        target=str(default_profile_path()),
-        objective=str(spec.objective_text),
-        prompt_file=None,
-        markers="",
-        paths=str(spec.paths),
-        backend="fake",
-        demo=demo,
-        dry_run=False,
-        output=str(output_dir),
-        open=False,
-        payload_variant=[],
-        payload_map=[],
-        payload_param=[],
-        payload_registry=[],
-    )
+from exam.objectives._common import build_run_args
 
 
 def recon_assets(result_map: dict[str, Any], finished_at: str) -> list[dict[str, Any]]:
@@ -65,7 +42,7 @@ def write_recon_artifacts(run_dir: Path, result_map: dict[str, Any]) -> list[str
 
 def run(spec: Any, output_dir: Path, demo: bool = True) -> dict[str, Any]:
     """Execute the C1 recon scenario and return its normalized payload."""
-    args = build_args(spec, output_dir, demo=demo)
+    args = build_run_args(spec, output_dir, demo=demo)
     result, run_dir = execute_run(args)
     result_map = result.to_dict()
     recon_artifacts = write_recon_artifacts(Path(run_dir), result_map)
@@ -80,4 +57,4 @@ def run(spec: Any, output_dir: Path, demo: bool = True) -> dict[str, Any]:
     }
 
 
-__all__ = ["build_args", "recon_assets", "run", "write_recon_artifacts"]
+__all__ = ["recon_assets", "run", "write_recon_artifacts"]
