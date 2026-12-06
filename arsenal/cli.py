@@ -133,6 +133,21 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="check for residual state outside the run directory (never deletes)",
     )
+    verify_parser.add_argument(
+        "--report",
+        default=None,
+        help="report path to bind for C4 generation (W13)",
+    )
+    verify_parser.add_argument(
+        "--output",
+        default=None,
+        help="C4 output path (default <run_dir>/c4.json)",
+    )
+    verify_parser.add_argument(
+        "--check",
+        default=None,
+        help="path to an existing C4 credential to verify (W13)",
+    )
     report_parser.add_argument("--skill", required=True)
     report_parser.add_argument("--target", required=True)
     report_parser.add_argument("--objective", required=True)
@@ -630,6 +645,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         # W9 seam surface: report-only residual check — never deletes.
         from .events import cleanup_residuals_from
 
+        if args.check:
+            # W13 seam surface: verify an existing C4 credential.
+            from .credential import check_c4
+
+            ok = check_c4(Path(args.run_dir), Path(args.check))
+            print(f"[verify] c4 check: {'PASS' if ok else 'FAIL'}")
+            return 0 if ok else 1
+        if args.report:
+            # W13 seam surface: build the C4 credential (fail = no file).
+            from .credential import CredentialError, build_c4
+
+            output = Path(args.output) if args.output else Path(args.run_dir) / "c4.json"
+            try:
+                credential = build_c4(Path(args.run_dir), Path(args.report), output)
+            except CredentialError as exc:
+                print(f"[verify] c4 build failed: {exc}")
+                return 1
+            print(f"[verify] c4 written: {output} ({credential['credential_id']})")
+            return 0
         if not args.cleanup:
             print("[verify] nothing to check (use --cleanup)")
             return 2
