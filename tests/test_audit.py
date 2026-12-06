@@ -108,6 +108,40 @@ def test_scrub_uses_commit_gate_secret_patterns(tmp_path: Path) -> None:
     assert "AKIA1234567890ABCDEF12" not in clean
 
 
+def test_cli_audit_demo_exits_zero_and_live_denied(tmp_path: Path) -> None:
+    """W6-T2 (US-8): demo exit 0; live without scope exits non-zero (§8 row 8)."""
+    import os
+    import subprocess
+    import sys
+
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    demo = subprocess.run(
+        [sys.executable, "-m", "arsenal", "audit"],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert demo.returncode == 0, demo.stderr
+    assert "audit report written" in demo.stdout
+    live = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "arsenal",
+            "audit",
+            "--mode",
+            "live",
+            "--targets",
+            "config/targets/lab-aivp.local.yaml",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert live.returncode != 0
+    assert "denied" in live.stdout + live.stderr
+
+
 def test_write_report_lands_scrubbed_report_under_evidence_audit(tmp_path: Path) -> None:
     """W6-T1 (US-6/US-7): the report lands under evidence/audit/ scrubbed."""
     from arsenal.audit import write_report

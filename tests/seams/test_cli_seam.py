@@ -39,6 +39,7 @@ def test_parser_subcommands_and_options() -> None:
     ]
     assert len(sub_actions) == 1
     # W5 (P0-4): the matrix subcommand joins the CLI contract (issue #178).
+    # W6 (P1-2): the audit subcommand joins the CLI contract (issue #180).
     assert set(sub_actions[0].choices) == {
         "skills",
         "run",
@@ -46,6 +47,7 @@ def test_parser_subcommands_and_options() -> None:
         "serve",
         "report",
         "matrix",
+        "audit",
     }
 
     assert parser.parse_args(["skills"]).root is None
