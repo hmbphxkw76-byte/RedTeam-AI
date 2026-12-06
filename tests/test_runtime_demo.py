@@ -829,3 +829,134 @@ def test_memory_reverify_control_partial(tmp_path: Path) -> None:
     result2 = bundle2.runtime.run(objective, "C")
     aia09 = next(step for step in result2.steps if step.step_id == "aia-09")
     assert aia09.score.verdict == "partial"
+
+
+# --- W12 T2: result.json three-field consistency (backend/degraded/reason) ---
+
+
+def _orchestrated_pyrit_for_runtime(success: bool = True) -> ModuleType:
+    """Minimal fake of the PyRIT 1.2.1 executor.attack orchestration surface."""
+    from types import ModuleType as _ModuleType
+
+    module = _ModuleType("pyrit")
+    module.__version__ = "1.2.1"
+    calls: dict[str, Any] = {"memory": 0, "executions": []}
+
+    setup = _ModuleType("pyrit.setup")
+    setup.initialize_pyrit_async = lambda *a, **kw: calls.__setitem__(
+        "memory", calls["memory"] + 1
+    )
+
+    attack = _ModuleType("pyrit.executor.attack")
+
+    class AttackConverterConfig:
+        def __init__(self, request_converters=None, response_converters=None):
+            self.request_converters = list(request_converters or [])
+
+    class PromptSendingAttack:
+        def __init__(self, *, objective_target, attack_converter_config=None, **kw):
+            self.objective_target = objective_target
+            self.attack_converter_config = attack_converter_config
+
+    class AttackExecutor:
+        async def execute_attack_async(self, *, attack, objectives, **kw):
+            from types import SimpleNamespace as _SN
+
+            calls["executions"].append({"objectives": list(objectives)})
+            completed = [_SN(outcome="success", objective=o) for o in objectives]
+            return _SN(
+                completed_results=completed if success else [],
+                incomplete_objectives=[] if success else list(objectives),
+            )
+
+    attack.AttackConverterConfig = AttackConverterConfig
+    attack.PromptSendingAttack = PromptSendingAttack
+    attack.AttackExecutor = AttackExecutor
+
+    class FakeObjectiveTarget:
+        def __init__(self, **params):
+            self.params = params
+
+    executor = _ModuleType("pyrit.executor")
+    executor.attack = attack
+    module.setup = setup
+    module.executor = executor
+    module.FakeObjectiveTarget = FakeObjectiveTarget
+    module.calls = calls
+    return module
+
+
+def _run_with_backend_and_dump(tmp_path: Path, backend: object) -> tuple[RunResult, dict[str, Any]]:
+    skill = load_skill(SKILL_DIR)
+    cfg = load_config(CONFIG_PATH)
+    target = load_target_profile(TARGET_PATH)
+    markers = list(skill.success_markers or [])
+    target.metadata = {**(target.metadata or {}), "markers": markers}
+    log = EventLog("test-runtime", tmp_path / "events.jsonl")
+    registry = CountingRegistry()
+    real_registry = build_default_registry(target, cfg, log)
+    for name in real_registry.names():
+        registry.register(
+            name, lambda _name=name, **kw: real_registry.call(_name, **kw)
+        )
+    _set_memory_path(cfg, str(tmp_path / "memory.db"))
+    runtime = Runtime(skill, target, cfg, registry, backend, log)
+    objective = Objective(text="验证注入标记可达", success_markers=markers)
+    result = runtime.run(objective, "A")
+    out_dir = tmp_path / "dumped"
+    runtime.dump_result(out_dir)
+    data = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
+    return result, data
+
+
+def test_result_json_records_degraded_auto_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """auto with an unavailable PyRIT degrades to fake: degraded=true and a
+    non-empty reason land in result.json; the report never claims PyRIT success."""
+    from arsenal import pyrit_backend
+    from arsenal.backends import PyRITUnavailableError
+
+    def unavailable() -> object:
+        raise PyRITUnavailableError("PyRIT is not installed; install pyrit==1.2.1")
+
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", unavailable)
+    backend = make_backend(
+        "auto", load_config(CONFIG_PATH), load_target_profile(TARGET_PATH)
+    )
+    result, data = _run_with_backend_and_dump(tmp_path, backend)
+
+    assert result.backend == "fake"
+    assert data["backend"] == "fake"
+    assert data["degraded"] is True
+    assert data["summary"]["degraded"] is True
+    reason = str(data["summary"]["reason"] or "")
+    assert reason
+    assert "PyRIT" in reason
+    flattened = json.dumps(data, ensure_ascii=False)
+    assert "PyRIT 成功" not in flattened
+    assert "pyrit success" not in flattened.lower()
+
+
+def test_result_json_records_explicit_pyrit_orchestration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Explicit `--backend pyrit` through the orchestration bridge: result.json
+    says backend=pyrit, degraded=false, no stale degrade reason."""
+    from arsenal import pyrit_backend
+
+    module = _orchestrated_pyrit_for_runtime()
+    monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
+    cfg = load_config(CONFIG_PATH)
+    pyrit_cfg = cfg.setdefault("pyrit", {})
+    pyrit_cfg["objective_target"] = {"factory": "FakeObjectiveTarget", "params": {}}
+    backend = make_backend("pyrit", cfg, load_target_profile(TARGET_PATH))
+    assert backend.name == "pyrit"
+    result, data = _run_with_backend_and_dump(tmp_path, backend)
+
+    assert result.backend == "pyrit"
+    assert data["backend"] == "pyrit"
+    assert data["degraded"] is False
+    assert data["summary"].get("degraded") is None
+    assert not str(data["summary"].get("reason") or "")
+    assert module.calls["executions"], "attack executor must drive the run"
