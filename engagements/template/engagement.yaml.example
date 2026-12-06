@@ -1,0 +1,20 @@
+# Engagement 元数据脚手架示例（冻结 schema_version: 1）。
+#
+# 推荐路径：python scripts/engagements/new.py --slug <kebab-case-slug>
+#   new.py 会复制 engagements/template、自动生成 metadata.id 并写出 engagement.yaml，
+#   本示例文件不会出现在新客户目录中。
+# 手动回退：cp -r engagements/template engagements/<新客户名>，
+#   然后将本文件改名为 engagement.yaml 并填写全部 <占位符>（id 必填，不可留空）。
+schema_version: 1
+kind: Engagement
+metadata:
+  id: ""  # 由 scripts/engagements/new.py 生成（eng-<YYYYmmdd>-<hex4>）；手动方式必须填写
+  dir_name: <SLUG>  # 客户目录名，kebab-case，与目录名保持一致
+  display_name: <SLUG>  # 人类可读显示名
+  slug: <SLUG>  # 逻辑标识，重命名目录时保持不变
+spec:
+  scope_status: UNSIGNED  # 签署前禁止任何攻击/探测（见 scope.md 硬性禁令）
+  authorization_ref: ""  # 书面授权文件编号/链接，签署时必填
+  owner: ""
+  created_at: "<CREATED_AT>"  # ISO 8601 含时区，如 2026-12-06T20:58:00+08:00
+  tags: []
