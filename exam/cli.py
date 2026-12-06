@@ -90,7 +90,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         result_map: dict[str, Any] = json.loads(result_path.read_text(encoding="utf-8"))
         chain = build_evidence_chain([run_dir])
         spec_dict = build_exam_spec_dict(spec, result_map, chain["entries"])
-        from arsenal import report_adapter  # lazy: adapter lands in the parallel batch
+        import importlib
+
+        # lazy + stub-safe: import_module consults sys.modules first, so tests
+        # can substitute the adapter without ordering dependence.
+        report_adapter = importlib.import_module("arsenal.report_adapter")
 
         report_spec = report_adapter.build_spec(spec_dict)
         output_path = report_adapter.write_report(report_spec, Path(str(args.output)))
