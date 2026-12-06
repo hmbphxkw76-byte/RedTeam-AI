@@ -249,6 +249,12 @@
       "purpose": "偏差分类工具"
     },
     {
+      "path": "scripts/quality/design_impl_deviation_report.py",
+      "kind": "python",
+      "owner": "T10",
+      "purpose": "CONTRACT_NOTES 偏差台账派生与只读偏差报告（w10）"
+    },
+    {
       "path": "scripts/quality/docs_registry_gate.py",
       "kind": "python",
       "owner": "T14",
