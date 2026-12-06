@@ -13,6 +13,7 @@ Machine-checkable isolation rules for the dual-track layout:
 from __future__ import annotations
 
 import ast
+import uuid
 import re
 import shutil
 from pathlib import Path
@@ -166,8 +167,10 @@ def test_r6d_targets_require_local_suffix() -> None:
 
 
 def test_smoke_template_copy_to_new_client(tmp_path: Path) -> None:
-    """Initialise a hypothetical client c from the template and re-check R2/R5/R6."""
-    client = tmp_path / "c"
+    """Initialise a hypothetical dynamically-named client from the template
+    and re-check R2/R5/R6.  The client name is generated at runtime (E-09):
+    no fixed letter may serve as the canonical new-client name."""
+    client = tmp_path / f"new-client-{uuid.uuid4().hex[:8]}"
     shutil.copytree(ENGAGEMENTS_ROOT / "template", client)
     assert (client / "scope.md").is_file()
     assert (client / "targets" / "README.md").is_file()
