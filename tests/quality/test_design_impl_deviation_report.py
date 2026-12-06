@@ -5,7 +5,7 @@
 Seam（G2 已确认）：
   - scripts/quality/design_impl_deviation_report.py --derive
     把 CONTRACT_NOTES.md 派生为 .planning/data/contract-notes-deviations.json，
-    条目数 = 37 = 32 表格行 + 5 bullet。
+    条目数 = 38 = 32 表格行 + 6 bullet（DEV-19 于 #198 登记）。
   - scripts/quality/design_impl_deviation_report.py（默认模式）
     只读偏差报告：不写任何文件、退出码恒 0。
 """
@@ -72,14 +72,14 @@ class DeriveEntriesTest(unittest.TestCase):
         self.assertEqual(bullets[0]["id"], "DEV-01")
         self.assertEqual(bullets[0]["status"], "偏差已登记")
 
-    def test_real_contract_notes_derives_37_entries_32_rows_5_bullets(self) -> None:
+    def test_real_contract_notes_derives_38_entries_32_rows_6_bullets(self) -> None:
         text = (ROOT / "CONTRACT_NOTES.md").read_text(encoding="utf-8")
         entries = report.derive_entries(text)
         rows = [e for e in entries if e["kind"] == "table"]
         bullets = [e for e in entries if e["kind"] == "bullet"]
-        self.assertEqual(len(entries), 37)
+        self.assertEqual(len(entries), 38)
         self.assertEqual(len(rows), 32)
-        self.assertEqual(len(bullets), 5)
+        self.assertEqual(len(bullets), 6)
 
     def test_real_contract_notes_registered_deviations_cover_required_ids(self) -> None:
         text = (ROOT / "CONTRACT_NOTES.md").read_text(encoding="utf-8")
@@ -114,7 +114,7 @@ class WriteLedgerTest(unittest.TestCase):
         rows = [e for e in entries if e["kind"] == "table"]
         bullets = [e for e in entries if e["kind"] == "bullet"]
         self.assertEqual(len(entries), len(rows) + len(bullets))
-        self.assertEqual(len(entries), 37)
+        self.assertEqual(len(entries), 38)
 
 
 class ReadOnlyReportTest(unittest.TestCase):
