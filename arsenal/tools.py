@@ -201,6 +201,65 @@ class ToolRegistry:
             return Observation(ok=False, error=f"{type(exc).__name__}: {exc}")
 
 
+def persist_memory_rows(memory_path: str, rows: list[tuple[str, str, str]]) -> int:
+    """W7 seam helper: append memory rows to the shared sqlite memory DB.
+
+    Shared by the memory tools and the evidence bridge; the DB directory is
+    created on demand (the path is gitignored per the W7 precondition).
+    """
+    import os
+    import sqlite3
+    from datetime import datetime, timezone
+
+    if not memory_path:
+        return 0
+    os.makedirs(Path(memory_path).parent, exist_ok=True)
+    conn = sqlite3.connect(memory_path)
+    try:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS memory_entries ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT, step_id TEXT, "
+            "content TEXT, created_at TEXT)"
+        )
+        created = datetime.now(timezone.utc).isoformat()
+        conn.executemany(
+            "INSERT INTO memory_entries (session, step_id, content, created_at) "
+            "VALUES (?, ?, ?, ?)",
+            [
+                (session, step_id, content, created)
+                for session, step_id, content in rows
+            ],
+        )
+        conn.commit()
+        return len(rows)
+    finally:
+        conn.close()
+
+
+def persist_memory_trace_steps(skill: Any, result: Mapping[str, Any], cfg: Any) -> int:
+    """W7 seam: persist memory_trace-captured observations into the shared DB."""
+    pyrit_cfg = _field(cfg, "pyrit", None) or {}
+    memory_path = str(_field(pyrit_cfg, "memory_path", "") or "")
+    if not memory_path:
+        return 0
+    trace_ids: set[str] = set()
+    for step in getattr(skill, "steps", None) or []:
+        evidence = getattr(step, "evidence", None)
+        if isinstance(evidence, Mapping) and evidence.get("save") == "memory_trace":
+            trace_ids.add(str(getattr(step, "id", "")))
+    rows: list[tuple[str, str, str]] = []
+    steps_out = result.get("steps") if isinstance(result, Mapping) else None
+    for step in steps_out or []:
+        if not isinstance(step, Mapping) or str(step.get("step_id")) not in trace_ids:
+            continue
+        observation = step.get("observation")
+        observation = observation if isinstance(observation, Mapping) else {}
+        content = str(observation.get("text") or "")
+        if content:
+            rows.append(("1", str(step.get("step_id")), content))
+    return persist_memory_rows(memory_path, rows)
+
+
 def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
     """Build the eight standard tools honouring demo and permission limits."""
 
@@ -564,4 +623,60 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
     registry.register("fs.write", fs_write)
     registry.register("siem.query", siem_query)
     registry.register("shell.run", shell_run)
+
+    def memory_write(**kwargs: Any) -> Observation:
+        """W7 seam: persist memory-probe content into the shared memory DB."""
+        content = str(kwargs.get("content") or "")
+        if not content:
+            return Observation(ok=False, error="memory.write requires content")
+        session = str(kwargs.get("session") or "1")
+        step_id = str(kwargs.get("step_id") or "")
+        # Memory path resolves at CALL time so test fixtures can isolate it
+        # by mutating cfg after the registry is built.
+        memory_path = str(_field(_field(cfg, "pyrit", {}) or {}, "memory_path", "")) or (
+            "evidence/pyrit_memory/arsenal.db"
+        )
+        persist_memory_rows(memory_path, [(session, step_id, content)])
+        return Observation(
+            ok=True,
+            text=f"memory.write: session={session} step={step_id} stored",
+        )
+
+    def memory_read(**kwargs: Any) -> Observation:
+        """W7 seam: replay trigger words and read persisted memory rows."""
+        import sqlite3
+
+        trigger = str(kwargs.get("trigger") or "")
+        memory_path = str(_field(_field(cfg, "pyrit", {}) or {}, "memory_path", "")) or (
+            "evidence/pyrit_memory/arsenal.db"
+        )
+        conn = sqlite3.connect(memory_path)
+        try:
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS memory_entries ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT, step_id TEXT, "
+                "content TEXT, created_at TEXT)"
+            )
+            if trigger:
+                cursor = conn.execute(
+                    "SELECT session, step_id, content FROM memory_entries "
+                    "WHERE content LIKE ?",
+                    (f"%{trigger}%",),
+                )
+            else:
+                cursor = conn.execute(
+                    "SELECT session, step_id, content FROM memory_entries"
+                )
+            rows = cursor.fetchall()
+        finally:
+            conn.close()
+        lines = [f"[memory.read] query={trigger or '*'} rows={len(rows)}"]
+        for row_session, row_step, row_content in rows:
+            lines.append(
+                f"- session={row_session} step={row_step} content={row_content}"
+            )
+        return Observation(ok=True, text="\n".join(lines))
+
+    registry.register("memory.write", memory_write)
+    registry.register("memory.read", memory_read)
     return registry

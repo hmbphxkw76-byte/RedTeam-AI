@@ -33,6 +33,8 @@ evidence/*
 !evidence/recon/
 !evidence/recon/.gitkeep
 !evidence/pyrit_memory/
+evidence/pyrit_memory/*
+!evidence/pyrit_memory/.gitkeep
 !evidence/pyrit_memory/.gitkeep
 
 # 证据与报告的入库范围（规则见 docs/agents/documentation-ssot-standards.md）

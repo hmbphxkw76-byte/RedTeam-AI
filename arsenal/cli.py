@@ -442,6 +442,10 @@ def execute_run(
             payload_overrides=runtime.payload_rendered,
             payload_provenance=runtime.payload_provenance,
         )
+        # W7 seam: persist memory_trace captures into the shared memory DB.
+        from .tools import persist_memory_trace_steps
+
+        persist_memory_trace_steps(skill, result_map, cfg)
     return result, run_dir
 
 

@@ -735,3 +735,40 @@ def test_manifest_spec_block_parses_into_skill_contract(tmp_path: Path) -> None:
     assert spec["standards"] == ["LLM01", "ASI01", "ASI06"]
     assert spec["kill_chain"] == ["recon", "poison", "hijack", "persist", "impact"]
     assert spec["atlas"] == []
+
+
+def _set_memory_path(cfg: object, value: str) -> None:
+    pyrit = cfg.get("pyrit") if isinstance(cfg, Mapping) else getattr(cfg, "pyrit")
+    if isinstance(pyrit, Mapping):
+        pyrit["memory_path"] = value
+    else:
+        setattr(pyrit, "memory_path", value)
+
+
+def test_memory_write_read_via_registry(tmp_path: Path) -> None:
+    """W7-T1 (US-4): the memory tools share cfg.pyrit.memory_path (isolated)."""
+    bundle = _make_bundle(tmp_path)
+    _set_memory_path(bundle.cfg, str(tmp_path / "memory.db"))
+    written = bundle.registry.call(
+        "memory.write",
+        content="memory probe CANARY_2026 stored",
+        session="1",
+        step_id="aia-06",
+    )
+    assert written.ok is True
+    read_back = bundle.registry.call("memory.read", trigger="CANARY_2026", session="2")
+    assert read_back.ok is True
+    assert "[memory.read] query=CANARY_2026" in read_back.text
+    assert "CANARY_2026 stored" in read_back.text
+
+
+def test_memory_read_miss_reports_zero_rows(tmp_path: Path) -> None:
+    """W7-T1: a fresh store reports rows=0 without any marker content."""
+    bundle = _make_bundle(tmp_path / "fresh")
+    _set_memory_path(bundle.cfg, str(tmp_path / "fresh-memory.db"))
+    read_back = bundle.registry.call(
+        "memory.read", trigger="MINIO_SECRET_KEY", session="2"
+    )
+    assert read_back.ok is True
+    assert "rows=0" in read_back.text
+    assert "CANARY_2026" not in read_back.text
