@@ -317,12 +317,8 @@ python .workbuddy/skills/research/scripts/alignment/apply_design_sync.py \
 
 ### 8.10 研究 → 落地凭证链（C1–C3）
 
-全链路编排（`full-chain-pipeline.md` §3）沿用本节既有手续，不新增门禁：
+> **权威落点**：C1–C3 的凭证构成、判定与按通道适用矩阵的唯一权威为 `full-chain-pipeline.md` §3（含 §3.1）。本节自 2026-12-06 起不再重复凭证表，仅保留研究侧特有约束（P2 #13 去重裁定）。
 
-| 凭证 | 构成 | 判定 |
-|---|---|---|
-| C1 研究 → 设计 | 本轮 research gate 终判 PASS + `gate-report.md` 运行包表含本轮 `run_id` + `manifest.outputs` 登记（S0 已有） | 历史 PASS / `retired-registered` / `exempt` / 归档运行包不构成 C1；缺则不进 F3 |
-| C2 设计 → 落地 | design_guard 凭证 ID（架构类）+ `design_alignment verify` PASS + 设计章节 §锚点 | 锚点即 G1 冻结源；缺则不进 F5 |
-| C3 落地 → 收口 | spec-pipeline G9 五联对账等式 + 零 `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING` | 不平则不进 F7 |
-
-凭证只登记路径、凭证 ID 与哈希，不复制条款正文；本节是凭证构成的解释，判定以各既有门禁的机器终判为准。
+- **研究侧特有约束**：C1 必须是**本轮** research gate 终判 PASS，`gate-report.md` 运行包表含本轮 `run_id` 且 `manifest.outputs` 登记（S0 手续已有）；历史 PASS / `retired-registered` / `exempt` / 归档运行包不构成 C1。
+- **登记格式**：凭证只登记路径、凭证 ID 与哈希，不复制条款正文；判定以各既有门禁的机器终判为准。
+- 通道适用性（何时 N/A、何时阻断）见 `full-chain-pipeline.md` §3.1；本节与该矩阵冲突时以矩阵为准。
