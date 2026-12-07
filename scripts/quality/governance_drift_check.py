@@ -231,9 +231,12 @@ def check_dc(root: Path, cg: dict[str, Any]) -> list[str]:
             continue
         # 研究运行包的只读证据快照不构成仓库文件类型面：与 structure_gate
         # is_exempt 同语义（runs 实体按 ADR-008 不入库，仅本地取证）。
-        rel_posix = rel.as_posix()
-        if rel_posix.startswith("docs/research/runs/") and any(
-                token in rel_posix for token in ("/sources/", "/derived/", "/_tools/")):
+        # os.walk 给出的目录 rel 不带尾斜杠，旧的尾斜杠 token 对目录本身
+        # 永不命中，导致 sources / derived / _tools 的直属文件漏豁免；
+        # 改为按路径段匹配（runs/<id>/ 下任一层的这三个目录均整枝剪除）。
+        parts = rel.parts
+        if (len(parts) > 3 and parts[:3] == ("docs", "research", "runs")
+                and any(seg in ("sources", "derived", "_tools") for seg in parts[3:])):
             dirnames[:] = []
             continue
         dirnames[:] = [d for d in dirnames if d not in NESTED_PRUNE]
