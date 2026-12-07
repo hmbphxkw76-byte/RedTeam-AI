@@ -134,6 +134,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="check for residual state outside the run directory (never deletes)",
     )
     verify_parser.add_argument(
+        "--resolve",
+        action="store_true",
+        help="append an operator-resolution cleanup event (residuals must already be gone)",
+    )
+    verify_parser.add_argument(
+        "--note",
+        default="",
+        help="operator resolution note recorded on the appended event (required with --resolve)",
+    )
+    verify_parser.add_argument(
         "--report",
         default=None,
         help="report path to bind for C4 generation (W13)",
@@ -655,6 +665,36 @@ def main(argv: Sequence[str] | None = None) -> int:
         # W9 seam surface: report-only residual check — never deletes.
         from .events import cleanup_residuals_from
 
+        if getattr(args, "resolve", False):
+            # Plan A seam surface: append an operator-resolution cleanup event.
+            # Fail-closed: every recorded residual must already be gone; the
+            # append-only event chain is never rewritten, only extended.
+            if not str(getattr(args, "note", "") or "").strip():
+                print("[verify] resolve requires --note (resolution rationale)")
+                return 2
+            residuals = cleanup_residuals_from(Path(args.run_dir))
+            if not residuals:
+                print("[verify] nothing to resolve — cleanup loop already closed")
+                return 0
+            outstanding = [item for item in residuals if Path(item).exists()]
+            if outstanding:
+                print("[verify] resolve refused — residual state still present:")
+                for item in outstanding:
+                    print(f"  - {item}")
+                print("[verify] handle the paths first (outside this tool), then re-run --resolve")
+                return 1
+            from .events import append_cleanup_resolution
+
+            event = append_cleanup_resolution(
+                Path(args.run_dir), str(args.note).strip(),
+                missing={item: "absent" for item in residuals},
+            )
+            print(
+                f"[verify] resolution recorded: seq={event['seq']} "
+                f"residuals=[] reason={event['reason']}"
+            )
+            print("[verify] cleanup loop closed (operator-resolved)")
+            return 0
         if args.check:
             # W13 seam surface: verify an existing C4 credential.
             from .credential import check_c4
