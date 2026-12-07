@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """targets 子包：五目标面执行器（iam/k8s/container/gpu/secrets）。
 
-参考模块 attack_infra/ch9_iam/k8s/container/gpu/secrets 的职责语义；全部探针
+参考模块 attack_infra/IAM/K8s/容器/GPU/密钥判据模块 的职责语义；全部探针
 只经 ``ctx.command.run`` 唯一 seam（C044），禁直接 import subprocess/socket。
 """
 from __future__ import annotations

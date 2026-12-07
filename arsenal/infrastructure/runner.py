@@ -3,7 +3,7 @@
 """编排器：run（单目标面）→ run_all（全目标面编排）→ main（CLI 进程边界）。
 
 语义主张 C043（AI 基础设施与部署利用执行器，公开入口 run/run_all/main），
-参考模块 attack_infra/runner.py 与 ch9_runner.py 的编排语义。
+参考模块 attack_infra/runner.py 与 编排判据模块 的编排语义。
 范围闸门（scope.check_target）是所有编排的前置步骤；目标面探针只经
 ``ctx.command`` 唯一 seam 执行外部命令（C044）。
 """

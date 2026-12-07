@@ -3,7 +3,7 @@
 """B4/T13 contract tests：三入口 + ctx.command 唯一 seam 无旁路 + 凭据指纹不落明文。
 
 语义主张 C043（run/run_all/main 三入口）/C044（云 CLI 命令经 ctx.command 唯一
-seam；凭据仅产指纹不落明文），参考模块 attack_infra/runner.py 与 ch9_iam.py 的
+seam；凭据仅产指纹不落明文），参考模块 attack_infra/runner.py 与源库 IAM 判据模块的
 契约语义。零 IO 零网络；命令缝全部注入进程内替身。
 """
 from __future__ import annotations

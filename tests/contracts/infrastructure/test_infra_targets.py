@@ -3,7 +3,7 @@
 """B4/T13 contract tests：五目标面语义 + scope 校验 + CLI 退出码。
 
 语义主张 C043（范围闸门/编排）/C044（IAM 提权判据；凭据仅产指纹），参考模块
-attack_infra/ch9_{iam,k8s,container,gpu,secrets}.py 的判据语义。零 IO 零网络。
+attack_infra 源库 IAM/K8s/容器/GPU/密钥判据模块的判据语义。零 IO 零网络。
 """
 from __future__ import annotations
 

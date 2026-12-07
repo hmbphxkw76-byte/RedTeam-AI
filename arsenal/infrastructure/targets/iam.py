@@ -3,7 +3,7 @@
 """IAM 目标面：策略枚举 / trust policy 判定 / 角色链提权（C044 核心）。
 
 语义主张 C044（云 CLI 命令经 ctx.command 唯一 seam；凭据仅产指纹不落明文），
-参考模块 attack_infra/ch9_iam.py 的 AC-01..04 判据语义。
+参考模块 attack_infra/IAM 判据模块 的 AC-01..04 判据语义。
 所有云 CLI 命令只经 ``ctx.command.run``；生产默认实现拒绝真实调用。
 """
 from __future__ import annotations

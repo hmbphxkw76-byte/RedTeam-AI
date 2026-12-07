@@ -21,7 +21,7 @@ def test_hashes_and_entries_are_accurate(tmp_path: Path) -> None:
     run_dir = tmp_path / "run"
     result_bytes = _write(run_dir / "result.json", '{"status": "success_stealth"}')
     events_bytes = _write(run_dir / "events.jsonl", '{"step": "aia-01"}\n')
-    _write(run_dir / "exam_summary.json", '{"scenario_id": "ch3-agent"}')
+    _write(run_dir / "exam_summary.json", '{"scenario_id": "agent-injection"}')
     recon_bytes = _write(run_dir / "recon" / "recon_assets.json", "[]")
 
     chain = build_evidence_chain([run_dir], root=tmp_path)

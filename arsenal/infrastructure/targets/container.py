@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """容器目标面：逃逸面检查清单（描述层 + ctx 只读探测）。
 
-语义主张 C043（AI 基础设施执行器目标面），参考模块 attack_infra/ch9_container.py
+语义主张 C043（AI 基础设施执行器目标面），参考模块 attack_infra/容器判据模块
 的 AC-12..13 语义（可写共享卷 / sidecar 拦截面收敛为逃逸面清单）。
 清单项为描述层语义；探测命令只经 ``ctx.command.run`` 唯一 seam，全部只读。
 """

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """K8s 目标面：RBAC / serviceaccount 身份链枚举。
 
-语义主张 C043（AI 基础设施执行器目标面），参考模块 attack_infra/ch9_k8s.py 的
+语义主张 C043（AI 基础设施执行器目标面），参考模块 attack_infra/K8s 判据模块 的
 AC-05..08 判据语义（k8s-01/02/04；raw HTTP 面在本包收敛为只读 CLI 缝）。
 所有命令只经 ``ctx.command.run`` 唯一 seam；凭据/token 不落明文。
 """

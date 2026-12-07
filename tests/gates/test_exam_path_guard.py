@@ -73,7 +73,7 @@ class Rule2DispatchTargetsTest(unittest.TestCase):
 
     def test_missing_dispatch_target_reported(self) -> None:
         root, td = self._registry(
-            'ScenarioSpec(scenario_id="ch9-x", dispatch="exam.objectives.ghost")\n'
+            'ScenarioSpec(scenario_id="ghost-x", dispatch="exam.objectives.ghost")\n'
         )
         try:
             ok, problems = guard.run(root)
@@ -83,11 +83,11 @@ class Rule2DispatchTargetsTest(unittest.TestCase):
             td.cleanup()
 
     def test_empty_dispatch_reported(self) -> None:
-        root, td = self._registry('ScenarioSpec(scenario_id="ch9-x", dispatch="")\n')
+        root, td = self._registry('ScenarioSpec(scenario_id="ghost-x", dispatch="")\n')
         try:
             ok, problems = guard.run(root)
             self.assertFalse(ok)
-            self.assertTrue(any("R2" in p and "ch9-x" in p for p in problems))
+            self.assertTrue(any("R2" in p and "ghost-x" in p for p in problems))
         finally:
             td.cleanup()
 
@@ -99,7 +99,7 @@ class Rule2DispatchTargetsTest(unittest.TestCase):
         (root / "exam" / "objectives").mkdir(parents=True)
         (root / "exam" / "objectives" / "recon.py").write_text("x = 1\n", encoding="utf-8")
         (root / "exam" / "registry.py").write_text(
-            'ScenarioSpec(scenario_id="ch2-recon", dispatch="exam.objectives.recon")\n',
+            'ScenarioSpec(scenario_id="recon-baseline", dispatch="exam.objectives.recon")\n',
             encoding="utf-8",
         )
         (root / "exam" / "index.md").write_text(
