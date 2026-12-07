@@ -74,6 +74,7 @@
 - demo 模式不建立 socket；结果由工具网关确定性生成，不得声明为 live 成功。
 - 不执行技能包内代码；`@asset/` 只能引用本技能包内文件，缺失即失败。载荷变体解析由 `arsenal/payload_registry.py` 完成，技能包内仍无可执行 Python。
 - 只覆盖 A/B/C 三条路径，不声明未实现的协议适配能力。
+- **converters 仅在 PyRIT 面生效**（设计 skill-layer.md §9.2 `request_converters` 整条应用；§7.4-6 编译层不执行转换）：live/fake 后端按明文发送载荷，规避步骤（aia-04/aia-05）视为规避语义未执行；报告对非 PyRIT 面输出 `converters declared but not applied` 说明行（P1-2-REG；解除条件=apply_converters 实施工单合入，参见启动前审计 P1-2）。
 
 ## 证据要求
 
