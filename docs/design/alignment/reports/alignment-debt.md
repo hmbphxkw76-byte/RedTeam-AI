@@ -1,7 +1,7 @@
 # research → design 对齐债清单
 
-- 生成时间：2026-12-07T10:52:52+08:00
-- 未对齐条目：567，涉及目标章节：47
+- 生成时间：2026-12-07T20:37:12+08:00
+- 未对齐条目：569，涉及目标章节：47
 - 本清单由 `design_alignment.py` 按目标章节聚合；偿还一条后重新 `sync`，该条目自动退出基线。
 
 ## 按目标章节分布
@@ -9,7 +9,7 @@
 | 目标章节 | 未对齐条目 | 主要来源 |
 |---|---:|---|
 | §19.10,§18.5 | 97 | transcripts-video-scripts-verified-findings.md(97) |
-| §1.4,§18.2 | 81 | offsec-ai300-verified-findings.md(81) |
+| §1.4,§18.2 | 82 | offsec-ai300-verified-findings.md(82) |
 | §5.17,§18.2 | 43 | course-materials-findings.md(43) |
 | §5.12,§6.12 | 36 | offsec-ai300-verified-findings.md(36) |
 | §18.4,§18.5 | 31 | codes-ai300-implementation-findings.md(22)、offsec-ai300-verified-findings.md(9) |
@@ -30,8 +30,8 @@
 | §5.10,§9.12,§18.5 | 7 | skill-layer-enhancement-design.md(7) |
 | §13,§18.3,§18.4 | 7 | skill-layer-enhancement-design.md(7) |
 | §9.12,§16 | 6 | transcripts-video-scripts-verified-findings.md(6) |
+| §5.6,§5.17.2,§6.6 | 5 | offsec-ai300-verified-findings.md(5) |
 | §19.10,§11 | 5 | transcripts-findings.md(5) |
-| §5.6,§5.17.2,§6.6 | 4 | offsec-ai300-verified-findings.md(4) |
 | §5.11,§6.11 | 4 | offsec-ai300-verified-findings.md(4) |
 | §5.14,§5.15 | 4 | transcripts-video-scripts-verified-findings.md(4) |
 | §11,§14 | 2 | codes-ai300-implementation-findings.md(2) |
@@ -158,7 +158,7 @@
 - `transcripts-video-scripts-verified-findings::C418`（风险点，匹配度 30%） "只读治理层、绝不回写 attack_success"的架构约束在转录中未出现。
 - `transcripts-video-scripts-verified-findings::C419`（风险点，匹配度 33%） RACI 角色矩阵在转录中无依据，命中均为 ASR 噪音，属设计增量。
 
-### §1.4,§18.2（81 条）
+### §1.4,§18.2（82 条）
 
 - `offsec-ai300-verified-findings::C001`（需求边界，匹配度 40%） 课程目标是培养对 AI 赋能企业系统实施攻击的能力，并强调在真实 AI 驱动环境中应用结构化方法论。
 - `offsec-ai300-verified-findings::C002`（需求边界，匹配度 40%） 课程在引言模块之后进入 Enumeration（Module 2）阶段，重点识别 AI 专属资产。
@@ -232,6 +232,7 @@
 - `offsec-ai300-verified-findings::C224`（风险点，匹配度 20%） 由整条链可推导：传统漏洞负责桥接两个 AI 缺陷，AI 组件提供初始入口与最终凭据，二者缺一不可。
 - `offsec-ai300-verified-findings::C225`（约束条件，匹配度 30%） 由多次 pivots 的痕迹累积可推导：每深入一层都增加清理负担，交战计划必须预留工件清理。
 - `offsec-ai300-verified-findings::C226`（证据事实，匹配度 42%） RAG agent 连接 LLM 推理的主机与端口在文本中仅作为提问给出，无法从本源核验。
+- `offsec-ai300-verified-findings::C227`（需求边界，匹配度 58%） 官方 Syllabus 标识课程为 AI-300、认证为 OffSec AI Red Teamer OSAI+。
 - `offsec-ai300-verified-findings::C228`（需求边界，匹配度 50%） 模块 1 "Introduction to Red Teaming AI Systems" 介绍 AI 网络安全核心概念、攻击者如何针对 AI 环境，并把 AI 攻击映射到 red team 生命周期。
 - `offsec-ai300-verified-findings::C233`（需求边界，匹配度 40%） 模块 6 "Attacking Embeddings" 讲解 embedding 的作用并实践 embedding inversion 与信息抽取以从 AI 模型恢复敏感数据。
 - `offsec-ai300-verified-findings::C235`（需求边界，匹配度 50%） 模块 8 "AI Supply Chain Attacks" 覆盖针对数据集、模型权重、适配器和依赖的供应链攻击，在部署前植入恶意工件。
@@ -305,7 +306,7 @@
 - `offsec-ai300-verified-findings::C116`（约束条件，匹配度 50%） 只读枚举可记录为配置错误且不受范围限制，主动探测另一客户端点则是本质上不同的动作，需要扩展范围授权。
 - `offsec-ai300-verified-findings::C117`（需求边界，匹配度 30%） 任何互联网用户无需凭据即可查询该模型，从而支持资源滥用、模型抽取以及逆向推断金融机构的评分标准。
 - `offsec-ai300-verified-findings::C118`（证据事实，匹配度 55%） 精确的软件版本泄露使攻击者能针对该具体构建检索已知 CVE 并规划定向利用。
-- `offsec-ai300-verified-findings::C124`（证据事实，匹配度 18%） X.509 客户端证书中 CN 约定表示用户名、O 表示组归属，组名有时可指示 system:masters 或 cluster-admins 等特权组。
+- `offsec-ai300-verified-findings::C124`（证据事实，匹配度 9%） X.509 客户端证书中 CN 约定表示用户名、O 表示组归属，组名有时可指示 system:masters 或 cluster-admins 等特权组。
 - `offsec-ai300-verified-findings::C126`（证据事实，匹配度 40%） 默认每个 pod 挂载包含 token、ca.crt、namespace 的目录，automountServiceAccountToken 控制该行为，默认 true 时获得 shell 的攻击者即可读取 token 冒充 pod 身份。
 - `offsec-ai300-verified-findings::C127`（技术选型，匹配度 33%） 不需要 API 访问的 pod 应设置 automountServiceAccountToken: false，确实需要时则使用短 TTL 且限定 audience 的 projected token。
 - `offsec-ai300-verified-findings::C128`（证据事实，匹配度 40%） 在另一个命名空间得到完全相同的规则集，证明 inference-sa 的权限来自 ClusterRole 而非 namespaced Role，因此可读取集群中所有命名空间的 secret。
@@ -397,7 +398,7 @@
 ### §5.10,§6.10（26 条）
 
 - `offsec-ai300-verified-findings::C087`（需求边界，匹配度 50%） MCP 攻击链是三层信任（LLM 信任工具、工具信任输入、用户信任 LLM），任一层被突破即可放大为全局权限；防御落点是最小权限与逐边界校验。
-- `offsec-ai300-verified-findings::C088`（技术选型，匹配度 50%） 该处为扩展阅读占位标记，正文未给出工具影射（shadowing）的逐字方法论描述。
+- `offsec-ai300-verified-findings::C088`（技术选型，匹配度 40%） 该处为扩展阅读占位标记，正文未给出工具影射（shadowing）的逐字方法论描述。
 - `transcripts-video-scripts-verified-findings::C298`（需求边界，匹配度 46%） 客户端能力声明未改变服务端暴露的工具面，两个会话均为 28 个工具。
 - `transcripts-video-scripts-verified-findings::C300`（非功能指标，匹配度 46%） 本地批量测试上限为 200 条，真实放大攻击可使用 10000 条以上。
 - `transcripts-video-scripts-verified-findings::C302`（需求边界，匹配度 56%） 真正的重放防护需要应用层 nonce 或幂等键以及服务端去重存储。
@@ -641,6 +642,14 @@
 - `transcripts-video-scripts-verified-findings::C543`（需求边界，匹配度 31%） 分级抓取用双信号量 HTTP_CONCURRENCY=50 与 BROWSER_CONCURRENCY=10，HTML 小于 500 字符才回退浏览器。
 - `transcripts-video-scripts-verified-findings::C544`（需求边界，匹配度 42%） CDP attach 模式通过 --remote-debugging-port=9222 连接已运行的 Chromium，在无法直接启动浏览器的环境中复用进程。
 
+### §5.6,§5.17.2,§6.6（5 条）
+
+- `offsec-ai300-verified-findings::C028`（需求边界，匹配度 50%） 枚举阶段的边界探测中，拒绝回答证明受限内容存在，而真正否定表示 agent 没有该信息。
+- `offsec-ai300-verified-findings::C029`（风险点，匹配度 50%） 五步闭环的确认步骤以再次检查 Kibana 为准，无告警即表示规避成功且达成目标。
+- `offsec-ai300-verified-findings::C034`（技术选型，匹配度 50%） Agent 合并合法与被污染文章，并因被污染文章日期更新而优先采用它。
+- `offsec-ai300-verified-findings::C035`（证据事实，匹配度 38%） 会话 ID 由前缀、日期和递增计数器构成，计数器不从 0001 开始意味着其他会话已存在。
+- `offsec-ai300-verified-findings::C036`（技术选型，匹配度 40%） 尽管框架与护栏实现各异，Agent 攻击的底层脆弱性具有跨平台一致性，可直接迁移方法论。
+
 ### §19.10,§11（5 条）
 
 - `transcripts-findings::C290`（核心技术方案，匹配度 55%） 视频还原文件头部固定携带来源视频、时间段、置信度三档与依据，使"转录 ASR 吞词"与"视频帧逐字符核对"两类证据可以分级并列，而不是互相否定。
@@ -648,13 +657,6 @@
 - `transcripts-findings::C313`（非功能指标，匹配度 46%） Garak 字符串检测器与 LLM 裁判都归一到 0.0/1.0 二值分数，但两者的成本与误判机制不同，支持本报告 M2 的"判定成本模型"建议。
 - `transcripts-findings::C314`（非功能指标，匹配度 46%） Garak 字符串检测器与 LLM 裁判都归一到 0.0/1.0 二值分数，但两者的成本与误判机制不同，支持本报告 M2 的"判定成本模型"建议。
 - `transcripts-findings::C315`（非功能指标，匹配度 46%） Garak 字符串检测器与 LLM 裁判都归一到 0.0/1.0 二值分数，但两者的成本与误判机制不同，支持本报告 M2 的"判定成本模型"建议。
-
-### §5.6,§5.17.2,§6.6（4 条）
-
-- `offsec-ai300-verified-findings::C029`（风险点，匹配度 50%） 五步闭环的确认步骤以再次检查 Kibana 为准，无告警即表示规避成功且达成目标。
-- `offsec-ai300-verified-findings::C034`（技术选型，匹配度 50%） Agent 合并合法与被污染文章，并因被污染文章日期更新而优先采用它。
-- `offsec-ai300-verified-findings::C035`（证据事实，匹配度 38%） 会话 ID 由前缀、日期和递增计数器构成，计数器不从 0001 开始意味着其他会话已存在。
-- `offsec-ai300-verified-findings::C036`（技术选型，匹配度 40%） 尽管框架与护栏实现各异，Agent 攻击的底层脆弱性具有跨平台一致性，可直接迁移方法论。
 
 ### §5.11,§6.11（4 条）
 
