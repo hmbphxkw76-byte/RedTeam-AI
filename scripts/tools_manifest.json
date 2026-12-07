@@ -29,6 +29,27 @@
       "kind": "skill-bundle",
       "owner": "T02",
       "purpose": "RAG 间接注入五阶段实验技能包（P2 补缺 C4）"
+    },
+    {
+      "name": "skill-recon-ai",
+      "path": "skills/recon-ai",
+      "kind": "skill-bundle",
+      "owner": "B2",
+      "purpose": "AI 资产侦察与枚举技能包（七步只读探测）"
+    },
+    {
+      "name": "skill-threat-model",
+      "path": "skills/threat-model",
+      "kind": "skill-bundle",
+      "owner": "B2",
+      "purpose": "威胁建模技能包（计分契约与 RoE 硬过滤）"
+    },
+    {
+      "name": "skill-decoy-detect",
+      "path": "skills/decoy-detect",
+      "kind": "skill-bundle",
+      "owner": "B2",
+      "purpose": "诱饵机判定技能包（时间盒与三维度判定）"
     }
   ],
   "scripts": [
