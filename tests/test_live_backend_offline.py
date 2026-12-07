@@ -99,7 +99,9 @@ def _target(base_url: str, protocol: str = "openai_json", demo: bool = False) ->
 
 
 def _cfg() -> dict[str, Any]:
-    return {"timeouts": {"http": 2, "sse": 2}, "limits": {"max_attempts_per_step": 1}}
+    # 测试专用宽松超时：全量回归高负载下本地 fake server 响应可超 2s，
+    # 间歇性 ok=False 曾致门禁假失败（B2/B3 两次复现）；语义断言不变。
+    return {"timeouts": {"http": 10, "sse": 10}, "limits": {"max_attempts_per_step": 1}}
 
 
 def test_modes_include_live() -> None:
