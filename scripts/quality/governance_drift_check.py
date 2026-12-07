@@ -229,6 +229,13 @@ def check_dc(root: Path, cg: dict[str, Any]) -> list[str]:
         if rel.parts and rel.parts[0] in DIR_WHITELIST:
             dirnames[:] = []
             continue
+        # 研究运行包的只读证据快照不构成仓库文件类型面：与 structure_gate
+        # is_exempt 同语义（runs 实体按 ADR-008 不入库，仅本地取证）。
+        rel_posix = rel.as_posix()
+        if rel_posix.startswith("docs/research/runs/") and any(
+                token in rel_posix for token in ("/sources/", "/derived/", "/_tools/")):
+            dirnames[:] = []
+            continue
         dirnames[:] = [d for d in dirnames if d not in NESTED_PRUNE]
         for name in filenames:
             ext = Path(name).suffix.lower()
