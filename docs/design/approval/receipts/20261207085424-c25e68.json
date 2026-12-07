@@ -1,0 +1,10 @@
+{
+  "id": "20261207085424-c25e68",
+  "fingerprint": "c6dcd84b0478200e8ae7d47fce0321f4653bcb0116eb8ba99c92a1ff05ce330d",
+  "decision": "enhancement",
+  "approver": "auto:enhancement",
+  "approved_at": "2026-12-07T08:54:24+08:00",
+  "after_hashes": {
+    "docs/design/skill-layer.md": "ee9faccdaf68faf666a495e630958f4185c0efbd86d165d6abf855765a6c8d02"
+  }
+}

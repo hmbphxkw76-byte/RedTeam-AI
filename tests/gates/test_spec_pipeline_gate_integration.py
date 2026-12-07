@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -46,6 +47,8 @@ def run_gate(root: Path, *extra: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--root", str(root), "--quiet", *extra],
         capture_output=True, text=True, encoding="utf-8",
+        # 钉死子进程输出编码：stderr 中文断言不得依赖宿主终端代码页。
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
     )
 
 
@@ -116,6 +119,7 @@ class GateIntegrationTest(unittest.TestCase):
         proc = subprocess.run(
             [sys.executable, str(SCRIPT), "--root", str(missing), "--quiet"],
             capture_output=True, text=True, encoding="utf-8",
+            env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
         )
         self.assertEqual(proc.returncode, 2)
         self.assertEqual(run_gate(self.root, "--instance", "nope").returncode, 2)

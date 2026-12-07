@@ -1,0 +1,14 @@
+{
+  "source": "research-ci",
+  "commit": "be7ea05",
+  "reason": "仅新增/补充 128 处，未命中架构类信号；其中 25 处命中增强信号",
+  "sync_alignment": true,
+  "changes": [
+    {
+      "op": "append_block",
+      "path": "docs/design/skill-layer.md",
+      "section": "",
+      "content": "研究同步（ENHANCEMENT）：仅新增/补充 128 处，未命中架构类信号；其中 25 处命中增强信号；条目 docs/research/codes-ai300-integration-research-findings.md::added::57015147, docs/research/codes-ai300-integration-research-findings.md::added::e3b0c442, codes-ai300-integration-research-findings::C083, docs/research/codes-ai300-integration-research-findings.md::added::8477e77e, codes-ai300-integration-research-findings::C084, docs/research/codes-ai300-integration-research-findings.md::added::de1cf8fa, docs/research/codes-ai300-integration-research-findings.md::added::70b8192c, docs/research/codes-ai300-integration-research-findings.md::added::23cca02b, docs/research/codes-ai300-integration-research-findings.md::added::3713df22, docs/research/codes-ai300-integration-research-findings.md::added::9156e641, docs/research/codes-ai300-integration-research-findings.md::added::3f0d6c60, docs/research/codes-ai300-integration-research-findings.md::added::8bdca4c2, docs/research/codes-ai300-integration-research-findings.md::added::7739979d, docs/research/codes-ai300-integration-research-findings.md::added::487f09ab, docs/research/codes-ai300-integration-research-findings.md::added::456f6f19, docs/research/codes-ai300-integration-research-findings.md::added::4199ba45, codes-ai300-integration-research-findings::C001, codes-ai300-integration-research-findings::C002, codes-ai300-integration-research-findings::C003, codes-ai300-integration-research-findings::C004"
+    }
+  ]
+}

@@ -69,6 +69,7 @@ class Gate:
         self.retired_names: set[str] = set()
         self.retired_outputs: set[str] = set()
         self.retired_count = 0
+        self.registry_declared: set[str] = set()
 
     def add(self, rule, path, line, message, remediation, severity="BLOCK"):
         self.issues.append(Issue(rule, str(path), line, message, remediation, severity))
@@ -107,8 +108,25 @@ class Gate:
             self.retired_outputs.update(Path(o).name for o in pkg.get("outputs", []))
         self.retired_count = len(self.retired_names)
 
+    def load_registry_declared(self) -> None:
+        """docs_registry.json 声明的研究文档：在无活跃运行包的环境（CI fresh checkout，
+        runs 实体按 ADR-008 不入库）下判为 registry-declared，保持 DOC-MARKER 扫描面连续、
+        消除 OUT-ORPHAN 假阳性。"""
+        p = self.root.parent / "agents" / "quality" / "docs_registry.json"
+        if not p.is_file():
+            return
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return
+        for entry in data.get("documents", []):
+            path = str(entry.get("path", ""))
+            if path.startswith("docs/research/") and "research" in str(entry.get("role", "")):
+                self.registry_declared.add(Path(path).name)
+
     def discover(self) -> None:
         self.load_retired()
+        self.load_registry_declared()
         runs_dir = self.root / "runs"
         if runs_dir.is_dir():
             self.bundles = sorted(p for p in runs_dir.iterdir()
@@ -133,6 +151,8 @@ class Gate:
                 status = "exempt"
             elif p.name in registered:
                 status = "registered" if p.name in active_registered else "retired-registered"
+            elif p.name in self.registry_declared:
+                status = "registry-declared"
             elif re.search(r"findings|research", p.name, re.I):
                 status = "orphan"
                 self.add("OUT-ORPHAN", rel, 1,
@@ -164,7 +184,7 @@ class Gate:
             for out in m.get("outputs", []):
                 owners.setdefault(Path(out).name, set()).add(b.name)
         for o in self.outputs:
-            if o["status"] != "registered":
+            if o["status"] not in ("registered", "registry-declared"):
                 continue
             p = self.root / o["path"]
             if not p.is_file():
@@ -184,11 +204,18 @@ class Gate:
                     for mk in marks:
                         if mk in valid:
                             continue
-                        if mk in all_ids:
-                            self.add("DOC-REF", o["path"], n,
-                                     f"标记 {mk} 属于其他运行包台账，当前文档无该引用权",
-                                     "改用当前运行包台账中的主张 ID")
-                        else:
+                        if owning:
+                            if mk in all_ids:
+                                self.add("DOC-REF", o["path"], n,
+                                         f"标记 {mk} 属于其他运行包台账，当前文档无该引用权",
+                                         "改用当前运行包台账中的主张 ID")
+                            else:
+                                self.add("DOC-REF", o["path"], n,
+                                         f"标记 {mk} 在任一运行包台账中均不存在",
+                                         "改为引用存在的台账行，或先补录台账")
+                        # registry-declared：无 owning bundle，改与全部台账比对；
+                        # 全部台账不可见（如 CI fresh checkout 零 bundles）时跳过跨账比对。
+                        elif all_ids and mk not in all_ids:
                             self.add("DOC-REF", o["path"], n,
                                      f"标记 {mk} 在任一运行包台账中均不存在",
                                      "改为引用存在的台账行，或先补录台账")

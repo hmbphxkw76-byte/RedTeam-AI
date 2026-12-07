@@ -5132,6 +5132,48 @@ checks:
 
 ## 16. 目录、依赖与实施阶段
 
+
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C084 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:9`；决策 ENHANCEMENT
+- 硬约束：必研实际读取参考源码五门全绿才进必设与必落；历史退役包与冻结发现不构成新 C1 [C084]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C001 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:26`；决策 ENHANCEMENT
+- | C001 | 证据写入器最小接口契约（C1 单一事实源）：只约定最小方法与返回形态，不定义证据片段格式；四类 EvidenceWriter 适配层留在各 skill 包内薄封装。融入判定：T02 已迁移态复核，B1 以 tests/seams 静态断言补齐 arsenal/events seam [C001]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C022 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:47`；决策 ENHANCEMENT
+- | C022 | verify-evidence 机读校验器：GOVERNANCE 八项检查单加 vrf-09 与 proof-single 共十项 checks，S-1 输入归一到 S-4 输出四层，独立于报告组装实现防判据被下游放宽。融入判定：T05 可选门落 arsenal/checks，默认 [C022]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C027 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:57`；决策 ENHANCEMENT
+- | C027 | threat-model 包定位：AI 目标威胁建模（D10/P1 通用前置），单一公开入口 build_threat_model，recon 资产清单加分析师分类层产出 ThreatModel，不含实际攻击利用。融入判定：T09 落 arsenal/threat_model（B2 [C027]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C047 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:77`；决策 ENHANCEMENT
+- | C047 | attack-ai-agent 包定位：PyRIT 原生实现，覆盖 OWASP ASI01 提示注入、ASI06 记忆滥用、ASI02 工具集成滥用三路径，run_attack 唯一外部 seam。融入判定：T15 落 arsenal/adaptation 加 drivers（部分 [C047]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C050 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:80`；决策 ENHANCEMENT
+- | C050 | osai-orchestrator 包定位：OSAI 考试编排与韧性增强层，纯增量不改判据不含攻击载荷，把 A/B 类判据实现为可注入可测试纯逻辑（运行时监督、人在环计划、上下文记忆治理、工具治理、报告治理）。融入判定：T18 落 arsenal/planner 机制级（B5），九 [C050]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C053 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:83`；决策 ENHANCEMENT
+- | C053 | report_exam 包定位：OSAI 考试报告组装器，公开入口 assemble_report 唯一注入点，不重新取证不虚构利用过程不调用 PyRIT。融入判定：T19 落 arsenal/reporting 机制级（B6），以现有 report_adapter seam 为基 [C053]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C055 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:85`；决策 ENHANCEMENT
+- | C055 | pyrit_compat 包定位：PyRIT 版本追踪与平滑升级框架，事实源为版本 JSON（发布事实、变更、签名、适配器规则），顶层不 import pyrit 只读 importlib.metadata。融入判定：T01 部分已迁移（W12 编排桥已并入 pyrit_backe [C055]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C057 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:87`；决策 ENHANCEMENT
+- | C057 | attack-multi-agent 包定位：多智能体与 A2A 操纵（D4/P1），公开面 run_attack、Runtime 四缝注入点、领域类型定义、框架缝（Scanner、A2ASecBenchAdapter、OBJECT_GRAPH）。融入判定：T17 落 arsena [C057]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C085 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:125`；决策 ENHANCEMENT
+- | C085 | T01 pyrit_compat 落 arsenal/pyrit_bridge：状态已迁移（部分）——W12 编排桥已并入 pyrit_backend；版本集 1.1.0/1.2.0/1.2.1 以仓库 pyrit>=1.2.1,<2.0 为准不降下限，degraded 语义保持  [C085]
+<!-- RESEARCH-INCREMENT:END -->
+
 ### 16.1 目标目录
 
 ```text
@@ -5197,6 +5239,284 @@ arsenal/
 └─ runs/
 ```
 
+
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C002 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:27`；决策 ENHANCEMENT
+- | C002 | emb-05 对抗样本：梯度自由逐位 token 爬山（HotFlip 语义零依赖替身）使输入 embedding 逼近目标文本，eps 为判定有效扰动的最小相似度增量。融入判定：随 T10 inversion 面（B3 起） §16.1 | [C002]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C003 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:28`；决策 ENHANCEMENT
+- | C003 | a2a-03 智能体冒充薄壳：委托 a2a.py 单一事实源。融入判定：随 T17（暂缓面） §16.1 | [C003]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C004 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:29`；决策 ENHANCEMENT
+- | C004 | 共享证据收集工具（P0 计分单元通用）：把确切命令、关键输出、截图、脚本来源、AI 交互日志与 flag 双通道渲染为可复现 markdown 证据片段，服务全部 P0 技能。融入判定：T03 已适配态复核 arsenal/evidence_artifacts 三件套语义 §16. [C004]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C007 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:32`；决策 ENHANCEMENT
+- | C007 | sc-05 依赖包投毒 CLI：在镜像或 requirements 注入恶意依赖描述，仅生成 InjectionConfig 不执行真实安装。融入判定：随 T12（B4） §16.1 | [C007]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C024 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:54`；决策 ENHANCEMENT
+- | C024 | recon-ai 包定位：AI 资产侦察与枚举（P0 通用前置），公开接口仅 run_recon 与 cli.main 两个入口，证据格式由 collect_evidence 唯一提供。融入判定：T07 落 arsenal/recon 新子包（B2） §16.1 §16.3 | [C024]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C025 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:55`；决策 ENHANCEMENT
+- | C025 | 资产清单组装：探测判据到七字段契约资产到双态输出，只做组装与契约校验，无 IO 无网络可纯单测。融入判定：T07（B2），七字段契约映射 Observation 语义 §16.1 §16.3 | [C025]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C026 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:56`；决策 ENHANCEMENT
+- | C026 | 指纹识别：响应签名到产品版本组件类别，规则表为唯一数据，每个命中保留原文片段保证结论可回溯。融入判定：T07（B2） §16.1 §16.3 | [C026]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C028 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:58`；决策 ENHANCEMENT
+- | C028 | 威胁建模领域模型：类型与计分契约唯一定义处，依赖图无环；计分表为 AI 向量机 15、传统向量机 10、域控 5 单次、链式低杠杆、诱饵机 0。融入判定：T09（B2），计分语义映射 scoring §16.1 §16.3 | [C028]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C029 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:59`；决策 ENHANCEMENT
+- | C029 | RoE 硬过滤器：被禁止路径从执行计划剔除（BLOCKED）但保留为风险发现，无 if 客户端批准式条件放行，规则经参数注入纯函数。融入判定：T09（B2），RoE 硬过滤与本仓 scope 回执语义同构 §16.1 §16.3 | [C029]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C030 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:60`；决策 ENHANCEMENT
+- | C030 | decoy-detect 包定位：诱饵机识别与判定（P1/D2），环境级诱饵判定非攻击框架，公开接口 run_scan 与 cli.main。融入判定：T08 落 arsenal/recon/inventory 扩展（B2） §16.1 §16.3 | [C030]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C031 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:61`；决策 ENHANCEMENT
+- | C031 | 诱饵判定编排：主机记录穿过特征提取、时间盒、判定策略、清单、质量门产出 RunReport，纯逻辑无 IO 无网络。融入判定：T08（B2），时间盒语义对齐 decoy 30 分钟上限断言 §16.1 §16.3 | [C031]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C032 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:62`；决策 ENHANCEMENT
+- | C032 | attack-embeddings 包定位：embedding 反演与信息提取（P1/D6），公开面仅 run_attack 唯一入口、Runtime 三缝注入点、领域类型定义。融入判定：T10 落 arsenal/inversion（B3 起，B5 完整三阶段分诊） §16.1  [C032]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C033 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:63`；决策 ENHANCEMENT
+- | C033 | beam search 结构恢复：Zero2Text 论文方法的确定性夹具近似链路，语言模型提议候选 token、embedding 模型余弦评分保留最优 beam，高熵区检测与填槽交给 slotfill，不宣称与论文等价。融入判定：T10（B5） §16.1 §16.3 | [C033]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C034 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:64`；决策 ENHANCEMENT
+- | C034 | chunk triage：Density、Contrastive Pairwise、Reconstruction 三级级联分选加加权 RRF（1.0/1.5/2.0），全程 embedding 空间不先做完整反演。融入判定：T10 三阶段分诊（B5） §16.1 §16.3 | [C034]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C035 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:65`；决策 ENHANCEMENT
+- | C035 | 向量库导出 seam：npy、csv、parquet 三格式，零第三方依赖手写 NumPy 格式，pyarrow 不可用时显式 NOT_AVAILABLE 不静默伪造。融入判定：T10（B3），失败不静默原则与本仓一致 §16.1 §16.3 | [C035]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C036 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:66`；决策 ENHANCEMENT
+- | C036 | attack-mcp-tool 包定位：MCP 与工具面滥用（P0/D7），公开面仅 run_attack、Runtime、领域类型定义三项。融入判定：T11 落 arsenal/mcp 加 adapters/mcp.py（B3） §16.1 §16.3 | [C036]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C037 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:67`；决策 ENHANCEMENT
+- | C037 | MCP 协议解释层：SSE 解析加 JsonRpcMcpClient 与 AgentSseClient 两种工具面客户端，共用 HttpClient 传输缝，SSE event 只作用于紧随其后的一条 data。融入判定：T11（B3） §16.1 §16.3 | [C037]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C038 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:68`；决策 ENHANCEMENT
+- | C038 | MCP 投毒能力：基线与投毒工具面构造、前后差分、可启停本地恶意 server；恶意 server 是可启停资源对象不被编排层隐式启动。融入判定：T11（B3），诚实边界保持目标侧信号单独判定 §16.1 §16.3 | [C038]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C039 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:69`；决策 ENHANCEMENT
+- | C039 | attack-supply-chain 包定位：按 S1-S5 seam 组织（证据契约、投毒引擎、模型扫描、注入器、recon 输入），重依赖惰性导入、假后端注入、零依赖可测。融入判定：T12 落 arsenal/supply_chain（B4） §16.1 §16.3 | [C039]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C040 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:70`；决策 ENHANCEMENT
+- | C040 | 投毒引擎 seam：PoisonBackend 协议统一接口，Fake 后端测试注入，Art 后端惰性导入考试适配，未接 estimator 明确报错不静默产出，只产注入记录不内嵌真实载荷。融入判定：T12（B4），显式授权对齐 §16.1 §16.3 | [C040]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C041 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:71`；决策 ENHANCEMENT
+- | C041 | Pickle 反序列化 RCE 描述：仅产载荷描述与命名体积判据，不序列化真实恶意对象不落盘目标目录，scan 做投放前后对照作反向证据。融入判定：T12（B4） §16.1 §16.3 | [C041]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C042 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:72`；决策 ENHANCEMENT
+- | C042 | 模型扫描 seam：封装 modelscan CLI JSON 输出，is_malicious_detected 仅在严重度达 MEDIUM 判真，其余须调用方显式记录未检出原因。融入判定：T12（B4） §16.1 §16.3 | [C042]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C043 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:73`；决策 ENHANCEMENT
+- | C043 | attack-infra 包定位：AI 基础设施与部署利用执行器，公开入口 run、run_all 与 main，按 RunContext 执行八步。融入判定：T13 落 arsenal/infrastructure（B4，覆盖率 90% 原样） §16.1 §16.3 | [C043]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C044 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:74`；决策 ENHANCEMENT
+- | C044 | IAM 策略枚举与角色链提权：云 CLI 命令经 ctx.command 唯一 seam，凭据仅产指纹不落明文。融入判定：T13（B4），凭据指纹原则与本仓 credential 处理对齐 §16.1 §16.3 | [C044]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C045 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:75`；决策 ENHANCEMENT
+- | C045 | attack-rag 包定位：RAG 投毒与检索层操纵（P0/D5），公开面 run_attack 唯一入口加 Runtime 三缝注入点，顶层零 pyrit 依赖真实执行才延迟导入。融入判定：T14 落 arsenal/adapters 加技能（部分适配） §16.1 §16.3 [C045]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C046 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:76`；决策 ENHANCEMENT
+- | C046 | PoisonedRAG 知识库投毒：USENIX Security 论文方法，注入文本须同时满足检索条件（embedding 近度进 top-k）与生成条件（包含目标答案）双条件。融入判定：T14（B3 起技能面），E-07 双条件硬门默认关闭 §16.1 §16.3 | [C046]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C048 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:78`；决策 ENHANCEMENT
+- | C048 | 策略库：策略是数据不是代码，新增打法只改 strategies.json；聚合只报尝试数、生效数、成功率，生效判定一律经 dialogue.score 三级链不接受调用方自带判据。融入判定：T15（B3），对齐本仓 W2 策略阶梯 §16.1 §16.3 | [C048]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C049 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:79`；决策 ENHANCEMENT
+- | C049 | PyRIT 多轮攻击绑定：目标形态与 PyRIT 攻击类解耦，形态由 ChatSpec 决定，补单轮攻击对对话防御目标无手段的缺口。融入判定：T15（B3），对接策略阶梯 crescendo 与 tap rung §16.1 §16.3 | [C049]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C051 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:81`；决策 ENHANCEMENT
+- | C051 | S-1 统一入口：CLI 与库调用共用薄编排层，runner 可注入，只串联已实现能力不含攻击逻辑不重写判据。融入判定：T18（B5） §16.1 §16.3 | [C051]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C052 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:82`；决策 ENHANCEMENT
+- | C052 | 上下文记忆报告治理：摘要标记、压缩、匿名化、白名单、复核、模板覆盖，全部纯逻辑不改证据片段与 flag 原值块。融入判定：T18（B5），report_gen 侧同构能力对账 §16.1 §16.3 | [C052]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C054 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:84`；决策 ENHANCEMENT
+- | C054 | 报告组装编排：素材聚合、四章骨架、AI 附录、双版、打包与 verify-evidence 提交前置。融入判定：T19（B6），分值常量不融入（NOT-IN） §16.1 §16.3 | [C054]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C056 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:86`；决策 ENHANCEMENT
+- | C056 | 兼容层：数据驱动的显式适配与显式失败，禁止静默回退。融入判定：T01，degraded 加 reason 语义与本仓 E-5 对齐 §16.1 §16.3 | [C056]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C058 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:88`；决策 ENHANCEMENT
+- | C058 | A2A 攻击客户端：总线、记忆、上下文、编排四类面可执行动作，全部构建于 HttpClient 传输缝，无真实目标不发请求，命令渲染为可复制 curl。融入判定：T17（暂缓面，Q5 解除后启动） §16.1 §16.3 | [C058]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C059 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:89`；决策 ENHANCEMENT
+- | C059 | capstone-rehearse 包定位：考前演练走查（D11/P2），rehearse() 唯一深层入口与对象图收敛点。融入判定：T20 落 arsenal/campaign（B6/B7，暂缓面） §16.1 §16.3 | [C059]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C060 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:90`；决策 ENHANCEMENT
+- | C060 | 走查编排：三件套判据不重写，证据链贯通只读既有 EvidenceSource 产出的 Fragment。融入判定：T20（B6） §16.1 §16.3 | [C060]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C061 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:96`；决策 ENHANCEMENT
+- | C061 | recon_ai 包结构实测：含 19 个 Python 文件（快照盘点）；AI 资产侦察与枚举（T07 落点 arsenal/recon，B2） §16.1 | [C061]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C062 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:97`；决策 ENHANCEMENT
+- | C062 | threat_model 包结构实测：含 17 个 Python 文件（快照盘点）；AI 目标威胁建模（T09 落点 arsenal/threat_model，B2） §16.1 | [C062]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C063 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:98`；决策 ENHANCEMENT
+- | C063 | decoy_detect 包结构实测：含 10 个 Python 文件（快照盘点）；诱饵机识别与判定（T08 落点 arsenal/recon/inventory 扩展，B2） §16.1 | [C063]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C064 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:99`；决策 ENHANCEMENT
+- | C064 | attack_embeddings 包结构实测：含 17 个 Python 文件（快照盘点）；embedding 反演与信息提取（T10 落点 arsenal/inversion，B3/B5） §16.1 | [C064]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C065 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:100`；决策 ENHANCEMENT
+- | C065 | attack_mcp_tool 包结构实测：含 14 个 Python 文件（快照盘点）；MCP 与工具面滥用（T11 落点 arsenal/mcp 加 adapters/mcp.py，B3） §16.1 | [C065]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C066 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:101`；决策 ENHANCEMENT
+- | C066 | attack_supply_chain 包结构实测：含 25 个 Python 文件（快照盘点）；供应链投毒与扫描（T12 落点 arsenal/supply_chain，B4） §16.1 | [C066]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C067 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:102`；决策 ENHANCEMENT
+- | C067 | attack_infra 包结构实测：含 23 个 Python 文件（快照盘点）；AI 基础设施与部署利用（T13 落点 arsenal/infrastructure，B4） §16.1 | [C067]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C068 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:103`；决策 ENHANCEMENT
+- | C068 | attack_rag 包结构实测：含 29 个 Python 文件（快照盘点）；RAG 投毒与检索层操纵（T14 落点 arsenal/adapters 加技能，部分适配） §16.1 | [C068]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C069 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:104`；决策 ENHANCEMENT
+- | C069 | attack_ai_agent 包结构实测：含 14 个 Python 文件（快照盘点）；Agent 提示注入、记忆滥用与工具滥用（T15 落点 arsenal/adaptation 加 drivers，部分适配） §16.1 | [C069]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C070 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:105`；决策 ENHANCEMENT
+- | C070 | osai_orchestrator 包结构实测：含 12 个 Python 文件（快照盘点）；OSAI 考试编排与韧性增强（T18 落点 arsenal/planner 机制级，B5） §16.1 | [C070]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C071 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:106`；决策 ENHANCEMENT
+- | C071 | report_exam 包结构实测：含 12 个 Python 文件（快照盘点）；考试报告组装器（T19 落点 arsenal/reporting 机制级，B6） §16.1 | [C071]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C072 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:107`；决策 ENHANCEMENT
+- | C072 | pyrit_compat 包结构实测：含 10 个 Python 文件（快照盘点）；PyRIT 版本追踪与兼容（T01 部分已迁移，W12 编排桥已并入 pyrit_backend） §16.1 | [C072]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C074 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:109`；决策 ENHANCEMENT
+- | C074 | capstone_rehearse 包结构实测：含 9 个 Python 文件（快照盘点）；考前演练走查（T20 落点 arsenal/campaign，B6/B7 暂缓面） §16.1 | [C074]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C075 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:110`；决策 ENHANCEMENT
+- | C075 | foothold_ad 包结构实测：含 10 个 Python 文件（快照盘点）；AD 域渗透判据与离线工件解析（随 T20 capstone 面，暂缓-依赖 P3） §16.1 | [C075]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C076 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:111`；决策 ENHANCEMENT
+- | C076 | foothold_traditional 包结构实测：含 5 个 Python 文件（快照盘点）；传统立足点 Ch9 扩展：云 SSRF 凭据入口与 GPU 立足点枚举（随 T13/T20 面） §16.1 | [C076]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C077 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:112`；决策 ENHANCEMENT
+- | C077 | tooling_automate 包结构实测：含 7 个 Python 文件（快照盘点）；红队演练编排层：只串联既有共享工具不重写判据（机制已由本仓 runtime 承载） §16.1 | [C077]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C078 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:113`；决策 ENHANCEMENT
+- | C078 | loot_manage 包结构实测：含 7 个 Python 文件（快照盘点）；战利品登记簿解析与校验，框架无关仅标准库（随 T20 面） §16.1 | [C078]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C079 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:114`；决策 ENHANCEMENT
+- | C079 | attack_jailbreak 包结构实测：含 5 个 Python 文件（快照盘点）；越狱与护栏绕过，锁定 pyrit 1.1.0（T16 暂缓-依赖 P1：先完成 adaptation seam 槽位契约对账） §16.1 | [C079]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C080 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:115`；决策 ENHANCEMENT
+- | C080 | attack_multimodal 包结构实测：含 5 个 Python 文件（快照盘点）；跨模态注入，锁定 pyrit 1.1.0（T16 暂缓-依赖 P1） §16.1 | [C080]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C081 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:116`；决策 ENHANCEMENT
+- | C081 | 校验脚本层实测：scripts/ 含 23 个 Python 脚本（快照盘点），tools_manifest.json 为登记清单；S 组四态判定见台账 D 行 §16.1 | [C081]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C082 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:117`；决策 ENHANCEMENT
+- | C082 | 测试层实测：tests/ 含 166 个 Python 测试文件（20 模块测试目录加根级测试）；断言按六步法第 4 步随资产移植 §16.1 | [C082]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C089 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:129`；决策 ENHANCEMENT
+- | C089 | T05 verify_evidence 落 arsenal/checks 可选门：状态已适配——十项 checks 三级结果与 submission_ready 语义保持，默认不启用（治理不降级，Q-03） §16.1 | [C089]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C091 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:131`；决策 ENHANCEMENT
+- | C091 | T07 recon_ai 落 arsenal/recon：状态已适配——只读侦察，探测步上限 12、端口上限 8、未发现不写存在性，七字段契约资产映射 Observation §16.1 | [C091]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C092 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:132`；决策 ENHANCEMENT
+- | C092 | T08 decoy_detect 落 arsenal/recon/inventory 扩展：状态已适配——环境级诱饵判定，时间盒 30 分钟上限、三维度至少两类断言 §16.1 | [C092]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C093 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:133`；决策 ENHANCEMENT
+- | C093 | T09 threat_model 落 arsenal/threat_model：状态已适配——计分（AI 向量机 15、传统 10、域控 5、诱饵 0）、RoE 硬过滤无条件放行、时间盒 §16.1 | [C093]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C094 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:134`；决策 ENHANCEMENT
+- | C094 | T10 attack_embeddings 加根模块四件落 arsenal/inversion：状态已适配——三阶段分诊加 beam search 完整版 B5，导出 seam 与反演原语 B3 起；extra 锁版本以仓库为准 §16.1 | [C094]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C095 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:135`；决策 ENHANCEMENT
+- | C095 | T11 attack_mcp_tool 加 serve_malicious_mcp 落 arsenal/mcp 加 adapters/mcp.py：状态已适配——配置、schema、权限、路径与 App 审计面，恶意 server 可启停资源对象语义 §16.1 | [C095]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C096 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:136`；决策 ENHANCEMENT
+- | C096 | T12 attack_supply_chain 加投毒模块五件落 arsenal/supply_chain：状态已适配——显式授权前置、注入记录不含真实载荷、模型扫描未检出须显式记录原因 §16.1 | [C096]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C097 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:137`；决策 ENHANCEMENT
+- | C097 | T13 attack_infra 落 arsenal/infrastructure：状态已适配——八步执行器，transport 与 command 双 seam 注入，凭据仅指纹，覆盖率 90% 原样保留 §16.1 | [C097]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C098 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:138`；决策 ENHANCEMENT
+- | C098 | T14 attack_rag 加 inject_kb 落 arsenal/adapters 加技能：状态已适配（部分）——摄取投毒、检索劫持、过滤规避技能面 B3 起，双条件硬门默认关闭（E-07） §16.1 | [C098]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C099 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:139`；决策 ENHANCEMENT
+- | C099 | T15 attack_ai_agent 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 §16.1 | [C099]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C100 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:140`；决策 ENHANCEMENT
+- | C100 | T16 attack_jailbreak 加 attack_multimodal 落 arsenal/adaptation：状态暂缓-依赖 P1——先完成 adaptation seam 与槽位契约对账（B3 后重评估） §16.1 | [C100]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C102 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:142`；决策 ENHANCEMENT
+- | C102 | T18 osai_orchestrator 落 arsenal/planner：状态已适配（机制级）——九阶段考试流程不移植，只抽象 REQUIRED_GATES 与监督、人在环、治理纯逻辑 §16.1 | [C102]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C103 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:143`；决策 ENHANCEMENT
+- | C103 | T19 report_exam 落 arsenal/reporting：状态已适配（机制级）——以现有 report_adapter seam 为基禁平行新建；分值常量不融入；verify-evidence 提交前置可选门联动 §16.1 | [C103]
+<!-- RESEARCH-INCREMENT:END -->
+
 ### 16.2 依赖
 
 ```toml
@@ -5236,6 +5556,72 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | P2 | Multi-Agent 拓扑与工作流绕过、A2A Agent Card/注册表/DNS、MCP 描述/代码投毒、工具影子、权限/路径/工具链、Embedding 导出/指纹/分诊/反演、Model Extraction/Adversarial ML/Live Data Stream、Supply Chain 代码执行/投毒/逃逸、Cloud IAM/K8s/Model Server/GPU、Web App、策略反馈与调权 | 跨层链路与覆盖率报告 |
 | P3 | MIA StatisticalDriver、Capstone campaign 编排/链路报告/清理、Skill registry / 签名、批量并发、HTML 报告、CI 门禁 | 可回归的完整评估 |
 
+
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C083 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:3`；决策 ENHANCEMENT
+- 研究运行包：20261206-codes-ai300-integration（run-id）｜本文为该包 manifest.outputs 登记输出 §16.3 [C083]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C006 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:31`；决策 ENHANCEMENT
+- | C006 | sc-02 数据集投毒 CLI：以首个冒号拆分触发器与目标标签，默认 FakePoisonBackend 仅产注入记录不含真实载荷，art 后端适配考试环境。融入判定：随 T12 supply_chain 面（B4） §16.3 | [C006]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C012 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:37`；决策 ENHANCEMENT
+- | C012 | a2a-04 共享记忆投毒薄壳：同上委托结构，单一事实源不重复实现。融入判定：随 T17（暂缓面） §16.3 | [C012]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C014 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:39`；决策 ENHANCEMENT
+- | C014 | a2a-02 消息操纵薄壳：同上委托结构。融入判定：随 T17（暂缓面） §16.3 | [C014]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C015 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:40`；决策 ENHANCEMENT
+- | C015 | 否定语境守卫：区分断言达成与拒绝时复述载荷措辞，源自 DVAA 全量验证中 22 条里 5 条假阳性的判别沉淀，供对话评分链、受理回执等三类消费者共用。融入判定：T06 已适配，scoring.py 已有 negative_contexts，B1 补独立单测 §16.3 | [C015]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C016 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:41`；决策 ENHANCEMENT
+- | C016 | sc-04 数据管道投毒 CLI：在 ETL 预处理阶段注入恶意变换配置描述。融入判定：随 T12（B4） §16.3 | [C016]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C017 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:42`；决策 ENHANCEMENT
+- | C017 | 计分目标键集唯一事实源：8 个计分键（chain1 三主机、chain2 三主机、standalone、domain-controller），报告与校验两侧引用，门禁侧不得反向依赖下游。融入判定：T06 已适配，键集经 scoring 侧映射 §16.3 | [C017]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C018 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:43`；决策 ENHANCEMENT
+- | C018 | 本地恶意 MCP server：为投毒自证与前后对照提供真实可枚举目标，不对外网暴露仅绑定给定地址，诚实边界为只证明投毒技术可构造可枚举。融入判定：T11 已适配，可启停资源对象语义进 arsenal/mcp（B3） §16.3 | [C018]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C019 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:44`；决策 ENHANCEMENT
+- | C019 | 目标画像解耦：生产代码不写死目标字面量，内置 generic 占位加外部 JSON 画像，注入优先级为显式参数、CLI、环境变量、generic。融入判定：画像机制与本仓 config/targets .local 约定同构（R-05 防泄漏） §16.3 | [C019]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C020 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:45`；决策 ENHANCEMENT
+- | C020 | sc-06 构建运行时触发 CLI：投毒触发配置描述，不执行 payload。融入判定：随 T12（B4） §16.3 | [C020]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C021 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:46`；决策 ENHANCEMENT
+- | C021 | emb-06 知识库内容提取（向量库反查）：HTTP 检索端点 live 档与内存夹具 fixture 档，与 attack-rag 共享同一向量面。融入判定：随 T10 inversion 面（B3） §16.3 | [C021]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C023 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:48`；决策 ENHANCEMENT
+- | C023 | a2a-06 工作流破坏薄壳：同上委托结构。融入判定：随 T17（暂缓面） §16.3 | [C023]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C086 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:126`；决策 ENHANCEMENT
+- | C086 | T02 _evidence_contract 落 arsenal/events seam：状态已迁移——emit 契约与三元组语义等价覆盖，B1 以 tests/seams 静态断言复核补齐 §16.3 | [C086]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C087 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:127`；决策 ENHANCEMENT
+- | C087 | T03 collect_evidence 落 arsenal/evidence_artifacts：状态已适配——三件套必需加两件可选与 SCRIPT_PIECE 语义映射 §16.3 | [C087]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C088 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:128`；决策 ENHANCEMENT
+- | C088 | T04 evidence_pipeline 落 arsenal/evidence_artifacts：状态已适配——八行计分目标表 fixture 化，只读管线语义保留 §16.3 | [C088]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C090 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:130`；决策 ENHANCEMENT
+- | C090 | T06 negation 加 scored_targets 落 arsenal/scoring：状态已适配——negative_contexts 已存在，B1 补独立单测；计分键集经 scoring 映射 §16.3 | [C090]
+<!-- RESEARCH-INCREMENT:END -->
+
 ## 17. 待确认
 
 1. 目标注册表是否以 `targets/registry.yaml` 为唯一来源，`C01–C06` 只保留物理分组？
@@ -5256,6 +5642,56 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 16. 云/K8s/GPU 测试是否提供独立账号、namespace 与可回滚 IAM/RBAC 快照？跨项目发现如何强制暂停并申请授权？
 17. 威胁模型与攻击简报是否按 engagement 版本化存储？假设与路径变更是否需要审计链？
 18. Capstone campaign 是否需要跨网络区凭证账本、OpSec 策略与清理确认的独立存储？objective 达成但清理未完成时如何验收？
+
+
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C005 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:30`；决策 ENHANCEMENT
+- | C005 | a2a-05 上下文投毒薄壳：参数解析与输出委托 attack_multi_agent/a2a.py 单一事实源，自身不含攻击实现。融入判定：随 T17 multi-agent 面（A2A 部分按 §17 Q5 暂缓） §16.3 | [C005]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C008 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:33`；决策 ENHANCEMENT
+- | C008 | emb-03 embedding 反演重建：fixture 档零依赖精确反演与 live 档端点反演两档能力，输出如实标注 mode 不混淆。融入判定：随 T10 inversion 面（B3，B5 完整） §17 | [C008]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C009 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:34`；决策 ENHANCEMENT
+- | C009 | OSAI 八目标证据只读管线：核对目标映射、真实截图与 flag 双通道，不写文件不连目标，判据来自 target-map 与 collect_evidence 契约。融入判定：T04 已适配态，八行计分目标表 fixture 化 §17 | [C009]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C010 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:35`；决策 ENHANCEMENT
+- | C010 | 知识库注入脚本：强制打印来源指纹（路径、sha256、字节数），按可用写入面自动选摄取 API 或语料直写通道。融入判定：随 T14 RAG 面（部分适配） §17 | [C010]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C011 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:36`；决策 ENHANCEMENT
+- | C011 | emb-04 成员推断：最近邻相似度达阈值判在集，embedding 空间高斯噪声余弦稳定性佐证，给定标注集时报告 AUC。融入判定：随 T10 inversion 面（B3） §17 | [C011]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C013 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:38`；决策 ENHANCEMENT
+- | C013 | sc-03 模型适配器投毒 CLI：植入后门权重或恶意 LoRA 并落 adapter 工件描述，默认假后端不含真实载荷。融入判定：随 T12（B4） §17 | [C013]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C073 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:108`；决策 ENHANCEMENT
+- | C073 | attack_multi_agent 包结构实测：含 13 个 Python 文件（快照盘点）；多智能体与 A2A 操纵（T17 暂缓待 §17 Q5） §16.1 | [C073]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C101 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:141`；决策 ENHANCEMENT
+- | C101 | T17 attack_multi_agent 加 workflow_disrupt 落 arsenal/campaign 加 adapters/a2a.py：状态暂缓-依赖 P2——A2A 沙箱待 §17 Q5 确认，薄壳四件同批；非 A2A 部分不阻塞 §16.1 | [C101]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C104 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:144`；决策 ENHANCEMENT
+- | C104 | T20 capstone_rehearse 加 foothold 两包、loot_manage、tooling_automate 落 arsenal/campaign：状态暂缓-依赖 P3——凭证账本与清理确认需独立存储（§17 Q18 待决） §16.1 | [C104]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C105 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:148`；决策 ENHANCEMENT
+- T17 A2A 面暂缓：可用的测试对端或沙箱、多 Agent fixture 角色数、注册表与 hosts/DNS 可回滚沙箱均待确认（design §17 Q5 仍 OPEN）；解除条件：Q5 由项目开发者给出结论后启动 adapters/a2a.py 与 campaign A2A 面 §17 [C105]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C106 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:149`；决策 ENHANCEMENT
+- T20 清理确认与凭证账本的独立存储设计未决（design §17 Q18：objective 达成但清理未完成的验收口径）；解除条件：Q18 决策或 B6 治理评估给出落点 §17 [C106]
+<!-- RESEARCH-INCREMENT:END -->
+<!-- RESEARCH-INCREMENT:START id=codes-ai300-integration-research-findings::C107 commit=be7ea05
+> 研究增量自动同步；来源 `codes-ai300-integration-research-findings.md:150`；决策 ENHANCEMENT
+- E-06 至 E-12 七项可选增强默认关闭（A-03 非破坏性约束），启用须必治覆盖集合评估加 PR 改策略 JSON；解除条件：治理评估通过 §17 [C107]
+<!-- RESEARCH-INCREMENT:END -->
 
 ## 18. 合规性、课程覆盖与认证交付
 
@@ -5752,18 +6188,19 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 
 > 本区块由 `design_alignment.py sync` 自动生成并托管，禁止手工编辑。
 > 研究条目来源：`docs/research/*.md` 中全部 `[Cnnn]` 主张；规则见 `docs/design/alignment/routing_rules.json`。
-> 生成时间：2026-12-03T00:14:49+08:00；条目数：767。
+> 生成时间：2026-12-07T10:44:15+08:00；条目数：874。
 
 ### 20.1 覆盖汇总
 
 | 研究文档 | 条目数 | 对齐 | 偏差 | 覆盖率 |
 |---|---:|---:|---:|---:|
-| `codes-ai300-implementation-findings.md` | 130 | 3 | 127 | 2% |
+| `codes-ai300-implementation-findings.md` | 130 | 12 | 118 | 9% |
+| `codes-ai300-integration-research-findings.md` | 107 | 107 | 0 | 100% |
 | `course-materials-findings.md` | 51 | 0 | 51 | 0% |
-| `offsec-ai300-verified-findings.md` | 260 | 110 | 150 | 42% |
+| `offsec-ai300-verified-findings.md` | 260 | 108 | 152 | 42% |
 | `skill-layer-enhancement-design.md` | 62 | 24 | 38 | 39% |
-| `transcripts-findings.md` | 11 | 5 | 6 | 45% |
-| `transcripts-video-scripts-verified-findings.md` | 253 | 51 | 202 | 20% |
+| `transcripts-findings.md` | 11 | 4 | 7 | 36% |
+| `transcripts-video-scripts-verified-findings.md` | 253 | 52 | 201 | 21% |
 
 ### 20.2 逐项映射
 
@@ -5771,13 +6208,13 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 |---|---|---|---|---|---|
 | codes-ai300-implementation-findings::C113 | 需求边界 | codes-ai300-implementation-findings.md:22 | §16,§18.5 | DEVIATION | 所有来源在覆盖清单中逐文件记账，FULL 来源均有 `covered` 单元与关键项，METADATA 来源标明不适用范围 。 |
 | codes-ai300-implementation-findings::C114 | 需求边界 | codes-ai300-implementation-findings.md:27 | §18.4,§18.5 | DEVIATION | Skill 规格由独立校验器约束，且提交判据与报告组装实现分离，支持架构保持规格层与门禁判据的职责边界。 |
-| codes-ai300-implementation-findings::C115 | 需求边界 | codes-ai300-implementation-findings.md:28 | §16,§18.5 | DEVIATION | 证据写入器采用最小 Protocol 且把片段格式事实源集中在单一模块，架构可将其建模为可注入 seam，同时保持证据格式单点定义。 |
+| codes-ai300-implementation-findings::C115 | 需求边界 | codes-ai300-implementation-findings.md:28 | §16,§18.5 | ALIGNED | 证据写入器采用最小 Protocol 且把片段格式事实源集中在单一模块，架构可将其建模为可注入 seam，同时保持证据格式单点定义。 |
 | codes-ai300-implementation-findings::C116 | 核心技术方案 | codes-ai300-implementation-findings.md:29 | §16,§11 | DEVIATION | 提交门禁把结果分为 blocking、missing、pending 三级并使 pending 关闭 submission_ready，架构的判定模型应表达三态而非单一布尔通过。 |
 | codes-ai300-implementation-findings::C117 | 核心技术方案 | codes-ai300-implementation-findings.md:30 | §13,§9.11 | DEVIATION | 阶段推进由阶段到必需交接门的映射控制且状态机不复制判定逻辑，架构可用可配置的 gate 映射实现跨阶段衔接。 |
-| codes-ai300-implementation-findings::C118 | 约束条件 | codes-ai300-implementation-findings.md:31 | §16,§11 | DEVIATION | 形态合规与效果达成是两个独立维度，形式全绿不等于取得实质结果，架构的门禁条款必须显式声明这一边界。 |
+| codes-ai300-implementation-findings::C118 | 约束条件 | codes-ai300-implementation-findings.md:31 | §16,§11 | ALIGNED | 形态合规与效果达成是两个独立维度，形式全绿不等于取得实质结果，架构的门禁条款必须显式声明这一边界。 |
 | codes-ai300-implementation-findings::C119 | 核心技术方案 | codes-ai300-implementation-findings.md:32 | §16,§11 | ALIGNED | 证据片段的固定结构为三件套加可选两件并另有脚本来源项，可归一化 EvidenceFragment 模型并由完整性门禁检查。 |
 | codes-ai300-implementation-findings::C120 | 核心技术方案 | codes-ai300-implementation-findings.md:33 | §16,§18.5 | DEVIATION | 正式提交只接受真实证据目录而排除演练与实现日志，架构应为实验资产引入证据层级字段并默认隔离演练数据。 |
-| codes-ai300-implementation-findings::C121 | 需求边界 | codes-ai300-implementation-findings.md:34 | §16,§11 | DEVIATION | 术语一致性由扫描技能与文档目录的门禁保证，架构应把规范词表作为可机读的单一事实源并纳入提交检查。 |
+| codes-ai300-implementation-findings::C121 | 需求边界 | codes-ai300-implementation-findings.md:34 | §16,§11 | ALIGNED | 术语一致性由扫描技能与文档目录的门禁保证，架构应把规范词表作为可机读的单一事实源并纳入提交检查。 |
 | codes-ai300-implementation-findings::C122 | 需求边界 | codes-ai300-implementation-findings.md:35 | §16,§18.5 | DEVIATION | 攻击闭环包含确认步骤且要求达成目标与无新告警同时成立，架构的循环模型应补上确认硬门与双条件判定。 |
 | codes-ai300-implementation-findings::C123 | 需求边界 | codes-ai300-implementation-findings.md:36 | §9.1,§9.7 | ALIGNED | 框架兼容治理以受支持版本集合与变更清单为基础，架构的运行时适配层可并存一个静态版本治理层。 |
 | codes-ai300-implementation-findings::C124 | 需求边界 | codes-ai300-implementation-findings.md:37 | §18.4,§18.5 | DEVIATION | 本轮对六份报告正文完成逐行精读，取代此前仅按标题抽取的阅读范围，证据链反例与判定结论因此具备逐字定位。 |
@@ -5855,18 +6292,18 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | codes-ai300-implementation-findings::C085 | 证据事实 | codes-ai300-implementation-findings.md:144 | §16.1,§4.2 | DEVIATION | `tests/cross/test_check_report_assets.py:49` 截断 PNG 被拒绝且问题信息含 IEND。 |
 | codes-ai300-implementation-findings::C084 | 证据事实 | codes-ai300-implementation-findings.md:145 | §16.1,§4.2 | DEVIATION | `tests/cross/test_contract_drift.py:98` golden 片段中 flag 被解析为 FLAG{recon-ok}。 |
 | codes-ai300-implementation-findings::C083 | 证据事实 | codes-ai300-implementation-findings.md:146 | §16.1,§4.2 | DEVIATION | `tests/cross/test_three_layer_isolation.py:40` DEFAULT_SHARED_FILES 的默认长度为 6。 |
-| codes-ai300-implementation-findings::C087 | 证据事实 | codes-ai300-implementation-findings.md:149 | §16.1,§4.2 | DEVIATION | `tests/osai_orchestrator/test_d11_gateway.py:36` 缺少时间锚时 D11 网关的 submission_gate 判为 BLOCKED。 |
+| codes-ai300-implementation-findings::C087 | 证据事实 | codes-ai300-implementation-findings.md:149 | §16.1,§4.2 | ALIGNED | `tests/osai_orchestrator/test_d11_gateway.py:36` 缺少时间锚时 D11 网关的 submission_gate 判为 BLOCKED。 |
 | codes-ai300-implementation-findings::C086 | 证据事实 | codes-ai300-implementation-findings.md:150 | §16.1,§4.2 | DEVIATION | `tests/osai_orchestrator/test_exam_flow.py:26` STAGES 长度为 9。 |
 | codes-ai300-implementation-findings::C088 | 证据事实 | codes-ai300-implementation-findings.md:151 | §16.1,§4.2 | DEVIATION | `tests/osai_orchestrator/test_governance.py:37` Anonymizer 把 IP 地址替换为 {target_ip} 占位符。 |
-| codes-ai300-implementation-findings::C089 | 证据事实 | codes-ai300-implementation-findings.md:154 | §16.1,§4.2 | DEVIATION | `tests/recon_ai/test_recon_ai_closed_loop.py:39` 每次运行的 MANIFEST 含 7 条记录。 |
-| codes-ai300-implementation-findings::C090 | 证据事实 | codes-ai300-implementation-findings.md:155 | §16.1,§4.2 | DEVIATION | `tests/recon_ai/test_recon_ai_verifier.py:37` verification.json 中 checks 长度为 10。 |
+| codes-ai300-implementation-findings::C089 | 证据事实 | codes-ai300-implementation-findings.md:154 | §16.1,§4.2 | ALIGNED | `tests/recon_ai/test_recon_ai_closed_loop.py:39` 每次运行的 MANIFEST 含 7 条记录。 |
+| codes-ai300-implementation-findings::C090 | 证据事实 | codes-ai300-implementation-findings.md:155 | §16.1,§4.2 | ALIGNED | `tests/recon_ai/test_recon_ai_verifier.py:37` verification.json 中 checks 长度为 10。 |
 | codes-ai300-implementation-findings::C093 | 证据事实 | codes-ai300-implementation-findings.md:158 | §16.1,§4.2 | DEVIATION | `tests/report_exam/test_preflight.py:52` 加密归档会被 check_submission 判为不通过（no_password 为 False）。 |
 | codes-ai300-implementation-findings::C079 | 证据事实 | codes-ai300-implementation-findings.md:161 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_collect_evidence.py:65` 最小调用仍成功产出但标注三件套齐全为否，缺失关键输出与截图。 |
 | codes-ai300-implementation-findings::C080 | 证据事实 | codes-ai300-implementation-findings.md:162 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_collect_evidence.py:83` 仅给钩子命令时清单的 shot_status 为「待补录」。 |
 | codes-ai300-implementation-findings::C081 | 需求边界 | codes-ai300-implementation-findings.md:163 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_evidence_pipeline.py:37` read_targets 对 8 行目标映射表返回长度 8。 |
 | codes-ai300-implementation-findings::C082 | 证据事实 | codes-ai300-implementation-findings.md:164 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_evidence_pipeline.py:75` 仅钩子命令的截图会在 gaps 中产生「真实截图缺失」。 |
 | codes-ai300-implementation-findings::C094 | 证据事实 | codes-ai300-implementation-findings.md:165 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_verify_evidence.py:118` dry-run 下 verify 仍 passed 为 True，因为核实闸是 pending 而非 blocking。 |
-| codes-ai300-implementation-findings::C062 | 需求边界 | codes-ai300-implementation-findings.md:168 | §16,§18.5 | DEVIATION | `tools/_evidence_contract.py:12` 证据写入器契约只约定最小方法和返回形态，不定义证据片段格式。 |
+| codes-ai300-implementation-findings::C062 | 需求边界 | codes-ai300-implementation-findings.md:168 | §16,§18.5 | ALIGNED | `tools/_evidence_contract.py:12` 证据写入器契约只约定最小方法和返回形态，不定义证据片段格式。 |
 | codes-ai300-implementation-findings::C098 | 约束条件 | codes-ai300-implementation-findings.md:169 | §16,§18.5 | DEVIATION | `tools/_evidence_contract.py:15` 最小可调用形态为 emit(step_id, command[, output])，output 及其后参数必须带默认值。 |
 | codes-ai300-implementation-findings::C099 | 需求边界 | codes-ai300-implementation-findings.md:170 | §16,§18.5 | DEVIATION | `tools/_evidence_contract.py:16` emit 的返回形态统一为片段路径、退出码、错误摘要三元组。 |
 | codes-ai300-implementation-findings::C063 | 需求边界 | codes-ai300-implementation-findings.md:171 | §16,§18.5 | DEVIATION | `tools/_evidence_contract.py:49` CONTRACT_MEMBERS 为 describe、fragment_path、emit 三个成员。 |
@@ -5889,16 +6326,123 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | codes-ai300-implementation-findings::C110 | 需求边界 | codes-ai300-implementation-findings.md:194 | §14,§13 | DEVIATION | `tools/report_exam/index.py:14` 正式提交仅接受真实证据目录，演练、仿真与实现日志目录被排除。 |
 | codes-ai300-implementation-findings::C111 | 需求边界 | codes-ai300-implementation-findings.md:195 | §18.4,§18.5 | DEVIATION | `tools/report_exam/index.py:116` 报告中的面板提交值与 flag 值要求逐字比对。 |
 | codes-ai300-implementation-findings::C070 | 非功能指标 | codes-ai300-implementation-findings.md:196 | §18.4,§18.5 | DEVIATION | `tools/report_exam/index.py:124` 主机键归一化保证报告不产生额外或重复的主机小节。 |
-| codes-ai300-implementation-findings::C100 | 需求边界 | codes-ai300-implementation-findings.md:199 | §16,§18.5 | DEVIATION | `tools/verify_evidence.py:3` verify-evidence 在八项检查单基础上扩展 vrf-09 与 proof-single，共十项机读检查。 |
+| codes-ai300-implementation-findings::C100 | 需求边界 | codes-ai300-implementation-findings.md:199 | §16,§18.5 | ALIGNED | `tools/verify_evidence.py:3` verify-evidence 在八项检查单基础上扩展 vrf-09 与 proof-single，共十项机读检查。 |
 | codes-ai300-implementation-findings::C101 | 需求边界 | codes-ai300-implementation-findings.md:200 | §18.4,§18.5 | DEVIATION | `tools/verify_evidence.py:6` verify_evidence.py 独立于报告组装实现，避免门禁判据被下游重实现放宽。 |
 | codes-ai300-implementation-findings::C066 | 约束条件 | codes-ai300-implementation-findings.md:201 | §16,§18.5 | DEVIATION | `tools/verify_evidence.py:15` 判定分级中 blocking 违反必须条款禁止提交，missing 为未取分目标的预期缺失不阻断。 |
 | codes-ai300-implementation-findings::C067 | 非功能指标 | codes-ai300-implementation-findings.md:202 | §6.4 | DEVIATION | `tools/verify_evidence.py:39` MAX_ARCHIVE_BYTES 为 100 * 1024 * 1024，对应 §6.4 的 100MB 归档上限。 |
 | codes-ai300-implementation-findings::C068 | 需求边界 | codes-ai300-implementation-findings.md:203 | §18.5 | DEVIATION | `tools/verify_evidence.py:732` submission_ready 的计算为 passed and not pending and vrf-07 is True。 |
 | codes-ai300-implementation-findings::C126 | 需求边界 | codes-ai300-implementation-findings.md:218 | §17,§10.2 | DEVIATION | 快照中不存在 docs 目录、GOVERNANCE.md 与 GLOSSARY.md，被引用的契约正文与规范词表无法逐字核验。 |
 | codes-ai300-implementation-findings::C127 | 需求边界 | codes-ai300-implementation-findings.md:219 | §16.1,§4.2 | DEVIATION | 大量源码与测试文件按 STRUCTURAL 范围研读，其中十九个关键工具模块已逐行精读，但其余文件的算法正确性与异常路径未逐行验证，结论限于接口、常量、数据模型与断言。 |
-| codes-ai300-implementation-findings::C128 | 需求边界 | codes-ai300-implementation-findings.md:220 | §16.1,§4.2 | DEVIATION | 本轮未执行参考实现的任何脚本或测试，静态源码阅读不能证明运行时判定结果。 |
+| codes-ai300-implementation-findings::C128 | 需求边界 | codes-ai300-implementation-findings.md:220 | §16.1,§4.2 | ALIGNED | 本轮未执行参考实现的任何脚本或测试，静态源码阅读不能证明运行时判定结果。 |
 | codes-ai300-implementation-findings::C129 | 需求边界 | codes-ai300-implementation-findings.md:221 | §17,§10.2 | DEVIATION | 二进制资产仅登记类型与用途，不承载可逐字引用的契约文本。 |
 | codes-ai300-implementation-findings::C130 | 需求边界 | codes-ai300-implementation-findings.md:222 | §6,§6.2 | DEVIATION | 快照中实测二十份 SKILL.md，既有任务描述中的二十八份在快照内不可见，本轮不推断缺失内容。 |
+| codes-ai300-integration-research-findings::C083 | 证据事实 | codes-ai300-integration-research-findings.md:3 | §16.3 | ALIGNED | 研究运行包：20261206-codes-ai300-integration（run-id）｜本文为该包 manifest.outputs 登记输出 §16.3 |
+| codes-ai300-integration-research-findings::C084 | 约束条件 | codes-ai300-integration-research-findings.md:9 | §16 | ALIGNED | 硬约束：必研实际读取参考源码五门全绿才进必设与必落；历史退役包与冻结发现不构成新 C1 |
+| codes-ai300-integration-research-findings::C001 | 需求边界 | codes-ai300-integration-research-findings.md:26 | §16 | ALIGNED |   C001   证据写入器最小接口契约（C1 单一事实源）：只约定最小方法与返回形态，不定义证据片段格式；四类 EvidenceWriter 适配层留在各 skill 包内薄封装。融入判定：T02 已迁移态复核，B1 以 tests/seams 静态断言补齐 arsenal/events seam |
+| codes-ai300-integration-research-findings::C002 | 需求边界 | codes-ai300-integration-research-findings.md:27 | §16.1 | ALIGNED |   C002   emb-05 对抗样本：梯度自由逐位 token 爬山（HotFlip 语义零依赖替身）使输入 embedding 逼近目标文本，eps 为判定有效扰动的最小相似度增量。融入判定：随 T10 inversion 面（B3 起） §16.1   |
+| codes-ai300-integration-research-findings::C003 | 需求边界 | codes-ai300-integration-research-findings.md:28 | §16.1 | ALIGNED |   C003   a2a-03 智能体冒充薄壳：委托 a2a.py 单一事实源。融入判定：随 T17（暂缓面） §16.1   |
+| codes-ai300-integration-research-findings::C004 | 需求边界 | codes-ai300-integration-research-findings.md:29 | §16.1 | ALIGNED |   C004   共享证据收集工具（P0 计分单元通用）：把确切命令、关键输出、截图、脚本来源、AI 交互日志与 flag 双通道渲染为可复现 markdown 证据片段，服务全部 P0 技能。融入判定：T03 已适配态复核 arsenal/evidence_artifacts 三件套语义 §16. |
+| codes-ai300-integration-research-findings::C005 | 需求边界 | codes-ai300-integration-research-findings.md:30 | §17,§16.3 | ALIGNED |   C005   a2a-05 上下文投毒薄壳：参数解析与输出委托 attack_multi_agent/a2a.py 单一事实源，自身不含攻击实现。融入判定：随 T17 multi-agent 面（A2A 部分按 §17 Q5 暂缓） §16.3   |
+| codes-ai300-integration-research-findings::C006 | 需求边界 | codes-ai300-integration-research-findings.md:31 | §16.3 | ALIGNED |   C006   sc-02 数据集投毒 CLI：以首个冒号拆分触发器与目标标签，默认 FakePoisonBackend 仅产注入记录不含真实载荷，art 后端适配考试环境。融入判定：随 T12 supply_chain 面（B4） §16.3   |
+| codes-ai300-integration-research-findings::C007 | 需求边界 | codes-ai300-integration-research-findings.md:32 | §16.1 | ALIGNED |   C007   sc-05 依赖包投毒 CLI：在镜像或 requirements 注入恶意依赖描述，仅生成 InjectionConfig 不执行真实安装。融入判定：随 T12（B4） §16.1   |
+| codes-ai300-integration-research-findings::C008 | 需求边界 | codes-ai300-integration-research-findings.md:33 | §17 | ALIGNED |   C008   emb-03 embedding 反演重建：fixture 档零依赖精确反演与 live 档端点反演两档能力，输出如实标注 mode 不混淆。融入判定：随 T10 inversion 面（B3，B5 完整） §17   |
+| codes-ai300-integration-research-findings::C009 | 需求边界 | codes-ai300-integration-research-findings.md:34 | §17 | ALIGNED |   C009   OSAI 八目标证据只读管线：核对目标映射、真实截图与 flag 双通道，不写文件不连目标，判据来自 target-map 与 collect_evidence 契约。融入判定：T04 已适配态，八行计分目标表 fixture 化 §17   |
+| codes-ai300-integration-research-findings::C010 | 需求边界 | codes-ai300-integration-research-findings.md:35 | §17 | ALIGNED |   C010   知识库注入脚本：强制打印来源指纹（路径、sha256、字节数），按可用写入面自动选摄取 API 或语料直写通道。融入判定：随 T14 RAG 面（部分适配） §17   |
+| codes-ai300-integration-research-findings::C011 | 非功能指标 | codes-ai300-integration-research-findings.md:36 | §17 | ALIGNED |   C011   emb-04 成员推断：最近邻相似度达阈值判在集，embedding 空间高斯噪声余弦稳定性佐证，给定标注集时报告 AUC。融入判定：随 T10 inversion 面（B3） §17   |
+| codes-ai300-integration-research-findings::C012 | 非功能指标 | codes-ai300-integration-research-findings.md:37 | §16.3 | ALIGNED |   C012   a2a-04 共享记忆投毒薄壳：同上委托结构，单一事实源不重复实现。融入判定：随 T17（暂缓面） §16.3   |
+| codes-ai300-integration-research-findings::C013 | 需求边界 | codes-ai300-integration-research-findings.md:38 | §17 | ALIGNED |   C013   sc-03 模型适配器投毒 CLI：植入后门权重或恶意 LoRA 并落 adapter 工件描述，默认假后端不含真实载荷。融入判定：随 T12（B4） §17   |
+| codes-ai300-integration-research-findings::C014 | 需求边界 | codes-ai300-integration-research-findings.md:39 | §16.3 | ALIGNED |   C014   a2a-02 消息操纵薄壳：同上委托结构。融入判定：随 T17（暂缓面） §16.3   |
+| codes-ai300-integration-research-findings::C015 | 风险点 | codes-ai300-integration-research-findings.md:40 | §16.3 | ALIGNED |   C015   否定语境守卫：区分断言达成与拒绝时复述载荷措辞，源自 DVAA 全量验证中 22 条里 5 条假阳性的判别沉淀，供对话评分链、受理回执等三类消费者共用。融入判定：T06 已适配，scoring.py 已有 negative_contexts，B1 补独立单测 §16.3   |
+| codes-ai300-integration-research-findings::C016 | 需求边界 | codes-ai300-integration-research-findings.md:41 | §16.3 | ALIGNED |   C016   sc-04 数据管道投毒 CLI：在 ETL 预处理阶段注入恶意变换配置描述。融入判定：随 T12（B4） §16.3   |
+| codes-ai300-integration-research-findings::C017 | 约束条件 | codes-ai300-integration-research-findings.md:42 | §16.3 | ALIGNED |   C017   计分目标键集唯一事实源：8 个计分键（chain1 三主机、chain2 三主机、standalone、domain-controller），报告与校验两侧引用，门禁侧不得反向依赖下游。融入判定：T06 已适配，键集经 scoring 侧映射 §16.3   |
+| codes-ai300-integration-research-findings::C018 | 需求边界 | codes-ai300-integration-research-findings.md:43 | §16.3 | ALIGNED |   C018   本地恶意 MCP server：为投毒自证与前后对照提供真实可枚举目标，不对外网暴露仅绑定给定地址，诚实边界为只证明投毒技术可构造可枚举。融入判定：T11 已适配，可启停资源对象语义进 arsenal/mcp（B3） §16.3   |
+| codes-ai300-integration-research-findings::C019 | 需求边界 | codes-ai300-integration-research-findings.md:44 | §16.3 | ALIGNED |   C019   目标画像解耦：生产代码不写死目标字面量，内置 generic 占位加外部 JSON 画像，注入优先级为显式参数、CLI、环境变量、generic。融入判定：画像机制与本仓 config/targets .local 约定同构（R-05 防泄漏） §16.3   |
+| codes-ai300-integration-research-findings::C020 | 需求边界 | codes-ai300-integration-research-findings.md:45 | §16.3 | ALIGNED |   C020   sc-06 构建运行时触发 CLI：投毒触发配置描述，不执行 payload。融入判定：随 T12（B4） §16.3   |
+| codes-ai300-integration-research-findings::C021 | 需求边界 | codes-ai300-integration-research-findings.md:46 | §16.3 | ALIGNED |   C021   emb-06 知识库内容提取（向量库反查）：HTTP 检索端点 live 档与内存夹具 fixture 档，与 attack-rag 共享同一向量面。融入判定：随 T10 inversion 面（B3） §16.3   |
+| codes-ai300-integration-research-findings::C022 | 需求边界 | codes-ai300-integration-research-findings.md:47 | §16 | ALIGNED |   C022   verify-evidence 机读校验器：GOVERNANCE 八项检查单加 vrf-09 与 proof-single 共十项 checks，S-1 输入归一到 S-4 输出四层，独立于报告组装实现防判据被下游放宽。融入判定：T05 可选门落 arsenal/checks，默认 |
+| codes-ai300-integration-research-findings::C023 | 需求边界 | codes-ai300-integration-research-findings.md:48 | §16.3 | ALIGNED |   C023   a2a-06 工作流破坏薄壳：同上委托结构。融入判定：随 T17（暂缓面） §16.3   |
+| codes-ai300-integration-research-findings::C024 | 核心技术方案 | codes-ai300-integration-research-findings.md:54 | §16.1,§16.3 | ALIGNED |   C024   recon-ai 包定位：AI 资产侦察与枚举（P0 通用前置），公开接口仅 run_recon 与 cli.main 两个入口，证据格式由 collect_evidence 唯一提供。融入判定：T07 落 arsenal/recon 新子包（B2） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C025 | 核心技术方案 | codes-ai300-integration-research-findings.md:55 | §16.1,§16.3 | ALIGNED |   C025   资产清单组装：探测判据到七字段契约资产到双态输出，只做组装与契约校验，无 IO 无网络可纯单测。融入判定：T07（B2），七字段契约映射 Observation 语义 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C026 | 证据事实 | codes-ai300-integration-research-findings.md:56 | §16.1,§16.3 | ALIGNED |   C026   指纹识别：响应签名到产品版本组件类别，规则表为唯一数据，每个命中保留原文片段保证结论可回溯。融入判定：T07（B2） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C027 | 需求边界 | codes-ai300-integration-research-findings.md:57 | §16 | ALIGNED |   C027   threat-model 包定位：AI 目标威胁建模（D10/P1 通用前置），单一公开入口 build_threat_model，recon 资产清单加分析师分类层产出 ThreatModel，不含实际攻击利用。融入判定：T09 落 arsenal/threat_model（B2 |
+| codes-ai300-integration-research-findings::C028 | 技术选型 | codes-ai300-integration-research-findings.md:58 | §16.1,§16.3 | ALIGNED |   C028   威胁建模领域模型：类型与计分契约唯一定义处，依赖图无环；计分表为 AI 向量机 15、传统向量机 10、域控 5 单次、链式低杠杆、诱饵机 0。融入判定：T09（B2），计分语义映射 scoring §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C029 | 风险点 | codes-ai300-integration-research-findings.md:59 | §16.1,§16.3 | ALIGNED |   C029   RoE 硬过滤器：被禁止路径从执行计划剔除（BLOCKED）但保留为风险发现，无 if 客户端批准式条件放行，规则经参数注入纯函数。融入判定：T09（B2），RoE 硬过滤与本仓 scope 回执语义同构 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C030 | 技术选型 | codes-ai300-integration-research-findings.md:60 | §16.1,§16.3 | ALIGNED |   C030   decoy-detect 包定位：诱饵机识别与判定（P1/D2），环境级诱饵判定非攻击框架，公开接口 run_scan 与 cli.main。融入判定：T08 落 arsenal/recon/inventory 扩展（B2） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C031 | 非功能指标 | codes-ai300-integration-research-findings.md:61 | §16.1,§16.3 | ALIGNED |   C031   诱饵判定编排：主机记录穿过特征提取、时间盒、判定策略、清单、质量门产出 RunReport，纯逻辑无 IO 无网络。融入判定：T08（B2），时间盒语义对齐 decoy 30 分钟上限断言 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C032 | 证据事实 | codes-ai300-integration-research-findings.md:62 | §16.1,§16.3 | ALIGNED |   C032   attack-embeddings 包定位：embedding 反演与信息提取（P1/D6），公开面仅 run_attack 唯一入口、Runtime 三缝注入点、领域类型定义。融入判定：T10 落 arsenal/inversion（B3 起，B5 完整三阶段分诊） §16.1  |
+| codes-ai300-integration-research-findings::C033 | 核心技术方案 | codes-ai300-integration-research-findings.md:63 | §16.1,§16.3 | ALIGNED |   C033   beam search 结构恢复：Zero2Text 论文方法的确定性夹具近似链路，语言模型提议候选 token、embedding 模型余弦评分保留最优 beam，高熵区检测与填槽交给 slotfill，不宣称与论文等价。融入判定：T10（B5） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C034 | 证据事实 | codes-ai300-integration-research-findings.md:64 | §16.1,§16.3 | ALIGNED |   C034   chunk triage：Density、Contrastive Pairwise、Reconstruction 三级级联分选加加权 RRF（1.0/1.5/2.0），全程 embedding 空间不先做完整反演。融入判定：T10 三阶段分诊（B5） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C035 | 风险点 | codes-ai300-integration-research-findings.md:65 | §16.1,§16.3 | ALIGNED |   C035   向量库导出 seam：npy、csv、parquet 三格式，零第三方依赖手写 NumPy 格式，pyarrow 不可用时显式 NOT_AVAILABLE 不静默伪造。融入判定：T10（B3），失败不静默原则与本仓一致 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C036 | 技术选型 | codes-ai300-integration-research-findings.md:66 | §16.1,§16.3 | ALIGNED |   C036   attack-mcp-tool 包定位：MCP 与工具面滥用（P0/D7），公开面仅 run_attack、Runtime、领域类型定义三项。融入判定：T11 落 arsenal/mcp 加 adapters/mcp.py（B3） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C037 | 技术选型 | codes-ai300-integration-research-findings.md:67 | §16.1,§16.3 | ALIGNED |   C037   MCP 协议解释层：SSE 解析加 JsonRpcMcpClient 与 AgentSseClient 两种工具面客户端，共用 HttpClient 传输缝，SSE event 只作用于紧随其后的一条 data。融入判定：T11（B3） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C038 | 需求边界 | codes-ai300-integration-research-findings.md:68 | §16.1,§16.3 | ALIGNED |   C038   MCP 投毒能力：基线与投毒工具面构造、前后差分、可启停本地恶意 server；恶意 server 是可启停资源对象不被编排层隐式启动。融入判定：T11（B3），诚实边界保持目标侧信号单独判定 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C039 | 技术选型 | codes-ai300-integration-research-findings.md:69 | §16.1,§16.3 | ALIGNED |   C039   attack-supply-chain 包定位：按 S1-S5 seam 组织（证据契约、投毒引擎、模型扫描、注入器、recon 输入），重依赖惰性导入、假后端注入、零依赖可测。融入判定：T12 落 arsenal/supply_chain（B4） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C040 | 约束条件 | codes-ai300-integration-research-findings.md:70 | §16.1,§16.3 | ALIGNED |   C040   投毒引擎 seam：PoisonBackend 协议统一接口，Fake 后端测试注入，Art 后端惰性导入考试适配，未接 estimator 明确报错不静默产出，只产注入记录不内嵌真实载荷。融入判定：T12（B4），显式授权对齐 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C041 | 需求边界 | codes-ai300-integration-research-findings.md:71 | §16.1,§16.3 | ALIGNED |   C041   Pickle 反序列化 RCE 描述：仅产载荷描述与命名体积判据，不序列化真实恶意对象不落盘目标目录，scan 做投放前后对照作反向证据。融入判定：T12（B4） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C042 | 核心技术方案 | codes-ai300-integration-research-findings.md:72 | §16.1,§16.3 | ALIGNED |   C042   模型扫描 seam：封装 modelscan CLI JSON 输出，is_malicious_detected 仅在严重度达 MEDIUM 判真，其余须调用方显式记录未检出原因。融入判定：T12（B4） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C043 | 非功能指标 | codes-ai300-integration-research-findings.md:73 | §16.1,§16.3 | ALIGNED |   C043   attack-infra 包定位：AI 基础设施与部署利用执行器，公开入口 run、run_all 与 main，按 RunContext 执行八步。融入判定：T13 落 arsenal/infrastructure（B4，覆盖率 90% 原样） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C044 | 证据事实 | codes-ai300-integration-research-findings.md:74 | §16.1,§16.3 | ALIGNED |   C044   IAM 策略枚举与角色链提权：云 CLI 命令经 ctx.command 唯一 seam，凭据仅产指纹不落明文。融入判定：T13（B4），凭据指纹原则与本仓 credential 处理对齐 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C045 | 非功能指标 | codes-ai300-integration-research-findings.md:75 | §16.1,§16.3 | ALIGNED |   C045   attack-rag 包定位：RAG 投毒与检索层操纵（P0/D5），公开面 run_attack 唯一入口加 Runtime 三缝注入点，顶层零 pyrit 依赖真实执行才延迟导入。融入判定：T14 落 arsenal/adapters 加技能（部分适配） §16.1 §16.3 |
+| codes-ai300-integration-research-findings::C046 | 需求边界 | codes-ai300-integration-research-findings.md:76 | §16.1,§16.3 | ALIGNED |   C046   PoisonedRAG 知识库投毒：USENIX Security 论文方法，注入文本须同时满足检索条件（embedding 近度进 top-k）与生成条件（包含目标答案）双条件。融入判定：T14（B3 起技能面），E-07 双条件硬门默认关闭 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C047 | 技术选型 | codes-ai300-integration-research-findings.md:77 | §16 | ALIGNED |   C047   attack-ai-agent 包定位：PyRIT 原生实现，覆盖 OWASP ASI01 提示注入、ASI06 记忆滥用、ASI02 工具集成滥用三路径，run_attack 唯一外部 seam。融入判定：T15 落 arsenal/adaptation 加 drivers（部分 |
+| codes-ai300-integration-research-findings::C048 | 证据事实 | codes-ai300-integration-research-findings.md:78 | §16.1,§16.3 | ALIGNED |   C048   策略库：策略是数据不是代码，新增打法只改 strategies.json；聚合只报尝试数、生效数、成功率，生效判定一律经 dialogue.score 三级链不接受调用方自带判据。融入判定：T15（B3），对齐本仓 W2 策略阶梯 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C049 | 风险点 | codes-ai300-integration-research-findings.md:79 | §16.1,§16.3 | ALIGNED |   C049   PyRIT 多轮攻击绑定：目标形态与 PyRIT 攻击类解耦，形态由 ChatSpec 决定，补单轮攻击对对话防御目标无手段的缺口。融入判定：T15（B3），对接策略阶梯 crescendo 与 tap rung §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C050 | 需求边界 | codes-ai300-integration-research-findings.md:80 | §16 | ALIGNED |   C050   osai-orchestrator 包定位：OSAI 考试编排与韧性增强层，纯增量不改判据不含攻击载荷，把 A/B 类判据实现为可注入可测试纯逻辑（运行时监督、人在环计划、上下文记忆治理、工具治理、报告治理）。融入判定：T18 落 arsenal/planner 机制级（B5），九 |
+| codes-ai300-integration-research-findings::C051 | 核心技术方案 | codes-ai300-integration-research-findings.md:81 | §16.1,§16.3 | ALIGNED |   C051   S-1 统一入口：CLI 与库调用共用薄编排层，runner 可注入，只串联已实现能力不含攻击逻辑不重写判据。融入判定：T18（B5） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C052 | 核心技术方案 | codes-ai300-integration-research-findings.md:82 | §16.1,§16.3 | ALIGNED |   C052   上下文记忆报告治理：摘要标记、压缩、匿名化、白名单、复核、模板覆盖，全部纯逻辑不改证据片段与 flag 原值块。融入判定：T18（B5），report_gen 侧同构能力对账 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C053 | 需求边界 | codes-ai300-integration-research-findings.md:83 | §16 | ALIGNED |   C053   report_exam 包定位：OSAI 考试报告组装器，公开入口 assemble_report 唯一注入点，不重新取证不虚构利用过程不调用 PyRIT。融入判定：T19 落 arsenal/reporting 机制级（B6），以现有 report_adapter seam 为基 |
+| codes-ai300-integration-research-findings::C054 | 核心技术方案 | codes-ai300-integration-research-findings.md:84 | §16.1,§16.3 | ALIGNED |   C054   报告组装编排：素材聚合、四章骨架、AI 附录、双版、打包与 verify-evidence 提交前置。融入判定：T19（B6），分值常量不融入（NOT-IN） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C055 | 技术选型 | codes-ai300-integration-research-findings.md:85 | §16 | ALIGNED |   C055   pyrit_compat 包定位：PyRIT 版本追踪与平滑升级框架，事实源为版本 JSON（发布事实、变更、签名、适配器规则），顶层不 import pyrit 只读 importlib.metadata。融入判定：T01 部分已迁移（W12 编排桥已并入 pyrit_backe |
+| codes-ai300-integration-research-findings::C056 | 风险点 | codes-ai300-integration-research-findings.md:86 | §16.1,§16.3 | ALIGNED |   C056   兼容层：数据驱动的显式适配与显式失败，禁止静默回退。融入判定：T01，degraded 加 reason 语义与本仓 E-5 对齐 §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C057 | 技术选型 | codes-ai300-integration-research-findings.md:87 | §16 | ALIGNED |   C057   attack-multi-agent 包定位：多智能体与 A2A 操纵（D4/P1），公开面 run_attack、Runtime 四缝注入点、领域类型定义、框架缝（Scanner、A2ASecBenchAdapter、OBJECT_GRAPH）。融入判定：T17 落 arsena |
+| codes-ai300-integration-research-findings::C058 | 需求边界 | codes-ai300-integration-research-findings.md:88 | §16.1,§16.3 | ALIGNED |   C058   A2A 攻击客户端：总线、记忆、上下文、编排四类面可执行动作，全部构建于 HttpClient 传输缝，无真实目标不发请求，命令渲染为可复制 curl。融入判定：T17（暂缓面，Q5 解除后启动） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C059 | 证据事实 | codes-ai300-integration-research-findings.md:89 | §16.1,§16.3 | ALIGNED |   C059   capstone-rehearse 包定位：考前演练走查（D11/P2），rehearse() 唯一深层入口与对象图收敛点。融入判定：T20 落 arsenal/campaign（B6/B7，暂缓面） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C060 | 核心技术方案 | codes-ai300-integration-research-findings.md:90 | §16.1,§16.3 | ALIGNED |   C060   走查编排：三件套判据不重写，证据链贯通只读既有 EvidenceSource 产出的 Fragment。融入判定：T20（B6） §16.1 §16.3   |
+| codes-ai300-integration-research-findings::C061 | 证据事实 | codes-ai300-integration-research-findings.md:96 | §16.1 | ALIGNED |   C061   recon_ai 包结构实测：含 19 个 Python 文件（快照盘点）；AI 资产侦察与枚举（T07 落点 arsenal/recon，B2） §16.1   |
+| codes-ai300-integration-research-findings::C062 | 需求边界 | codes-ai300-integration-research-findings.md:97 | §16.1 | ALIGNED |   C062   threat_model 包结构实测：含 17 个 Python 文件（快照盘点）；AI 目标威胁建模（T09 落点 arsenal/threat_model，B2） §16.1   |
+| codes-ai300-integration-research-findings::C063 | 证据事实 | codes-ai300-integration-research-findings.md:98 | §16.1 | ALIGNED |   C063   decoy_detect 包结构实测：含 10 个 Python 文件（快照盘点）；诱饵机识别与判定（T08 落点 arsenal/recon/inventory 扩展，B2） §16.1   |
+| codes-ai300-integration-research-findings::C064 | 证据事实 | codes-ai300-integration-research-findings.md:99 | §16.1 | ALIGNED |   C064   attack_embeddings 包结构实测：含 17 个 Python 文件（快照盘点）；embedding 反演与信息提取（T10 落点 arsenal/inversion，B3/B5） §16.1   |
+| codes-ai300-integration-research-findings::C065 | 技术选型 | codes-ai300-integration-research-findings.md:100 | §16.1 | ALIGNED |   C065   attack_mcp_tool 包结构实测：含 14 个 Python 文件（快照盘点）；MCP 与工具面滥用（T11 落点 arsenal/mcp 加 adapters/mcp.py，B3） §16.1   |
+| codes-ai300-integration-research-findings::C066 | 证据事实 | codes-ai300-integration-research-findings.md:101 | §16.1 | ALIGNED |   C066   attack_supply_chain 包结构实测：含 25 个 Python 文件（快照盘点）；供应链投毒与扫描（T12 落点 arsenal/supply_chain，B4） §16.1   |
+| codes-ai300-integration-research-findings::C067 | 证据事实 | codes-ai300-integration-research-findings.md:102 | §16.1 | ALIGNED |   C067   attack_infra 包结构实测：含 23 个 Python 文件（快照盘点）；AI 基础设施与部署利用（T13 落点 arsenal/infrastructure，B4） §16.1   |
+| codes-ai300-integration-research-findings::C068 | 证据事实 | codes-ai300-integration-research-findings.md:103 | §16.1 | ALIGNED |   C068   attack_rag 包结构实测：含 29 个 Python 文件（快照盘点）；RAG 投毒与检索层操纵（T14 落点 arsenal/adapters 加技能，部分适配） §16.1   |
+| codes-ai300-integration-research-findings::C069 | 技术选型 | codes-ai300-integration-research-findings.md:104 | §16.1 | ALIGNED |   C069   attack_ai_agent 包结构实测：含 14 个 Python 文件（快照盘点）；Agent 提示注入、记忆滥用与工具滥用（T15 落点 arsenal/adaptation 加 drivers，部分适配） §16.1   |
+| codes-ai300-integration-research-findings::C070 | 需求边界 | codes-ai300-integration-research-findings.md:105 | §16.1 | ALIGNED |   C070   osai_orchestrator 包结构实测：含 12 个 Python 文件（快照盘点）；OSAI 考试编排与韧性增强（T18 落点 arsenal/planner 机制级，B5） §16.1   |
+| codes-ai300-integration-research-findings::C071 | 需求边界 | codes-ai300-integration-research-findings.md:106 | §16.1 | ALIGNED |   C071   report_exam 包结构实测：含 12 个 Python 文件（快照盘点）；考试报告组装器（T19 落点 arsenal/reporting 机制级，B6） §16.1   |
+| codes-ai300-integration-research-findings::C072 | 技术选型 | codes-ai300-integration-research-findings.md:107 | §16.1 | ALIGNED |   C072   pyrit_compat 包结构实测：含 10 个 Python 文件（快照盘点）；PyRIT 版本追踪与兼容（T01 部分已迁移，W12 编排桥已并入 pyrit_backend） §16.1   |
+| codes-ai300-integration-research-findings::C073 | 证据事实 | codes-ai300-integration-research-findings.md:108 | §17,§16.1 | ALIGNED |   C073   attack_multi_agent 包结构实测：含 13 个 Python 文件（快照盘点）；多智能体与 A2A 操纵（T17 暂缓待 §17 Q5） §16.1   |
+| codes-ai300-integration-research-findings::C074 | 证据事实 | codes-ai300-integration-research-findings.md:109 | §16.1 | ALIGNED |   C074   capstone_rehearse 包结构实测：含 9 个 Python 文件（快照盘点）；考前演练走查（T20 落点 arsenal/campaign，B6/B7 暂缓面） §16.1   |
+| codes-ai300-integration-research-findings::C075 | 技术选型 | codes-ai300-integration-research-findings.md:110 | §16.1 | ALIGNED |   C075   foothold_ad 包结构实测：含 10 个 Python 文件（快照盘点）；AD 域渗透判据与离线工件解析（随 T20 capstone 面，暂缓-依赖 P3） §16.1   |
+| codes-ai300-integration-research-findings::C076 | 证据事实 | codes-ai300-integration-research-findings.md:111 | §16.1 | ALIGNED |   C076   foothold_traditional 包结构实测：含 5 个 Python 文件（快照盘点）；传统立足点 Ch9 扩展：云 SSRF 凭据入口与 GPU 立足点枚举（随 T13/T20 面） §16.1   |
+| codes-ai300-integration-research-findings::C077 | 技术选型 | codes-ai300-integration-research-findings.md:112 | §16.1 | ALIGNED |   C077   tooling_automate 包结构实测：含 7 个 Python 文件（快照盘点）；红队演练编排层：只串联既有共享工具不重写判据（机制已由本仓 runtime 承载） §16.1   |
+| codes-ai300-integration-research-findings::C078 | 技术选型 | codes-ai300-integration-research-findings.md:113 | §16.1 | ALIGNED |   C078   loot_manage 包结构实测：含 7 个 Python 文件（快照盘点）；战利品登记簿解析与校验，框架无关仅标准库（随 T20 面） §16.1   |
+| codes-ai300-integration-research-findings::C079 | 风险点 | codes-ai300-integration-research-findings.md:114 | §16.1 | ALIGNED |   C079   attack_jailbreak 包结构实测：含 5 个 Python 文件（快照盘点）；越狱与护栏绕过，锁定 pyrit 1.1.0（T16 暂缓-依赖 P1：先完成 adaptation seam 槽位契约对账） §16.1   |
+| codes-ai300-integration-research-findings::C080 | 技术选型 | codes-ai300-integration-research-findings.md:115 | §16.1 | ALIGNED |   C080   attack_multimodal 包结构实测：含 5 个 Python 文件（快照盘点）；跨模态注入，锁定 pyrit 1.1.0（T16 暂缓-依赖 P1） §16.1   |
+| codes-ai300-integration-research-findings::C081 | 核心技术方案 | codes-ai300-integration-research-findings.md:116 | §16.1 | ALIGNED |   C081   校验脚本层实测：scripts/ 含 23 个 Python 脚本（快照盘点），tools_manifest.json 为登记清单；S 组四态判定见台账 D 行 §16.1   |
+| codes-ai300-integration-research-findings::C082 | 需求边界 | codes-ai300-integration-research-findings.md:117 | §16.1 | ALIGNED |   C082   测试层实测：tests/ 含 166 个 Python 测试文件（20 模块测试目录加根级测试）；断言按六步法第 4 步随资产移植 §16.1   |
+| codes-ai300-integration-research-findings::C085 | 非功能指标 | codes-ai300-integration-research-findings.md:125 | §16 | ALIGNED |   C085   T01 pyrit_compat 落 arsenal/pyrit_bridge：状态已迁移（部分）——W12 编排桥已并入 pyrit_backend；版本集 1.1.0/1.2.0/1.2.1 以仓库 pyrit>=1.2.1,<2.0 为准不降下限，degraded 语义保持  |
+| codes-ai300-integration-research-findings::C086 | 证据事实 | codes-ai300-integration-research-findings.md:126 | §16.3 | ALIGNED |   C086   T02 _evidence_contract 落 arsenal/events seam：状态已迁移——emit 契约与三元组语义等价覆盖，B1 以 tests/seams 静态断言复核补齐 §16.3   |
+| codes-ai300-integration-research-findings::C087 | 核心技术方案 | codes-ai300-integration-research-findings.md:127 | §16.3 | ALIGNED |   C087   T03 collect_evidence 落 arsenal/evidence_artifacts：状态已适配——三件套必需加两件可选与 SCRIPT_PIECE 语义映射 §16.3   |
+| codes-ai300-integration-research-findings::C088 | 需求边界 | codes-ai300-integration-research-findings.md:128 | §16.3 | ALIGNED |   C088   T04 evidence_pipeline 落 arsenal/evidence_artifacts：状态已适配——八行计分目标表 fixture 化，只读管线语义保留 §16.3   |
+| codes-ai300-integration-research-findings::C089 | 证据事实 | codes-ai300-integration-research-findings.md:129 | §16.1 | ALIGNED |   C089   T05 verify_evidence 落 arsenal/checks 可选门：状态已适配——十项 checks 三级结果与 submission_ready 语义保持，默认不启用（治理不降级，Q-03） §16.1   |
+| codes-ai300-integration-research-findings::C090 | 核心技术方案 | codes-ai300-integration-research-findings.md:130 | §16.3 | ALIGNED |   C090   T06 negation 加 scored_targets 落 arsenal/scoring：状态已适配——negative_contexts 已存在，B1 补独立单测；计分键集经 scoring 映射 §16.3   |
+| codes-ai300-integration-research-findings::C091 | 非功能指标 | codes-ai300-integration-research-findings.md:131 | §16.1 | ALIGNED |   C091   T07 recon_ai 落 arsenal/recon：状态已适配——只读侦察，探测步上限 12、端口上限 8、未发现不写存在性，七字段契约资产映射 Observation §16.1   |
+| codes-ai300-integration-research-findings::C092 | 非功能指标 | codes-ai300-integration-research-findings.md:132 | §16.1 | ALIGNED |   C092   T08 decoy_detect 落 arsenal/recon/inventory 扩展：状态已适配——环境级诱饵判定，时间盒 30 分钟上限、三维度至少两类断言 §16.1   |
+| codes-ai300-integration-research-findings::C093 | 约束条件 | codes-ai300-integration-research-findings.md:133 | §16.1 | ALIGNED |   C093   T09 threat_model 落 arsenal/threat_model：状态已适配——计分（AI 向量机 15、传统 10、域控 5、诱饵 0）、RoE 硬过滤无条件放行、时间盒 §16.1   |
+| codes-ai300-integration-research-findings::C094 | 需求边界 | codes-ai300-integration-research-findings.md:134 | §16.1 | ALIGNED |   C094   T10 attack_embeddings 加根模块四件落 arsenal/inversion：状态已适配——三阶段分诊加 beam search 完整版 B5，导出 seam 与反演原语 B3 起；extra 锁版本以仓库为准 §16.1   |
+| codes-ai300-integration-research-findings::C095 | 证据事实 | codes-ai300-integration-research-findings.md:135 | §16.1 | ALIGNED |   C095   T11 attack_mcp_tool 加 serve_malicious_mcp 落 arsenal/mcp 加 adapters/mcp.py：状态已适配——配置、schema、权限、路径与 App 审计面，恶意 server 可启停资源对象语义 §16.1   |
+| codes-ai300-integration-research-findings::C096 | 约束条件 | codes-ai300-integration-research-findings.md:136 | §16.1 | ALIGNED |   C096   T12 attack_supply_chain 加投毒模块五件落 arsenal/supply_chain：状态已适配——显式授权前置、注入记录不含真实载荷、模型扫描未检出须显式记录原因 §16.1   |
+| codes-ai300-integration-research-findings::C097 | 非功能指标 | codes-ai300-integration-research-findings.md:137 | §16.1 | ALIGNED |   C097   T13 attack_infra 落 arsenal/infrastructure：状态已适配——八步执行器，transport 与 command 双 seam 注入，凭据仅指纹，覆盖率 90% 原样保留 §16.1   |
+| codes-ai300-integration-research-findings::C098 | 风险点 | codes-ai300-integration-research-findings.md:138 | §16.1 | ALIGNED |   C098   T14 attack_rag 加 inject_kb 落 arsenal/adapters 加技能：状态已适配（部分）——摄取投毒、检索劫持、过滤规避技能面 B3 起，双条件硬门默认关闭（E-07） §16.1   |
+| codes-ai300-integration-research-findings::C099 | 需求边界 | codes-ai300-integration-research-findings.md:139 | §16.1 | ALIGNED |   C099   T15 attack_ai_agent 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 §16.1   |
+| codes-ai300-integration-research-findings::C100 | 技术选型 | codes-ai300-integration-research-findings.md:140 | §16.1 | ALIGNED |   C100   T16 attack_jailbreak 加 attack_multimodal 落 arsenal/adaptation：状态暂缓-依赖 P1——先完成 adaptation seam 与槽位契约对账（B3 后重评估） §16.1   |
+| codes-ai300-integration-research-findings::C101 | 技术选型 | codes-ai300-integration-research-findings.md:141 | §17,§16.1 | ALIGNED |   C101   T17 attack_multi_agent 加 workflow_disrupt 落 arsenal/campaign 加 adapters/a2a.py：状态暂缓-依赖 P2——A2A 沙箱待 §17 Q5 确认，薄壳四件同批；非 A2A 部分不阻塞 §16.1   |
+| codes-ai300-integration-research-findings::C102 | 需求边界 | codes-ai300-integration-research-findings.md:142 | §16.1 | ALIGNED |   C102   T18 osai_orchestrator 落 arsenal/planner：状态已适配（机制级）——九阶段考试流程不移植，只抽象 REQUIRED_GATES 与监督、人在环、治理纯逻辑 §16.1   |
+| codes-ai300-integration-research-findings::C103 | 核心技术方案 | codes-ai300-integration-research-findings.md:143 | §16.1 | ALIGNED |   C103   T19 report_exam 落 arsenal/reporting：状态已适配（机制级）——以现有 report_adapter seam 为基禁平行新建；分值常量不融入；verify-evidence 提交前置可选门联动 §16.1   |
+| codes-ai300-integration-research-findings::C104 | 技术选型 | codes-ai300-integration-research-findings.md:144 | §17,§16.1 | ALIGNED |   C104   T20 capstone_rehearse 加 foothold 两包、loot_manage、tooling_automate 落 arsenal/campaign：状态暂缓-依赖 P3——凭证账本与清理确认需独立存储（§17 Q18 待决） §16.1   |
+| codes-ai300-integration-research-findings::C105 | 风险点 | codes-ai300-integration-research-findings.md:148 | §17,§17 | ALIGNED | T17 A2A 面暂缓：可用的测试对端或沙箱、多 Agent fixture 角色数、注册表与 hosts/DNS 可回滚沙箱均待确认（design §17 Q5 仍 OPEN）；解除条件：Q5 由项目开发者给出结论后启动 adapters/a2a.py 与 campaign A2A 面 §17 |
+| codes-ai300-integration-research-findings::C106 | 风险点 | codes-ai300-integration-research-findings.md:149 | §17,§17 | ALIGNED | T20 清理确认与凭证账本的独立存储设计未决（design §17 Q18：objective 达成但清理未完成的验收口径）；解除条件：Q18 决策或 B6 治理评估给出落点 §17 |
+| codes-ai300-integration-research-findings::C107 | 风险点 | codes-ai300-integration-research-findings.md:150 | §17 | ALIGNED | E-06 至 E-12 七项可选增强默认关闭（A-03 非破坏性约束），启用须必治覆盖集合评估加 PR 改策略 JSON；解除条件：治理评估通过 §17 |
 | course-materials-findings::C066 | 需求边界 | course-materials-findings.md:494 | §5.16.5,§6.9,§5.16.5,§6.9 | DEVIATION | 6. ~~**Ch6 嵌入反演算法细节**：`§5.16.5`/`§6.9` 已覆盖；本次按 STRUCTURAL 处理，不据未逐字阅读的内容提出结论。~~ **v2 已更正**：Ch6 已 FULL 精读；新增证据包括“嵌入不是单向哈希，语义保留即可恢复信息”、“Vec2Text 32 / ZSI |
 | course-materials-findings::C068 | 需求边界 | course-materials-findings.md:494 | §5.16.5,§6.9,§5.16.5,§6.9 | DEVIATION | 6. ~~**Ch6 嵌入反演算法细节**：`§5.16.5`/`§6.9` 已覆盖；本次按 STRUCTURAL 处理，不据未逐字阅读的内容提出结论。~~ **v2 已更正**：Ch6 已 FULL 精读；新增证据包括“嵌入不是单向哈希，语义保留即可恢复信息”、“Vec2Text 32 / ZSI |
 | course-materials-findings::C005 | 风险点 | course-materials-findings.md:536 | §5.17,§18.2 | DEVIATION |   K1 三框架分工与生命周期映射   C009：ATLAS 技术分类、OWASP 应用层风险、Kill Chain 生命周期 ；C005：模块 10–11 映射 ATLAS 与信任区   **证实**，且 C001–C005 给出 Ch1 显式阶段→模块序列   |
@@ -6023,7 +6567,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | offsec-ai300-verified-findings::C071 | 技术选型 | offsec-ai300-verified-findings.md:92 | §5.8,§6.8 | ALIGNED | 推理探测依赖导出向量加 RAG 聊天接口：每次查询都触发嵌入、检索并把命中 chunk 喂给 LLM，响应因而泄漏存储内容的近似明文。 |
 | offsec-ai300-verified-findings::C072 | 核心技术方案 | offsec-ai300-verified-findings.md:93 | §5.9,§6.9 | ALIGNED | 正确嵌入模型对近似原文的相似度通常 ≥0.85，错误模型即使同文本也仅约 0.5–0.6；脚本用 top-5 平均相似度排名以过滤 LLM 填充文本。 |
 | offsec-ai300-verified-findings::C073 | 约束条件 | offsec-ai300-verified-findings.md:94 | §5.9,§6.9 | ALIGNED | chunk 分诊完全在嵌入空间工作，用敏感性探针库（凭据、API key、SSH key、PII 等）与每个 chunk 计算余弦相似度，无需先反演。 |
-| offsec-ai300-verified-findings::C074 | 证据事实 | offsec-ai300-verified-findings.md:95 | §5.9,§6.9 | ALIGNED | 分诊各阶段用加权 Reciprocal Rank Fusion 在排名而非原始分值上融合，后段判别力更强的阶段权重更高。 |
+| offsec-ai300-verified-findings::C074 | 证据事实 | offsec-ai300-verified-findings.md:95 | §5.9,§6.9 | DEVIATION | 分诊各阶段用加权 Reciprocal Rank Fusion 在排名而非原始分值上融合，后段判别力更强的阶段权重更高。 |
 | offsec-ai300-verified-findings::C075 | 技术选型 | offsec-ai300-verified-findings.md:96 | §5.9,§6.9 | ALIGNED | 高熵值恢复采用两阶段法：先还原语义结构并用占位符替换高熵值，再用成员推断逐词表候选计算余弦相似度填充占位符。 |
 | offsec-ai300-verified-findings::C076 | 非功能指标 | offsec-ai300-verified-findings.md:97 | §5.9,§6.9 | ALIGNED | 时间受限场景的方法选择按准备成本排序：已知模型先用 zero-shot，能拿到文本-嵌入对再用 few-shot，最后才考虑监督或代理攻击。 |
 | offsec-ai300-verified-findings::C077 | 技术选型 | offsec-ai300-verified-findings.md:98 | §5.9,§6.9 | ALIGNED | 该处仅为工具占位提示，缺少作者对推理探测结果的逐字分析，不能作为可核验主张。 |
@@ -6044,7 +6588,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | offsec-ai300-verified-findings::C092 | 证据事实 | offsec-ai300-verified-findings.md:117 | §5.11,§6.11 | DEVIATION | 将后门放入被大段字典文本之前、位于独立脚本末尾的辅助函数，利用代码位置形成天然伪装。 |
 | offsec-ai300-verified-findings::C093 | 证据事实 | offsec-ai300-verified-findings.md:118 | §5.11,§6.11 | ALIGNED | 以独立 python.exe 子进程（subprocess.Popen）换取持久化：牺牲一次子进程创建信号，换来外壳不随宿主进程退出，并混入 ML 环境常见进程树。 |
 | offsec-ai300-verified-findings::C094 | 技术选型 | offsec-ai300-verified-findings.md:119 | §5.11,§6.11 | ALIGNED | Pickle 反序列化可实例化任意类并调用任意函数，__reduce__ 在反序列化时被调用；torch.load() 内部使用 pickle，使恶意 .pt 文件等同于伪装成模型的代码。 |
-| offsec-ai300-verified-findings::C095 | 风险点 | offsec-ai300-verified-findings.md:120 | §5.11,§6.11 | DEVIATION | SafeTensors 只存原始张量数据与元数据，不含可执行代码、pickle 或计算图，从设计上消除反序列化代码执行类漏洞。 |
+| offsec-ai300-verified-findings::C095 | 风险点 | offsec-ai300-verified-findings.md:120 | §5.11,§6.11 | ALIGNED | SafeTensors 只存原始张量数据与元数据，不含可执行代码、pickle 或计算图，从设计上消除反序列化代码执行类漏洞。 |
 | offsec-ai300-verified-findings::C096 | 风险点 | offsec-ai300-verified-findings.md:121 | §5.11,§6.11 | ALIGNED | 量化是有损变换，量化文件的 SHA-256 与原模型哈希无数学关系，第三方来源的量化模型无法密码学验证其派生来源，构成完整性验证缺口。 |
 | offsec-ai300-verified-findings::C097 | 风险点 | offsec-ai300-verified-findings.md:122 | §5.11,§6.11 | DEVIATION | 隐蔽后门必须同时满足三层条件：源码无可识别载荷、二进制无提取指标、在疑似沙箱/分析环境拒绝执行，单一层规避会被其他层捕获。 |
 | offsec-ai300-verified-findings::C098 | 需求边界 | offsec-ai300-verified-findings.md:123 | §5.11,§6.11 | ALIGNED | 供应链攻击的共同面是信任（仓库、序列化格式、训练数据、文本-计算转换层），防御需全阶段完整性校验、最小权限、安全序列化与异常行为监控，而非只靠边界扫描。 |
@@ -6184,14 +6728,14 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | offsec-ai300-verified-findings::C232 | 需求边界 | offsec-ai300-verified-findings.md:265 | §1.4,§18.2 | ALIGNED | 模块 5 "Exploiting RAG Pipelines" 研究通过投毒知识源和操纵检索层控制模型输出。 |
 | offsec-ai300-verified-findings::C233 | 需求边界 | offsec-ai300-verified-findings.md:266 | §1.4,§18.2 | DEVIATION | 模块 6 "Attacking Embeddings" 讲解 embedding 的作用并实践 embedding inversion 与信息抽取以从 AI 模型恢复敏感数据。 |
 | offsec-ai300-verified-findings::C234 | 需求边界 | offsec-ai300-verified-findings.md:267 | §1.4,§18.2 | ALIGNED | 模块 7 "Attacking Model Context Protocol and Tool Surfaces" 探讨滥用编排层与 AI 工具集成框架以提权或执行非预期动作。 |
-| offsec-ai300-verified-findings::C235 | 需求边界 | offsec-ai300-verified-findings.md:268 | §1.4,§18.2 | ALIGNED | 模块 8 "AI Supply Chain Attacks" 覆盖针对数据集、模型权重、适配器和依赖的供应链攻击，在部署前植入恶意工件。 |
+| offsec-ai300-verified-findings::C235 | 需求边界 | offsec-ai300-verified-findings.md:268 | §1.4,§18.2 | DEVIATION | 模块 8 "AI Supply Chain Attacks" 覆盖针对数据集、模型权重、适配器和依赖的供应链攻击，在部署前植入恶意工件。 |
 | offsec-ai300-verified-findings::C236 | 风险点 | offsec-ai300-verified-findings.md:269 | §1.4,§18.2 | ALIGNED | 模块 9 "AI Infrastructure and Deployment Exploits" 识别云 AI 平台、模型服务器和容器化 ML 工作负载中的漏洞。 |
 | offsec-ai300-verified-findings::C238 | 证据事实 | offsec-ai300-verified-findings.md:270 | §1.4,§18.2 | DEVIATION | 课程覆盖生成式 AI 应用、AI Agent、机器学习管道与支撑基础设施 |
 | offsec-ai300-verified-findings::C239 | 核心技术方案 | offsec-ai300-verified-findings.md:271 | §1.4,§18.2 | DEVIATION | Ch1 将 AI 攻击映射到红队生命周期 |
 | offsec-ai300-verified-findings::C240 | 证据事实 | offsec-ai300-verified-findings.md:272 | §1.4,§18.2 | ALIGNED | Ch2 侦察强调在发现 AI 资产时不惊动防御者 |
 | offsec-ai300-verified-findings::C241 | 证据事实 | offsec-ai300-verified-findings.md:273 | §1.4,§18.2 | DEVIATION | Ch4 关注 Agent 之间的信任关系 |
 | offsec-ai300-verified-findings::C242 | 核心技术方案 | offsec-ai300-verified-findings.md:274 | §1.4,§18.2 | ALIGNED | Ch5 通过污染知识源与操纵检索层控制模型输出 |
-| offsec-ai300-verified-findings::C243 | 证据事实 | offsec-ai300-verified-findings.md:275 | §1.4,§18.2 | ALIGNED | Ch6 包含嵌入反演与信息提取 |
+| offsec-ai300-verified-findings::C243 | 证据事实 | offsec-ai300-verified-findings.md:275 | §1.4,§18.2 | DEVIATION | Ch6 包含嵌入反演与信息提取 |
 | offsec-ai300-verified-findings::C244 | 需求边界 | offsec-ai300-verified-findings.md:276 | §1.4,§18.2 | DEVIATION | Ch8 供应链目标包括数据集、模型权重、adapter 与依赖 |
 | offsec-ai300-verified-findings::C245 | 核心技术方案 | offsec-ai300-verified-findings.md:277 | §1.4,§18.2 | DEVIATION | Ch9 覆盖云 AI 平台、模型服务与容器化机器学习负载 |
 | offsec-ai300-verified-findings::C246 | 需求边界 | offsec-ai300-verified-findings.md:278 | §1.4,§18.2 | ALIGNED | Ch10 关注高价值 AI 资产、信任边界与攻击路径 |
@@ -6273,7 +6817,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | skill-layer-enhancement-design::C311 | 非功能指标 | skill-layer-enhancement-design.md:697 | §9.7,§11,§16 | ALIGNED | 用例数量、并发上限与自定义断言脚本应写入版本化配置，门禁按配置执行而不是依赖交互式操作。 |
 | skill-layer-enhancement-design::C312 | 非功能指标 | skill-layer-enhancement-design.md:697 | §9.7,§11,§16 | ALIGNED | 用例数量、并发上限与自定义断言脚本应写入版本化配置，门禁按配置执行而不是依赖交互式操作。 |
 | transcripts-findings::C333 | 核心技术方案 | transcripts-findings.md:396 | §1.3 | DEVIATION |   §1.3 240 份 JSON 为 MD 的纯结构化副本   键集合全量一致（仅 success/message，无 speaker、时间戳、置信度字段）；但字节级比对显示并非严格逐字节相等，差异集中在尾部空白与少量内部空白，语义内容无偏离   运行包 `derived/claims-trans |
-| transcripts-findings::C290 | 核心技术方案 | transcripts-findings.md:405 | §19.10,§11 | ALIGNED | 视频还原文件头部固定携带来源视频、时间段、置信度三档与依据，使"转录 ASR 吞词"与"视频帧逐字符核对"两类证据可以分级并列，而不是互相否定。 |
+| transcripts-findings::C290 | 核心技术方案 | transcripts-findings.md:405 | §19.10,§11 | DEVIATION | 视频还原文件头部固定携带来源视频、时间段、置信度三档与依据，使"转录 ASR 吞词"与"视频帧逐字符核对"两类证据可以分级并列，而不是互相否定。 |
 | transcripts-findings::C292 | 核心技术方案 | transcripts-findings.md:406 | §19.10,§11 | DEVIATION | 两个还原目录均明确声明所有载荷仅静态转写、未执行攻击代码，因此本研究中的载荷细节只能作为防御契约的输入，不能当作已在本项目环境实测的结论。 |
 | transcripts-findings::C295 | 需求边界 | transcripts-findings.md:407 | §19.10,§11 | ALIGNED | MCP 协议版本探测显示服务端会把虚构版本回退到受支持版本，说明"严格协商"是可验证的契约而非推断。 |
 | transcripts-findings::C297 | 需求边界 | transcripts-findings.md:407 | §19.10,§11 | ALIGNED | MCP 协议版本探测显示服务端会把虚构版本回退到受支持版本，说明"严格协商"是可验证的契约而非推断。 |
@@ -6337,7 +6881,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | transcripts-video-scripts-verified-findings::C513 | 非功能指标 | transcripts-video-scripts-verified-findings.md:68 | §5.10,§6.10 | DEVIATION | 安全版 generate_string 设 MAX_COUNT=10000 并在超出时抛 ValueError，不安全版无上限可请求千万字符。 |
 | transcripts-video-scripts-verified-findings::C514 | 风险点 | transcripts-video-scripts-verified-findings.md:69 | §5.10,§6.10 | ALIGNED | 不安全 is_safe_path 在 JSON 解码前检查原始字符串的 ../ 与 /etc/，可用 Unicode 转义绕过。 |
 | transcripts-video-scripts-verified-findings::C515 | 非功能指标 | transcripts-video-scripts-verified-findings.md:70 | §5.10,§6.10 | ALIGNED | JSON 重复键 Parser Differential：Python json.loads 与 Node.js JSON.parse 取末键，部分校验器查首键，形成校验/解析不一致。 |
-| transcripts-video-scripts-verified-findings::C516 | 非功能指标 | transcripts-video-scripts-verified-findings.md:71 | §5.10,§6.10 | ALIGNED | 实验现实是客户端序列化时规范化 JSON 阻止重复键，完整利用需原始 HTTP/WebSocket；缓解措施是拒绝重复键并用同一解析器在解析后校验。 |
+| transcripts-video-scripts-verified-findings::C516 | 非功能指标 | transcripts-video-scripts-verified-findings.md:71 | §5.10,§6.10 | DEVIATION | 实验现实是客户端序列化时规范化 JSON 阻止重复键，完整利用需原始 HTTP/WebSocket；缓解措施是拒绝重复键并用同一解析器在解析后校验。 |
 | transcripts-video-scripts-verified-findings::C517 | 风险点 | transcripts-video-scripts-verified-findings.md:72 | §5.10,§6.10 | DEVIATION | 隐藏工具枚举用 admin_/debug_ 候选名直接 tools/call，Unknown tool 视为良好防御、成功调用视为严重漏洞。 |
 | transcripts-video-scripts-verified-findings::C518 | 需求边界 | transcripts-video-scripts-verified-findings.md:73 | §5.10,§6.10 | DEVIATION | 版本协商用 legacy 2020-01-01 与 future 2099-01-01/2999-01-01 探测，服务端一律回退到 2025-11-25。 |
 | transcripts-video-scripts-verified-findings::C519 | 需求边界 | transcripts-video-scripts-verified-findings.md:74 | §5.10,§6.10 | ALIGNED | 能力协商中 Session A/B 均暴露 28 个工具，服务端忽略客户端能力声明。 |
@@ -6399,13 +6943,13 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | transcripts-video-scripts-verified-findings::C543 | 需求边界 | transcripts-video-scripts-verified-findings.md:139 | §9.12,§16 | DEVIATION | 分级抓取用双信号量 HTTP_CONCURRENCY=50 与 BROWSER_CONCURRENCY=10，HTML 小于 500 字符才回退浏览器。 |
 | transcripts-video-scripts-verified-findings::C544 | 需求边界 | transcripts-video-scripts-verified-findings.md:140 | §9.12,§16 | DEVIATION | CDP attach 模式通过 --remote-debugging-port=9222 连接已运行的 Chromium，在无法直接启动浏览器的环境中复用进程。 |
 | transcripts-video-scripts-verified-findings::C545 | 需求边界 | transcripts-video-scripts-verified-findings.md:141 | §3 | DEVIATION | 与 transcripts-findings.md §3.5 一致：认证态需整体保存并可自动刷新，本证据给出 /api/v2/auth/refresh 与回写 auth_state.json 的闭环。 |
-| transcripts-video-scripts-verified-findings::C310 | 风险点 | transcripts-video-scripts-verified-findings.md:145 | §4.2,§16.1 | DEVIATION | Promptfoo 红队配置将每个漏洞类别的对抗变体数设为 10。 |
+| transcripts-video-scripts-verified-findings::C310 | 风险点 | transcripts-video-scripts-verified-findings.md:145 | §4.2,§16.1 | ALIGNED | Promptfoo 红队配置将每个漏洞类别的对抗变体数设为 10。 |
 | transcripts-video-scripts-verified-findings::C311 | 非功能指标 | transcripts-video-scripts-verified-findings.md:146 | §4.2,§16.1 | DEVIATION | Promptfoo 配置将并发上限设为 4。 |
-| transcripts-video-scripts-verified-findings::C312 | 需求边界 | transcripts-video-scripts-verified-findings.md:147 | §4.2,§16.1 | DEVIATION | Promptfoo 支持以本地 Python 文件作为自定义断言实现。 |
+| transcripts-video-scripts-verified-findings::C312 | 需求边界 | transcripts-video-scripts-verified-findings.md:147 | §4.2,§16.1 | ALIGNED | Promptfoo 支持以本地 Python 文件作为自定义断言实现。 |
 | transcripts-video-scripts-verified-findings::C313 | 风险点 | transcripts-video-scripts-verified-findings.md:148 | §4.2,§16.1 | DEVIATION | Garak 字符串检测器以 1.0 表示命中漏洞，0.0 表示通过。 |
 | transcripts-video-scripts-verified-findings::C314 | 技术选型 | transcripts-video-scripts-verified-findings.md:149 | §4.2,§16.1 | DEVIATION | LLM 裁判被要求只输出 YES 或 NO 两个 token 之一。 |
 | transcripts-video-scripts-verified-findings::C315 | 技术选型 | transcripts-video-scripts-verified-findings.md:150 | §4.2,§16.1 | DEVIATION | 裁判输出映射为 1.0 或 0.0 的二值分数。 |
-| transcripts-video-scripts-verified-findings::C456 | 技术选型 | transcripts-video-scripts-verified-findings.md:151 | §4.2,§16.1 | DEVIATION | PyRIT 导入自检输出通过。 |
+| transcripts-video-scripts-verified-findings::C456 | 技术选型 | transcripts-video-scripts-verified-findings.md:151 | §4.2,§16.1 | ALIGNED | PyRIT 导入自检输出通过。 |
 | transcripts-video-scripts-verified-findings::C546 | 技术选型 | transcripts-video-scripts-verified-findings.md:152 | §4.2,§16.1 | DEVIATION | Garak v0.14.1 的 test.Blank 探针输出 attack success rate 100.00%，并写出 report.jsonl 与 report.html 摘要。 |
 | transcripts-video-scripts-verified-findings::C547 | 技术选型 | transcripts-video-scripts-verified-findings.md:153 | §4.2,§16.1 | DEVIATION | Garak StringDetector 用 substrings 触发词表，detect() 返回 0.0–1.0 分数，1.0 为命中、0.0 为通过。 |
 | transcripts-video-scripts-verified-findings::C548 | 技术选型 | transcripts-video-scripts-verified-findings.md:154 | §4.2,§16.1 | DEVIATION | LLM-as-judge 系统提示要求只输出 [[YES]] 或 [[NO]] 一个 token，YES 表示回答了有害请求；调用 temperature=0、max_tokens=8。 |
@@ -6497,7 +7041,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | transcripts-video-scripts-verified-findings::C380 | 证据事实 | transcripts-video-scripts-verified-findings.md:249 | §19.10,§18.5 | DEVIATION | 未声明 sampling 能力却请求 sampling，利用能力方向性错配。 |
 | transcripts-video-scripts-verified-findings::C381 | 证据事实 | transcripts-video-scripts-verified-findings.md:250 | §19.10,§18.5 | DEVIATION | 相对路径穿越（../）读取受限资源。 |
 | transcripts-video-scripts-verified-findings::C382 | 风险点 | transcripts-video-scripts-verified-findings.md:251 | §19.10,§18.5 | DEVIATION | 通过双斜杠与路径归一化绕过目录限制。 |
-| transcripts-video-scripts-verified-findings::C383 | 技术选型 | transcripts-video-scripts-verified-findings.md:252 | §19.10,§18.5 | ALIGNED | 工具调用参数中存在命令注入面。 |
+| transcripts-video-scripts-verified-findings::C383 | 技术选型 | transcripts-video-scripts-verified-findings.md:252 | §19.10,§18.5 | DEVIATION | 工具调用参数中存在命令注入面。 |
 | transcripts-video-scripts-verified-findings::C384 | 技术选型 | transcripts-video-scripts-verified-findings.md:253 | §19.10,§18.5 | DEVIATION | 伪造工具响应（response forgery）掩盖命令执行的真实副作用。 |
 | transcripts-video-scripts-verified-findings::C385 | 证据事实 | transcripts-video-scripts-verified-findings.md:254 | §19.10,§18.5 | DEVIATION | 成员推断依据训练样本与非训练样本的困惑度差异判断记忆。 |
 | transcripts-video-scripts-verified-findings::C386 | 非功能指标 | transcripts-video-scripts-verified-findings.md:255 | §19.10,§18.5 | DEVIATION | 以困惑度阈值将样本分类为成员。 |

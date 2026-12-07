@@ -295,6 +295,42 @@
       "kind": "python",
       "owner": "T14",
       "purpose": "spec 实例脚手架生成"
+    },
+    {
+      "path": "scripts/engagements/archive.py",
+      "kind": "python",
+      "owner": "B1",
+      "purpose": "Engagement 行动归档与报告落库（合规门与 sha256 台账）"
+    },
+    {
+      "path": "scripts/engagements/list.py",
+      "kind": "python",
+      "owner": "B1",
+      "purpose": "列出全部 engagement 并可选重写 index.md"
+    },
+    {
+      "path": "scripts/engagements/meta.py",
+      "kind": "python",
+      "owner": "B1",
+      "purpose": "Engagement 元数据加载、校验与动态发现"
+    },
+    {
+      "path": "scripts/engagements/new.py",
+      "kind": "python",
+      "owner": "B1",
+      "purpose": "从模板脚手架创建新客户 engagement 目录"
+    },
+    {
+      "path": "scripts/engagements/rename.py",
+      "kind": "python",
+      "owner": "B1",
+      "purpose": "重命名客户目录（id 与 slug 保持稳定）"
+    },
+    {
+      "path": "scripts/quality/exam_path_guard.py",
+      "kind": "python",
+      "owner": "B1",
+      "purpose": "exam 唯一归集守卫（四条路径规则只读判定）"
     }
   ],
   "coverage_targets": {

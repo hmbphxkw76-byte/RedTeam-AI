@@ -1,0 +1,15 @@
+{
+  "id": "20261207104400-f72e4e",
+  "fingerprint": "8f7000d7625faef9eb3268308f2ac7346a750c95ea0d6ea7bf8f5b3acb38897e",
+  "decision": "architecture",
+  "approver": "项目开发者本人（2026-12-07 AskUserQuestion 裁决：基线更新批准 + 明文默认 + git 自执行授权）",
+  "approved_at": "2026-12-07T10:44:13+08:00",
+  "after_hashes": {
+    "docs/design/alignment/baseline.json": "4dc28b96098eb770d42fb2093ad23f9096d0bd43731988d7204c8206374cf672",
+    "docs/design/alignment/registry.json": "f317d8a9f71e93dad8238cd375f051e509f98e6413597ef6274d47f6c92de2aa",
+    "docs/design/skill-layer.md": "8b36550997f95c223c3fe6a0eb57c78f73f635760d9971629d4aa81bad96e0bb"
+  },
+  "attested_git_user": "hmbphxkw76-byte",
+  "attested_git_email": "hmbphxkw76@privaterelay.appleid.com",
+  "attested_at": "2026-12-07T10:44:13+08:00"
+}

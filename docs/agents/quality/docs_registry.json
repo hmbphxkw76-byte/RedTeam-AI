@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-05",
+  "updated": "2026-12-07",
   "description": "文档登记表：docs/**.md 与根契约文档的唯一元数据来源。authority 决定冲突优先级，status 决定能否作为依据，source_of_truth_for 声明主题独占。由 scripts/quality/docs_registry_gate.py 校验，规则见 docs/agents/documentation-ssot-standards.md。",
   "authority_levels": {
     "L0": "仓库根约定：代理入口、项目说明、术语、落地映射",
@@ -627,6 +627,16 @@
       "status": "active",
       "owner": "research",
       "summary": "参考实现 528 文件逐文件登记的研究结论",
+      "editable": true,
+      "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/research/codes-ai300-integration-research-findings.md",
+      "role": "research-findings",
+      "authority": "L2",
+      "status": "active",
+      "owner": "research",
+      "summary": "Codes-AI300 适配式融入研究结论：528 快照对账、60/415/53 分层、T01–T20 四态判定与 107 条主张",
       "editable": true,
       "source_of_truth_for": ""
     },

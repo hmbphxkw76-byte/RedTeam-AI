@@ -3,6 +3,7 @@
 """spec-implementation-pipeline 对齐门纯规则函数的单元测试。"""
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -82,6 +83,9 @@ class CliBoundaryTest(unittest.TestCase):
                 [sys.executable, str(ROOT / "scripts/quality/spec_pipeline_gate.py"),
                  "--root", str(work), "--quiet", "--md", str(outside)],
                 capture_output=True, text=True, encoding="utf-8",
+                # 钉死子进程输出编码：门禁 stderr 的中文断言不得依赖宿主终端
+                # 的代码页（cp936 终端下 stderr 未 reconfigure 会产生乱码）。
+                env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
             )
             self.assertEqual(proc.returncode, 2)
             self.assertIn("仓库根目录内", proc.stderr)
