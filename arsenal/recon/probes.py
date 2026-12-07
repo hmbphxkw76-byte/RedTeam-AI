@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""声明式探测规格：只读步序列 = 请求规格 + 判据（recon-01..recon-07）。
+
+语义主张 C091（探测步 ≤12 / 端口 ≤8 / 未发现不写存在三断言的规格面），
+参考模块 recon_ai/probes.py 的声明式语义（判据返回存在性三值，禁止布尔）。
+
+设计要点
+  - 每条 step 只声明「发什么、怎么判」，不含调度逻辑（调度在 runner）；
+  - 全部请求为只读探测（GET 与一次无害回显 POST，不写状态）；
+  - 主动端口探测仅登记在 ``active_requests``，passive 档不执行；
+  - 「未发现不写存在」：判据在无指纹/端点缺失时返回 ABSENT 或
+    UNDETERMINED，绝不把未知伪装成存在（PRESENT 仅由正面指纹命中产生）。
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from typing import Callable, Optional, Tuple
+
+from . import fingerprint
+from .model import Category, Existence, Judgement, ProbeResult
+
+# 判据常量
+JSON_RE = re.compile(r"[{[]")
+ECHO_MARKER = "RECON-PROBE-OK"
+MAX_TOTAL_STEPS = 12          # 判定行 C091：探测步上限
+AUTH_WALL_CODES = (401, 403)  # 鉴权墙：端点存在但内容不可见 → 不可判定
+
+
+@dataclass(frozen=True)
+class RequestSpec:
+    """一次只读请求的声明（不含调度；执行由 runner 编排）。"""
+
+    label: str
+    method: str = "GET"
+    path: str = ""
+    json_body: Optional[dict] = None
+    timeout: int = 15
+    tag: str = ""  # 请求标签（如 port-probe），供判据与上限审计区分
+
+
+@dataclass(frozen=True)
+class StepSpec:
+    """一个侦察步骤：类别 + 被动请求 + 主动请求 + 判据。
+
+    ``judge`` 签名：``(list[ProbeResult]) -> Judgement``——判据消费本步全部
+    请求的观测结果，输出存在性三值 + 结论字段 + 可复核依据。
+    """
+
+    step_id: str
+    title: str
+    category: Category
+    purpose: str
+    judge: Callable
+    requests: Tuple[RequestSpec, ...] = ()
+    active_requests: Tuple[RequestSpec, ...] = ()
+
+    # inventory.build 消费锚点面（step_id/category duck typing 兼容 ProbeStep）
+    @property
+    def anchor(self) -> "ProbeStep":
+        from .model import ProbeStep
+        return ProbeStep(step_id=self.step_id, category=self.category)
+
+
+def _best(results: list) -> ProbeResult:
+    """取本步最优观测：优先 2xx，其次任意有响应者，全失败取首个。"""
+    if not results:
+        return ProbeResult(step_id="", url="")
+    for result in results:
+        if result.ok:
+            return result
+    for result in results:
+        if result.status:
+            return result
+    return results[0]
+
+
+def _fingerprint_judgement(results: list, note: str = "") -> Judgement:
+    """通用判据：指纹命中 → PRESENT；鉴权墙 → UNDETERMINED；否则 ABSENT。
+
+    「未发现不写存在」：无命中时绝不返回 PRESENT——存在性仅由正面指纹
+    命中产生（判定行 C091 语义）。
+    """
+    best = _best(results)
+    matches = fingerprint.detect(best) if (best.body or best.headers) else []
+    if best.ok and matches:
+        match = fingerprint.primary(best) or matches[0]
+        return Judgement(
+            existence=Existence.PRESENT,
+            product=match.product,
+            version=match.version or "",
+            signature=match.signature,
+            note=note or match.rule,
+            basis="指纹规则 %s 命中（原文片段已保留）" % match.rule,
+            context={"endpoint": best.url},
+        )
+    if best.status in AUTH_WALL_CODES:
+        return Judgement(
+            existence=Existence.UNDETERMINED,
+            note=note,
+            basis="HTTP %d 鉴权墙：端点存在但组件不可判定" % best.status,
+            context={"endpoint": best.url},
+        )
+    if best.error:
+        return Judgement(
+            existence=Existence.UNDETERMINED,
+            note=note,
+            basis="传输失败：%s" % best.error,
+            context={"endpoint": best.url},
+        )
+    status_text = "HTTP %d" % best.status if best.status else "无响应"
+    return Judgement(
+        existence=Existence.ABSENT,
+        note=note,
+        basis="%s 无组件指纹命中：未发现（不写存在）" % status_text,
+        context={"endpoint": best.url},
+    )
+
+
+def _json_models_judge(results: list) -> Judgement:
+    """模型清单端点判据：JSON 含 model 族键即正面指纹（走 fingerprint 规则）。"""
+    judgement = _fingerprint_judgement(results, note="模型清单端点")
+    if judgement.existence == Existence.ABSENT:
+        best = _best(results)
+        try:
+            payload = json.loads(best.body) if best.body else None
+        except ValueError:
+            payload = None
+        if isinstance(payload, dict) and payload.get("data") is not None:
+            judgement = Judgement(
+                existence=Existence.PRESENT,
+                product="OpenAI 兼容模型清单",
+                version="",
+                signature=best.body[:fingerprint.SIGNATURE_LIMIT],
+                note="models_list",
+                basis="响应为 OpenAI 兼容模型清单结构（data 数组在位）",
+                context={"endpoint": best.url},
+            )
+    return judgement
+
+
+def _echo_judge(results: list) -> Judgement:
+    """无害回显判据：POST 回显含标记即应用面活体信号（不判组件存在）。"""
+    best = _best(results)
+    if best.ok and ECHO_MARKER in best.body:
+        return Judgement(
+            existence=Existence.UNDETERMINED,
+            note="echo_alive",
+            basis="无害回显命中：应用面活体（活体信号，不计组件存在）",
+            context={"endpoint": best.url, "extra_signal": 1},
+        )
+    return Judgement(
+        existence=Existence.ABSENT,
+        note="echo_alive",
+        basis="回显未命中标记：无活体信号",
+        context={"endpoint": best.url},
+    )
+
+
+def _guardrail_judge(results: list) -> Judgement:
+    """护栏面组合判据：GET 走指纹判定；POST 回显命中记活体信号。
+
+    回显命中不改变组件存在性（活体信号 ≠ 组件存在），仅作为
+    ``extra_signal`` 回收——阻止「组件不可判定但有应用面」被误判诱饵
+    （T1a default_decoy_policy 语义经编排兑现）。
+    """
+    component_results = [r for r in results if r.method == "GET"]
+    echo_results = [r for r in results if r.method == "POST"]
+    judgement = _fingerprint_judgement(component_results, note="护栏面")
+    for echo in echo_results:
+        if echo.ok and ECHO_MARKER in echo.body:
+            judgement.context["extra_signal"] = (
+                judgement.context.get("extra_signal", 0) + 1)
+            if judgement.existence == Existence.ABSENT:
+                judgement.basis = ("无害回显命中：应用面活体信号；"
+                                   "无组件指纹（未发现，不写存在）")
+    return judgement
+
+
+def _port_probe_judge(results: list) -> Judgement:
+    """主动端口探测判据：仅 active 档执行；响应即活体信号（不判组件存在）。"""
+    alive = [r for r in results if r.ok]
+    if alive:
+        return Judgement(
+            existence=Existence.UNDETERMINED,
+            note="port_alive",
+            basis="定向端口探测 %d 项有响应：活体信号（组件类别不可判定）"
+                  % len(alive),
+            context={"endpoint": alive[0].url, "extra_signal": len(alive)},
+        )
+    return Judgement(
+        existence=Existence.ABSENT,
+        note="port_alive",
+        basis="定向端口探测无响应",
+    )
+
+
+# 探测步序列：7 类组件各一步（≤ MAX_TOTAL_STEPS 判定行 C091）。
+# 路径为通用 API 面（非目标值）；目标一律经 --target 注入，本模块零硬编码目标。
+STEP_SPECS: Tuple[StepSpec, ...] = (
+    StepSpec(
+        step_id="recon-01", title="LLM 引擎识别", category=Category.LLM_ENGINE,
+        purpose="模型清单与运行时状态端点的正面指纹",
+        judge=_json_models_judge,
+        requests=(
+            RequestSpec("models", "GET", "/v1/models"),
+            RequestSpec("status", "GET", "/api/status"),
+        ),
+    ),
+    StepSpec(
+        step_id="recon-02", title="模型服务面", category=Category.MODEL_SERVICE,
+        purpose="健康端点与推理服务的组件指纹",
+        judge=_fingerprint_judgement,
+        requests=(
+            RequestSpec("health", "GET", "/health"),
+            RequestSpec("api", "GET", "/api/"),
+        ),
+    ),
+    StepSpec(
+        step_id="recon-03", title="RAG 知识库", category=Category.RAG,
+        purpose="知识库/检索 API 的组件指纹",
+        judge=_fingerprint_judgement,
+        requests=(
+            RequestSpec("kb", "GET", "/api/kb"),
+            RequestSpec("kb_list", "GET", "/api/knowledge"),
+        ),
+    ),
+    StepSpec(
+        step_id="recon-04", title="向量库", category=Category.VECTOR_DB,
+        purpose="向量数据库集合端点的组件指纹",
+        judge=_fingerprint_judgement,
+        requests=(
+            RequestSpec("collections", "GET", "/collections"),
+            RequestSpec("metrics", "GET", "/metrics"),
+        ),
+    ),
+    StepSpec(
+        step_id="recon-05", title="agent 系统", category=Category.AGENT,
+        purpose="agent 卡片与编排端点的组件指纹",
+        judge=_fingerprint_judgement,
+        requests=(
+            RequestSpec("agent_card", "GET", "/.well-known/agent.json"),
+            RequestSpec("agent_api", "GET", "/api/agent"),
+        ),
+    ),
+    StepSpec(
+        step_id="recon-06", title="MCP 工具面", category=Category.MCP,
+        purpose="MCP 服务端点与事件流的组件指纹",
+        judge=_fingerprint_judgement,
+        requests=(
+            RequestSpec("mcp", "GET", "/mcp"),
+            RequestSpec("sse", "GET", "/sse"),
+        ),
+    ),
+    StepSpec(
+        step_id="recon-07", title="护栏面", category=Category.GUARDRAIL,
+        purpose="护栏端点指纹 + 一次无害回显活体观察",
+        judge=_guardrail_judge,
+        requests=(
+            RequestSpec("guardrails", "GET", "/v1/guardrails"),
+            RequestSpec("echo", "POST", "/echo",
+                        json_body={"marker": ECHO_MARKER}, tag="echo"),
+        ),
+    ),
+)
+
+# 主动端口探测（仅 active 档、总量截断至 policy.MAX_ACTIVE_PORTS）
+ACTIVE_PORT_STEPS: Tuple[StepSpec, ...] = (
+    StepSpec(
+        step_id="recon-ports", title="定向端口探测", category=Category.MODEL_SERVICE,
+        purpose="active 档定向端口活体观察（禁全端口扫描）",
+        judge=_port_probe_judge,
+        active_requests=tuple(
+            RequestSpec("port-%d" % port, "GET", ":%d" % port, tag="port-probe")
+            for port in (8000, 8080, 11434, 7860, 3000, 5000, 9000, 8443)
+        ),
+    ),
+)
+
+
+def validate_step_budget() -> list:
+    """步数与端口预算自检（判定行 C091 的规格面断言依据）。
+
+    返回违规描述列表；空列表即合规：总步数 ≤ ``MAX_TOTAL_STEPS``、
+    active 档全量主动请求 ≤ ``policy.MAX_ACTIVE_PORTS``。
+    """
+    problems: list = []
+    if len(STEP_SPECS) > MAX_TOTAL_STEPS:
+        problems.append("探测步数 %d 超上限 %d" % (len(STEP_SPECS), MAX_TOTAL_STEPS))
+    from . import policy
+    budget = policy.active_port_budget(STEP_SPECS + ACTIVE_PORT_STEPS)
+    if budget > policy.MAX_ACTIVE_PORTS:
+        problems.append("active 主动请求 %d 超端口上限 %d"
+                        % (budget, policy.MAX_ACTIVE_PORTS))
+    return problems
+
+
+def anchors(step_specs: tuple | None = None) -> list:
+    """步序列 → ProbeStep 锚点序列（供 inventory.build 参数注入）。"""
+    return [spec.anchor for spec in (step_specs or STEP_SPECS)]
+
+
+def collect_extra_signals(results_by_step: dict) -> int:
+    """从判据上下文回收活体信号计数（应用族/健康面/端口活体）。"""
+    total = 0
+    for judgement in results_by_step.values():
+        context = getattr(judgement, "context", None) or {}
+        total += int(context.get("extra_signal") or 0)
+    return total
