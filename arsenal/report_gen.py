@@ -193,6 +193,44 @@ class CleanupPendingError(RuntimeError):
     """W9: the run's cleanup event records unresolved residual state."""
 
 
+def _converter_notice(result_map: Mapping[str, Any]) -> str | None:
+    """P1-2-REG: honest notice when declared converters are not applied.
+
+    Design anchor ``skill-layer.md`` §9.2 defines converter application only
+    on the PyRIT bridge (``request_converters``, whole-prompt scope); §7.4
+    keeps the compile stage free of execution. Live/fake backends send the
+    payload verbatim (pre-launch audit P1-2, demo run 20261207-204637-d0376c),
+    so such a run never executed its declared evasion semantics. The notice
+    mirrors the W8 registration style (report_gen.py:276): missing semantics
+    are disclosed, never inferred.
+    """
+    backend = str(result_map.get("backend") or "")
+    if not backend or backend == "pyrit":
+        return None
+    skill_name = str(result_map.get("skill") or "")
+    if not skill_name:
+        return None
+    try:
+        from .config import find_project_root
+        from .skills import load_skill
+
+        skill = load_skill(find_project_root() / "skills" / skill_name)
+    except Exception:
+        return None
+    declared = [
+        str(converter)
+        for step in skill.steps
+        for converter in (step.converters or [])
+        if converter is not None
+    ]
+    if not declared:
+        return None
+    return (
+        f"- converters declared but not applied on {backend} backend"
+        "（设计 skill-layer.md §9.2 仅 PyRIT 面生效，规避语义未执行）"
+    )
+
+
 def _assert_cleanup_closed(directory: Path) -> None:
     """W9 seam: block report generation while residuals are pending (:112)."""
     from .events import cleanup_residuals_from
@@ -233,6 +271,9 @@ def generate_report(
     lines.append(f"- Run ID: {run_id}")
     lines.append(f"- Verified findings: {len(findings)}")
     lines.append("- Verdicts admitted: effective, partial (verification required)")
+    notice = _converter_notice(result_map)
+    if notice:
+        lines.append(notice)
     lines.append("")
 
     lines.extend(["## 标准覆盖", ""])
