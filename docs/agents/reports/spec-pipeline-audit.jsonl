@@ -153,3 +153,4 @@
 {"ts": "2026-12-07T15:41:06+08:00", "verdict": "PASS", "checks_total": 23, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": true, "report": ".reports/spec-pipeline-report.md"}
 {"ts": "2026-12-07T16:26:26+08:00", "verdict": "PASS", "checks_total": 23, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": true, "report": ".reports/spec-pipeline-report.md"}
 {"ts": "2026-12-07T16:52:25+08:00", "verdict": "PASS", "checks_total": 23, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": true, "report": ".reports/spec-pipeline-report.md"}
+{"ts": "2026-12-07T17:34:50+08:00", "verdict": "PASS", "checks_total": 23, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": true, "report": ".reports/spec-pipeline-report.md"}
