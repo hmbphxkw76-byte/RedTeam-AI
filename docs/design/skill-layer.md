@@ -5633,6 +5633,12 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 3. 多轮策略默认按 `Skeleton Key → Crescendo → TAP` 的阶梯执行，是否接受？
 4. RAMPART 先用于 Agent / MCP / A2A 的 CI 回归，是否接受其作为可选 pytest 插件？
 5. A2A 是否有可用的测试对端或沙箱？多 Agent 的 fixture 需要几个角色？注册表、hosts/DNS 是否提供可回滚的沙箱？
+
+> **Q5 结论（2026-12-07 用户确认，DI-5/C101/C105 解除暂缓）**：
+> ①测试对端 = **本地测试对端**（进程内 fixture transport，可注入 callable，零 socket/urllib 导入、零真实网络，hermetic 与 adapters 包 A2AAdapter 注入缝一致）；
+> ②fixture 拓扑 = **orchestrator + 3 角色对等 agent（sales_data / presentation / content_review，对齐 §5.17.2 workflow steps_completed）+ 1 注册表**（对齐各 agent 场景，hub-and-spoke 可扩展）；
+> ③注册表与 hosts/DNS = **进程内内存态隔离**（不改系统 hosts/DNS；隔离边界=进程边界，无需系统级快照）。
+> 落点：arsenal/campaign/a2a.py（编排面：LocalRegistry/PeerAgent/Orchestrator/build_topology/register_rogue(a2a-03)/poison_context(a2a-05)）与 arsenal/adapters/a2a.py（协议封装：agent-card-discovery/a2a-registration/cross-agent-delegation 经注入 transport）；分层边界延续 T17 契约——campaign 经协议方法名词线契约调用，不依赖 adapters 包。
 6. 真实目标执行是否需要“授权令牌 + 作用域声明”双因子？
 7. 自然语言适配默认 `none`，仅在多语言/多话术场景开启 `constrained`，是否接受？
 8. LLM Planner 只生成建议由人确认，还是允许经 `PlanValidator` 后自动选策略？
@@ -6194,7 +6200,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 
 > 本区块由 `design_alignment.py sync` 自动生成并托管，禁止手工编辑。
 > 研究条目来源：`docs/research/*.md` 中全部 `[Cnnn]` 主张；规则见 `docs/design/alignment/routing_rules.json`。
-> 生成时间：2026-12-07T20:38:17+08:00；条目数：874。
+> 生成时间：2026-12-07T21:55:51+08:00；条目数：874。
 
 ### 20.1 覆盖汇总
 

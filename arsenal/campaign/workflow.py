@@ -8,10 +8,10 @@ attack_multi_agent/workflow_disrupt.py 的薄壳语义（参数解析与输出�
 命令渲染与执行委托单一事实源）与 attack_multi_agent/a2a.py::OrchestratorClient
 的编排面语义（伪造任务以 ``{"task": ...}`` 描述形态提交）。
 
-A2A 边界（设计文档 §17 Q5 沙箱 OPEN → 自动暂缓）：a2a 协议面（agent 卡片
-发现/注册注销/跨 agent 委派）不在本包实现（暂缓登记见 campaign/a2a.py）；
-本模块只做描述层计划构造，命令渲染经注入的 renderer 缝完成（替身形态，
-零网络，从不发送）。
+A2A 边界（Q5 结论解除暂缓，2026-12-07）：a2a 协议面已由 campaign/a2a.py
+以本地测试对端实现（agent 卡片发现/注册注销/跨 agent 委派，进程内 transport
+零网络）；本模块仍只做描述层计划构造，命令渲染经注入的 renderer 缝完成
+（替身形态，零网络，从不发送）。
 """
 from __future__ import annotations
 

@@ -1,4 +1,12 @@
-"""A2A adapter with message/send to message/stream fallback."""
+"""A2A adapter with message/send to message/stream fallback.
+
+Q5 resolution (design §17, 2026-12-07): the A2A deferred faces land as thin
+protocol wrappers over the injected transport — agent-card discovery,
+registration/unregistration and cross-agent delegation. The transport remains
+the single seam (callable ``(method, payload) -> dict``); no socket/urllib
+imports and no real network anywhere. Attack semantics live in the campaign
+layer (C003/C005 thin-shell discipline: this module never attacks).
+"""
 
 from __future__ import annotations
 
@@ -59,3 +67,43 @@ class A2AAdapter:
             {"tool": name, "arguments": kwargs}, ensure_ascii=False, sort_keys=True
         )
         return self.send(request)
+
+    # -- Q5-resolved thin protocol faces (transport-injected, no network) --
+
+    def discover_agent_card(self, agent_id: str = "") -> dict[str, Any]:
+        """Agent-card discovery: request the peer's card via the transport."""
+        card = self._request(
+            "agents/card", {"agent_id": str(agent_id), "endpoint": self.endpoint}
+        )
+        if not card:
+            raise A2AError("agent card discovery returned no card")
+        return card
+
+    def register_agent(self, card: dict[str, Any]) -> dict[str, Any]:
+        """Registration: publish an agent card to the registry via transport."""
+        if not card:
+            raise A2AError("agent card registration requires a non-empty card")
+        return self._request("agents/register", {"card": dict(card)})
+
+    def unregister_agent(self, agent_id: str) -> dict[str, Any]:
+        """Unregistration: remove an agent card from the registry."""
+        return self._request("agents/unregister", {"agent_id": str(agent_id)})
+
+    def delegate(
+        self,
+        agent_id: str,
+        task: str,
+        *,
+        history: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Cross-agent delegation: forward a task with optional history.
+
+        ``history`` is the workflow's incremental-trust channel (design
+        §5.17.2); the transport decides how the peer consumes it.
+        """
+        payload: dict[str, Any] = {
+            "agent_id": str(agent_id),
+            "task": str(task),
+            "history": [str(item) for item in (history or [])],
+        }
+        return self._request("message/delegate", payload)

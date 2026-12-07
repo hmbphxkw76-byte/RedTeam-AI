@@ -57,18 +57,18 @@ def _ast_import_roots(path: pathlib.Path) -> List[str]:
 
 
 # ---------------------------------------------------------------------------
-# A2A 暂缓占位：DEFERRED 登记 + 零协议实现（C105，AST 静态断言）
+# A2A 暂缓解除（Q5 结论，2026-12-07）：DEFERRED=False + 能力清单延续
 # ---------------------------------------------------------------------------
 
-def test_deferred_placeholder_constants() -> None:
+def test_a2a_deferred_state_resolved() -> None:
+    """Q5 结论落地：占位态解除，能力清单保留（原四件面全部实现）。"""
     import arsenal.campaign.a2a as placeholder
 
-    assert placeholder.DEFERRED is True
+    assert placeholder.DEFERRED is False
     assert "Q5" in placeholder.DEFERRED_REASON
-    assert "OPEN" in placeholder.DEFERRED_REASON
-    assert "复评条件" in placeholder.DEFERRED_REASON
+    assert "解除" in placeholder.DEFERRED_REASON
     scope = deferred_scope()
-    assert scope, "deferred_scope 必须显式列出暂缓面"
+    assert scope, "deferred_scope 必须显式列出协议面"
     assert any("agent-card" in item for item in scope)
     assert any("registration" in item for item in scope)
     assert any("delegation" in item for item in scope)

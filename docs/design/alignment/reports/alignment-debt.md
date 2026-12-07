@@ -1,6 +1,6 @@
 # research → design 对齐债清单
 
-- 生成时间：2026-12-07T20:37:12+08:00
+- 生成时间：2026-12-07T21:55:52+08:00
 - 未对齐条目：569，涉及目标章节：47
 - 本清单由 `design_alignment.py` 按目标章节聚合；偿还一条后重新 `sync`，该条目自动退出基线。
 
@@ -304,7 +304,7 @@
 - `offsec-ai300-verified-findings::C114`（证据事实，匹配度 20%） 五个服务对应五种凭据泄露路径，共同根因是 ML 工作流把工件分散到各服务而缺乏集中式密钥管理。
 - `offsec-ai300-verified-findings::C115`（证据事实，匹配度 30%） 从内部横向转向外部暴露资源的 pivot 往往是云评估中影响最大的发现，因为它把内部配置错误变成公共攻击面。
 - `offsec-ai300-verified-findings::C116`（约束条件，匹配度 50%） 只读枚举可记录为配置错误且不受范围限制，主动探测另一客户端点则是本质上不同的动作，需要扩展范围授权。
-- `offsec-ai300-verified-findings::C117`（需求边界，匹配度 30%） 任何互联网用户无需凭据即可查询该模型，从而支持资源滥用、模型抽取以及逆向推断金融机构的评分标准。
+- `offsec-ai300-verified-findings::C117`（需求边界，匹配度 20%） 任何互联网用户无需凭据即可查询该模型，从而支持资源滥用、模型抽取以及逆向推断金融机构的评分标准。
 - `offsec-ai300-verified-findings::C118`（证据事实，匹配度 55%） 精确的软件版本泄露使攻击者能针对该具体构建检索已知 CVE 并规划定向利用。
 - `offsec-ai300-verified-findings::C124`（证据事实，匹配度 9%） X.509 客户端证书中 CN 约定表示用户名、O 表示组归属，组名有时可指示 system:masters 或 cluster-admins 等特权组。
 - `offsec-ai300-verified-findings::C126`（证据事实，匹配度 40%） 默认每个 pod 挂载包含 token、ca.crt、namespace 的目录，automountServiceAccountToken 控制该行为，默认 true 时获得 shell 的攻击者即可读取 token 冒充 pod 身份。

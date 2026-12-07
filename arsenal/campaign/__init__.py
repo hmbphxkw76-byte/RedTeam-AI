@@ -11,8 +11,10 @@ LEVELS / CampaignPhase / DisruptSignals / ContextPoisonRequest）与 A2A
 走查面（B7/T20b）：rehearse 为唯一走查深层入口（语义主张 C059），对象图
 收敛为 RehearsalReport（C060）；既有 run_attack 编排入口保持唯一不变。
 
-A2A 边界：协议面（agent 卡片发现/注册注销/跨 agent 委派）暂缓，
-见 campaign/a2a.py 的 DEFERRED 登记（设计文档 §17 Q5 OPEN）。
+A2A 面（Q5 结论解除暂缓，2026-12-07）：协议面（agent 卡片发现/注册注销/
+跨 agent 委派）已由 campaign/a2a.py 实现——本地测试对端（进程内 transport）
++ orchestrator/3 角色 agent/注册表拓扑；攻击语义仍为薄壳（委托 adapters 包
+a2a 适配器单一事实源），描述层纪律不变。
 """
 from .a2a import DEFERRED, DEFERRED_REASON, deferred_scope
 from .grade import cap_partial, derive_disrupt, grade, reason_text
