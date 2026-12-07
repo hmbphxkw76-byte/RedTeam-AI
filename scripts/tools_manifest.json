@@ -71,6 +71,20 @@
       "kind": "skill-bundle",
       "owner": "B7",
       "purpose": "战利品管理技能包"
+    },
+    {
+      "name": "skill-tooling-automate",
+      "path": "skills/tooling-automate",
+      "kind": "skill-bundle",
+      "owner": "B7",
+      "purpose": "工具自动化技能包"
+    },
+    {
+      "name": "skill-capstone-rehearse",
+      "path": "skills/capstone-rehearse",
+      "kind": "skill-bundle",
+      "owner": "B7",
+      "purpose": "考前演练走查技能包"
     }
   ],
   "scripts": [
