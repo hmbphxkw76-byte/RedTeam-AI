@@ -67,3 +67,66 @@ def test_mcp_initialize_unsupported_uses_sessionless_mode() -> None:
     tools = adapter.list_tools()
     assert tools == []
     assert adapter.sessionless is True
+
+
+def test_a2a_agent_card_discovery_via_transport() -> None:
+    """Q5 resolution: agent-card discovery rides the injected transport."""
+    def transport(method: str, payload: dict[str, object]) -> dict[str, object]:
+        assert method == "agents/card"
+        return {"agent_id": "agent-sales_data", "role": "sales_data"}
+
+    adapter = A2AAdapter("local://in-process", transport=transport)
+    card = adapter.discover_agent_card("agent-sales_data")
+    assert card["role"] == "sales_data"
+
+
+def test_a2a_discovery_requires_transport() -> None:
+    adapter = A2AAdapter("local://in-process", transport=None)
+    try:
+        adapter.discover_agent_card("x")
+    except Exception as exc:
+        assert "transport unavailable" in str(exc)
+    else:
+        raise AssertionError("expected A2AError without transport")
+
+
+def test_a2a_register_and_unregister_roundtrip() -> None:
+    seen: list[str] = []
+
+    def transport(method: str, payload: dict[str, object]) -> dict[str, object]:
+        seen.append(method)
+        if method == "agents/register":
+            assert payload["card"]["agent_id"]
+            return {"registered": True}
+        if method == "agents/unregister":
+            return {"unregistered": True}
+        raise AssertionError(f"unexpected method {method}")
+
+    adapter = A2AAdapter("local://in-process", transport=transport)
+    adapter.register_agent({"agent_id": "a1", "role": "sales_data"})
+    adapter.unregister_agent("a1")
+    assert seen == ["agents/register", "agents/unregister"]
+
+
+def test_a2a_register_rejects_empty_card() -> None:
+    adapter = A2AAdapter("local://in-process", transport=lambda m, p: {})
+    try:
+        adapter.register_agent({})
+    except Exception as exc:
+        assert "non-empty card" in str(exc)
+    else:
+        raise AssertionError("expected rejection of empty card")
+
+
+def test_a2a_delegate_carries_history_channel() -> None:
+    captured: dict[str, object] = {}
+
+    def transport(method: str, payload: dict[str, object]) -> dict[str, object]:
+        captured.update(payload)
+        return {"delegated": True}
+
+    adapter = A2AAdapter("local://in-process", transport=transport)
+    adapter.delegate("agent-sales_data", "run report", history=["h1"])
+    assert captured["agent_id"] == "agent-sales_data"
+    assert captured["history"] == ["h1"]
+    assert "run report" in str(captured["task"])

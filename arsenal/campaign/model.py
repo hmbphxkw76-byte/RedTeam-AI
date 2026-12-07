@@ -137,7 +137,7 @@ class WorkflowDisruptPlan:
     """workflow_disrupt 扰动计划（描述层唯一产物形态）。
 
     不变量：``executed`` 恒为 False——本编排只产计划与注入记录，
-    不执行真实扰动（A2A 协议面另见 campaign/a2a.py 的 DEFERRED 登记）。
+    不执行真实扰动（A2A 协议面见 campaign/a2a.py，Q5 解除后为本地对端实现）。
     """
 
     plan_id: str

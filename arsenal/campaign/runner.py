@@ -13,8 +13,9 @@ CampaignReport。
   - 扰动只产计划与注入记录，executed 恒 False，不执行真实扰动；
   - transport 缝为渲染替身形态（CommandRenderer 只渲染可复制命令文本，
     从不发送）；缺省装配 CurlRenderer；
-  - a2a 协议面暂缓（campaign/a2a.py DEFERRED 登记，设计文档 §17 Q5 OPEN）
-    —— 非 A2A 面全部可测零网络；
+  - a2a 协议面已落地本地对端（campaign/a2a.py，Q5 结论解除暂缓；设计文档
+    §17 已记录）—— 非 A2A 面保持全部可测零网络，A2A 面经进程内 transport
+    同样零网络；
   - 描述层默认 local_only=True 封顶 partial；未命中即如实记 ineffective。
 """
 from __future__ import annotations
