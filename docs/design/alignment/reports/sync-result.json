@@ -1,0 +1,17 @@
+{
+  "time": "2026-12-07T08:54:23+08:00",
+  "decision": "ENHANCEMENT",
+  "commit": "be7ea05",
+  "reason": "仅新增/补充 128 处，未命中架构类信号；其中 25 处命中增强信号",
+  "approved_by": "",
+  "claims": [],
+  "sections": [],
+  "structure_before": "a4978ea9f5e95a42",
+  "structure_after": "a4978ea9f5e95a42",
+  "verification": "PASS：结构未变、对齐校验通过、审批凭证已登记",
+  "notify": [
+    "@architecture-owner",
+    "@research-lead"
+  ],
+  "guard_request": "20261207085424-c25e68"
+}

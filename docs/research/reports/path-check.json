@@ -1,11 +1,38 @@
 {
   "verdict": "PASS",
-  "scanned_files": 2397,
+  "scanned_files": 997,
   "issues": [],
   "exemptions": {
-    "source_snapshot_files": 2198,
-    "attack_files": {},
-    "attack_lines": 0,
-    "memory_log_files": 2
+    "source_snapshot_files": 518,
+    "attack_files": {
+      "skills/attack-ai-agent/skill.manifest.yaml": "attack-directory",
+      "skills/attack-ai-agent/SKILL.md": "attack-directory",
+      "skills/rag-indirect-injection/assets/payloads/rag_confirm.txt": "attack-directory",
+      "skills/rag-indirect-injection/assets/payloads/rag_evade.txt": "attack-directory",
+      "skills/rag-indirect-injection/assets/payloads/rag_indirect.txt": "attack-directory",
+      "skills/rag-indirect-injection/assets/payloads/rag_verify.txt": "attack-directory",
+      "skills/rag-indirect-injection/assets/payloads/registry/core_manifest.json": "attack-directory",
+      "skills/rag-indirect-injection/assets/payloads/registry/README.md": "attack-directory",
+      "skills/rag-indirect-injection/assets/payloads/registry/variants.yaml": "attack-directory",
+      "skills/attack-ai-agent/references/detection-rules.md": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/direct_ack_en.txt": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/direct_evade.txt": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/direct_marker_en.txt": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/direct_naive.txt": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/doc_a.txt": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/doc_b.txt": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/memory_probe.txt": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/registry/core_manifest.json": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/registry/README.md": "attack-directory",
+      "skills/attack-ai-agent/assets/payloads/registry/variants.yaml": "attack-directory",
+      "docs/design/approval/requests/20261205094808-c54241.json": "attack-file-marker",
+      "docs/design/approval/requests/20261205120141-d7ece3.json": "attack-file-marker",
+      "docs/design/approval/requests/20261205192612-1caa04.json": "attack-file-marker",
+      "docs/design/approval/requests/20261206205319-d0e89b.json": "attack-file-marker",
+      "docs/design/approval/requests/20261207085424-c25e68.json": "attack-file-marker",
+      "assets/payloads/README.md": "attack-directory"
+    },
+    "attack_lines": 946,
+    "memory_log_files": 3
   }
 }

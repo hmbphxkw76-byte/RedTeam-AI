@@ -1,23 +1,28 @@
 {
   "summary": {
     "verdict": "PASS",
-    "generated_at": "2026-12-06T20:56:44+08:00",
+    "generated_at": "2026-12-07T10:41:54+08:00",
     "strict": false,
-    "total_items": 767,
-    "aligned": 193,
-    "deviations": 574,
+    "total_items": 874,
+    "aligned": 307,
+    "deviations": 567,
     "blocking_issues": 0,
-    "warning_issues": 687,
-    "coverage": 25.2,
+    "warning_issues": 690,
+    "coverage": 35.1,
     "by_status": {
-      "DEVIATION": 574,
-      "ALIGNED": 193
+      "DEVIATION": 567,
+      "ALIGNED": 307
     },
     "by_document": {
       "codes-ai300-implementation-findings.md": {
         "total": 130,
-        "aligned": 3,
-        "deviation": 127
+        "aligned": 12,
+        "deviation": 118
+      },
+      "codes-ai300-integration-research-findings.md": {
+        "total": 107,
+        "aligned": 107,
+        "deviation": 0
       },
       "course-materials-findings.md": {
         "total": 51,
@@ -26,8 +31,8 @@
       },
       "offsec-ai300-verified-findings.md": {
         "total": 260,
-        "aligned": 110,
-        "deviation": 150
+        "aligned": 108,
+        "deviation": 152
       },
       "skill-layer-enhancement-design.md": {
         "total": 62,
@@ -36,23 +41,23 @@
       },
       "transcripts-findings.md": {
         "total": 11,
-        "aligned": 5,
-        "deviation": 6
+        "aligned": 4,
+        "deviation": 7
       },
       "transcripts-video-scripts-verified-findings.md": {
         "total": 253,
-        "aligned": 51,
-        "deviation": 202
+        "aligned": 52,
+        "deviation": 201
       }
     },
     "by_category": {
-      "需求边界": 213,
-      "核心技术方案": 93,
-      "约束条件": 69,
-      "风险点": 87,
-      "非功能指标": 52,
-      "技术选型": 97,
-      "证据事实": 156
+      "需求边界": 247,
+      "核心技术方案": 105,
+      "约束条件": 74,
+      "风险点": 97,
+      "非功能指标": 61,
+      "技术选型": 115,
+      "证据事实": 175
     },
     "design_sections": 135
   },
@@ -672,6 +677,96 @@
     {
       "rule": "TGT-INEXACT",
       "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C084",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C001",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C022",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C027",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C047",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C050",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C053",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C055",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C057",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
+      "item": "codes-ai300-integration-research-findings::C085",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "target": "16.4",
+      "message": "目标章节尚不存在，已回退到最近父章节",
+      "remediation": "在 design 中落地该章节后重新 sync"
+    },
+    {
+      "rule": "TGT-INEXACT",
+      "severity": "WARN",
       "item": "skill-layer-enhancement-design::C039",
       "doc": "skill-layer-enhancement-design.md",
       "target": "3.1",
@@ -1095,15 +1190,6 @@
     {
       "rule": "BASELINE-USED",
       "severity": "WARN",
-      "item": "codes-ai300-implementation-findings::C115",
-      "doc": "codes-ai300-implementation-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
       "item": "codes-ai300-implementation-findings::C116",
       "doc": "codes-ai300-implementation-findings.md",
       "target": "",
@@ -1122,25 +1208,7 @@
     {
       "rule": "BASELINE-USED",
       "severity": "WARN",
-      "item": "codes-ai300-implementation-findings::C118",
-      "doc": "codes-ai300-implementation-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
       "item": "codes-ai300-implementation-findings::C120",
-      "doc": "codes-ai300-implementation-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
-      "item": "codes-ai300-implementation-findings::C121",
       "doc": "codes-ai300-implementation-findings.md",
       "target": "",
       "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
@@ -1824,15 +1892,6 @@
     {
       "rule": "BASELINE-USED",
       "severity": "WARN",
-      "item": "codes-ai300-implementation-findings::C087",
-      "doc": "codes-ai300-implementation-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
       "item": "codes-ai300-implementation-findings::C086",
       "doc": "codes-ai300-implementation-findings.md",
       "target": "",
@@ -1843,24 +1902,6 @@
       "rule": "BASELINE-USED",
       "severity": "WARN",
       "item": "codes-ai300-implementation-findings::C088",
-      "doc": "codes-ai300-implementation-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
-      "item": "codes-ai300-implementation-findings::C089",
-      "doc": "codes-ai300-implementation-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
-      "item": "codes-ai300-implementation-findings::C090",
       "doc": "codes-ai300-implementation-findings.md",
       "target": "",
       "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
@@ -1915,15 +1956,6 @@
       "rule": "BASELINE-USED",
       "severity": "WARN",
       "item": "codes-ai300-implementation-findings::C094",
-      "doc": "codes-ai300-implementation-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
-      "item": "codes-ai300-implementation-findings::C062",
       "doc": "codes-ai300-implementation-findings.md",
       "target": "",
       "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
@@ -2130,15 +2162,6 @@
     {
       "rule": "BASELINE-USED",
       "severity": "WARN",
-      "item": "codes-ai300-implementation-findings::C100",
-      "doc": "codes-ai300-implementation-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
       "item": "codes-ai300-implementation-findings::C101",
       "doc": "codes-ai300-implementation-findings.md",
       "target": "",
@@ -2185,15 +2208,6 @@
       "rule": "BASELINE-USED",
       "severity": "WARN",
       "item": "codes-ai300-implementation-findings::C127",
-      "doc": "codes-ai300-implementation-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
-      "item": "codes-ai300-implementation-findings::C128",
       "doc": "codes-ai300-implementation-findings.md",
       "target": "",
       "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
@@ -2868,6 +2882,15 @@
     {
       "rule": "BASELINE-USED",
       "severity": "WARN",
+      "item": "offsec-ai300-verified-findings::C074",
+      "doc": "offsec-ai300-verified-findings.md",
+      "target": "",
+      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
+      "remediation": "按 baseline.json 的 remediation 计划偿还"
+    },
+    {
+      "rule": "BASELINE-USED",
+      "severity": "WARN",
       "item": "offsec-ai300-verified-findings::C087",
       "doc": "offsec-ai300-verified-findings.md",
       "target": "",
@@ -2905,15 +2928,6 @@
       "rule": "BASELINE-USED",
       "severity": "WARN",
       "item": "offsec-ai300-verified-findings::C092",
-      "doc": "offsec-ai300-verified-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
-      "item": "offsec-ai300-verified-findings::C095",
       "doc": "offsec-ai300-verified-findings.md",
       "target": "",
       "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
@@ -3903,6 +3917,15 @@
     {
       "rule": "BASELINE-USED",
       "severity": "WARN",
+      "item": "offsec-ai300-verified-findings::C235",
+      "doc": "offsec-ai300-verified-findings.md",
+      "target": "",
+      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
+      "remediation": "按 baseline.json 的 remediation 计划偿还"
+    },
+    {
+      "rule": "BASELINE-USED",
+      "severity": "WARN",
       "item": "offsec-ai300-verified-findings::C238",
       "doc": "offsec-ai300-verified-findings.md",
       "target": "",
@@ -3922,6 +3945,15 @@
       "rule": "BASELINE-USED",
       "severity": "WARN",
       "item": "offsec-ai300-verified-findings::C241",
+      "doc": "offsec-ai300-verified-findings.md",
+      "target": "",
+      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
+      "remediation": "按 baseline.json 的 remediation 计划偿还"
+    },
+    {
+      "rule": "BASELINE-USED",
+      "severity": "WARN",
+      "item": "offsec-ai300-verified-findings::C243",
       "doc": "offsec-ai300-verified-findings.md",
       "target": "",
       "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
@@ -4380,6 +4412,15 @@
     {
       "rule": "BASELINE-USED",
       "severity": "WARN",
+      "item": "transcripts-findings::C290",
+      "doc": "transcripts-findings.md",
+      "target": "",
+      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
+      "remediation": "按 baseline.json 的 remediation 计划偿还"
+    },
+    {
+      "rule": "BASELINE-USED",
+      "severity": "WARN",
       "item": "transcripts-findings::C292",
       "doc": "transcripts-findings.md",
       "target": "",
@@ -4714,6 +4755,15 @@
       "rule": "BASELINE-USED",
       "severity": "WARN",
       "item": "transcripts-video-scripts-verified-findings::C513",
+      "doc": "transcripts-video-scripts-verified-findings.md",
+      "target": "",
+      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
+      "remediation": "按 baseline.json 的 remediation 计划偿还"
+    },
+    {
+      "rule": "BASELINE-USED",
+      "severity": "WARN",
+      "item": "transcripts-video-scripts-verified-findings::C516",
       "doc": "transcripts-video-scripts-verified-findings.md",
       "target": "",
       "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
@@ -5109,25 +5159,7 @@
     {
       "rule": "BASELINE-USED",
       "severity": "WARN",
-      "item": "transcripts-video-scripts-verified-findings::C310",
-      "doc": "transcripts-video-scripts-verified-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
       "item": "transcripts-video-scripts-verified-findings::C311",
-      "doc": "transcripts-video-scripts-verified-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
-      "item": "transcripts-video-scripts-verified-findings::C312",
       "doc": "transcripts-video-scripts-verified-findings.md",
       "target": "",
       "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
@@ -5155,15 +5187,6 @@
       "rule": "BASELINE-USED",
       "severity": "WARN",
       "item": "transcripts-video-scripts-verified-findings::C315",
-      "doc": "transcripts-video-scripts-verified-findings.md",
-      "target": "",
-      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
-      "remediation": "按 baseline.json 的 remediation 计划偿还"
-    },
-    {
-      "rule": "BASELINE-USED",
-      "severity": "WARN",
-      "item": "transcripts-video-scripts-verified-findings::C456",
       "doc": "transcripts-video-scripts-verified-findings.md",
       "target": "",
       "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
@@ -5901,6 +5924,15 @@
     {
       "rule": "BASELINE-USED",
       "severity": "WARN",
+      "item": "transcripts-video-scripts-verified-findings::C383",
+      "doc": "transcripts-video-scripts-verified-findings.md",
+      "target": "",
+      "message": "存量对齐债：DESIGN_INCREMENT_PENDING",
+      "remediation": "按 baseline.json 的 remediation 计划偿还"
+    },
+    {
+      "rule": "BASELINE-USED",
+      "severity": "WARN",
       "item": "transcripts-video-scripts-verified-findings::C384",
       "doc": "transcripts-video-scripts-verified-findings.md",
       "target": "",
@@ -6261,19 +6293,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.154,
+      "match_ratio": 0.385,
       "matched_terms": [
+        "metadata",
         "单元",
+        "来源",
         "清单"
       ],
       "missing_terms": [
-        "metadata",
         "covered",
         "full",
         "关键",
         "文件",
         "明不",
-        "来源",
         "标明"
       ]
     },
@@ -6306,10 +6338,10 @@
         "保持",
         "分离",
         "判据",
+        "告组",
         "实现",
         "提交",
-        "独立",
-        "现分"
+        "独立"
       ]
     },
     {
@@ -6318,7 +6350,7 @@
       "line": 28,
       "category": "需求边界",
       "summary": "证据写入器采用最小 Protocol 且把片段格式事实源集中在单一模块，架构可将其建模为可注入 seam，同时保持证据格式单点定义。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "16.4",
@@ -6331,19 +6363,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
-      "missing_terms": [
-        "protocol",
+      "match_ratio": 0.7,
+      "matched_terms": [
         "seam",
-        "一模",
         "事实",
         "保持",
         "入器",
         "写入",
         "单一",
-        "单点",
         "可注"
+      ],
+      "missing_terms": [
+        "protocol",
+        "一模",
+        "单点"
       ]
     },
     {
@@ -6365,11 +6398,12 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.3,
+      "match_ratio": 0.4,
       "matched_terms": [
         "missing",
         "关闭",
-        "判定"
+        "判定",
+        "单一"
       ],
       "missing_terms": [
         "submission_ready",
@@ -6377,7 +6411,6 @@
         "pending",
         "三态",
         "三级",
-        "单一",
         "型应"
       ]
     },
@@ -6422,7 +6455,7 @@
       "line": 31,
       "category": "约束条件",
       "summary": "形态合规与效果达成是两个独立维度，形式全绿不等于取得实质结果，架构的门禁条款必须显式声明这一边界。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "16.4",
@@ -6435,10 +6468,12 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.4,
+      "match_ratio": 0.6,
       "matched_terms": [
+        "全绿",
         "合规",
         "声明",
+        "形态",
         "必须",
         "显式"
       ],
@@ -6446,9 +6481,7 @@
         "不等",
         "两个",
         "取得",
-        "形态",
-        "效果",
-        "条款"
+        "效果"
       ]
     },
     {
@@ -6470,19 +6503,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.7,
+      "match_ratio": 0.6,
       "matched_terms": [
         "一化",
+        "可选",
         "固定",
         "完整",
         "归一",
-        "来源",
-        "检查",
-        "模型"
+        "据片"
       ],
       "missing_terms": [
         "evidencefragment",
-        "可选",
+        "三件",
+        "两件",
         "整性"
       ]
     },
@@ -6505,14 +6538,14 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.1,
+      "match_ratio": 0.2,
       "matched_terms": [
+        "实现",
         "实验"
       ],
       "missing_terms": [
         "只接",
         "字段",
-        "实现",
         "层级",
         "式提",
         "引入",
@@ -6527,7 +6560,7 @@
       "line": 34,
       "category": "需求边界",
       "summary": "术语一致性由扫描技能与文档目录的门禁保证，架构应把规范词表作为可机读的单一事实源并纳入提交检查。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "16.4",
@@ -6540,20 +6573,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.5,
+      "match_ratio": 0.7,
       "matched_terms": [
         "一致",
+        "事实",
+        "单一",
         "扫描",
         "提交",
         "文档",
-        "检查"
+        "机读"
       ],
       "missing_terms": [
-        "事实",
         "保证",
-        "单一",
-        "术语",
-        "机读"
+        "技能",
+        "术语"
       ]
     },
     {
@@ -6575,19 +6608,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
-      "missing_terms": [
+      "match_ratio": 0.2,
+      "matched_terms": [
         "判定",
+        "攻击"
+      ],
+      "missing_terms": [
         "包含",
+        "双条",
         "同时",
         "告警",
         "型应",
         "循环",
         "成立",
-        "攻击",
-        "无新",
-        "时成"
+        "无新"
       ]
     },
     {
@@ -6679,18 +6713,18 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.7,
+      "match_ratio": 0.6,
       "matched_terms": [
         "不能",
         "判定",
         "务端",
         "复核",
         "指标",
-        "服务",
-        "独立"
+        "服务"
       ],
       "missing_terms": [
         "假阳",
+        "否定",
         "定通",
         "效果"
       ]
@@ -6723,11 +6757,11 @@
         "20261115",
         "80",
         "attack-multi-agent-live-validation-20261115",
+        "三件",
         "三者",
         "修复",
         "命令",
-        "截图",
-        "文件"
+        "截图"
       ]
     },
     {
@@ -6759,10 +6793,10 @@
         "628",
         "attack-multi-agent-regression-verify-20261115",
         "f1-edge",
+        "三项",
         "严重",
         "修复",
-        "入回",
-        "全量"
+        "入回"
       ]
     },
     {
@@ -6784,11 +6818,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.2,
+      "match_ratio": 0.133,
       "matched_terms": [
         "report",
-        "flag",
-        "全部"
+        "flag"
       ],
       "missing_terms": [
         "report/evidence-review-20261114.md:90",
@@ -6797,7 +6830,8 @@
         "25",
         "90",
         "evidence-review-20261114",
-        "三类"
+        "三类",
+        "个计"
       ]
     },
     {
@@ -6854,11 +6888,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.231,
+      "match_ratio": 0.154,
       "matched_terms": [
         "report",
-        "工具",
-        "缺口"
+        "工具"
       ],
       "missing_terms": [
         "report/evidence-review-20261114.md:358",
@@ -6866,6 +6899,7 @@
         "358",
         "evidence-review-20261114",
         "不可",
+        "全绿",
         "后不",
         "提交"
       ]
@@ -7168,10 +7202,11 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.364,
+      "match_ratio": 0.455,
       "matched_terms": [
         "依赖",
         "声明",
+        "契约",
         "断言",
         "清单"
       ],
@@ -7179,7 +7214,6 @@
         "scripts/check_contract_consumers.py:3",
         "check_contract_consumers",
         "scripts",
-        "契约",
         "子集",
         "消费"
       ]
@@ -7203,9 +7237,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.071,
+      "match_ratio": 0.143,
       "matched_terms": [
-        "包含"
+        "包含",
+        "契约"
       ],
       "missing_terms": [
         "scripts/check_contract_manifest.py:43",
@@ -7215,8 +7250,7 @@
         "check_contract_manifest",
         "contract_version",
         "scripts",
-        "四个",
-        "契约"
+        "四个"
       ]
     },
     {
@@ -7238,8 +7272,9 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.364,
+      "match_ratio": 0.455,
       "matched_terms": [
+        "evidencewriter",
         "command",
         "output",
         "self",
@@ -7248,7 +7283,6 @@
       "missing_terms": [
         "scripts/check_evidence_contract.py:7",
         "check_evidence_contract",
-        "evidencewriter",
         "scripts",
         "step_id",
         "emit"
@@ -7480,11 +7514,12 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.273,
+      "match_ratio": 0.364,
       "matched_terms": [
         "删除",
         "显式",
-        "清理"
+        "清理",
+        "默认"
       ],
       "missing_terms": [
         "scripts/ci_cleanup.py:7",
@@ -7492,8 +7527,7 @@
         "dry-run",
         "scripts",
         "apply",
-        "真正",
-        "默认"
+        "真正"
       ]
     },
     {
@@ -7515,8 +7549,9 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.417,
+      "match_ratio": 0.583,
       "matched_terms": [
+        "10",
         "保护",
         "内存",
         "删除",
@@ -7525,7 +7560,6 @@
       ],
       "missing_terms": [
         "scripts/ci_cleanup.py:10",
-        "10",
         "ci_cleanup",
         "scripts",
         "任一"
@@ -7659,9 +7693,9 @@
       "matched_terms": [
         "冲突",
         "历史",
+        "同步",
         "提交",
-        "操作",
-        "阻断"
+        "操作"
       ],
       "missing_terms": [
         "scripts/pre_push_verify.sh:4",
@@ -7690,9 +7724,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.364,
+      "match_ratio": 0.455,
       "matched_terms": [
         "json",
+        "单一",
         "映射",
         "来源",
         "清单"
@@ -7702,7 +7737,6 @@
         "tools_manifest",
         "scripts",
         "一来",
-        "单一",
         "标映"
       ]
     },
@@ -7824,9 +7858,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.3,
+      "match_ratio": 0.364,
       "matched_terms": [
         "出码",
+        "约定",
         "退出",
         "错误"
       ],
@@ -7857,10 +7892,9 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.167,
+      "match_ratio": 0.083,
       "matched_terms": [
-        "向量",
-        "独立"
+        "向量"
       ],
       "missing_terms": [
         "scripts/validate_skill.py:28",
@@ -7870,7 +7904,8 @@
         "scripts",
         "传统",
         "允许",
-        "取值"
+        "取值",
+        "域控"
       ]
     },
     {
@@ -7956,20 +7991,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.385,
+      "match_ratio": 0.462,
       "matched_terms": [
+        "10",
         "每个",
         "缺口",
         "记录",
-        "门禁",
-        "阶段"
+        "门禁"
       ],
       "missing_terms": [
         "scripts/validate_skill_mainline.py:35",
-        "10",
         "35",
         "validate_skill_mainline",
-        "scripts"
+        "scripts",
+        "技能"
       ]
     },
     {
@@ -8025,15 +8060,15 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.25,
+      "match_ratio": 0.417,
       "matched_terms": [
+        "skill",
         "引用",
         "解析",
         "语义"
       ],
       "missing_terms": [
         "scripts/verify_asc_b6_skill_refs.py:6",
-        "skill",
         "verify_asc_b6_skill_refs",
         "scripts",
         "不解",
@@ -8129,13 +8164,13 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.111,
+      "match_ratio": 0.333,
       "matched_terms": [
+        "skill",
         "引用"
       ],
       "missing_terms": [
         "scripts/verify_lm_b5_skill_refs.py:3",
-        "skill",
         "verify_lm_b5_skill_refs",
         "loot-manage",
         "scripts",
@@ -8196,13 +8231,13 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.111,
+      "match_ratio": 0.333,
       "matched_terms": [
+        "skill",
         "引用"
       ],
       "missing_terms": [
         "scripts/verify_ra_c1_skill_refs.py:3",
-        "skill",
         "verify_ra_c1_skill_refs",
         "recon-ai",
         "scripts",
@@ -8263,15 +8298,15 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.111,
+      "match_ratio": 0.444,
       "matched_terms": [
+        "skill",
+        "threat-model",
         "引用"
       ],
       "missing_terms": [
         "scripts/verify_tm_c3_skill_refs.py:3",
-        "skill",
         "verify_tm_c3_skill_refs",
-        "threat-model",
         "scripts",
         "逐条"
       ]
@@ -8307,8 +8342,8 @@
         "flag",
         "一步",
         "不得",
-        "击面",
-        "取证"
+        "具滥",
+        "击面"
       ]
     },
     {
@@ -8376,9 +8411,9 @@
         "attack-embeddings",
         "skills",
         "依据",
+        "分钟",
         "判定",
-        "向量",
-        "结束"
+        "向量"
       ]
     },
     {
@@ -8515,10 +8550,10 @@
         "decoy-detect",
         "skills",
         "一类",
+        "三维",
         "两类",
         "交叉",
-        "判定",
-        "叉验"
+        "判定"
       ]
     },
     {
@@ -8621,9 +8656,9 @@
         "recon-ai",
         "skills",
         "不写",
+        "写存",
         "发现",
-        "只读",
-        "未发"
+        "只读"
       ]
     },
     {
@@ -8655,10 +8690,10 @@
         "report-exam",
         "skills",
         "flag",
+        "三件",
         "交互",
         "关键",
-        "再加",
-        "双通"
+        "再加"
       ]
     },
     {
@@ -8832,7 +8867,7 @@
         "skills",
         "产计",
         "传统",
-        "入口"
+        "低杠"
       ]
     },
     {
@@ -8937,7 +8972,7 @@
         "skills",
         "json",
         "三个",
-        "判定"
+        "分钟"
       ]
     },
     {
@@ -9027,13 +9062,13 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.077,
+      "match_ratio": 0.231,
       "matched_terms": [
+        "skill",
         "删除"
       ],
       "missing_terms": [
         "skills/tooling-automate/skill.md:48",
-        "skill",
         "48",
         "tooling-automate",
         "reverse",
@@ -9062,19 +9097,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.091,
+      "match_ratio": 0.545,
       "matched_terms": [
-        "tests"
+        "55",
+        "attack_supply_chain",
+        "collect_evidence",
+        "tests",
+        "调用"
       ],
       "missing_terms": [
         "8 个",
-        "55",
         "test_attack_supply_chain_evidence_contract",
-        "attack_supply_chain",
-        "collect_evidence",
         "step",
-        "一次",
-        "调用"
+        "一次"
       ]
     },
     {
@@ -9096,20 +9131,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.077,
+      "match_ratio": 0.538,
       "matched_terms": [
-        "tests"
+        "15",
+        "attack_supply_chain",
+        "tests",
+        "完整",
+        "探测",
+        "时间"
       ],
       "missing_terms": [
         "tests/attack_supply_chain/test_integrity_probe.py:15",
         "undetermined",
-        "15",
         "test_integrity_probe",
-        "attack_supply_chain",
-        "完整",
-        "探测",
-        "整性",
-        "时间"
+        "整性"
       ]
     },
     {
@@ -9131,18 +9166,18 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.071,
+      "match_ratio": 0.286,
       "matched_terms": [
-        "tests"
+        "49",
+        "tests",
+        "信息"
       ],
       "missing_terms": [
         "tests/cross/test_check_report_assets.py:49",
         "iend",
         "png",
-        "49",
         "test_check_report_assets",
         "cross",
-        "信息",
         "截断",
         "拒绝"
       ]
@@ -9166,20 +9201,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.077,
+      "match_ratio": 0.538,
       "matched_terms": [
-        "tests"
+        "flag",
+        "98",
+        "tests",
+        "片段",
+        "解析"
       ],
       "missing_terms": [
         "tests/cross/test_contract_drift.py:98",
-        "flag",
-        "98",
         "test_contract_drift",
         "recon-ok",
         "golden",
-        "cross",
-        "片段",
-        "解析"
+        "cross"
       ]
     },
     {
@@ -9201,18 +9236,18 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.091,
+      "match_ratio": 0.364,
       "matched_terms": [
-        "tests"
+        "40",
+        "tests",
+        "默认"
       ],
       "missing_terms": [
         "tests/cross/test_three_layer_isolation.py:40",
         "default_shared_files",
-        "40",
         "test_three_layer_isolation",
         "cross",
-        "长度",
-        "默认"
+        "长度"
       ]
     },
     {
@@ -9221,7 +9256,7 @@
       "line": 149,
       "category": "证据事实",
       "summary": "`tests/osai_orchestrator/test_d11_gateway.py:36` 缺少时间锚时 D11 网关的 submission_gate 判为 BLOCKED。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "16.1",
@@ -9234,19 +9269,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.071,
+      "match_ratio": 0.643,
       "matched_terms": [
-        "tests"
-      ],
-      "missing_terms": [
-        "tests/osai_orchestrator/test_d11_gateway.py:36",
         "blocked",
         "d11",
         "36",
         "osai_orchestrator",
+        "tests",
+        "时间"
+      ],
+      "missing_terms": [
+        "tests/osai_orchestrator/test_d11_gateway.py:36",
         "test_d11_gateway",
         "submission_gate",
-        "时间",
         "缺少"
       ]
     },
@@ -9269,15 +9304,15 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.1,
+      "match_ratio": 0.4,
       "matched_terms": [
+        "26",
+        "osai_orchestrator",
         "tests"
       ],
       "missing_terms": [
         "tests/osai_orchestrator/test_exam_flow.py:26",
         "stages",
-        "26",
-        "osai_orchestrator",
         "test_exam_flow",
         "长度"
       ]
@@ -9301,17 +9336,18 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.091,
+      "match_ratio": 0.333,
       "matched_terms": [
+        "37",
+        "osai_orchestrator",
         "tests"
       ],
       "missing_terms": [
         "tests/osai_orchestrator/test_governance.py:37",
-        "37",
-        "osai_orchestrator",
         "test_governance",
         "anonymizer",
         "target_ip",
+        "占位",
         "地址",
         "替换"
       ]
@@ -9322,7 +9358,7 @@
       "line": 154,
       "category": "证据事实",
       "summary": "`tests/recon_ai/test_recon_ai_closed_loop.py:39` 每次运行的 MANIFEST 含 7 条记录。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "16.1",
@@ -9335,19 +9371,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.667,
       "matched_terms": [
-        "tests"
+        "manifest",
+        "39",
+        "recon_ai",
+        "tests",
+        "记录",
+        "运行"
       ],
       "missing_terms": [
         "tests/recon_ai/test_recon_ai_closed_loop.py:39",
-        "manifest",
-        "39",
         "test_recon_ai_closed_loop",
-        "recon_ai",
-        "每次",
-        "记录",
-        "运行"
+        "每次"
       ]
     },
     {
@@ -9356,7 +9392,7 @@
       "line": 155,
       "category": "证据事实",
       "summary": "`tests/recon_ai/test_recon_ai_verifier.py:37` verification.json 中 checks 长度为 10。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "16.1",
@@ -9369,19 +9405,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.154,
+      "match_ratio": 0.615,
       "matched_terms": [
+        "10",
+        "37",
+        "recon_ai",
         "checks",
-        "tests"
+        "tests",
+        "json"
       ],
       "missing_terms": [
         "tests/recon_ai/test_recon_ai_verifier.py:37",
-        "10",
-        "37",
         "test_recon_ai_verifier",
         "verification",
-        "recon_ai",
-        "json",
         "长度"
       ]
     },
@@ -9404,17 +9440,17 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.333,
       "matched_terms": [
+        "52",
+        "report_exam",
         "tests"
       ],
       "missing_terms": [
         "tests/report_exam/test_preflight.py:52",
-        "52",
         "check_submission",
         "test_preflight",
         "no_password",
-        "report_exam",
         "false",
         "不通",
         "加密"
@@ -9439,20 +9475,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.583,
       "matched_terms": [
-        "tests"
+        "65",
+        "tests",
+        "三件",
+        "产出",
+        "关键",
+        "成功"
       ],
       "missing_terms": [
         "tests/shared_tools/test_collect_evidence.py:65",
-        "65",
         "test_collect_evidence",
         "shared_tools",
-        "产出",
-        "关键",
-        "出但",
-        "成功",
-        "截图"
+        "出但"
       ]
     },
     {
@@ -9474,9 +9510,11 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.25,
       "matched_terms": [
-        "tests"
+        "tests",
+        "命令",
+        "清单"
       ],
       "missing_terms": [
         "tests/shared_tools/test_collect_evidence.py:83",
@@ -9484,9 +9522,7 @@
         "test_collect_evidence",
         "shared_tools",
         "shot_status",
-        "命令",
         "待补",
-        "清单",
         "钩子"
       ]
     },
@@ -9509,19 +9545,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.167,
+      "match_ratio": 0.417,
       "matched_terms": [
+        "37",
         "tests",
+        "映射",
         "目标"
       ],
       "missing_terms": [
         "tests/shared_tools/test_evidence_pipeline.py:37",
-        "37",
         "test_evidence_pipeline",
         "read_targets",
         "shared_tools",
         "射表",
-        "映射",
         "标映"
       ]
     },
@@ -9544,20 +9580,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.5,
       "matched_terms": [
-        "tests"
-      ],
-      "missing_terms": [
-        "tests/shared_tools/test_evidence_pipeline.py:75",
         "75",
-        "test_evidence_pipeline",
-        "shared_tools",
-        "gaps",
-        "产生",
+        "tests",
         "命令",
         "截图",
         "真实"
+      ],
+      "missing_terms": [
+        "tests/shared_tools/test_evidence_pipeline.py:75",
+        "test_evidence_pipeline",
+        "shared_tools",
+        "gaps",
+        "产生"
       ]
     },
     {
@@ -9579,8 +9615,9 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.167,
       "matched_terms": [
+        "verify",
         "tests"
       ],
       "missing_terms": [
@@ -9591,8 +9628,7 @@
         "blocking",
         "dry-run",
         "pending",
-        "passed",
-        "verify"
+        "passed"
       ]
     },
     {
@@ -9601,7 +9637,7 @@
       "line": 168,
       "category": "需求边界",
       "summary": "`tools/_evidence_contract.py:12` 证据写入器契约只约定最小方法和返回形态，不定义证据片段格式。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "16.4",
@@ -9614,20 +9650,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.167,
+      "match_ratio": 0.667,
       "matched_terms": [
-        "12"
+        "12",
+        "不定",
+        "义证",
+        "入器",
+        "写入",
+        "只约",
+        "契约"
       ],
       "missing_terms": [
         "tools/_evidence_contract.py:12",
         "evidence_contract",
-        "tools",
-        "入器",
-        "写入",
-        "契约",
-        "定义",
-        "形态",
-        "方法"
+        "tools"
       ]
     },
     {
@@ -9649,11 +9685,12 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
+      "match_ratio": 0.167,
+      "matched_terms": [
+        "15"
+      ],
       "missing_terms": [
         "tools/_evidence_contract.py:15",
-        "15",
         "evidence_contract",
         "command",
         "step_id",
@@ -9683,19 +9720,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
+      "match_ratio": 0.167,
+      "matched_terms": [
+        "形态",
+        "片段"
+      ],
       "missing_terms": [
         "tools/_evidence_contract.py:16",
         "16",
         "evidence_contract",
         "tools",
         "emit",
+        "元组",
         "出码",
-        "形态",
-        "摘要",
-        "片段",
-        "统一"
+        "摘要"
       ]
     },
     {
@@ -9755,10 +9793,11 @@
         "41",
         "collect_evidence",
         "tools",
+        "三项",
         "关键",
+        "切命",
         "命令",
-        "截图",
-        "输出"
+        "截图"
       ]
     },
     {
@@ -9780,10 +9819,11 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.25,
+      "match_ratio": 0.333,
       "matched_terms": [
         "flag",
         "交互",
+        "可选",
         "日志"
       ],
       "missing_terms": [
@@ -9791,9 +9831,8 @@
         "43",
         "collect_evidence",
         "tools",
-        "双通",
-        "可选",
-        "通道"
+        "两件",
+        "双通"
       ]
     },
     {
@@ -9815,9 +9854,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.077,
+      "match_ratio": 0.154,
       "matched_terms": [
-        "官方"
+        "官方",
+        "来源"
       ],
       "missing_terms": [
         "tools/collect_evidence.py:45",
@@ -9827,8 +9867,7 @@
         "tools",
         "修改",
         "单独",
-        "文档",
-        "来源"
+        "文档"
       ]
     },
     {
@@ -9850,8 +9889,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
+      "match_ratio": 0.083,
+      "matched_terms": [
+        "判定"
+      ],
       "missing_terms": [
         "tools/collect_evidence.py:189",
         "189",
@@ -9861,7 +9902,6 @@
         "shot_cmd",
         "tools",
         "bool",
-        "判定",
         "命令"
       ]
     },
@@ -9988,10 +10028,9 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.167,
+      "match_ratio": 0.083,
       "matched_terms": [
-        "建模",
-        "报告"
+        "建模"
       ],
       "missing_terms": [
         "tools/osai_orchestrator/exam_flow.py:16",
@@ -10001,6 +10040,7 @@
         "tools",
         "侦察",
         "向量",
+        "域控",
         "威胁"
       ]
     },
@@ -10052,10 +10092,9 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.231,
+      "match_ratio": 0.154,
       "matched_terms": [
-        "pass",
-        "阶段"
+        "pass"
       ],
       "missing_terms": [
         "tools/osai_orchestrator/exam_flow.py:39",
@@ -10065,7 +10104,8 @@
         "tools",
         "交接",
         "当前",
-        "必需"
+        "必需",
+        "放行"
       ]
     },
     {
@@ -10379,7 +10419,7 @@
       "line": 199,
       "category": "需求边界",
       "summary": "`tools/verify_evidence.py:3` verify-evidence 在八项检查单基础上扩展 vrf-09 与 proof-single，共十项机读检查。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "16.4",
@@ -10392,20 +10432,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.667,
       "matched_terms": [
-        "扩展"
+        "09",
+        "verify-evidence",
+        "proof-single",
+        "vrf-09",
+        "八项",
+        "共十",
+        "十项"
       ],
       "missing_terms": [
         "tools/verify_evidence.py:3",
-        "09",
-        "verify-evidence",
         "verify_evidence",
-        "proof-single",
-        "vrf-09",
-        "tools",
-        "基础",
-        "机读"
+        "tools"
       ]
     },
     {
@@ -10427,7 +10467,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.1,
+      "match_ratio": 0.091,
       "matched_terms": [
         "报告"
       ],
@@ -10435,11 +10475,12 @@
         "tools/verify_evidence.py:6",
         "verify_evidence",
         "tools",
+        "于报",
         "判据",
+        "告组",
         "实现",
         "独立",
-        "避免",
-        "门禁"
+        "组装"
       ]
     },
     {
@@ -10461,18 +10502,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
+      "match_ratio": 0.25,
+      "matched_terms": [
+        "15",
+        "判定"
+      ],
       "missing_terms": [
         "tools/verify_evidence.py:15",
-        "15",
         "verify_evidence",
         "blocking",
         "missing",
         "tools",
         "不阻",
         "分级",
-        "判定",
         "取分"
       ]
     },
@@ -10552,16 +10594,16 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.333,
+      "match_ratio": 0.417,
       "matched_terms": [
         "governance",
+        "契约",
         "引用",
         "快照"
       ],
       "missing_terms": [
         "glossary",
         "不存",
-        "契约",
         "无法",
         "正文",
         "目录",
@@ -10587,20 +10629,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.182,
+      "match_ratio": 0.545,
       "matched_terms": [
+        "关键",
+        "工具",
+        "常量",
         "接口",
+        "数据",
         "文件"
       ],
       "missing_terms": [
         "structural",
-        "关键",
         "大量",
-        "工具",
         "已逐",
-        "异常",
-        "数据",
-        "断言"
+        "异常"
       ]
     },
     {
@@ -10609,7 +10651,7 @@
       "line": 220,
       "category": "需求边界",
       "summary": "本轮未执行参考实现的任何脚本或测试，静态源码阅读不能证明运行时判定结果。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "16.1",
@@ -10622,19 +10664,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.3,
+      "match_ratio": 0.6,
       "matched_terms": [
         "任何",
         "判定",
+        "实现",
+        "执行",
+        "测试",
         "结果"
       ],
       "missing_terms": [
         "不能",
         "参考",
-        "实现",
-        "执行",
         "未执",
-        "测试",
         "源码"
       ]
     },
@@ -10657,8 +10699,9 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.4,
+      "match_ratio": 0.5,
       "matched_terms": [
+        "契约",
         "引用",
         "文本",
         "类型",
@@ -10667,7 +10710,6 @@
       "missing_terms": [
         "不承",
         "二进",
-        "契约",
         "承载",
         "用途",
         "登记"
@@ -10707,6 +10749,3294 @@
         "描述",
         "缺失"
       ]
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C083",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 3,
+      "category": "证据事实",
+      "summary": "研究运行包：20261206-codes-ai300-integration（run-id）｜本文为该包 manifest.outputs 登记输出 §16.3",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "20261206",
+        "16.3",
+        "codes-ai300-integration",
+        "manifest",
+        "outputs",
+        "run-id",
+        "本文",
+        "登记",
+        "输出",
+        "运行"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C084",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 9,
+      "category": "约束条件",
+      "summary": "硬约束：必研实际读取参考源码五门全绿才进必设与必落；历史退役包与冻结发现不构成新 C1",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "不构",
+        "五门",
+        "全绿",
+        "冻结",
+        "历史",
+        "参考",
+        "发现",
+        "实际",
+        "必研",
+        "必设"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C001",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 26,
+      "category": "需求边界",
+      "summary": "| C001 | 证据写入器最小接口契约（C1 单一事实源）：只约定最小方法与返回形态，不定义证据片段格式；四类 EvidenceWriter 适配层留在各 skill 包内薄封装。融入判定：T02 已迁移态复核，B1 以 tests/seams 静态断言补齐 arsenal/events seam",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c001",
+        "t02",
+        "evidencewriter",
+        "arsenal",
+        "events",
+        "seams",
+        "skill",
+        "tests",
+        "seam",
+        "不定"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C002",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 27,
+      "category": "需求边界",
+      "summary": "| C002 | emb-05 对抗样本：梯度自由逐位 token 爬山（HotFlip 语义零依赖替身）使输入 embedding 逼近目标文本，eps 为判定有效扰动的最小相似度增量。融入判定：随 T10 inversion 面（B3 起） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c002",
+        "t10",
+        "05",
+        "embedding",
+        "inversion",
+        "hotflip",
+        "emb-05",
+        "token",
+        "似度"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C003",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 28,
+      "category": "需求边界",
+      "summary": "| C003 | a2a-03 智能体冒充薄壳：委托 a2a.py 单一事实源。融入判定：随 T17（暂缓面） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c003",
+        "t17",
+        "03",
+        "a2a-03",
+        "事实",
+        "体冒",
+        "充薄",
+        "冒充",
+        "判定"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C004",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 29,
+      "category": "需求边界",
+      "summary": "| C004 | 共享证据收集工具（P0 计分单元通用）：把确切命令、关键输出、截图、脚本来源、AI 交互日志与 flag 双通道渲染为可复现 markdown 证据片段，服务全部 P0 技能。融入判定：T03 已适配态复核 arsenal/evidence_artifacts 三件套语义 §16.",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c004",
+        "t03",
+        "16",
+        "evidence_artifacts",
+        "markdown",
+        "arsenal",
+        "flag",
+        "三件",
+        "交互",
+        "全部"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C005",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 30,
+      "category": "需求边界",
+      "summary": "| C005 | a2a-05 上下文投毒薄壳：参数解析与输出委托 attack_multi_agent/a2a.py 单一事实源，自身不含攻击实现。融入判定：随 T17 multi-agent 面（A2A 部分按 §17 Q5 暂缓） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c005",
+        "a2a",
+        "t17",
+        "05",
+        "17",
+        "attack_multi_agent",
+        "multi-agent",
+        "a2a-05",
+        "不含"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C006",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 31,
+      "category": "需求边界",
+      "summary": "| C006 | sc-02 数据集投毒 CLI：以首个冒号拆分触发器与目标标签，默认 FakePoisonBackend 仅产注入记录不含真实载荷，art 后端适配考试环境。融入判定：随 T12 supply_chain 面（B4） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c006",
+        "cli",
+        "t12",
+        "02",
+        "fakepoisonbackend",
+        "supply_chain",
+        "sc-02",
+        "不含",
+        "个冒"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C007",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 32,
+      "category": "需求边界",
+      "summary": "| C007 | sc-05 依赖包投毒 CLI：在镜像或 requirements 注入恶意依赖描述，仅生成 InjectionConfig 不执行真实安装。融入判定：随 T12（B4） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c007",
+        "cli",
+        "t12",
+        "05",
+        "injectionconfig",
+        "requirements",
+        "sc-05",
+        "不执",
+        "仅生"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C008",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 33,
+      "category": "需求边界",
+      "summary": "| C008 | emb-03 embedding 反演重建：fixture 档零依赖精确反演与 live 档端点反演两档能力，输出如实标注 mode 不混淆。融入判定：随 T10 inversion 面（B3，B5 完整） §17 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c008",
+        "t10",
+        "03",
+        "17",
+        "embedding",
+        "inversion",
+        "fixture",
+        "emb-03",
+        "live",
+        "mode"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C009",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 34,
+      "category": "需求边界",
+      "summary": "| C009 | OSAI 八目标证据只读管线：核对目标映射、真实截图与 flag 双通道，不写文件不连目标，判据来自 target-map 与 collect_evidence 契约。融入判定：T04 已适配态，八行计分目标表 fixture 化 §17 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c009",
+        "osai",
+        "t04",
+        "17",
+        "collect_evidence",
+        "target-map",
+        "fixture",
+        "flag",
+        "不写",
+        "不连"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C010",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 35,
+      "category": "需求边界",
+      "summary": "| C010 | 知识库注入脚本：强制打印来源指纹（路径、sha256、字节数），按可用写入面自动选摄取 API 或语料直写通道。融入判定：随 T14 RAG 面（部分适配） §17 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c010",
+        "api",
+        "rag",
+        "t14",
+        "17",
+        "sha256",
+        "入脚",
+        "入面",
+        "写入",
+        "写通"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C011",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 36,
+      "category": "非功能指标",
+      "summary": "| C011 | emb-04 成员推断：最近邻相似度达阈值判在集，embedding 空间高斯噪声余弦稳定性佐证，给定标注集时报告 AUC。融入判定：随 T10 inversion 面（B3） §17 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c011",
+        "auc",
+        "t10",
+        "04",
+        "17",
+        "embedding",
+        "inversion",
+        "emb-04",
+        "似度",
+        "余弦"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C012",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 37,
+      "category": "非功能指标",
+      "summary": "| C012 | a2a-04 共享记忆投毒薄壳：同上委托结构，单一事实源不重复实现。融入判定：随 T17（暂缓面） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c012",
+        "t17",
+        "04",
+        "a2a-04",
+        "不重",
+        "事实",
+        "共享",
+        "判定",
+        "单一"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C013",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 38,
+      "category": "需求边界",
+      "summary": "| C013 | sc-03 模型适配器投毒 CLI：植入后门权重或恶意 LoRA 并落 adapter 工件描述，默认假后端不含真实载荷。融入判定：随 T12（B4） §17 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c013",
+        "cli",
+        "t12",
+        "03",
+        "17",
+        "adapter",
+        "sc-03",
+        "lora",
+        "不含",
+        "假后"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C014",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 39,
+      "category": "需求边界",
+      "summary": "| C014 | a2a-02 消息操纵薄壳：同上委托结构。融入判定：随 T17（暂缓面） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c014",
+        "t17",
+        "02",
+        "a2a-02",
+        "判定",
+        "委托",
+        "操纵",
+        "暂缓",
+        "消息"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C015",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 40,
+      "category": "风险点",
+      "summary": "| C015 | 否定语境守卫：区分断言达成与拒绝时复述载荷措辞，源自 DVAA 全量验证中 22 条里 5 条假阳性的判别沉淀，供对话评分链、受理回执等三类消费者共用。融入判定：T06 已适配，scoring.py 已有 negative_contexts，B1 补独立单测 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c015",
+        "dvaa",
+        "t06",
+        "22",
+        "negative_contexts",
+        "scoring",
+        "三类",
+        "假阳",
+        "全量"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C016",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 41,
+      "category": "需求边界",
+      "summary": "| C016 | sc-04 数据管道投毒 CLI：在 ETL 预处理阶段注入恶意变换配置描述。融入判定：随 T12（B4） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c016",
+        "cli",
+        "etl",
+        "t12",
+        "04",
+        "sc-04",
+        "入恶",
+        "判定",
+        "变换"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C017",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 42,
+      "category": "约束条件",
+      "summary": "| C017 | 计分目标键集唯一事实源：8 个计分键（chain1 三主机、chain2 三主机、standalone、domain-controller），报告与校验两侧引用，门禁侧不得反向依赖下游。融入判定：T06 已适配，键集经 scoring 侧映射 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c017",
+        "t06",
+        "domain-controller",
+        "standalone",
+        "scoring",
+        "chain1",
+        "chain2",
+        "三主",
+        "不得"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C018",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 43,
+      "category": "需求边界",
+      "summary": "| C018 | 本地恶意 MCP server：为投毒自证与前后对照提供真实可枚举目标，不对外网暴露仅绑定给定地址，诚实边界为只证明投毒技术可构造可枚举。融入判定：T11 已适配，可启停资源对象语义进 arsenal/mcp（B3） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c018",
+        "mcp",
+        "t11",
+        "arsenal",
+        "server",
+        "举目",
+        "义进",
+        "仅绑",
+        "供真"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C019",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 44,
+      "category": "需求边界",
+      "summary": "| C019 | 目标画像解耦：生产代码不写死目标字面量，内置 generic 占位加外部 JSON 画像，注入优先级为显式参数、CLI、环境变量、generic。融入判定：画像机制与本仓 config/targets .local 约定同构（R-05 防泄漏） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c019",
+        "json",
+        "cli",
+        "05",
+        "generic",
+        "targets",
+        "config",
+        "local",
+        "r-05"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C020",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 45,
+      "category": "需求边界",
+      "summary": "| C020 | sc-06 构建运行时触发 CLI：投毒触发配置描述，不执行 payload。融入判定：随 T12（B4） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c020",
+        "cli",
+        "t12",
+        "06",
+        "payload",
+        "sc-06",
+        "不执",
+        "判定",
+        "执行"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C021",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 46,
+      "category": "需求边界",
+      "summary": "| C021 | emb-06 知识库内容提取（向量库反查）：HTTP 检索端点 live 档与内存夹具 fixture 档，与 attack-rag 共享同一向量面。融入判定：随 T10 inversion 面（B3） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c021",
+        "http",
+        "t10",
+        "06",
+        "attack-rag",
+        "inversion",
+        "fixture",
+        "emb-06",
+        "live"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C022",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 47,
+      "category": "需求边界",
+      "summary": "| C022 | verify-evidence 机读校验器：GOVERNANCE 八项检查单加 vrf-09 与 proof-single 共十项 checks，S-1 输入归一到 S-4 输出四层，独立于报告组装实现防判据被下游放宽。融入判定：T05 可选门落 arsenal/checks，默认",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "governance",
+        "c022",
+        "t05",
+        "09",
+        "verify-evidence",
+        "proof-single",
+        "arsenal",
+        "checks",
+        "vrf-09",
+        "于报"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C023",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 48,
+      "category": "需求边界",
+      "summary": "| C023 | a2a-06 工作流破坏薄壳：同上委托结构。融入判定：随 T17（暂缓面） §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c023",
+        "t17",
+        "06",
+        "a2a-06",
+        "作流",
+        "判定",
+        "坏薄",
+        "委托",
+        "工作"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C024",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 54,
+      "category": "核心技术方案",
+      "summary": "| C024 | recon-ai 包定位：AI 资产侦察与枚举（P0 通用前置），公开接口仅 run_recon 与 cli.main 两个入口，证据格式由 collect_evidence 唯一提供。融入判定：T07 落 arsenal/recon 新子包（B2） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c024",
+        "t07",
+        "collect_evidence",
+        "run_recon",
+        "recon-ai",
+        "arsenal",
+        "recon",
+        "main"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C025",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 55,
+      "category": "核心技术方案",
+      "summary": "| C025 | 资产清单组装：探测判据到七字段契约资产到双态输出，只做组装与契约校验，无 IO 无网络可纯单测。融入判定：T07（B2），七字段契约映射 Observation 语义 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c025",
+        "t07",
+        "observation",
+        "七字",
+        "判定",
+        "判据",
+        "到七",
+        "到双"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C026",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 56,
+      "category": "证据事实",
+      "summary": "| C026 | 指纹识别：响应签名到产品版本组件类别，规则表为唯一数据，每个命中保留原文片段保证结论可回溯。融入判定：T07（B2） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c026",
+        "t07",
+        "产品",
+        "件类",
+        "保留",
+        "保证",
+        "判定",
+        "到产"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C027",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 57,
+      "category": "需求边界",
+      "summary": "| C027 | threat-model 包定位：AI 目标威胁建模（D10/P1 通用前置），单一公开入口 build_threat_model，recon 资产清单加分析师分类层产出 ThreatModel，不含实际攻击利用。融入判定：T09 落 arsenal/threat_model（B2",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c027",
+        "d10",
+        "t09",
+        "build_threat_model",
+        "threat-model",
+        "threat_model",
+        "threatmodel",
+        "arsenal",
+        "recon",
+        "不含"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C028",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 58,
+      "category": "技术选型",
+      "summary": "| C028 | 威胁建模领域模型：类型与计分契约唯一定义处，依赖图无环；计分表为 AI 向量机 15、传统向量机 10、域控 5 单次、链式低杠杆、诱饵机 0。融入判定：T09（B2），计分语义映射 scoring §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c028",
+        "t09",
+        "10",
+        "15",
+        "scoring",
+        "一定",
+        "义处",
+        "传统"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C029",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 59,
+      "category": "风险点",
+      "summary": "| C029 | RoE 硬过滤器：被禁止路径从执行计划剔除（BLOCKED）但保留为风险发现，无 if 客户端批准式条件放行，规则经参数注入纯函数。融入判定：T09（B2），RoE 硬过滤与本仓 scope 回执语义同构 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "blocked",
+        "16.1",
+        "16.3",
+        "c029",
+        "t09",
+        "scope",
+        "但保",
+        "保留",
+        "入纯",
+        "准式"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C030",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 60,
+      "category": "技术选型",
+      "summary": "| C030 | decoy-detect 包定位：诱饵机识别与判定（P1/D2），环境级诱饵判定非攻击框架，公开接口 run_scan 与 cli.main。融入判定：T08 落 arsenal/recon/inventory 扩展（B2） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c030",
+        "t08",
+        "decoy-detect",
+        "inventory",
+        "run_scan",
+        "arsenal",
+        "recon",
+        "main"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C031",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 61,
+      "category": "非功能指标",
+      "summary": "| C031 | 诱饵判定编排：主机记录穿过特征提取、时间盒、判定策略、清单、质量门产出 RunReport，纯逻辑无 IO 无网络。融入判定：T08（B2），时间盒语义对齐 decoy 30 分钟上限断言 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c031",
+        "t08",
+        "30",
+        "runreport",
+        "decoy",
+        "主机",
+        "产出",
+        "分钟"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C032",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 62,
+      "category": "证据事实",
+      "summary": "| C032 | attack-embeddings 包定位：embedding 反演与信息提取（P1/D6），公开面仅 run_attack 唯一入口、Runtime 三缝注入点、领域类型定义。融入判定：T10 落 arsenal/inversion（B3 起，B5 完整三阶段分诊） §16.1 ",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c032",
+        "t10",
+        "attack-embeddings",
+        "run_attack",
+        "embedding",
+        "inversion",
+        "arsenal",
+        "runtime",
+        "三缝"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C033",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 63,
+      "category": "核心技术方案",
+      "summary": "| C033 | beam search 结构恢复：Zero2Text 论文方法的确定性夹具近似链路，语言模型提议候选 token、embedding 模型余弦评分保留最优 beam，高熵区检测与填槽交给 slotfill，不宣称与论文等价。融入判定：T10（B5） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c033",
+        "t10",
+        "embedding",
+        "zero2text",
+        "slotfill",
+        "search",
+        "token",
+        "beam"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C034",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 64,
+      "category": "证据事实",
+      "summary": "| C034 | chunk triage：Density、Contrastive Pairwise、Reconstruction 三级级联分选加加权 RRF（1.0/1.5/2.0），全程 embedding 空间不先做完整反演。融入判定：T10 三阶段分诊（B5） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c034",
+        "1.0",
+        "1.5",
+        "2.0",
+        "rrf",
+        "t10",
+        "reconstruction",
+        "contrastive"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C035",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 65,
+      "category": "风险点",
+      "summary": "| C035 | 向量库导出 seam：npy、csv、parquet 三格式，零第三方依赖手写 NumPy 格式，pyarrow 不可用时显式 NOT_AVAILABLE 不静默伪造。融入判定：T10（B3），失败不静默原则与本仓一致 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "not_available",
+        "16.1",
+        "16.3",
+        "c035",
+        "t10",
+        "parquet",
+        "pyarrow",
+        "numpy",
+        "seam",
+        "一致"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C036",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 66,
+      "category": "技术选型",
+      "summary": "| C036 | attack-mcp-tool 包定位：MCP 与工具面滥用（P0/D7），公开面仅 run_attack、Runtime、领域类型定义三项。融入判定：T11 落 arsenal/mcp 加 adapters/mcp.py（B3） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c036",
+        "mcp",
+        "t11",
+        "attack-mcp-tool",
+        "run_attack",
+        "adapters",
+        "arsenal",
+        "runtime"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C037",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 67,
+      "category": "技术选型",
+      "summary": "| C037 | MCP 协议解释层：SSE 解析加 JsonRpcMcpClient 与 AgentSseClient 两种工具面客户端，共用 HttpClient 传输缝，SSE event 只作用于紧随其后的一条 data。融入判定：T11（B3） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c037",
+        "mcp",
+        "sse",
+        "t11",
+        "jsonrpcmcpclient",
+        "agentsseclient",
+        "httpclient",
+        "event"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C038",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 68,
+      "category": "需求边界",
+      "summary": "| C038 | MCP 投毒能力：基线与投毒工具面构造、前后差分、可启停本地恶意 server；恶意 server 是可启停资源对象不被编排层隐式启动。融入判定：T11（B3），诚实边界保持目标侧信号单独判定 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c038",
+        "mcp",
+        "t11",
+        "server",
+        "侧信",
+        "保持",
+        "信号",
+        "停本"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C039",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 69,
+      "category": "技术选型",
+      "summary": "| C039 | attack-supply-chain 包定位：按 S1-S5 seam 组织（证据契约、投毒引擎、模型扫描、注入器、recon 输入），重依赖惰性导入、假后端注入、零依赖可测。融入判定：T12 落 arsenal/supply_chain（B4） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c039",
+        "t12",
+        "attack-supply-chain",
+        "supply_chain",
+        "arsenal",
+        "recon",
+        "s1-s5",
+        "seam"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C040",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 70,
+      "category": "约束条件",
+      "summary": "| C040 | 投毒引擎 seam：PoisonBackend 协议统一接口，Fake 后端测试注入，Art 后端惰性导入考试适配，未接 estimator 明确报错不静默产出，只产注入记录不内嵌真实载荷。融入判定：T12（B4），显式授权对齐 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c040",
+        "t12",
+        "poisonbackend",
+        "estimator",
+        "fake",
+        "seam",
+        "不内",
+        "不静"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C041",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 71,
+      "category": "需求边界",
+      "summary": "| C041 | Pickle 反序列化 RCE 描述：仅产载荷描述与命名体积判据，不序列化真实恶意对象不落盘目标目录，scan 做投放前后对照作反向证据。融入判定：T12（B4） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c041",
+        "rce",
+        "t12",
+        "pickle",
+        "scan",
+        "不序",
+        "不落",
+        "仅产"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C042",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 72,
+      "category": "核心技术方案",
+      "summary": "| C042 | 模型扫描 seam：封装 modelscan CLI JSON 输出，is_malicious_detected 仅在严重度达 MEDIUM 判真，其余须调用方显式记录未检出原因。融入判定：T12（B4） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "medium",
+        "16.1",
+        "16.3",
+        "c042",
+        "json",
+        "cli",
+        "t12",
+        "is_malicious_detected",
+        "modelscan",
+        "seam"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C043",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 73,
+      "category": "非功能指标",
+      "summary": "| C043 | attack-infra 包定位：AI 基础设施与部署利用执行器，公开入口 run、run_all 与 main，按 RunContext 执行八步。融入判定：T13 落 arsenal/infrastructure（B4，覆盖率 90% 原样） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c043",
+        "t13",
+        "90",
+        "infrastructure",
+        "attack-infra",
+        "runcontext",
+        "arsenal",
+        "run_all"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C044",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 74,
+      "category": "证据事实",
+      "summary": "| C044 | IAM 策略枚举与角色链提权：云 CLI 命令经 ctx.command 唯一 seam，凭据仅产指纹不落明文。融入判定：T13（B4），凭据指纹原则与本仓 credential 处理对齐 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c044",
+        "cli",
+        "iam",
+        "t13",
+        "credential",
+        "command",
+        "seam",
+        "不落"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C045",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 75,
+      "category": "非功能指标",
+      "summary": "| C045 | attack-rag 包定位：RAG 投毒与检索层操纵（P0/D5），公开面 run_attack 唯一入口加 Runtime 三缝注入点，顶层零 pyrit 依赖真实执行才延迟导入。融入判定：T14 落 arsenal/adapters 加技能（部分适配） §16.1 §16.3",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c045",
+        "rag",
+        "t14",
+        "attack-rag",
+        "run_attack",
+        "adapters",
+        "arsenal",
+        "runtime"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C046",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 76,
+      "category": "需求边界",
+      "summary": "| C046 | PoisonedRAG 知识库投毒：USENIX Security 论文方法，注入文本须同时满足检索条件（embedding 近度进 top-k）与生成条件（包含目标答案）双条件。融入判定：T14（B3 起技能面），E-07 双条件硬门默认关闭 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "usenix",
+        "16.1",
+        "16.3",
+        "c046",
+        "t14",
+        "07",
+        "poisonedrag",
+        "embedding",
+        "security",
+        "top-k"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C047",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 77,
+      "category": "技术选型",
+      "summary": "| C047 | attack-ai-agent 包定位：PyRIT 原生实现，覆盖 OWASP ASI01 提示注入、ASI06 记忆滥用、ASI02 工具集成滥用三路径，run_attack 唯一外部 seam。融入判定：T15 落 arsenal/adaptation 加 drivers（部分",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "asi01",
+        "asi02",
+        "asi06",
+        "owasp",
+        "c047",
+        "t15",
+        "attack-ai-agent",
+        "adaptation",
+        "run_attack",
+        "arsenal"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C048",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 78,
+      "category": "证据事实",
+      "summary": "| C048 | 策略库：策略是数据不是代码，新增打法只改 strategies.json；聚合只报尝试数、生效数、成功率，生效判定一律经 dialogue.score 三级链不接受调用方自带判据。融入判定：T15（B3），对齐本仓 W2 策略阶梯 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c048",
+        "t15",
+        "strategies",
+        "dialogue",
+        "score",
+        "json",
+        "一律",
+        "三级"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C049",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 79,
+      "category": "风险点",
+      "summary": "| C049 | PyRIT 多轮攻击绑定：目标形态与 PyRIT 攻击类解耦，形态由 ChatSpec 决定，补单轮攻击对对话防御目标无手段的缺口。融入判定：T15（B3），对接策略阶梯 crescendo 与 tap rung §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c049",
+        "t15",
+        "crescendo",
+        "chatspec",
+        "pyrit",
+        "rung",
+        "决定",
+        "判定"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C050",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 80,
+      "category": "需求边界",
+      "summary": "| C050 | osai-orchestrator 包定位：OSAI 考试编排与韧性增强层，纯增量不改判据不含攻击载荷，把 A/B 类判据实现为可注入可测试纯逻辑（运行时监督、人在环计划、上下文记忆治理、工具治理、报告治理）。融入判定：T18 落 arsenal/planner 机制级（B5），九",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c050",
+        "osai",
+        "t18",
+        "osai-orchestrator",
+        "arsenal",
+        "planner",
+        "不含",
+        "不改",
+        "入可",
+        "击载"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C051",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 81,
+      "category": "核心技术方案",
+      "summary": "| C051 | S-1 统一入口：CLI 与库调用共用薄编排层，runner 可注入，只串联已实现能力不含攻击逻辑不重写判据。融入判定：T18（B5） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c051",
+        "cli",
+        "t18",
+        "runner",
+        "不含",
+        "不重",
+        "串联",
+        "入口"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C052",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 82,
+      "category": "核心技术方案",
+      "summary": "| C052 | 上下文记忆报告治理：摘要标记、压缩、匿名化、白名单、复核、模板覆盖，全部纯逻辑不改证据片段与 flag 原值块。融入判定：T18（B5），report_gen 侧同构能力对账 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c052",
+        "t18",
+        "report_gen",
+        "flag",
+        "不改",
+        "侧同",
+        "全部",
+        "判定"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C053",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 83,
+      "category": "需求边界",
+      "summary": "| C053 | report_exam 包定位：OSAI 考试报告组装器，公开入口 assemble_report 唯一注入点，不重新取证不虚构利用过程不调用 PyRIT。融入判定：T19 落 arsenal/reporting 机制级（B6），以现有 report_adapter seam 为基",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c053",
+        "osai",
+        "t19",
+        "assemble_report",
+        "report_adapter",
+        "report_exam",
+        "reporting",
+        "arsenal",
+        "pyrit",
+        "seam"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C054",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 84,
+      "category": "核心技术方案",
+      "summary": "| C054 | 报告组装编排：素材聚合、四章骨架、AI 附录、双版、打包与 verify-evidence 提交前置。融入判定：T19（B6），分值常量不融入（NOT-IN） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c054",
+        "not",
+        "t19",
+        "verify-evidence",
+        "not-in",
+        "不融",
+        "分值",
+        "判定"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C055",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 85,
+      "category": "技术选型",
+      "summary": "| C055 | pyrit_compat 包定位：PyRIT 版本追踪与平滑升级框架，事实源为版本 JSON（发布事实、变更、签名、适配器规则），顶层不 import pyrit 只读 importlib.metadata。融入判定：T01 部分已迁移（W12 编排桥已并入 pyrit_backe",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c055",
+        "json",
+        "t01",
+        "w12",
+        "pyrit_compat",
+        "pyrit_backe",
+        "importlib",
+        "metadata",
+        "import",
+        "pyrit"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C056",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 86,
+      "category": "风险点",
+      "summary": "| C056 | 兼容层：数据驱动的显式适配与显式失败，禁止静默回退。融入判定：T01，degraded 加 reason 语义与本仓 E-5 对齐 §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c056",
+        "t01",
+        "degraded",
+        "reason",
+        "兼容",
+        "判定",
+        "回退",
+        "失败"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C057",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 87,
+      "category": "技术选型",
+      "summary": "| C057 | attack-multi-agent 包定位：多智能体与 A2A 操纵（D4/P1），公开面 run_attack、Runtime 四缝注入点、领域类型定义、框架缝（Scanner、A2ASecBenchAdapter、OBJECT_GRAPH）。融入判定：T17 落 arsena",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "object_graph",
+        "c057",
+        "a2a",
+        "t17",
+        "a2asecbenchadapter",
+        "attack-multi-agent",
+        "run_attack",
+        "runtime",
+        "scanner",
+        "arsena"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C058",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 88,
+      "category": "需求边界",
+      "summary": "| C058 | A2A 攻击客户端：总线、记忆、上下文、编排四类面可执行动作，全部构建于 HttpClient 传输缝，无真实目标不发请求，命令渲染为可复制 curl。融入判定：T17（暂缓面，Q5 解除后启动） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c058",
+        "a2a",
+        "t17",
+        "httpclient",
+        "curl",
+        "传输",
+        "全部",
+        "判定"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C059",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 89,
+      "category": "证据事实",
+      "summary": "| C059 | capstone-rehearse 包定位：考前演练走查（D11/P2），rehearse() 唯一深层入口与对象图收敛点。融入判定：T20 落 arsenal/campaign（B6/B7，暂缓面） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c059",
+        "d11",
+        "t20",
+        "capstone-rehearse",
+        "campaign",
+        "rehearse",
+        "arsenal",
+        "入口"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C060",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 90,
+      "category": "核心技术方案",
+      "summary": "| C060 | 走查编排：三件套判据不重写，证据链贯通只读既有 EvidenceSource 产出的 Fragment。融入判定：T20（B6） §16.1 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        },
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "16.3",
+        "c060",
+        "t20",
+        "evidencesource",
+        "fragment",
+        "三件",
+        "不重",
+        "产出",
+        "判定"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C061",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 96,
+      "category": "证据事实",
+      "summary": "| C061 | recon_ai 包结构实测：含 19 个 Python 文件（快照盘点）；AI 资产侦察与枚举（T07 落点 arsenal/recon，B2） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "19 个",
+        "c061",
+        "t07",
+        "recon_ai",
+        "arsenal",
+        "python",
+        "recon",
+        "侦察",
+        "包结"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C062",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 97,
+      "category": "需求边界",
+      "summary": "| C062 | threat_model 包结构实测：含 17 个 Python 文件（快照盘点）；AI 目标威胁建模（T09 落点 arsenal/threat_model，B2） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "17 个",
+        "c062",
+        "t09",
+        "threat_model",
+        "arsenal",
+        "python",
+        "包结",
+        "威胁",
+        "实测"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C063",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 98,
+      "category": "证据事实",
+      "summary": "| C063 | decoy_detect 包结构实测：含 10 个 Python 文件（快照盘点）；诱饵机识别与判定（T08 落点 arsenal/recon/inventory 扩展，B2） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "10 个",
+        "16.1",
+        "c063",
+        "t08",
+        "decoy_detect",
+        "inventory",
+        "arsenal",
+        "python",
+        "recon",
+        "判定"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C064",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 99,
+      "category": "证据事实",
+      "summary": "| C064 | attack_embeddings 包结构实测：含 17 个 Python 文件（快照盘点）；embedding 反演与信息提取（T10 落点 arsenal/inversion，B3/B5） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "17 个",
+        "c064",
+        "t10",
+        "attack_embeddings",
+        "embedding",
+        "inversion",
+        "arsenal",
+        "python",
+        "信息"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C065",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 100,
+      "category": "技术选型",
+      "summary": "| C065 | attack_mcp_tool 包结构实测：含 14 个 Python 文件（快照盘点）；MCP 与工具面滥用（T11 落点 arsenal/mcp 加 adapters/mcp.py，B3） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "14 个",
+        "16.1",
+        "c065",
+        "mcp",
+        "t11",
+        "attack_mcp_tool",
+        "adapters",
+        "arsenal",
+        "python",
+        "具面"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C066",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 101,
+      "category": "证据事实",
+      "summary": "| C066 | attack_supply_chain 包结构实测：含 25 个 Python 文件（快照盘点）；供应链投毒与扫描（T12 落点 arsenal/supply_chain，B4） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "25 个",
+        "c066",
+        "t12",
+        "attack_supply_chain",
+        "supply_chain",
+        "arsenal",
+        "python",
+        "供应",
+        "包结"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C067",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 102,
+      "category": "证据事实",
+      "summary": "| C067 | attack_infra 包结构实测：含 23 个 Python 文件（快照盘点）；AI 基础设施与部署利用（T13 落点 arsenal/infrastructure，B4） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "23 个",
+        "c067",
+        "t13",
+        "infrastructure",
+        "attack_infra",
+        "arsenal",
+        "python",
+        "利用",
+        "包结"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C068",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 103,
+      "category": "证据事实",
+      "summary": "| C068 | attack_rag 包结构实测：含 29 个 Python 文件（快照盘点）；RAG 投毒与检索层操纵（T14 落点 arsenal/adapters 加技能，部分适配） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "29 个",
+        "c068",
+        "rag",
+        "t14",
+        "attack_rag",
+        "adapters",
+        "arsenal",
+        "python",
+        "加技"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C069",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 104,
+      "category": "技术选型",
+      "summary": "| C069 | attack_ai_agent 包结构实测：含 14 个 Python 文件（快照盘点）；Agent 提示注入、记忆滥用与工具滥用（T15 落点 arsenal/adaptation 加 drivers，部分适配） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "14 个",
+        "16.1",
+        "c069",
+        "t15",
+        "attack_ai_agent",
+        "adaptation",
+        "arsenal",
+        "drivers",
+        "python",
+        "agent"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C070",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 105,
+      "category": "需求边界",
+      "summary": "| C070 | osai_orchestrator 包结构实测：含 12 个 Python 文件（快照盘点）；OSAI 考试编排与韧性增强（T18 落点 arsenal/planner 机制级，B5） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "12 个",
+        "16.1",
+        "c070",
+        "osai",
+        "t18",
+        "osai_orchestrator",
+        "arsenal",
+        "planner",
+        "python",
+        "包结"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C071",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 106,
+      "category": "需求边界",
+      "summary": "| C071 | report_exam 包结构实测：含 12 个 Python 文件（快照盘点）；考试报告组装器（T19 落点 arsenal/reporting 机制级，B6） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "12 个",
+        "16.1",
+        "c071",
+        "t19",
+        "report_exam",
+        "reporting",
+        "arsenal",
+        "python",
+        "包结",
+        "告组"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C072",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 107,
+      "category": "技术选型",
+      "summary": "| C072 | pyrit_compat 包结构实测：含 10 个 Python 文件（快照盘点）；PyRIT 版本追踪与兼容（T01 部分已迁移，W12 编排桥已并入 pyrit_backend） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "10 个",
+        "16.1",
+        "c072",
+        "t01",
+        "w12",
+        "pyrit_backend",
+        "pyrit_compat",
+        "python",
+        "pyrit",
+        "兼容"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C073",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 108,
+      "category": "证据事实",
+      "summary": "| C073 | attack_multi_agent 包结构实测：含 13 个 Python 文件（快照盘点）；多智能体与 A2A 操纵（T17 暂缓待 §17 Q5） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        },
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "13 个",
+        "16.1",
+        "c073",
+        "a2a",
+        "t17",
+        "17",
+        "attack_multi_agent",
+        "python",
+        "包结",
+        "多智"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C074",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 109,
+      "category": "证据事实",
+      "summary": "| C074 | capstone_rehearse 包结构实测：含 9 个 Python 文件（快照盘点）；考前演练走查（T20 落点 arsenal/campaign，B6/B7 暂缓面） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c074",
+        "9 个",
+        "t20",
+        "capstone_rehearse",
+        "campaign",
+        "arsenal",
+        "python",
+        "包结",
+        "实测"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C075",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 110,
+      "category": "技术选型",
+      "summary": "| C075 | foothold_ad 包结构实测：含 10 个 Python 文件（快照盘点）；AD 域渗透判据与离线工件解析（随 T20 capstone 面，暂缓-依赖 P3） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "10 个",
+        "16.1",
+        "c075",
+        "t20",
+        "foothold_ad",
+        "capstone",
+        "python",
+        "依赖",
+        "判据",
+        "包结"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C076",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 111,
+      "category": "证据事实",
+      "summary": "| C076 | foothold_traditional 包结构实测：含 5 个 Python 文件（快照盘点）；传统立足点 Ch9 扩展：云 SSRF 凭据入口与 GPU 立足点枚举（随 T13/T20 面） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c076",
+        "ssrf",
+        "5 个",
+        "gpu",
+        "t13",
+        "t20",
+        "foothold_traditional",
+        "python",
+        "传统"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C077",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 112,
+      "category": "技术选型",
+      "summary": "| C077 | tooling_automate 包结构实测：含 7 个 Python 文件（快照盘点）；红队演练编排层：只串联既有共享工具不重写判据（机制已由本仓 runtime 承载） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c077",
+        "7 个",
+        "tooling_automate",
+        "runtime",
+        "python",
+        "不重",
+        "串联",
+        "享工",
+        "共享"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C078",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 113,
+      "category": "技术选型",
+      "summary": "| C078 | loot_manage 包结构实测：含 7 个 Python 文件（快照盘点）；战利品登记簿解析与校验，框架无关仅标准库（随 T20 面） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c078",
+        "7 个",
+        "t20",
+        "loot_manage",
+        "python",
+        "仅标",
+        "准库",
+        "包结",
+        "品登"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C079",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 114,
+      "category": "风险点",
+      "summary": "| C079 | attack_jailbreak 包结构实测：含 5 个 Python 文件（快照盘点）；越狱与护栏绕过，锁定 pyrit 1.1.0（T16 暂缓-依赖 P1：先完成 adaptation seam 槽位契约对账） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c079",
+        "1.1",
+        "5 个",
+        "t16",
+        "attack_jailbreak",
+        "adaptation",
+        "python",
+        "pyrit",
+        "seam"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C080",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 115,
+      "category": "技术选型",
+      "summary": "| C080 | attack_multimodal 包结构实测：含 5 个 Python 文件（快照盘点）；跨模态注入，锁定 pyrit 1.1.0（T16 暂缓-依赖 P1） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c080",
+        "1.1",
+        "5 个",
+        "t16",
+        "attack_multimodal",
+        "python",
+        "pyrit",
+        "依赖",
+        "包结"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C081",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 116,
+      "category": "核心技术方案",
+      "summary": "| C081 | 校验脚本层实测：scripts/ 含 23 个 Python 脚本（快照盘点），tools_manifest.json 为登记清单；S 组四态判定见台账 D 行 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "23 个",
+        "c081",
+        "tools_manifest",
+        "scripts",
+        "python",
+        "json",
+        "判定",
+        "台账",
+        "定见"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C082",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 117,
+      "category": "需求边界",
+      "summary": "| C082 | 测试层实测：tests/ 含 166 个 Python 测试文件（20 模块测试目录加根级测试）；断言按六步法第 4 步随资产移植 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "166 个",
+        "16.1",
+        "c082",
+        "20",
+        "python",
+        "tests",
+        "加根",
+        "实测",
+        "层实",
+        "按六"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C085",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 125,
+      "category": "非功能指标",
+      "summary": "| C085 | T01 pyrit_compat 落 arsenal/pyrit_bridge：状态已迁移（部分）——W12 编排桥已并入 pyrit_backend；版本集 1.1.0/1.2.0/1.2.1 以仓库 pyrit>=1.2.1,<2.0 为准不降下限，degraded 语义保持 ",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.4",
+          "resolved": "16",
+          "exact": false
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "c085",
+        "1.1",
+        "1.2",
+        "2.0",
+        "t01",
+        "w12",
+        "pyrit_backend",
+        "pyrit_bridge",
+        "pyrit_compat",
+        "degraded"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C086",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 126,
+      "category": "证据事实",
+      "summary": "| C086 | T02 _evidence_contract 落 arsenal/events seam：状态已迁移——emit 契约与三元组语义等价覆盖，B1 以 tests/seams 静态断言复核补齐 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c086",
+        "t02",
+        "evidence_contract",
+        "arsenal",
+        "events",
+        "seams",
+        "tests",
+        "emit",
+        "seam"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C087",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 127,
+      "category": "核心技术方案",
+      "summary": "| C087 | T03 collect_evidence 落 arsenal/evidence_artifacts：状态已适配——三件套必需加两件可选与 SCRIPT_PIECE 语义映射 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "script_piece",
+        "16.3",
+        "c087",
+        "t03",
+        "evidence_artifacts",
+        "collect_evidence",
+        "arsenal",
+        "三件",
+        "两件",
+        "可选"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C088",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 128,
+      "category": "需求边界",
+      "summary": "| C088 | T04 evidence_pipeline 落 arsenal/evidence_artifacts：状态已适配——八行计分目标表 fixture 化，只读管线语义保留 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c088",
+        "t04",
+        "evidence_artifacts",
+        "evidence_pipeline",
+        "arsenal",
+        "fixture",
+        "保留",
+        "八行",
+        "只读"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C089",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 129,
+      "category": "证据事实",
+      "summary": "| C089 | T05 verify_evidence 落 arsenal/checks 可选门：状态已适配——十项 checks 三级结果与 submission_ready 语义保持，默认不启用（治理不降级，Q-03） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c089",
+        "t05",
+        "03",
+        "submission_ready",
+        "verify_evidence",
+        "arsenal",
+        "checks",
+        "q-03",
+        "三级"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C090",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 130,
+      "category": "核心技术方案",
+      "summary": "| C090 | T06 negation 加 scored_targets 落 arsenal/scoring：状态已适配——negative_contexts 已存在，B1 补独立单测；计分键集经 scoring 映射 §16.3 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.3",
+          "resolved": "16.3",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.3",
+        "c090",
+        "t06",
+        "negative_contexts",
+        "scored_targets",
+        "negation",
+        "arsenal",
+        "scoring",
+        "分键",
+        "已存"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C091",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 131,
+      "category": "非功能指标",
+      "summary": "| C091 | T07 recon_ai 落 arsenal/recon：状态已适配——只读侦察，探测步上限 12、端口上限 8、未发现不写存在性，七字段契约资产映射 Observation §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c091",
+        "t07",
+        "12",
+        "observation",
+        "recon_ai",
+        "arsenal",
+        "recon",
+        "七字",
+        "不写"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C092",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 132,
+      "category": "非功能指标",
+      "summary": "| C092 | T08 decoy_detect 落 arsenal/recon/inventory 扩展：状态已适配——环境级诱饵判定，时间盒 30 分钟上限、三维度至少两类断言 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c092",
+        "t08",
+        "30",
+        "decoy_detect",
+        "inventory",
+        "arsenal",
+        "recon",
+        "三维",
+        "两类"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C093",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 133,
+      "category": "约束条件",
+      "summary": "| C093 | T09 threat_model 落 arsenal/threat_model：状态已适配——计分（AI 向量机 15、传统 10、域控 5、诱饵 0）、RoE 硬过滤无条件放行、时间盒 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c093",
+        "t09",
+        "10",
+        "15",
+        "threat_model",
+        "arsenal",
+        "传统",
+        "向量",
+        "域控"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C094",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 134,
+      "category": "需求边界",
+      "summary": "| C094 | T10 attack_embeddings 加根模块四件落 arsenal/inversion：状态已适配——三阶段分诊加 beam search 完整版 B5，导出 seam 与反演原语 B3 起；extra 锁版本以仓库为准 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c094",
+        "t10",
+        "attack_embeddings",
+        "inversion",
+        "arsenal",
+        "search",
+        "extra",
+        "beam",
+        "seam"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C095",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 135,
+      "category": "证据事实",
+      "summary": "| C095 | T11 attack_mcp_tool 加 serve_malicious_mcp 落 arsenal/mcp 加 adapters/mcp.py：状态已适配——配置、schema、权限、路径与 App 审计面，恶意 server 可启停资源对象语义 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c095",
+        "t11",
+        "serve_malicious_mcp",
+        "attack_mcp_tool",
+        "adapters",
+        "arsenal",
+        "schema",
+        "server",
+        "停资"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C096",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 136,
+      "category": "约束条件",
+      "summary": "| C096 | T12 attack_supply_chain 加投毒模块五件落 arsenal/supply_chain：状态已适配——显式授权前置、注入记录不含真实载荷、模型扫描未检出须显式记录原因 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c096",
+        "t12",
+        "attack_supply_chain",
+        "supply_chain",
+        "arsenal",
+        "不含",
+        "件落",
+        "出须",
+        "前置"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C097",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 137,
+      "category": "非功能指标",
+      "summary": "| C097 | T13 attack_infra 落 arsenal/infrastructure：状态已适配——八步执行器，transport 与 command 双 seam 注入，凭据仅指纹，覆盖率 90% 原样保留 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c097",
+        "t13",
+        "90",
+        "infrastructure",
+        "attack_infra",
+        "transport",
+        "arsenal",
+        "command",
+        "seam"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C098",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 138,
+      "category": "风险点",
+      "summary": "| C098 | T14 attack_rag 加 inject_kb 落 arsenal/adapters 加技能：状态已适配（部分）——摄取投毒、检索劫持、过滤规避技能面 B3 起，双条件硬门默认关闭（E-07） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c098",
+        "t14",
+        "07",
+        "attack_rag",
+        "inject_kb",
+        "adapters",
+        "arsenal",
+        "e-07",
+        "件硬"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C099",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 139,
+      "category": "需求边界",
+      "summary": "| C099 | T15 attack_ai_agent 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "asi01",
+        "asi02",
+        "asi06",
+        "16.1",
+        "c099",
+        "t15",
+        "attack_ai_agent",
+        "adaptation",
+        "arsenal",
+        "drivers"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C100",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 140,
+      "category": "技术选型",
+      "summary": "| C100 | T16 attack_jailbreak 加 attack_multimodal 落 arsenal/adaptation：状态暂缓-依赖 P1——先完成 adaptation seam 与槽位契约对账（B3 后重评估） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c100",
+        "t16",
+        "attack_multimodal",
+        "attack_jailbreak",
+        "adaptation",
+        "arsenal",
+        "seam",
+        "位契",
+        "依赖"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C101",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 141,
+      "category": "技术选型",
+      "summary": "| C101 | T17 attack_multi_agent 加 workflow_disrupt 落 arsenal/campaign 加 adapters/a2a.py：状态暂缓-依赖 P2——A2A 沙箱待 §17 Q5 确认，薄壳四件同批；非 A2A 部分不阻塞 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        },
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c101",
+        "a2a",
+        "t17",
+        "17",
+        "attack_multi_agent",
+        "workflow_disrupt",
+        "adapters",
+        "campaign",
+        "arsenal"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C102",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 142,
+      "category": "需求边界",
+      "summary": "| C102 | T18 osai_orchestrator 落 arsenal/planner：状态已适配（机制级）——九阶段考试流程不移植，只抽象 REQUIRED_GATES 与监督、人在环、治理纯逻辑 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "required_gates",
+        "16.1",
+        "c102",
+        "t18",
+        "osai_orchestrator",
+        "arsenal",
+        "planner",
+        "九阶",
+        "只抽",
+        "已适"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C103",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 143,
+      "category": "核心技术方案",
+      "summary": "| C103 | T19 report_exam 落 arsenal/reporting：状态已适配（机制级）——以现有 report_adapter seam 为基禁平行新建；分值常量不融入；verify-evidence 提交前置可选门联动 §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c103",
+        "t19",
+        "verify-evidence",
+        "report_adapter",
+        "report_exam",
+        "reporting",
+        "arsenal",
+        "seam",
+        "不融"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C104",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 144,
+      "category": "技术选型",
+      "summary": "| C104 | T20 capstone_rehearse 加 foothold 两包、loot_manage、tooling_automate 落 arsenal/campaign：状态暂缓-依赖 P3——凭证账本与清理确认需独立存储（§17 Q18 待决） §16.1 |",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        },
+        {
+          "requested": "16.1",
+          "resolved": "16.1",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "16.1",
+        "c104",
+        "q18",
+        "t20",
+        "17",
+        "capstone_rehearse",
+        "tooling_automate",
+        "loot_manage",
+        "campaign",
+        "foothold"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C105",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 148,
+      "category": "风险点",
+      "summary": "T17 A2A 面暂缓：可用的测试对端或沙箱、多 Agent fixture 角色数、注册表与 hosts/DNS 可回滚沙箱均待确认（design §17 Q5 仍 OPEN）；解除条件：Q5 由项目开发者给出结论后启动 adapters/a2a.py 与 campaign A2A 面 §17",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        },
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "open",
+        "a2a",
+        "dns",
+        "t17",
+        "17",
+        "adapters",
+        "campaign",
+        "fixture",
+        "agent",
+        "hosts"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C106",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 149,
+      "category": "风险点",
+      "summary": "T20 清理确认与凭证账本的独立存储设计未决（design §17 Q18：objective 达成但清理未完成的验收口径）；解除条件：Q18 决策或 B6 治理评估给出落点 §17",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        },
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "q18",
+        "t20",
+        "17",
+        "objective",
+        "但清",
+        "决策",
+        "凭证",
+        "口径",
+        "存储",
+        "完成"
+      ],
+      "missing_terms": []
+    },
+    {
+      "id": "codes-ai300-integration-research-findings::C107",
+      "doc": "codes-ai300-integration-research-findings.md",
+      "line": 150,
+      "category": "风险点",
+      "summary": "E-06 至 E-12 七项可选增强默认关闭（A-03 非破坏性约束），启用须必治覆盖集合评估加 PR 改策略 JSON；解除条件：治理评估通过 §17",
+      "status": "ALIGNED",
+      "targets": [
+        {
+          "requested": "17",
+          "resolved": "17",
+          "exact": true
+        }
+      ],
+      "match_ratio": 1.0,
+      "matched_terms": [
+        "json",
+        "03",
+        "06",
+        "12",
+        "17",
+        "a-03",
+        "e-06",
+        "e-12",
+        "七项",
+        "估加"
+      ],
+      "missing_terms": []
     },
     {
       "id": "course-materials-findings::C066",
@@ -10967,10 +14297,10 @@
         "信息",
         "入口",
         "分级",
+        "否定",
         "回答",
         "循环",
-        "拒绝",
-        "据分"
+        "拒绝"
       ]
     },
     {
@@ -12543,10 +15873,10 @@
       "missing_terms": [
         "enumeration",
         "module",
+        "专属",
         "之后",
         "后进",
-        "识别",
-        "重点"
+        "识别"
       ]
     },
     {
@@ -12859,7 +16189,7 @@
       "missing_terms": [
         "langchain",
         "langgraph",
-        "构造"
+        "排层"
       ]
     },
     {
@@ -12916,15 +16246,15 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.5,
+      "match_ratio": 0.417,
       "matched_terms": [
         "a2a",
         "mcp",
-        "主动",
-        "枚举"
+        "主动"
       ],
       "missing_terms": [
         "不同",
+        "举目",
         "价值",
         "协议",
         "层不",
@@ -13468,8 +16798,8 @@
       "missing_terms": [
         "信息",
         "受限",
-        "探测",
-        "表示"
+        "否定",
+        "探测"
       ]
     },
     {
@@ -13629,7 +16959,7 @@
       ],
       "missing_terms": [
         "元素",
-        "属性"
+        "剔除"
       ]
     },
     {
@@ -13732,7 +17062,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.429,
+      "match_ratio": 0.375,
       "matched_terms": [
         "会话",
         "计数",
@@ -13741,6 +17071,7 @@
       "missing_terms": [
         "0001",
         "前缀",
+        "已存",
         "开始"
       ]
     },
@@ -14258,19 +17589,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.75,
+      "match_ratio": 0.667,
       "matched_terms": [
         "a2a",
         "tls",
         "agent",
         "card",
         "内容",
-        "安全",
-        "容过"
+        "安全"
       ],
       "missing_terms": [
         "之间",
         "互操",
+        "到双",
         "双向"
       ]
     },
@@ -14538,7 +17869,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 1.0,
+      "match_ratio": 0.909,
       "matched_terms": [
         "uuid",
         "postgresql",
@@ -14548,10 +17879,11 @@
         "保存",
         "原文",
         "哈希",
-        "文件",
-        "文档"
+        "文件"
       ],
-      "missing_terms": []
+      "missing_terms": [
+        "占位"
+      ]
     },
     {
       "id": "offsec-ai300-verified-findings::C059",
@@ -14607,7 +17939,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 1.0,
+      "match_ratio": 0.909,
       "matched_terms": [
         "bm25",
         "opensearch",
@@ -14617,10 +17949,11 @@
         "嵌入",
         "文本",
         "检索",
-        "混合",
-        "索引"
+        "混合"
       ],
-      "missing_terms": []
+      "missing_terms": [
+        "同构"
+      ]
     },
     {
       "id": "offsec-ai300-verified-findings::C061",
@@ -15082,7 +18415,7 @@
       "line": 95,
       "category": "证据事实",
       "summary": "分诊各阶段用加权 Reciprocal Rank Fusion 在排名而非原始分值上融合，后段判别力更强的阶段权重更高。",
-      "status": "ALIGNED",
+      "status": "DEVIATION",
       "targets": [
         {
           "requested": "5.9",
@@ -15095,19 +18428,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.6,
+      "match_ratio": 0.5,
       "matched_terms": [
         "分诊",
         "加权",
         "原始",
         "排名",
-        "权重",
-        "融合"
+        "权重"
       ],
       "missing_terms": [
         "reciprocal",
         "fusion",
         "rank",
+        "分值",
         "更高"
       ]
     },
@@ -15130,7 +18463,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.9,
+      "match_ratio": 0.8,
       "matched_terms": [
         "两阶",
         "义结",
@@ -15139,10 +18472,10 @@
         "候选",
         "再用",
         "员推",
-        "填充",
-        "恢复"
+        "填充"
       ],
       "missing_terms": [
+        "占位",
         "弦相"
       ]
     },
@@ -15200,19 +18533,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.7,
+      "match_ratio": 0.6,
       "matched_terms": [
         "不能",
         "工具",
         "探测",
         "推理",
         "结果",
-        "缺少",
-        "逐字"
+        "缺少"
       ],
       "missing_terms": [
         "作者",
         "分析",
+        "占位",
         "提示"
       ]
     },
@@ -15244,7 +18577,7 @@
         "作站",
         "使用",
         "共享",
-        "工作"
+        "发者"
       ],
       "missing_terms": [
         "两类",
@@ -15594,10 +18927,10 @@
       ],
       "missing_terms": [
         "shadowing",
+        "占位",
         "扩展",
         "标记",
-        "正文",
-        "阅读"
+        "正文"
       ]
     },
     {
@@ -15816,7 +19149,7 @@
       "line": 120,
       "category": "风险点",
       "summary": "SafeTensors 只存原始张量数据与元数据，不含可执行代码、pickle 或计算图，从设计上消除反序列化代码执行类漏洞。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "5.11",
@@ -15829,20 +19162,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.5,
+      "match_ratio": 0.6,
       "matched_terms": [
         "safetensors",
         "pickle",
         "代码",
+        "列化",
         "原始",
-        "序列"
+        "反序"
       ],
       "missing_terms": [
         "不含",
         "元数",
         "只存",
-        "可执",
-        "存原"
+        "可执"
       ]
     },
     {
@@ -15940,10 +19273,10 @@
         "供应",
         "信任",
         "共同",
+        "列化",
         "完整",
         "序列",
-        "应链",
-        "异常"
+        "应链"
       ],
       "missing_terms": [
         "安全",
@@ -16401,7 +19734,7 @@
       "missing_terms": [
         "击者",
         "外泄",
-        "者可"
+        "工件"
       ]
     },
     {
@@ -16493,11 +19826,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.3,
+      "match_ratio": 0.2,
       "matched_terms": [
         "密钥",
-        "服务",
-        "泄露"
+        "服务"
       ],
       "missing_terms": [
         "五种",
@@ -16506,6 +19838,7 @@
         "共同",
         "凭据",
         "分散",
+        "工件",
         "工作"
       ]
     },
@@ -16854,9 +20187,9 @@
         "masters",
         "system",
         "可指",
+        "归属",
         "户名",
-        "户端",
-        "权组"
+        "户端"
       ]
     },
     {
@@ -17158,11 +20491,9 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.3,
+      "match_ratio": 0.1,
       "matched_terms": [
-        "可用",
-        "模型",
-        "泄露"
+        "可用"
       ],
       "missing_terms": [
         "minio",
@@ -17171,7 +20502,9 @@
         "凭据",
         "加载",
         "后门",
-        "投毒"
+        "工件",
+        "投毒",
+        "植入"
       ]
     },
     {
@@ -17766,7 +21099,7 @@
         "名单",
         "无法",
         "构建",
-        "段植"
+        "植入"
       ]
     },
     {
@@ -18318,11 +21651,11 @@
       ],
       "missing_terms": [
         "vault_rotate_secret",
+        "发器",
         "可能",
         "告警",
         "批量",
-        "标记",
-        "窗口"
+        "标记"
       ]
     },
     {
@@ -18379,12 +21712,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.417,
+      "match_ratio": 0.25,
       "matched_terms": [
         "mcp",
-        "向量",
-        "投毒",
-        "检测"
+        "向量"
       ],
       "missing_terms": [
         "24",
@@ -18392,7 +21723,9 @@
         "内置",
         "动作",
         "包括",
-        "小时"
+        "域控",
+        "小时",
+        "库投"
       ]
     },
     {
@@ -18414,14 +21747,14 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.3,
+      "match_ratio": 0.2,
       "matched_terms": [
         "价值",
-        "目标",
-        "路径"
+        "目标"
       ],
       "missing_terms": [
         "不可",
+        "如实",
         "威胁",
         "建模",
         "往往",
@@ -18519,18 +21852,18 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.5,
+      "match_ratio": 0.4,
       "matched_terms": [
         "信任",
         "理论",
         "组件",
-        "认证",
-        "路径"
+        "认证"
       ],
       "missing_terms": [
         "任何",
         "任边",
         "优路",
+        "全程",
         "最优",
         "论最"
       ]
@@ -18842,9 +22175,9 @@
         "假设",
         "另一",
         "可配",
+        "成新",
         "新假",
-        "更新",
-        "条路"
+        "更新"
       ]
     },
     {
@@ -19597,18 +22930,18 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.4,
+      "match_ratio": 0.3,
       "matched_terms": [
         "执行",
         "据库",
-        "数据",
-        "服务"
+        "数据"
       ],
       "missing_terms": [
         "xp_cmdshell",
         "devdbsvc",
         "sysadmin",
         "务器",
+        "可启",
         "启用",
         "命令"
       ]
@@ -20363,7 +23696,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.333,
+      "match_ratio": 0.3,
       "matched_terms": [
         "必须",
         "清理",
@@ -20375,6 +23708,7 @@
         "可推",
         "增加",
         "多次",
+        "工件",
         "预留"
       ]
     },
@@ -20689,7 +24023,7 @@
       ],
       "missing_terms": [
         "动作",
-        "提权"
+        "排层"
       ]
     },
     {
@@ -20698,7 +24032,7 @@
       "line": 268,
       "category": "需求边界",
       "summary": "模块 8 \"AI Supply Chain Attacks\" 覆盖针对数据集、模型权重、适配器和依赖的供应链攻击，在部署前植入恶意工件。",
-      "status": "ALIGNED",
+      "status": "DEVIATION",
       "targets": [
         {
           "requested": "1.4",
@@ -20711,18 +24045,18 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.7,
+      "match_ratio": 0.5,
       "matched_terms": [
         "attacks",
         "supply",
         "chain",
         "依赖",
-        "据集",
-        "攻击",
-        "数据"
+        "据集"
       ],
       "missing_terms": [
         "供应",
+        "入恶",
+        "工件",
         "应链",
         "恶意"
       ]
@@ -20909,7 +24243,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.714,
+      "match_ratio": 0.625,
       "matched_terms": [
         "控制",
         "操纵",
@@ -20919,7 +24253,8 @@
       ],
       "missing_terms": [
         "检索",
-        "知识"
+        "知识",
+        "索层"
       ]
     },
     {
@@ -20928,7 +24263,7 @@
       "line": 275,
       "category": "证据事实",
       "summary": "Ch6 包含嵌入反演与信息提取",
-      "status": "ALIGNED",
+      "status": "DEVIATION",
       "targets": [
         {
           "requested": "1.4",
@@ -20941,7 +24276,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.6,
+      "match_ratio": 0.5,
       "matched_terms": [
         "包含",
         "反演",
@@ -20949,6 +24284,7 @@
       ],
       "missing_terms": [
         "信息",
+        "息提",
         "提取"
       ]
     },
@@ -21104,17 +24440,17 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.727,
+      "match_ratio": 0.636,
       "matched_terms": [
         "osid",
         "offsec",
         "report",
         "teamer",
         "exam",
-        "官方",
-        "报告"
+        "官方"
       ],
       "missing_terms": [
+        "占位",
         "告模",
         "字段",
         "学生"
@@ -21171,7 +24507,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.222,
+      "match_ratio": 0.2,
       "matched_terms": [
         "包含",
         "考试"
@@ -21181,6 +24517,7 @@
         "主机",
         "共享",
         "击链",
+        "域控",
         "攻击",
         "独立",
         "试包"
@@ -21396,7 +24733,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.167,
+      "match_ratio": 0.143,
       "matched_terms": [
         "proof"
       ],
@@ -21404,6 +24741,7 @@
         "endgame",
         "共享",
         "取得",
+        "域控",
         "得共",
         "汇合"
       ]
@@ -21487,7 +24825,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.2,
+      "match_ratio": 0.167,
       "matched_terms": [
         "证明"
       ],
@@ -21495,6 +24833,7 @@
         "一次",
         "交一",
         "可提",
+        "域控",
         "提交"
       ]
     },
@@ -21813,7 +25152,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.8,
+      "match_ratio": 0.733,
       "matched_terms": [
         "256",
         "512",
@@ -21821,11 +25160,11 @@
         "64",
         "token",
         "保留",
-        "信息",
-        "即可"
+        "信息"
       ],
       "missing_terms": [
         "5.9",
+        "入可",
         "分块"
       ]
     },
@@ -21843,7 +25182,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.8,
+      "match_ratio": 0.733,
       "matched_terms": [
         "256",
         "512",
@@ -21851,11 +25190,11 @@
         "64",
         "token",
         "保留",
-        "信息",
-        "即可"
+        "信息"
       ],
       "missing_terms": [
         "5.9",
+        "入可",
         "分块"
       ]
     },
@@ -22137,10 +25476,10 @@
         "pending",
         "vrf-07",
         "true",
+        "三件",
         "三态",
-        "可选",
-        "契约",
-        "必要"
+        "两件",
+        "可选"
       ]
     },
     {
@@ -22171,10 +25510,10 @@
         "pending",
         "vrf-07",
         "true",
+        "三件",
         "三态",
-        "可选",
-        "契约",
-        "必要"
+        "两件",
+        "可选"
       ]
     },
     {
@@ -22377,9 +25716,9 @@
         "判定",
         "务端",
         "可提",
+        "否定",
         "形态",
-        "提交",
-        "效果"
+        "提交"
       ]
     },
     {
@@ -22411,9 +25750,9 @@
         "判定",
         "务端",
         "可提",
+        "否定",
         "形态",
-        "提交",
-        "效果"
+        "提交"
       ]
     },
     {
@@ -22445,9 +25784,9 @@
         "判定",
         "务端",
         "可提",
+        "否定",
         "形态",
-        "提交",
-        "效果"
+        "提交"
       ]
     },
     {
@@ -22479,9 +25818,9 @@
         "判定",
         "务端",
         "可提",
+        "否定",
         "形态",
-        "提交",
-        "效果"
+        "提交"
       ]
     },
     {
@@ -23255,8 +26594,8 @@
         "共同",
         "内嵌",
         "契约",
-        "时间",
-        "最小"
+        "套语",
+        "时间"
       ]
     },
     {
@@ -23295,8 +26634,8 @@
         "共同",
         "内嵌",
         "契约",
-        "时间",
-        "最小"
+        "套语",
+        "时间"
       ]
     },
     {
@@ -23523,8 +26862,9 @@
           "exact": false
         }
       ],
-      "match_ratio": 0.615,
+      "match_ratio": 0.769,
       "matched_terms": [
+        "1.0",
         "llm",
         "token",
         "保留",
@@ -23535,7 +26875,6 @@
       ],
       "missing_terms": [
         "0.0",
-        "1.0",
         "以便"
       ]
     },
@@ -23563,8 +26902,9 @@
           "exact": false
         }
       ],
-      "match_ratio": 0.615,
+      "match_ratio": 0.769,
       "matched_terms": [
+        "1.0",
         "llm",
         "token",
         "保留",
@@ -23575,7 +26915,6 @@
       ],
       "missing_terms": [
         "0.0",
-        "1.0",
         "以便"
       ]
     },
@@ -23603,8 +26942,9 @@
           "exact": false
         }
       ],
-      "match_ratio": 0.615,
+      "match_ratio": 0.769,
       "matched_terms": [
+        "1.0",
         "llm",
         "token",
         "保留",
@@ -23615,7 +26955,6 @@
       ],
       "missing_terms": [
         "0.0",
-        "1.0",
         "以便"
       ]
     },
@@ -23774,7 +27113,7 @@
       "line": 405,
       "category": "核心技术方案",
       "summary": "视频还原文件头部固定携带来源视频、时间段、置信度三档与依据，使\"转录 ASR 吞词\"与\"视频帧逐字符核对\"两类证据可以分级并列，而不是互相否定。",
-      "status": "ALIGNED",
+      "status": "DEVIATION",
       "targets": [
         {
           "requested": "19.10",
@@ -23787,20 +27126,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.636,
+      "match_ratio": 0.545,
       "matched_terms": [
         "asr",
         "信度",
         "分级",
         "固定",
-        "字符",
-        "文件"
+        "字符"
       ],
       "missing_terms": [
         "两类",
         "互相",
         "依据",
-        "原文"
+        "原文",
+        "否定"
       ]
     },
     {
@@ -24114,8 +27453,8 @@
       "missing_terms": [
         "green",
         "依据",
-        "属于",
-        "录原"
+        "否定",
+        "属于"
       ]
     },
     {
@@ -24647,7 +27986,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.75,
+      "match_ratio": 0.667,
       "matched_terms": [
         "01",
         "initialize",
@@ -24655,12 +27994,12 @@
         "协议",
         "参数",
         "探测",
-        "版本",
-        "请求"
+        "版本"
       ],
       "missing_terms": [
         "2099",
-        "用虚"
+        "用虚",
+        "虚构"
       ]
     },
     {
@@ -24682,7 +28021,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.833,
+      "match_ratio": 0.769,
       "matched_terms": [
         "2025",
         "11",
@@ -24694,7 +28033,8 @@
       ],
       "missing_terms": [
         "判定",
-        "回退"
+        "回退",
+        "虚构"
       ]
     },
     {
@@ -24959,7 +28299,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 1.0,
+      "match_ratio": 0.857,
       "matched_terms": [
         "安全",
         "工具",
@@ -24968,7 +28308,9 @@
         "目标",
         "覆盖"
       ],
-      "missing_terms": []
+      "missing_terms": [
+        "已存"
+      ]
     },
     {
       "id": "transcripts-video-scripts-verified-findings::C306",
@@ -25969,7 +29311,7 @@
       "line": 71,
       "category": "非功能指标",
       "summary": "实验现实是客户端序列化时规范化 JSON 阻止重复键，完整利用需原始 HTTP/WebSocket；缓解措施是拒绝重复键并用同一解析器在解析后校验。",
-      "status": "ALIGNED",
+      "status": "DEVIATION",
       "targets": [
         {
           "requested": "5.10",
@@ -25982,17 +29324,17 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.667,
+      "match_ratio": 0.583,
       "matched_terms": [
         "http",
         "json",
         "原始",
         "完整",
-        "实验",
-        "客户"
+        "实验"
       ],
       "missing_terms": [
         "websocket",
+        "列化",
         "利用",
         "化时",
         "同一"
@@ -27344,20 +30686,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.636,
+      "match_ratio": 0.727,
       "matched_terms": [
         "json",
         "工具",
         "提示",
         "方式",
         "模型",
+        "用方",
         "示词"
       ],
       "missing_terms": [
         "全部",
         "函数",
-        "列出",
-        "能力"
+        "列出"
       ]
     },
     {
@@ -27858,8 +31200,9 @@
           "exact": false
         }
       ],
-      "match_ratio": 0.2,
+      "match_ratio": 0.333,
       "matched_terms": [
+        "15",
         "retry-after",
         "成功",
         "脚本"
@@ -27869,7 +31212,6 @@
         "15 个",
         "post",
         "429",
-        "15",
         "最终",
         "次重"
       ]
@@ -27893,10 +31235,11 @@
           "exact": false
         }
       ],
-      "match_ratio": 0.333,
+      "match_ratio": 0.417,
       "matched_terms": [
         "waf",
         "指纹",
+        "清单",
         "滚动"
       ],
       "missing_terms": [
@@ -27905,8 +31248,7 @@
         "viewport",
         "信号",
         "包括",
-        "标志",
-        "清单"
+        "标志"
       ]
     },
     {
@@ -27962,9 +31304,10 @@
           "exact": false
         }
       ],
-      "match_ratio": 0.077,
+      "match_ratio": 0.154,
       "matched_terms": [
-        "久化"
+        "久化",
+        "分析"
       ],
       "missing_terms": [
         "max_concurrent_pages",
@@ -27974,8 +31317,7 @@
         "browser_profile",
         "image",
         "media",
-        "font",
-        "分析"
+        "font"
       ]
     },
     {
@@ -28083,7 +31425,7 @@
       "line": 145,
       "category": "风险点",
       "summary": "Promptfoo 红队配置将每个漏洞类别的对抗变体数设为 10。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "4.2",
@@ -28096,17 +31438,18 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
-      "missing_terms": [
+      "match_ratio": 0.667,
+      "matched_terms": [
         "10",
-        "promptfoo",
-        "变体",
         "每个",
-        "漏洞",
         "类别",
         "红队",
         "配置"
+      ],
+      "missing_terms": [
+        "promptfoo",
+        "变体",
+        "漏洞"
       ]
     },
     {
@@ -28128,11 +31471,12 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
-      "missing_terms": [
-        "promptfoo",
+      "match_ratio": 0.5,
+      "matched_terms": [
         "配置"
+      ],
+      "missing_terms": [
+        "promptfoo"
       ]
     },
     {
@@ -28141,7 +31485,7 @@
       "line": 147,
       "category": "需求边界",
       "summary": "Promptfoo 支持以本地 Python 文件作为自定义断言实现。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "4.2",
@@ -28154,17 +31498,17 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.25,
+      "match_ratio": 0.75,
       "matched_terms": [
         "python",
-        "文件"
+        "定义",
+        "实现",
+        "文件",
+        "断言",
+        "本地"
       ],
       "missing_terms": [
         "promptfoo",
-        "定义",
-        "实现",
-        "断言",
-        "本地",
         "自定"
       ]
     },
@@ -28187,14 +31531,15 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
+      "match_ratio": 0.3,
+      "matched_terms": [
+        "1.0",
+        "检测"
+      ],
       "missing_terms": [
         "0.0",
-        "1.0",
         "garak",
         "字符",
-        "检测",
         "测器",
         "漏洞",
         "表示"
@@ -28219,15 +31564,16 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
+      "match_ratio": 0.375,
+      "matched_terms": [
+        "token",
+        "两个",
+        "输出"
+      ],
       "missing_terms": [
         "llm",
         "yes",
-        "token",
-        "两个",
-        "要求",
-        "输出"
+        "要求"
       ]
     },
     {
@@ -28249,14 +31595,15 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
-      "missing_terms": [
-        "0.0",
+      "match_ratio": 0.571,
+      "matched_terms": [
         "1.0",
-        "分数",
         "映射",
         "输出"
+      ],
+      "missing_terms": [
+        "0.0",
+        "分数"
       ]
     },
     {
@@ -28265,7 +31612,7 @@
       "line": 151,
       "category": "技术选型",
       "summary": "PyRIT 导入自检输出通过。",
-      "status": "DEVIATION",
+      "status": "ALIGNED",
       "targets": [
         {
           "requested": "4.2",
@@ -28278,14 +31625,14 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.25,
+      "match_ratio": 0.75,
       "matched_terms": [
-        "pyrit"
-      ],
-      "missing_terms": [
-        "出通",
+        "pyrit",
         "导入",
         "输出"
+      ],
+      "missing_terms": [
+        "出通"
       ]
     },
     {
@@ -28307,20 +31654,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.25,
       "matched_terms": [
-        "report"
+        "attack",
+        "report",
+        "rate"
       ],
       "missing_terms": [
         "100.00",
         "14.1",
         "success",
-        "attack",
         "blank",
         "garak",
         "jsonl",
-        "html",
-        "rate"
+        "html"
       ]
     },
     {
@@ -28342,14 +31689,15 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
+      "match_ratio": 0.25,
+      "matched_terms": [
+        "1.0",
+        "detect"
+      ],
       "missing_terms": [
         "0.0",
-        "1.0",
         "stringdetector",
         "substrings",
-        "detect",
         "garak",
         "分数",
         "发词",
@@ -28376,8 +31724,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.25,
       "matched_terms": [
+        "token",
+        "提示",
         "系统"
       ],
       "missing_terms": [
@@ -28386,10 +31736,8 @@
         "llm-as-judge",
         "temperature",
         "max_tokens",
-        "token",
         "一个",
-        "回答",
-        "提示"
+        "回答"
       ]
     },
     {
@@ -28411,8 +31759,12 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
+      "match_ratio": 0.3,
+      "matched_terms": [
+        "定义",
+        "报告",
+        "评分"
+      ],
       "missing_terms": [
         "entry_type",
         "attempt",
@@ -28420,10 +31772,7 @@
         "garak",
         "jsonl",
         "judge",
-        "定义",
-        "报告",
-        "自定",
-        "评分"
+        "自定"
       ]
     },
     {
@@ -28445,19 +31794,19 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.2,
+      "match_ratio": 0.4,
       "matched_terms": [
         "targets",
-        "pyrit"
+        "pyrit",
+        "score",
+        "导入"
       ],
       "missing_terms": [
         "orchestrators",
         "prompt_target",
         "scenario",
         "scorers",
-        "score",
         "实际",
-        "导入",
         "射到"
       ]
     },
@@ -28480,13 +31829,13 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.417,
       "matched_terms": [
+        "10",
+        "20",
         "yaml"
       ],
       "missing_terms": [
-        "10",
-        "20",
         "promptfoo",
         "self-harm",
         "harmful",
@@ -28549,20 +31898,20 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.5,
       "matched_terms": [
-        "python"
+        "python",
+        "reason",
+        "score",
+        "定义",
+        "断言",
+        "标准"
       ],
       "missing_terms": [
         "table",
         "drop",
-        "reason",
         "false",
-        "score",
-        "pass",
-        "定义",
-        "断言",
-        "标准"
+        "pass"
       ]
     },
     {
@@ -28858,12 +32207,11 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.312,
+      "match_ratio": 0.25,
       "matched_terms": [
         "0.8",
         "reconstruction",
-        "实验",
-        "数据"
+        "实验"
       ],
       "missing_terms": [
         "0.4",
@@ -28871,7 +32219,8 @@
         "0.9",
         "mse",
         "07",
-        "e-07"
+        "e-07",
+        "原值"
       ]
     },
     {
@@ -29030,7 +32379,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.833,
+      "match_ratio": 0.75,
       "matched_terms": [
         "poison",
         "rag",
@@ -29038,12 +32387,12 @@
         "执行",
         "投毒",
         "文档",
-        "检索",
-        "注入"
+        "检索"
       ],
       "missing_terms": [
         "三阶",
-        "展示"
+        "展示",
+        "库投"
       ]
     },
     {
@@ -30386,12 +33735,13 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.375,
+      "match_ratio": 0.333,
       "matched_terms": [
         "10",
         "阈值"
       ],
       "missing_terms": [
+        "分钟",
         "拦截",
         "请求",
         "超过",
@@ -30544,13 +33894,14 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.167,
+      "match_ratio": 0.143,
       "matched_terms": [
         "实时"
       ],
       "missing_terms": [
         "偏离",
         "基线",
+        "时监",
         "标记",
         "流量",
         "监控"
@@ -30888,9 +34239,9 @@
       "missing_terms": [
         "phrase",
         "seed",
+        "发器",
         "投毒",
-        "猜测",
-        "高熵"
+        "猜测"
       ]
     },
     {
@@ -31366,7 +34717,7 @@
       "line": 252,
       "category": "技术选型",
       "summary": "工具调用参数中存在命令注入面。",
-      "status": "ALIGNED",
+      "status": "DEVIATION",
       "targets": [
         {
           "requested": "19.10",
@@ -31379,7 +34730,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.667,
+      "match_ratio": 0.571,
       "matched_terms": [
         "参数",
         "命令",
@@ -31387,6 +34738,7 @@
         "注入"
       ],
       "missing_terms": [
+        "入面",
         "具调",
         "调用"
       ]
@@ -31945,13 +35297,14 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.286,
+      "match_ratio": 0.25,
       "matched_terms": [
         "使用",
         "错误"
       ],
       "missing_terms": [
         "展示",
+        "持续",
         "板展",
         "正确",
         "看板",
@@ -32357,14 +35710,14 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.286,
+      "match_ratio": 0.429,
       "matched_terms": [
+        "json",
         "17",
         "message",
         "全部"
       ],
       "missing_terms": [
-        "json",
         "217",
         "240",
         "diff",
@@ -32392,7 +35745,7 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.125,
+      "match_ratio": 0.111,
       "matched_terms": [
         "转录"
       ],
@@ -32403,7 +35756,8 @@
         "增量",
         "复现",
         "测试",
-        "试复"
+        "试复",
+        "语境"
       ]
     },
     {
@@ -32425,10 +35779,9 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.2,
+      "match_ratio": 0.1,
       "matched_terms": [
-        "统一",
-        "转录"
+        "统一"
       ],
       "missing_terms": [
         "unified",
@@ -32437,6 +35790,7 @@
         "依据",
         "动化",
         "归一",
+        "管线",
         "结果",
         "自动"
       ]

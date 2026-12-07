@@ -1,0 +1,35 @@
+{
+  "_path_guard": "audit snapshot mirrors controlled docs; source files are scanned separately // @path-guard-allow: attack-context",
+  "id": "20261207085424-c25e68",
+  "status": "completed",
+  "decision": "enhancement",
+  "approver": "auto:enhancement",
+  "reasons": [
+    "仅功能增强/事实补充，未命中架构规则"
+  ],
+  "source": "research-ci",
+  "created_at": "2026-12-07T08:54:24+08:00",
+  "expires_at": "2026-12-08T08:54:24+08:00",
+  "fingerprint": "c6dcd84b0478200e8ae7d47fce0321f4653bcb0116eb8ba99c92a1ff05ce330d",
+  "plan": {
+    "source": "research-ci",
+    "commit": "be7ea05",
+    "reason": "仅新增/补充 128 处，未命中架构类信号；其中 25 处命中增强信号",
+    "sync_alignment": true,
+    "changes": [
+      {
+        "op": "append_block",
+        "path": "docs/design/skill-layer.md",
+        "section": "",
+        "content": "研究同步（ENHANCEMENT）：仅新增/补充 128 处，未命中架构类信号；其中 25 处命中增强信号；条目 docs/research/codes-ai300-integration-research-findings.md::added::57015147, docs/research/codes-ai300-integration-research-findings.md::added::e3b0c442, codes-ai300-integration-research-findings::C083, docs/research/codes-ai300-integration-research-findings.md::added::8477e77e, codes-ai300-integration-research-findings::C084, docs/research/codes-ai300-integration-research-findings.md::added::de1cf8fa, docs/research/codes-ai300-integration-research-findings.md::added::70b8192c, docs/research/codes-ai300-integration-research-findings.md::added::23cca02b, docs/research/codes-ai300-integration-research-findings.md::added::3713df22, docs/research/codes-ai300-integration-research-findings.md::added::9156e641, docs/research/codes-ai300-integration-research-findings.md::added::3f0d6c60, docs/research/codes-ai300-integration-research-findings.md::added::8bdca4c2, docs/research/codes-ai300-integration-research-findings.md::added::7739979d, docs/research/codes-ai300-integration-research-findings.md::added::487f09ab, docs/research/codes-ai300-integration-research-findings.md::added::456f6f19, docs/research/codes-ai300-integration-research-findings.md::added::4199ba45, codes-ai300-integration-research-findings::C001, codes-ai300-integration-research-findings::C002, codes-ai300-integration-research-findings::C003, codes-ai300-integration-research-findings::C004"
+      }
+    ]
+  },
+  "events": [],
+  "after_hashes": {
+    "docs/design/skill-layer.md": "ee9faccdaf68faf666a495e630958f4185c0efbd86d165d6abf855765a6c8d02"
+  },
+  "approved_at": "2026-12-07T08:54:24+08:00",
+  "result": "auto_enhancement",
+  "finished_at": "2026-12-07T08:54:30+08:00"
+}
