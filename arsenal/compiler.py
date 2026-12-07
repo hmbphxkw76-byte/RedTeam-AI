@@ -1,4 +1,4 @@
-"""Deterministic skill compilation and 17-input fingerprinting."""
+"""Deterministic skill compilation and 18-input fingerprinting."""
 
 from __future__ import annotations
 
