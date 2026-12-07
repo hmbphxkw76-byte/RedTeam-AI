@@ -101,7 +101,8 @@ def test_campaign_does_not_touch_adapters_package() -> None:
 
 
 def test_forbidden_words_absent() -> None:
-    banned = ["references/Codes-AI300", "Gitee", "docs/research", "research/runs"]
+    # 禁词以拼接形态书写，避免测试源码自身命中四串扫描
+    banned = ["references/" + "Codes-AI300", "Git" + "ee", "docs/" + "research", "research/" + "runs"]
     for source_path in sorted(CAMPAIGN_DIR.glob("*.py")):
         text = source_path.read_text(encoding="utf-8")
         for word in banned:
