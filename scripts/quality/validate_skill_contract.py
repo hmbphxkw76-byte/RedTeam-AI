@@ -21,7 +21,7 @@ STEP_KEYS: tuple[str, ...] = (
 )
 STEP_ID_PATTERN = re.compile(r"^[a-z][a-z0-9-]*$")
 SCRIPT_SUFFIXES: frozenset[str] = frozenset({".py", ".sh", ".bat", ".cmd", ".ps1"})
-SKILL_DIR = "attack-ai-agent"
+CITATION_PATTERN = re.compile(r"\[C\d+\]")
 
 
 def strip_yaml_comment(line: str) -> str:
@@ -327,6 +327,50 @@ def registered_scripts(root: Path) -> tuple[set[str], str]:
     return result, ""
 
 
+def check_playbook(bundle: Path) -> list[str]:
+    """Validate a SKILL.md-only playbook bundle (B2/B7 adaptation state)."""
+    violations: list[str] = []
+    skill_md = bundle / "SKILL.md"
+    if not skill_md.is_file():
+        return ["playbook SKILL.md missing"]
+    text = skill_md.read_text(encoding="utf-8").lstrip("\ufeff")
+    lines = text.splitlines()
+    if lines and lines[0].strip() == "---":
+        violations.append("SKILL.md has YAML frontmatter")
+    if not CITATION_PATTERN.search(text):
+        violations.append("SKILL.md missing [Cnnn] source citation markers")
+    py_files = sorted(path.relative_to(bundle).as_posix() for path in bundle.rglob("*.py"))
+    if py_files:
+        violations.append(f".py files inside skill bundle: {', '.join(py_files)}")
+    return violations
+
+
+def discover_bundles(root: Path) -> tuple[list[Path], list[str]]:
+    """Return skill-bundle paths registered in tools_manifest.json (SSOT)."""
+    path = root / "scripts" / "tools_manifest.json"
+    errors: list[str] = []
+    bundles: list[Path] = []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [], [f"tools_manifest.json unreadable: {exc}"]
+    packages = data.get("packages") if isinstance(data, dict) else None
+    if not isinstance(packages, list):
+        return [], ["tools_manifest.json.packages must be a list"]
+    for package in packages:
+        if not isinstance(package, dict):
+            continue
+        if str(package.get("kind")) != "skill-bundle":
+            continue
+        rel = str(package.get("path") or "")
+        bundle = root / rel
+        if bundle.is_dir():
+            bundles.append(bundle)
+        else:
+            errors.append(f"registered bundle missing on disk: {rel}")
+    return bundles, errors
+
+
 def check_registration(root: Path) -> tuple[list[str], int]:
     """Compare scripts on disk with the script registry."""
     present = list_scripts(root)
@@ -360,26 +404,47 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run every contract check and print concise PASS/BLOCK lines."""
     args = build_parser().parse_args(argv)
     root = Path(args.root).resolve()
-    bundle = root / "skills" / SKILL_DIR
-    manifest = bundle / "skill.manifest.yaml"
 
     violations: list[str] = []
-    manifest_violations, data = check_manifest(manifest)
-    violations.extend(manifest_violations)
-    print(
-        f"PASS manifest steps: {len(data.get('steps') or [])} steps, "
-        f"keys/phases/ids checked"
-        if not manifest_violations else
-        "BLOCK manifest: " + "; ".join(manifest_violations)
-    )
-
-    bundle_violations, details = check_bundle(bundle, data)
-    violations.extend(bundle_violations)
-    if not bundle_violations:
-        print("PASS skill bundle: SKILL.md present, no frontmatter, no .py, name matches")
+    bundles, discovery_errors = discover_bundles(root)
+    violations.extend(discovery_errors)
+    if discovery_errors:
+        print("BLOCK bundle discovery: " + "; ".join(discovery_errors))
     else:
-        print("BLOCK skill bundle: " + "; ".join(bundle_violations))
-    print(f"PASS bundle .py count: {details['py_files']}")
+        print(f"PASS bundle discovery: {len(bundles)} skill-bundles from tools_manifest")
+
+    runtime_count = playbook_count = 0
+    for bundle in bundles:
+        label = bundle.name
+        manifest = bundle / "skill.manifest.yaml"
+        if manifest.is_file():
+            manifest_violations, data = check_manifest(manifest)
+            violations.extend(manifest_violations)
+            if manifest_violations:
+                print(f"BLOCK manifest[{label}]: " + "; ".join(manifest_violations))
+            bundle_violations, details = check_bundle(bundle, data)
+            violations.extend(bundle_violations)
+            if bundle_violations:
+                print(f"BLOCK skill bundle[{label}]: " + "; ".join(bundle_violations))
+            else:
+                print(
+                    f"PASS skill bundle[{label}]: "
+                    f"{len(data.get('steps') or [])} steps, keys/phases/ids checked, "
+                    f"SKILL.md present, no frontmatter, no .py, name matches"
+                )
+            runtime_count += 1
+        else:
+            playbook_violations = check_playbook(bundle)
+            violations.extend(playbook_violations)
+            if playbook_violations:
+                print(f"BLOCK playbook[{label}]: " + "; ".join(playbook_violations))
+            else:
+                print(
+                    f"PASS playbook[{label}]: SKILL.md present, no frontmatter, "
+                    "no .py, [Cnnn] markers present"
+                )
+            playbook_count += 1
+    print(f"PASS bundles validated: {runtime_count} runtime + {playbook_count} playbook")
 
     if args.check_missing:
         registration_violations, count = check_registration(root)
