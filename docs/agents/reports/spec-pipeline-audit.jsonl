@@ -149,3 +149,4 @@
 {"ts": "2026-12-07T10:40:20+08:00", "verdict": "PASS", "checks_total": 21, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": false, "report": ".reports/spec-pipeline-report.md"}
 {"ts": "2026-12-07T10:52:53+08:00", "verdict": "PASS", "checks_total": 21, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": false, "report": ".reports/spec-pipeline-report.md"}
 {"ts": "2026-12-07T13:37:57+08:00", "verdict": "PASS", "checks_total": 23, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": true, "report": ".reports/spec-pipeline-report.md"}
+{"ts": "2026-12-07T14:41:23+08:00", "verdict": "PASS", "checks_total": 23, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": true, "report": ".reports/spec-pipeline-report.md"}

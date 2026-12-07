@@ -16,7 +16,7 @@ dependencies = [
 test = ["pytest>=8,<10", "pytest-asyncio>=0.23"]
 # Live attacks require PyRIT 1.2.1 or newer; install this extra only inside the
 # project-root virtual environment, never with a global/system pip.
-pyrit = ["pyrit>=1.2.1"]
+pyrit = ["pyrit>=1.2.1,<2.0"]
 
 [tool.setuptools.packages.find]
 include = ["arsenal*", "exam*"]
