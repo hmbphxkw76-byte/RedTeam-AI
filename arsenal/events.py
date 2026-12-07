@@ -241,3 +241,44 @@ def cleanup_residuals_from(run_dir: Path | str) -> list[str] | None:
     except (OSError, json.JSONDecodeError):
         return None
     return residuals
+
+
+def run_id_from_events(run_dir: Path | str) -> str:
+    """Return the run_id recorded in the run's event log ("" when absent)."""
+    path = Path(run_dir) / "events.jsonl"
+    if not path.is_file():
+        return ""
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                event = json.loads(line)
+                if isinstance(event, Mapping):
+                    return str(event.get("run_id") or "")
+    except (OSError, json.JSONDecodeError):
+        return ""
+    return ""
+
+
+def append_cleanup_resolution(
+    run_dir: Path | str, note: str, missing: Mapping[str, str] | None = None
+) -> dict[str, Any]:
+    """W9 seam (plan A): append an operator-resolution cleanup event.
+
+    The operator has handled the residuals outside the run directory; this
+    appends a *new* ``cleanup`` event with ``residuals=[]`` — the append-only
+    event chain is never rewritten. ``missing`` carries the before-snapshot
+    entries (path → "absent") of the resolved residuals as audit evidence;
+    re-``emit`` applies ``redact`` uniformly, same as every other event.
+    """
+    run_id = run_id_from_events(run_dir)
+    if not run_id:
+        raise ValueError(f"no run_id in event log: {run_dir}")
+    log = EventLog(run_id, Path(run_dir) / "events.jsonl")
+    fields: dict[str, Any] = {"residuals": [], "reason": "operator-resolved"}
+    if note:
+        fields["note"] = note
+    if missing:
+        fields["resolved_from"] = dict(missing)
+    return log.emit("cleanup", actor="operator", **fields)

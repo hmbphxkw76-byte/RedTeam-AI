@@ -197,3 +197,142 @@ def test_skill_md_declares_cleanup_loop() -> None:
     assert "cleanup" in text
     assert "verify <run_dir> --cleanup" in text
     assert "cleanup_pending" in text
+
+
+# ---------------------------------------------------------------------------
+# Plan A: operator-resolution channel (append a new cleanup event, never
+# rewrite history). Fail-closed: every recorded residual must already be gone.
+# ---------------------------------------------------------------------------
+
+
+def _make_run_with_residual(tmp_path: Path, residual: Path) -> Path:
+    """One run whose last cleanup event records `residual` as pending."""
+    from arsenal.events import EventLog
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    log = EventLog("w9-resolve", run_dir / "events.jsonl")
+    log.emit(
+        "cleanup",
+        actor="runtime",
+        residuals=[str(residual)],
+        reason="",
+    )
+    return run_dir
+
+
+def test_append_cleanup_resolution_appends_new_event(tmp_path: Path) -> None:
+    """Plan A: the resolution appends a new event; history stays intact."""
+    from arsenal.events import (
+        append_cleanup_resolution,
+        cleanup_residuals_from,
+        run_id_from_events,
+    )
+
+    residual = tmp_path / "state.db" / "arsenal.db"
+    run_dir = _make_run_with_residual(tmp_path, residual)
+
+    assert run_id_from_events(run_dir) == "w9-resolve"
+    event = append_cleanup_resolution(
+        run_dir, "residual archived by operator",
+        missing={str(residual): "absent"},
+    )
+    assert event["type"] == "cleanup"
+    assert event["actor"] == "operator"
+    assert event["residuals"] == []
+    assert event["reason"] == "operator-resolved"
+    assert event["note"] == "residual archived by operator"
+    assert event["seq"] == 2  # appended, not rewritten
+    assert event["resolved_from"] == {str(residual): "absent"}
+    # The last cleanup event now carries an empty residual list.
+    assert cleanup_residuals_from(run_dir) == []
+    # Original runtime event untouched (append-only integrity).
+    lines = (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()
+    first = json.loads(lines[0])
+    assert first["seq"] == 1 and first["residuals"] == [str(residual)]
+
+
+def test_append_cleanup_resolution_requires_run_id(tmp_path: Path) -> None:
+    """Plan A: an event log without a run_id cannot be resolved."""
+    from arsenal.events import append_cleanup_resolution
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+    with pytest.raises(ValueError):
+        append_cleanup_resolution(run_dir, "note")
+
+
+def test_cli_resolve_refused_while_residual_present(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Plan A CLI: fail-closed while any recorded residual still exists."""
+    from arsenal import cli
+
+    residual = tmp_path / "state.db" / "arsenal.db"
+    residual.parent.mkdir(parents=True)
+    residual.write_text("data", encoding="utf-8")
+    run_dir = _make_run_with_residual(tmp_path, residual)
+    code = cli.main(
+        ["verify", str(run_dir), "--resolve", "--note", "attempt"]
+    )
+    assert code == 1
+    out = capsys.readouterr().out
+    assert "resolve refused" in out
+    # Nothing appended: the chain still has only the runtime event.
+    lines = (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1
+
+
+def test_cli_resolve_records_event_once_residual_gone(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Plan A CLI: residuals gone -> event appended, loop closes."""
+    from arsenal import cli
+    from arsenal.events import cleanup_residuals_from
+
+    residual = tmp_path / "state.db" / "arsenal.db"
+    run_dir = _make_run_with_residual(tmp_path, residual)
+    code = cli.main(
+        [
+            "verify",
+            str(run_dir),
+            "--resolve",
+            "--note",
+            "demo memory db removed after inspection",
+        ]
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "resolution recorded" in out
+    assert "cleanup loop closed" in out
+    assert cleanup_residuals_from(run_dir) == []
+
+
+def test_cli_resolve_requires_note(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Plan A CLI: --resolve without --note is a usage error (exit 2)."""
+    from arsenal import cli
+
+    residual = tmp_path / "gone.db"
+    run_dir = _make_run_with_residual(tmp_path, residual)
+    code = cli.main(["verify", str(run_dir), "--resolve"])
+    assert code == 2
+    assert "requires --note" in capsys.readouterr().out
+
+
+def test_cli_resolve_noop_when_loop_already_closed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Plan A CLI: no pending residuals -> nothing to resolve."""
+    from arsenal import cli
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+    code = cli.main(
+        ["verify", str(run_dir), "--resolve", "--note", "no-op"]
+    )
+    assert code == 0
+    assert "already closed" in capsys.readouterr().out
