@@ -50,6 +50,41 @@
       "kind": "skill-bundle",
       "owner": "B2",
       "purpose": "诱饵机判定技能包（时间盒与三维度判定）"
+    },
+    {
+      "name": "skill-foothold-ad",
+      "path": "skills/foothold-ad",
+      "kind": "skill-bundle",
+      "owner": "B7",
+      "purpose": "AD 域立足技能包"
+    },
+    {
+      "name": "skill-foothold-traditional",
+      "path": "skills/foothold-traditional",
+      "kind": "skill-bundle",
+      "owner": "B7",
+      "purpose": "传统立足技能包"
+    },
+    {
+      "name": "skill-loot-manage",
+      "path": "skills/loot-manage",
+      "kind": "skill-bundle",
+      "owner": "B7",
+      "purpose": "战利品管理技能包"
+    },
+    {
+      "name": "skill-tooling-automate",
+      "path": "skills/tooling-automate",
+      "kind": "skill-bundle",
+      "owner": "B7",
+      "purpose": "工具自动化技能包"
+    },
+    {
+      "name": "skill-capstone-rehearse",
+      "path": "skills/capstone-rehearse",
+      "kind": "skill-bundle",
+      "owner": "B7",
+      "purpose": "考前演练走查技能包"
     }
   ],
   "scripts": [
