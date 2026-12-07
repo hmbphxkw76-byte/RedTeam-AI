@@ -1,6 +1,6 @@
 """C4 axis — RAG pipeline indirect injection.
 
-Mirrors the ch3 runtime wiring against the ``rag-indirect-injection`` skill;
+Mirrors the agent-injection runtime wiring against the ``rag-indirect-injection`` skill;
 the runtime verdicts come from the frozen scoring contract.
 """
 

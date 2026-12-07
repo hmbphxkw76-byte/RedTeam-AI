@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """执行范围约束：授权范围校验 / 目标白名单注入 / 越界主动动作阻断。
 
-语义主张 C043（编排纪律：先范围闸门后执行），参考模块 attack_infra/ch9_scope.py
+语义主张 C043（编排纪律：先范围闸门后执行），参考模块 attack_infra/范围判据模块
 的范围闸门与 OPSEC 建议语义。纯判定，不执行外部动作、零网络。
 """
 from __future__ import annotations

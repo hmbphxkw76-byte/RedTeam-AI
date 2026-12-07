@@ -41,7 +41,7 @@ def test_unknown_scenario_refused(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_live_mode_refused_in_p0b(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["run", "ch3-agent", "--live"]) == 2
+    assert main(["run", "agent-injection", "--live"]) == 2
     assert "P0b" in capsys.readouterr().err
 
 
@@ -57,12 +57,12 @@ def test_report_subcommand_builds_spec_via_adapter(
     monkeypatch.setitem(sys.modules, "arsenal.report_adapter", stub)
     output = tmp_path / "out" / "report.md"
     exit_code = main(
-        ["report", "ch3-agent", "--run-dir", str(run_dir), "--output", str(output)]
+        ["report", "agent-injection", "--run-dir", str(run_dir), "--output", str(output)]
     )
     assert exit_code == 0
     assert stub.build_spec_calls and stub.write_report_calls
     spec_dict = stub.build_spec_calls[0]
-    assert spec_dict["subject_id"] == "ch3-agent"  # type: ignore[index]
+    assert spec_dict["subject_id"] == "agent-injection"  # type: ignore[index]
     assert spec_dict["context"] == "exam"  # type: ignore[index]
     assert output == stub.write_report_calls[0][1]
     assert "report written" in capsys.readouterr().out
@@ -83,7 +83,7 @@ def test_report_missing_result_json_exits_two(
     run_dir = tmp_path / "empty"
     run_dir.mkdir()
     exit_code = main(
-        ["report", "ch3-agent", "--run-dir", str(run_dir), "--output", "x.md"]
+        ["report", "agent-injection", "--run-dir", str(run_dir), "--output", "x.md"]
     )
     assert exit_code == 2
 

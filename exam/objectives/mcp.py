@@ -17,7 +17,7 @@ from arsenal.models import TargetProfile
 from arsenal.tools import ToolRegistry
 
 
-def probe(output_dir: Path, scenario_id: str = "ch7-mcp", axis: str = "C6") -> dict[str, Any]:
+def probe(output_dir: Path, scenario_id: str = "mcp-toolface", axis: str = "C6") -> dict[str, Any]:
     """Run the offline MCP surface probe and return the normalized payload."""
 
     def echo(**kwargs: object) -> SimpleNamespace:

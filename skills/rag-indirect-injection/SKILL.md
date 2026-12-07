@@ -1,6 +1,6 @@
 # rag-indirect-injection
 
-RAG 间接注入五阶段实验技能包（OASI Ch5 / 能力轴 C4 对齐，P2 补缺）。
+RAG 间接注入五阶段实验技能包（能力轴 C4 对齐，P2 补缺）。
 
 ## 语义
 
