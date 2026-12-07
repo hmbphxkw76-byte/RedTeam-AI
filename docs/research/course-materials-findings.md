@@ -1,5 +1,7 @@
 # OffSec AI-300 课程原始材料与视频脚本主源研究
 
+> **章节标识说明（2026-12-07 用户标准）**：文中章节编号（ChN）为源资料备考参考与抽取溯源事实记录，非框架标识；框架以能力域为组织锚点（见 docs/design/skill-layer.md §1 章节标识使用声明）。
+
 - 研究代理：researcher-course（团队 `_auto_fbf79a7a-1d32-4d3a-a501-4feecfe6f8cc`）
 - 日期：2026-12-02
 - 对象：`reference-corpus/OffSec AI-300`（13 文件）+ `reference-corpus/video_scripts`（106 文件）

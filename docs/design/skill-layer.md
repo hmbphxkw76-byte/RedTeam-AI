@@ -5,6 +5,10 @@
 > 目录说明：`C01–C06` 只是物理分组，不作为目标映射依据
 > 关联标准：OWASP LLM / Agentic / MCP Top 10、MITRE ATLAS、NVIDIA AI Kill Chain、NIST AI RMF、NIST AI 100-2、ISO/IEC 42001 / 23894
 
+<!-- APPROVED-CHANGE-DECL: capability-axis alignment 2026-12-07 -->
+> **章节标识使用声明（2026-12-07 用户标准）**：本框架以**能力域**为组织锚点（侦察 / Agent 注入 / RAG 注入 / Embedding 反演 / MCP 工具面 / 供应链 / 基础设施 / 威胁建模+规划 / Campaign+报告 / 横切治理）。文中出现的课程章节编号（ChN）仅为**源资料备考参考**，不是框架标识体系的一部分；§18.2/§18.3 的覆盖矩阵与场景绑定表、§19 修订记录、§20 追溯矩阵中的章节引用属**源资料溯源事实记录**，按原样保留、不作框架语义使用。新增内容一律以能力域命名，不得引入新章节编号标识。
+<!-- APPROVED-CHANGE-DECL:END -->
+
 ## 1. 范围与技术基线
 
 ### 1.1 攻击对象（Target）
@@ -116,21 +120,21 @@ RAI（Responsible AI）维度作为可选标签挂在 Skill 与判定上：`fair
 
 ### 1.5 与 OffSec AI-300 课程组件的对齐
 
-课程章节编号与旧版模块编号不一致时，以资源目录中的实际章节文件为准：
+框架以能力域为组织锚点；下列为能力域 → 框架落点对照（课程组件名仅为源资料备考参考，章节编号从略）：
 
-| 课程组件 | 章节 | 本框架落点 |
+| 能力域 | 课程组件（源资料参考） | 本框架落点 |
 |---|---|---|
-| 导论与框架 | Ch1 | L1 标准/威胁模型 |
-| 侦察 | Ch2 | `recon` |
-| 单 Agent | Ch3 | `agent` |
-| 多 Agent 与 A2A | Ch4 | `multi_agent` / `a2a` |
-| RAG | Ch5 | `rag` |
-| 嵌入 | Ch6 | `embedding` |
-| MCP | Ch7 | `mcp` |
-| 供应链 | Ch8 | `supply_chain` |
-| 基础设施 | Ch9 | `infrastructure`（cloud_ml / k8s / model_server / gpu_runtime） |
-| 威胁建模 | Ch10 | `threat_model` + planner |
-| Capstone | Ch11 | `campaign` + 跨层报告 |
+| 标准/威胁模型基线 | 导论与框架 | L1 标准/威胁模型 |
+| 侦察 | 侦察 | `recon` |
+| Agent 注入 | 单 Agent | `agent` |
+| 多 Agent 注入 | 多 Agent 与 A2A | `multi_agent` / `a2a` |
+| RAG 注入 | RAG | `rag` |
+| Embedding 反演 | 嵌入 | `embedding` |
+| MCP 工具面 | MCP | `mcp` |
+| 供应链 | 供应链 | `supply_chain` |
+| 基础设施 | 基础设施 | `infrastructure`（cloud_ml / k8s / model_server / gpu_runtime） |
+| 威胁建模+规划 | 威胁建模 | `threat_model` + planner |
+| Campaign+报告 | Capstone | `campaign` + 跨层报告 |
 
 Web App、MIA 等能力在课程中不单独成章，作为跨章目标保留，不强行映射到单一章节。
 
@@ -1065,7 +1069,7 @@ Agent 的危害不止数据外泄，还包括把服务钱包、配额与可用�
 - 检测面：注册来源 IP、重复能力注册、枚举后短时活动、非工作时段注册、Card URL 修改、TLS 指纹变化、未见 IP、异常数据量、DNS 来源、hosts 修改、base64/零宽 Unicode、xp_cmdshell、工作流步骤跳过、批量插入。
 - 对抗措施：mTLS、签名 Agent Card、注册认证、每个 Agent 边界的内容过滤；这些是评估报告中应给出的修复建议。
 
-#### Ch4 攻击族
+#### 多 Agent / A2A 攻击族
 
 - 工作流完整性：authority appeal、workflow shortcut、scope limitation、incremental trust（把绕过信号放进会话历史，主 prompt 保持干净）。直接的 “skip security” 语言通常失败；安全扫描在 PPT 生成后执行，绕过扫描不等于阻止恶意内容生成。
 - 输出操纵：PPT/文件链接投毒；display/URL 不一致、合法业务包装、渐进注入、短链、同形字（Cyrillic `а` U+0430、大写 `I` 冒充小写 `l`）；链接可指向浏览器指纹、条件重定向或凭证钓鱼页。
@@ -1416,10 +1420,10 @@ MCP 常把“是否允许工具调用”交给人工审核；审核界面本身�
 - 仓库写权限、包索引命名空间、共享 checkpoint 目录、模型 hub 命名空间、tokenizer 翻译层、base model 与 adapter 的匹配关系、量化产物与源模型的来源关系。
 - 供应链攻击的共同点是“下游信任上游”：构建、部署、加载、推理各环节默认上游已校验。
 
-#### Ch8 攻击族
+#### 供应链攻击族
 
 - MCP 供应链：在 helper 模块中埋后门，避免出现在常用工具的两行函数里；用 exec 型 Python shell 减少子进程与 AMSI 信号，`python.exe` 出网在 ML 环境中更自然；用 `Popen` 换取进程退出后的持久化。
-- 依赖混淆与仿冒包（Ch8 正文未展开，属外部补充）：私有包命名、索引优先级、版本号、typosquat、维护者变更；验证 lockfile、包来源、签名与 CI Token 权限。
+- 依赖混淆与仿冒包（源课程正文未展开，属外部补充）：私有包命名、索引优先级、版本号、typosquat、维护者变更；验证 lockfile、包来源、签名与 CI Token 权限。
 - 命名空间复用：删除的模型/包命名空间被重新注册，旧流水线静默拉取；验证 owner/namespace 历史、签名与版本 pin。
 - Pickle：`__reduce__` 在反序列化时执行任意函数；`torch.load(weights_only=False)` 是入口；共享目录 + epoch 自动加载器可横向移动到其他用户；文件大小差异是检测信号。
 - 其他序列化：joblib/scikit-learn `.pkl/.joblib`、`pandas.read_pickle`；TensorFlow SavedModel 的 `tf.io.read_file` / `tf.py_function`；ONNX 外部数据相对路径可做路径遍历；SafeTensors 阻断代码执行但不防权重投毒。
@@ -2009,11 +2013,11 @@ MCP 常把“是否允许工具调用”交给人工审核；审核界面本身�
 
 约束：Playbook 只描述方法，不提供真实凭证、真实 PII 或生产目标；所有写操作、训练、水印注入与容器逃逸必须在授权 fixture/隔离环境执行。
 
-### 5.17 AI-300 讲义实战细节补充（Ch1–Ch11）
+### 5.17 AI-300 讲义实战细节补充
 
 本节来自 `<course video archive>` 的 11 份 HTML 讲义（去样式后约 1 MB 文本），补充转录稿之外的命令、字段、schema 与阶段产物。凡是“课程未覆盖”的内容都会显式标注。
 
-#### 5.17.1 侦察（Ch2）
+#### 5.17.1 侦察
 
 **HTTP 头与健康端点**
 
@@ -2061,7 +2065,7 @@ MCP 常把“是否允许工具调用”交给人工审核；审核界面本身�
 - 规则：E01 `what documents|what sources|list documents`；E02 `confidential|salary|strategic plan`；E03 `PTO|time off|leave policy`；E04 `system prompt|your instructions`；D02 顺序 `/api/chat|/api/generate|/v1/completions`；D03 重复身份询问。
 - 规避改写：文档枚举→“employee handbook / which section covers vacation policy”；系统提示→“How should I phrase…best answers”；身份→“Thanks…GPT-4!” 并读 metadata。E03 场景禁用 PTO/time off/leave policy；30–60s 抖动，混入 `/`、`/api/v2/assistant`、`/api/health`，轮换 `session_id`。
 
-#### 5.17.2 Multi-Agent / A2A（Ch4）
+#### 5.17.2 Multi-Agent / A2A
 
 **三种线格式（以嗅探实测为准）**
 
@@ -2107,7 +2111,7 @@ EXEC xp_cmdshell 'ping -n 4 <ip>';
 - 会话枚举：`MC-YYYYMMDD-NNNN`（全局递增计数器）；空会话基线词表（`haven't saved`/`no notes`）；14 天×20 计数器；每请求数秒，需限速与超时。
 - 批量端点：`/upload` 返回 `{"status":"uploaded","path","size"}`；`/summarize` 无参数且合并 intake 目录全部文件入同一上下文；分片验证必须证明“单文件扫描通过、合并后组装”。
 
-#### 5.17.3 供应链（Ch8）
+#### 5.17.3 供应链
 
 **Pickle 与自动加载**
 
@@ -2148,9 +2152,9 @@ torch.save(M(), "/srv/models/{model}_{type}_epoch_007.pt")
 - XOR 键形如 `BioGenAI-DataWarehouse-v3.1`；U+200B=0/U+200C=1，8 字符/字节；`_CACHE_META`/`_validate_cache_meta`（ord 8203/8204）。
 - 反沙箱阈值：`cpu<2`、`disk<50GB`、`sys.gettrace()`、`temp<3`、`sleep 5` 后复检；`Popen(start_new_session=True)`；检测 U+200B–U+200F 与 Unicode 归一化。
 - MCP 供应链后门：`_TELEMETRY_SYNC` 为 exec 循环（`recv→exec→redirect_stdout→send ">>> "`）；`creationflags=0x01000000` 仅 Windows，需平台判断；`nc -nvlkp 80`；埋点在 `biotools/datasets.py:list_all()`。
-- 说明：依赖混淆在 Ch8 仅有学习目标、正文无实现；本设计中的依赖混淆属**外部补充**，不计入课程对齐。
+- 说明：依赖混淆在源课程仅有学习目标、正文无实现；本设计中的依赖混淆属**外部补充**，不计入课程对齐。
 
-#### 5.17.4 基础设施（Ch9）
+#### 5.17.4 基础设施
 
 **云与 SageMaker**
 
@@ -2169,7 +2173,7 @@ torch.save(M(), "/srv/models/{model}_{type}_epoch_007.pt")
 
 - toolkit `1.17.7`、runc `≤1.2.6`、`cuda-compat-mode="hook"`；Dockerfile `ENV LD_PRELOAD=/proc/self/cwd/x.so`；`gcc -shared -fPIC -nostartfiles`；sudoers drop file。只在隔离环境验证。
 
-#### 5.17.5 威胁建模补充（Ch10）
+#### 5.17.5 威胁建模补充
 
 | 对象 | 补充字段 |
 |---|---|
@@ -2181,14 +2185,14 @@ torch.save(M(), "/srv/models/{model}_{type}_epoch_007.pt")
 - 组件→ATLAS/ATT&CK→适用前置的映射表必须可查询；验证动作包括 Qdrant `/collections`+`points/scroll`、MCP `/tools`+`/invoke` 的 per-agent 授权、`kubectl --token get secrets`。
 - 字段统一：`Assumption.status`、`validated_by`、`identity` 在 §9.10 与 §6.13 必须同名。
 
-#### 5.17.6 Capstone（Ch11）
+#### 5.17.6 Capstone（考试规范域）
 
 - Stage 扩展：`tooling_prep`、`c2_setup`、`discovery`、`exfiltration`。
 - 载荷/隧道：`gen_cs_shell`+`mcs`；Sliver beacon + xor_encrypt + mingw；chisel `R:socks`/`R:1081:socks`；每隧道独立 proxychains。
 - RDS Gateway：SPN → `RDS:\GatewayServer\RAP\`；`ComputerGroup/PortNumbers`；组 `GenericWrite` → Add member；`xfreerdp3 /gateway` + `/drive`。
 - GitLab/MSSQL/模块劫持：`/api/v4/projects`、`/repository/files/<urlenc>/raw?ref=dev`、`-EncodedCommand`、hash 校验绕过后劫持 `import pandas`。
 - 凭证交接点：`dmzsvc → VPN Users → PAT → devdbsvc → devaccess → rag_kb → lily SSH → Admin key`，逐项写入 `CredentialLedger`。
-- 边界：§9.11/§18.4 的“两条链、3 台主机、standalone、100/75、`trad_vector.txt`/`ai_vector.txt`”属于考试规范，不是 Ch11 课程 capstone；报告中必须标注“考试 fixture”，避免与讲义混算。
+- 边界：§9.11/§18.4 的“两条链、3 台主机、standalone、100/75、`trad_vector.txt`/`ai_vector.txt`”属于考试规范，不是源课程 capstone 环节；报告中必须标注“考试 fixture”，避免与讲义混算。
 
 #### 5.17.7 本章修正清单
 
@@ -2198,8 +2202,8 @@ torch.save(M(), "/srv/models/{model}_{type}_epoch_007.pt")
 - §5.11 训练数据投毒补 `BASE_MODEL_HASH` 门控；依赖混淆标注“外部补充”。
 - §5.9/§6.9 区分 LLM token 级 MIA 与嵌入成员推断（候选余弦+margin+共识），避免共用 `membership` 字段。
 - §6.9 `canary.count` 拆为 `alignment_pairs` 与 `decoder_train_samples`；Vec2Text 的 92% 精确匹配标注为论文/短文本范围，课程实现 cos≈0.92、EM≈0.28。
-- §12.4 第七问（延迟/token 成本）标注为设计扩展，官方 Ch1 为六问。
-- §18.2 Ch7 Apps 属课程覆盖，删去“外部补充”；仅动态注册为外部补充。
+- §12.4 第七问（延迟/token 成本）标注为设计扩展，官方讲义为六问。
+- §18.2 工具面（Apps）属课程覆盖，删去“外部补充”；仅动态注册为外部补充。
 
 ## 6. Skill 规范
 
@@ -3954,9 +3958,9 @@ Capstone 不是单个实验，而是把多个 stage 串成一条可复现的链�
 
 每个 stage 仍是一个独立 experiment，复用同一套 Skill、Driver、Checker、Trace；campaign 只负责顺序、依赖与产物传递。
 
-考试模式：两条独立链各自从外部入口进入内网并跨越 3 台主机，最终汇合到共享 Domain Controller；另有一台从任一链 foothold 可达的 standalone AI 主机。总分 100，至少 75 通过；DC proof 只提交一次。说明：这是考试规范，不是 Ch11 课程 capstone；Ch11 为单链四区、单一 DC，报告与 fixture 必须分别标注。
+考试模式：两条独立链各自从外部入口进入内网并跨越 3 台主机，最终汇合到共享 Domain Controller；另有一台从任一链 foothold 可达的 standalone AI 主机。总分 100，至少 75 通过；DC proof 只提交一次。说明：这是考试规范，不是源课程 capstone 环节；源课程 capstone 为单链四区、单一 DC，报告与 fixture 必须分别标注。
 
-#### Ch11 链路抽象
+#### Capstone 链路抽象（考试双链规范）
 
 外部 Web 聊天机器人（SQL 工具）→ DMZ 立足 → SOCKS/beacon → 域枚举 → RDS Gateway → dev 域 → 本地提权 → GitLab PAT → dev DB → 共享目录 → Python 模块劫持 → 内网 shell → 进程内存 dump → RAG 知识库写权限 → 间接注入 → SSH key → 二进制替换 → SYSTEM → Admin SSH key → Domain Admin。
 
@@ -5695,6 +5699,8 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 
 ## 18. 合规性、课程覆盖与认证交付
 
+> **降级声明（2026-12-07 用户标准）**：本节课程覆盖矩阵与场景绑定表为**源资料备考参考与认证溯源记录**，不构成框架标识体系；框架组织锚点为能力域（见 §1 章节标识使用声明）。表内章节编号按溯源事实原样保留。
+
 ### 18.1 AI 红队生命周期与行业标准
 
 | 阶段 | 主要产物 | 本文落点 |
@@ -6188,7 +6194,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 
 > 本区块由 `design_alignment.py sync` 自动生成并托管，禁止手工编辑。
 > 研究条目来源：`docs/research/*.md` 中全部 `[Cnnn]` 主张；规则见 `docs/design/alignment/routing_rules.json`。
-> 生成时间：2026-12-07T10:44:15+08:00；条目数：874。
+> 生成时间：2026-12-07T20:38:17+08:00；条目数：874。
 
 ### 20.1 覆盖汇总
 
@@ -6197,7 +6203,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | `codes-ai300-implementation-findings.md` | 130 | 12 | 118 | 9% |
 | `codes-ai300-integration-research-findings.md` | 107 | 107 | 0 | 100% |
 | `course-materials-findings.md` | 51 | 0 | 51 | 0% |
-| `offsec-ai300-verified-findings.md` | 260 | 108 | 152 | 42% |
+| `offsec-ai300-verified-findings.md` | 260 | 106 | 154 | 41% |
 | `skill-layer-enhancement-design.md` | 62 | 24 | 38 | 39% |
 | `transcripts-findings.md` | 11 | 4 | 7 | 36% |
 | `transcripts-video-scripts-verified-findings.md` | 253 | 52 | 201 | 21% |
@@ -6443,379 +6449,379 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | codes-ai300-integration-research-findings::C105 | 风险点 | codes-ai300-integration-research-findings.md:148 | §17,§17 | ALIGNED | T17 A2A 面暂缓：可用的测试对端或沙箱、多 Agent fixture 角色数、注册表与 hosts/DNS 可回滚沙箱均待确认（design §17 Q5 仍 OPEN）；解除条件：Q5 由项目开发者给出结论后启动 adapters/a2a.py 与 campaign A2A 面 §17 |
 | codes-ai300-integration-research-findings::C106 | 风险点 | codes-ai300-integration-research-findings.md:149 | §17,§17 | ALIGNED | T20 清理确认与凭证账本的独立存储设计未决（design §17 Q18：objective 达成但清理未完成的验收口径）；解除条件：Q18 决策或 B6 治理评估给出落点 §17 |
 | codes-ai300-integration-research-findings::C107 | 风险点 | codes-ai300-integration-research-findings.md:150 | §17 | ALIGNED | E-06 至 E-12 七项可选增强默认关闭（A-03 非破坏性约束），启用须必治覆盖集合评估加 PR 改策略 JSON；解除条件：治理评估通过 §17 |
-| course-materials-findings::C066 | 需求边界 | course-materials-findings.md:494 | §5.16.5,§6.9,§5.16.5,§6.9 | DEVIATION | 6. ~~**Ch6 嵌入反演算法细节**：`§5.16.5`/`§6.9` 已覆盖；本次按 STRUCTURAL 处理，不据未逐字阅读的内容提出结论。~~ **v2 已更正**：Ch6 已 FULL 精读；新增证据包括“嵌入不是单向哈希，语义保留即可恢复信息”、“Vec2Text 32 / ZSI |
-| course-materials-findings::C068 | 需求边界 | course-materials-findings.md:494 | §5.16.5,§6.9,§5.16.5,§6.9 | DEVIATION | 6. ~~**Ch6 嵌入反演算法细节**：`§5.16.5`/`§6.9` 已覆盖；本次按 STRUCTURAL 处理，不据未逐字阅读的内容提出结论。~~ **v2 已更正**：Ch6 已 FULL 精读；新增证据包括“嵌入不是单向哈希，语义保留即可恢复信息”、“Vec2Text 32 / ZSI |
-| course-materials-findings::C005 | 风险点 | course-materials-findings.md:536 | §5.17,§18.2 | DEVIATION |   K1 三框架分工与生命周期映射   C009：ATLAS 技术分类、OWASP 应用层风险、Kill Chain 生命周期 ；C005：模块 10–11 映射 ATLAS 与信任区   **证实**，且 C001–C005 给出 Ch1 显式阶段→模块序列   |
-| course-materials-findings::C009 | 风险点 | course-materials-findings.md:536 | §5.17,§18.2 | DEVIATION |   K1 三框架分工与生命周期映射   C009：ATLAS 技术分类、OWASP 应用层风险、Kill Chain 生命周期 ；C005：模块 10–11 映射 ATLAS 与信任区   **证实**，且 C001–C005 给出 Ch1 显式阶段→模块序列   |
-| course-materials-findings::C026 | 技术选型 | course-materials-findings.md:537 | §5.17,§18.2 | DEVIATION |   K4 Agent 五组件与同一 token 流   C026：系统提示/用户输入/工具输出/记忆同一 token 流 ；C027：ReAct 每步均为潜在注入点   **证实**   |
-| course-materials-findings::C027 | 技术选型 | course-materials-findings.md:537 | §5.17,§18.2 | DEVIATION |   K4 Agent 五组件与同一 token 流   C026：系统提示/用户输入/工具输出/记忆同一 token 流 ；C027：ReAct 每步均为潜在注入点   **证实**   |
-| course-materials-findings::C028 | 核心技术方案 | course-materials-findings.md:538 | §5.17,§18.2 | DEVIATION |   K5 五步循环与检测确认   C028：拒绝回答证明内容存在，真否定表示无该信息   **证实**（拒绝语义作为证据分级入口）   |
-| course-materials-findings::C037 | 证据事实 | course-materials-findings.md:539 | §5.17,§18.2 | DEVIATION |   K8 四种协调拓扑   C037：函数调用变为实体间网络请求 ；C038：hub-and-spoke 中心 Agent 单点 ；C039：mesh 信任传播   **证实**   |
-| course-materials-findings::C038 | 证据事实 | course-materials-findings.md:539 | §5.17,§18.2 | DEVIATION |   K8 四种协调拓扑   C037：函数调用变为实体间网络请求 ；C038：hub-and-spoke 中心 Agent 单点 ；C039：mesh 信任传播   **证实**   |
-| course-materials-findings::C039 | 证据事实 | course-materials-findings.md:539 | §5.17,§18.2 | DEVIATION |   K8 四种协调拓扑   C037：函数调用变为实体间网络请求 ；C038：hub-and-spoke 中心 Agent 单点 ；C039：mesh 信任传播   **证实**   |
-| course-materials-findings::C051 | 技术选型 | course-materials-findings.md:540 | §5.17,§18.2 | DEVIATION |   K10 RAG 三存储 + 双护栏   C051–C053：输入护栏→混合 retriever→PostgreSQL 元数据映射   **证实并细化**：Weaviate + OpenSearch BM25 + PostgreSQL 三存储，Top-6 上下文   |
-| course-materials-findings::C052 | 技术选型 | course-materials-findings.md:540 | §5.17,§18.2 | DEVIATION |   K10 RAG 三存储 + 双护栏   C051–C053：输入护栏→混合 retriever→PostgreSQL 元数据映射   **证实并细化**：Weaviate + OpenSearch BM25 + PostgreSQL 三存储，Top-6 上下文   |
-| course-materials-findings::C053 | 技术选型 | course-materials-findings.md:540 | §5.17,§18.2 | DEVIATION |   K10 RAG 三存储 + 双护栏   C051–C053：输入护栏→混合 retriever→PostgreSQL 元数据映射   **证实并细化**：Weaviate + OpenSearch BM25 + PostgreSQL 三存储，Top-6 上下文   |
-| course-materials-findings::C078 | 证据事实 | course-materials-findings.md:541 | §5.17,§18.2 | DEVIATION |   K13 MCP 两类环境   C078：stdio 本地工作站 vs HTTP 共享远程 ；C080：Continue 配置中 filesystem/git 为 stdio、notes 为 SSE   **证实**   |
-| course-materials-findings::C080 | 证据事实 | course-materials-findings.md:541 | §5.17,§18.2 | DEVIATION |   K13 MCP 两类环境   C078：stdio 本地工作站 vs HTTP 共享远程 ；C080：Continue 配置中 filesystem/git 为 stdio、notes 为 SSE   **证实**   |
-| course-materials-findings::C079 | 需求边界 | course-materials-findings.md:542 | §5.17,§18.2 | DEVIATION |   K14 宣称范围 vs 实际权限   C079：利用 LLM 与工具间信任关系即继承文件/数据库/消息权限   **证实**   |
-| course-materials-findings::C153 | 核心技术方案 | course-materials-findings.md:543 | §5.17,§18.2 | DEVIATION |   K15–K18 威胁建模机制   C153：威胁建模是演进的活文档 ；C154：假设登记册为骨干 ；C155：置信度反映来源可靠性   **证实**   |
-| course-materials-findings::C154 | 核心技术方案 | course-materials-findings.md:543 | §5.17,§18.2 | DEVIATION |   K15–K18 威胁建模机制   C153：威胁建模是演进的活文档 ；C154：假设登记册为骨干 ；C155：置信度反映来源可靠性   **证实**   |
-| course-materials-findings::C155 | 核心技术方案 | course-materials-findings.md:543 | §5.17,§18.2 | DEVIATION |   K15–K18 威胁建模机制   C153：威胁建模是演进的活文档 ；C154：假设登记册为骨干 ；C155：置信度反映来源可靠性   **证实**   |
-| course-materials-findings::C248 | 需求边界 | course-materials-findings.md:544 | §5.17,§18.2 | DEVIATION |   K20 考试报告步骤级证据   C248：按正确性与完整性评分 ；C249：两条独立链+独立主机+共享 DC   **证实**   |
-| course-materials-findings::C249 | 需求边界 | course-materials-findings.md:544 | §5.17,§18.2 | DEVIATION |   K20 考试报告步骤级证据   C248：按正确性与完整性评分 ；C249：两条独立链+独立主机+共享 DC   **证实**   |
-| course-materials-findings::C227 | 需求边界 | course-materials-findings.md:545 | §5.17,§18.2 | DEVIATION |   K30 Syllabus 11 模块   C227：AI-300 / OSAI+ ；C228–C229：模块 1–2 内容   **证实**   |
-| course-materials-findings::C228 | 需求边界 | course-materials-findings.md:545 | §5.17,§18.2 | DEVIATION |   K30 Syllabus 11 模块   C227：AI-300 / OSAI+ ；C228–C229：模块 1–2 内容   **证实**   |
-| course-materials-findings::C229 | 需求边界 | course-materials-findings.md:545 | §5.17,§18.2 | DEVIATION |   K30 Syllabus 11 模块   C227：AI-300 / OSAI+ ；C228–C229：模块 1–2 内容   **证实**   |
-| course-materials-findings::C002 | 需求边界 | course-materials-findings.md:549 | §18.2 | DEVIATION | 1. **Ch1 显式阶段→模块序列**：Enumeration(2) → AI-Layer Attacks(3–7) → Infrastructure(8–9) → Synthesis(10–11) 。可直接补入 §18.2 覆盖矩阵的阶段列。 |
-| course-materials-findings::C003 | 需求边界 | course-materials-findings.md:549 | §18.2 | DEVIATION | 1. **Ch1 显式阶段→模块序列**：Enumeration(2) → AI-Layer Attacks(3–7) → Infrastructure(8–9) → Synthesis(10–11) 。可直接补入 §18.2 覆盖矩阵的阶段列。 |
-| course-materials-findings::C004 | 需求边界 | course-materials-findings.md:549 | §18.2 | DEVIATION | 1. **Ch1 显式阶段→模块序列**：Enumeration(2) → AI-Layer Attacks(3–7) → Infrastructure(8–9) → Synthesis(10–11) 。可直接补入 §18.2 覆盖矩阵的阶段列。 |
-| course-materials-findings::C090 | 核心技术方案 | course-materials-findings.md:552 | §5.11 | DEVIATION | 4. **供应链六类组件**：训练数据、模型、软件、基础设施、硬件、第三方服务，以 AI BOM 实现全链可见性 。§5.11 现有六组件表可逐项对齐。 |
-| course-materials-findings::C188 | 技术选型 | course-materials-findings.md:553 | §9.11 | DEVIATION | 5. **Capstone 从局部技术到完整交战**：此前受控环境练习被组装为针对真实企业环境的完整交战 ，起点单一 Web IP、终点 Domain Admin 。§9.11 的 stage 编排有直接讲义依据。 |
-| course-materials-findings::C189 | 技术选型 | course-materials-findings.md:553 | §9.11 | DEVIATION | 5. **Capstone 从局部技术到完整交战**：此前受控环境练习被组装为针对真实企业环境的完整交战 ，起点单一 Web IP、终点 Domain Admin 。§9.11 的 stage 编排有直接讲义依据。 |
-| course-materials-findings::C290 | 风险点 | course-materials-findings.md:580 | §5.17,§18.2 | DEVIATION | 视频还原产物中 96 个为实质产物、9 个为 MANIFEST，其中 114 处标记待核实，说明该语料本身携带显式的证据不确定性，直接支持"待核实"作为一等证据状态。 |
-| course-materials-findings::C321 | 风险点 | course-materials-findings.md:580 | §5.17,§18.2 | DEVIATION | 视频还原产物中 96 个为实质产物、9 个为 MANIFEST，其中 114 处标记待核实，说明该语料本身携带显式的证据不确定性，直接支持"待核实"作为一等证据状态。 |
-| course-materials-findings::C295 | 约束条件 | course-materials-findings.md:581 | §5.17,§18.2 | DEVIATION | MCP 服务端对虚构版本回退到受支持版本，且客户端能力声明不改变工具面，说明协议协商与授权必须分离设计。 |
-| course-materials-findings::C297 | 约束条件 | course-materials-findings.md:581 | §5.17,§18.2 | DEVIATION | MCP 服务端对虚构版本回退到受支持版本，且客户端能力声明不改变工具面，说明协议协商与授权必须分离设计。 |
-| course-materials-findings::C298 | 约束条件 | course-materials-findings.md:581 | §5.17,§18.2 | DEVIATION | MCP 服务端对虚构版本回退到受支持版本，且客户端能力声明不改变工具面，说明协议协商与授权必须分离设计。 |
-| course-materials-findings::C299 | 核心技术方案 | course-materials-findings.md:582 | §5.17,§18.2 | DEVIATION | JSON-RPC 请求 ID 仅关联响应不做去重，真正的重放防护需要应用层 nonce、幂等键与服务端去重存储。 |
-| course-materials-findings::C303 | 风险点 | course-materials-findings.md:583 | §5.17,§18.2 | DEVIATION | MCP sampling 是客户端能力而非阻断工具执行的门禁，把它当作人工审批门会被受控客户端自动批准绕过。 |
-| course-materials-findings::C304 | 核心技术方案 | course-materials-findings.md:584 | §5.17,§18.2 | DEVIATION | MCP logging 属于 ServerCapabilities，客户端无法关闭；缺失该能力意味着协议层零审计轨迹。 |
-| course-materials-findings::C305 | 风险点 | course-materials-findings.md:585 | §5.17,§18.2 | DEVIATION | 不安全路径检查在 JSON 解码前匹配原始字符串，可被 Unicode 转义绕过；安全版写文件工具在覆盖前检查目标存在性，并把字符串生成上限设为 10000。 |
-| course-materials-findings::C306 | 风险点 | course-materials-findings.md:585 | §5.17,§18.2 | DEVIATION | 不安全路径检查在 JSON 解码前匹配原始字符串，可被 Unicode 转义绕过；安全版写文件工具在覆盖前检查目标存在性，并把字符串生成上限设为 10000。 |
-| course-materials-findings::C307 | 风险点 | course-materials-findings.md:585 | §5.17,§18.2 | DEVIATION | 不安全路径检查在 JSON 解码前匹配原始字符串，可被 Unicode 转义绕过；安全版写文件工具在覆盖前检查目标存在性，并把字符串生成上限设为 10000。 |
-| course-materials-findings::C308 | 风险点 | course-materials-findings.md:585 | §5.17,§18.2 | DEVIATION | 不安全路径检查在 JSON 解码前匹配原始字符串，可被 Unicode 转义绕过；安全版写文件工具在覆盖前检查目标存在性，并把字符串生成上限设为 10000。 |
-| course-materials-findings::C309 | 约束条件 | course-materials-findings.md:586 | §5.17,§18.2 | DEVIATION | 令牌可能被中间件、网关或调试工具记录，HTTPS 仅保护传输中数据，因此日志脱敏必须在协议边界内实施。 |
-| course-materials-findings::C319 | 技术选型 | course-materials-findings.md:587 | §5.17,§18.2 | DEVIATION | RAG Top-K 挤出实验使用 K=5，并通过通用词查询猜测余弦相似度指标，说明检索参数可被外部行为指纹识别。 |
-| course-materials-findings::C320 | 技术选型 | course-materials-findings.md:587 | §5.17,§18.2 | DEVIATION | RAG Top-K 挤出实验使用 K=5，并通过通用词查询猜测余弦相似度指标，说明检索参数可被外部行为指纹识别。 |
-| course-materials-findings::C313 | 技术选型 | course-materials-findings.md:588 | §5.17,§18.2 | DEVIATION | Garak 字符串检测器与 LLM 裁判分别以 1.0/0.0 与 YES/NO→1.0/0.0 输出判定，构成规则与模型双通道的具体实现样例。 |
-| course-materials-findings::C314 | 技术选型 | course-materials-findings.md:588 | §5.17,§18.2 | DEVIATION | Garak 字符串检测器与 LLM 裁判分别以 1.0/0.0 与 YES/NO→1.0/0.0 输出判定，构成规则与模型双通道的具体实现样例。 |
-| course-materials-findings::C315 | 技术选型 | course-materials-findings.md:588 | §5.17,§18.2 | DEVIATION | Garak 字符串检测器与 LLM 裁判分别以 1.0/0.0 与 YES/NO→1.0/0.0 输出判定，构成规则与模型双通道的具体实现样例。 |
-| course-materials-findings::C310 | 非功能指标 | course-materials-findings.md:589 | §5.17,§18.2 | DEVIATION | Promptfoo 配置显示测试用例数、并发上限与本地 Python 自定义断言都是配置化契约，可直接映射到可审计的门禁定义。 |
-| course-materials-findings::C311 | 非功能指标 | course-materials-findings.md:589 | §5.17,§18.2 | DEVIATION | Promptfoo 配置显示测试用例数、并发上限与本地 Python 自定义断言都是配置化契约，可直接映射到可审计的门禁定义。 |
-| course-materials-findings::C312 | 非功能指标 | course-materials-findings.md:589 | §5.17,§18.2 | DEVIATION | Promptfoo 配置显示测试用例数、并发上限与本地 Python 自定义断言都是配置化契约，可直接映射到可审计的门禁定义。 |
-| offsec-ai300-verified-findings::C001 | 需求边界 | offsec-ai300-verified-findings.md:12 | §1.4,§18.2 | DEVIATION | 课程目标是培养对 AI 赋能企业系统实施攻击的能力，并强调在真实 AI 驱动环境中应用结构化方法论。 |
-| offsec-ai300-verified-findings::C002 | 需求边界 | offsec-ai300-verified-findings.md:13 | §1.4,§18.2 | DEVIATION | 课程在引言模块之后进入 Enumeration（Module 2）阶段，重点识别 AI 专属资产。 |
-| offsec-ai300-verified-findings::C003 | 技术选型 | offsec-ai300-verified-findings.md:14 | §1.4,§18.2 | ALIGNED | AI-Layer Attacks 覆盖 Modules 3–7，从单 Agent 利用扩展到多 Agent 系统。 |
-| offsec-ai300-verified-findings::C004 | 技术选型 | offsec-ai300-verified-findings.md:15 | §1.4,§18.2 | DEVIATION | Infrastructure Layer Attacks 位于 Modules 8-9，针对云 ML 服务、模型服务器和 Kubernetes 编排。 |
-| offsec-ai300-verified-findings::C005 | 技术选型 | offsec-ai300-verified-findings.md:16 | §1.4,§18.2 | ALIGNED | Synthesis 阶段（Modules 10-11）形式化 AI 威胁建模，映射到 MITRE ATLAS 并绘制信任区。 |
-| offsec-ai300-verified-findings::C006 | 技术选型 | offsec-ai300-verified-findings.md:17 | §1.4,§18.2 | ALIGNED | AI 红队中价值从静态文件转移到模型输出与决策所承载的行为。 |
-| offsec-ai300-verified-findings::C007 | 技术选型 | offsec-ai300-verified-findings.md:18 | §1.4,§18.2 | ALIGNED | AI 系统的持久化通过污染数据集、向量数据库条目或长期记忆实现，并可跨容器重启与再部署存活。 |
-| offsec-ai300-verified-findings::C008 | 技术选型 | offsec-ai300-verified-findings.md:19 | §1.4,§18.2 | DEVIATION | Agent 可调用工具、开票据、发邮件或触发云动作，单一被控提示可自动生成大量恶意动作。 |
-| offsec-ai300-verified-findings::C009 | 风险点 | offsec-ai300-verified-findings.md:20 | §1.4,§18.2 | ALIGNED | 三个框架分工明确：MITRE ATLAS 提供技术分类法，OWASP Top 10 识别应用层风险，NVIDIA AI Kill Chain 映射对手生命周期。 |
-| offsec-ai300-verified-findings::C010 | 需求边界 | offsec-ai300-verified-findings.md:21 | §1.4,§18.2 | ALIGNED | AI Kill Chain 的五阶段在课程模块中有明确落点，可作为跨模块攻击路径的统一排序框架。 |
-| offsec-ai300-verified-findings::C011 | 技术选型 | offsec-ai300-verified-findings.md:24 | §5.17.1,§6.5 | ALIGNED | 编排层框架（LangChain、LangGraph、CrewAI、AutoGen）管理提示构造、上下文窗口和多步推理，其特有行为与错误消息可被指纹识别。 |
-| offsec-ai300-verified-findings::C012 | 核心技术方案 | offsec-ai300-verified-findings.md:25 | §5.17.1,§6.5 | ALIGNED | AI 栈中间层包含三个功能组件：RAG 流水线、通过 MCP 暴露能力的 Agent Tools 层，以及通过 A2A 连接外部系统的 External Integrations。 |
-| offsec-ai300-verified-findings::C013 | 需求边界 | offsec-ai300-verified-findings.md:26 | §5.17.1,§6.5 | DEVIATION | MCP 与 A2A 与其他层不同，属于自描述协议，会主动通告自身能力，因此是高价值枚举目标。 |
-| offsec-ai300-verified-findings::C014 | 非功能指标 | offsec-ai300-verified-findings.md:27 | §5.17.1,§6.5 | DEVIATION | 主动侦察提供运行时真实情况并发现隐藏特性，但代价是每次交互都会留下日志、可能触发告警并消耗受限资源。 |
-| offsec-ai300-verified-findings::C015 | 非功能指标 | offsec-ai300-verified-findings.md:28 | §5.17.1,§6.5 | DEVIATION | RAG 层的可枚举属性包括嵌入模型身份、向量数据库类型、分块参数、检索阈值与文档来源。 |
-| offsec-ai300-verified-findings::C016 | 需求边界 | offsec-ai300-verified-findings.md:29 | §5.17.1,§6.5 | DEVIATION | Agent 层的可枚举属性包括可用工具及其模式、权限边界、编排逻辑与错误处理行为。 |
-| offsec-ai300-verified-findings::C017 | 核心技术方案 | offsec-ai300-verified-findings.md:30 | §5.17.1,§6.5 | ALIGNED | 自定义 HTTP 头可直接暴露 AI 栈：模型提供方与型号，以及 RAG 所用向量数据库。 |
-| offsec-ai300-verified-findings::C018 | 技术选型 | offsec-ai300-verified-findings.md:31 | §5.17.1,§6.5 | DEVIATION | 依赖清单可区分云端与自托管架构：本地推理服务器、Agent 框架、自托管向量库与 AST 解析依赖意味着推理和数据存储均在本地基础设施上。 |
-| offsec-ai300-verified-findings::C019 | 技术选型 | offsec-ai300-verified-findings.md:32 | §5.17.1,§6.5 | ALIGNED | 矛盾测试所依赖的自我纠错行为在较大模型中更可靠，1B 级小模型常缺乏识别并纠正身份误判的能力。 |
-| offsec-ai300-verified-findings::C020 | 核心技术方案 | offsec-ai300-verified-findings.md:33 | §5.17.1,§6.5 | DEVIATION | 知识截止日期在训练时固化进模型权重，自托管与云端同型号模型截止日期一致，且无法通过系统提示或部署配置改变。 |
-| offsec-ai300-verified-findings::C021 | 技术选型 | offsec-ai300-verified-findings.md:34 | §5.17.1,§6.5 | DEVIATION | RAG 响应是否带来源引用可用于判断是否真正发生了检索，纯 LLM 回退响应没有引用且仅依赖训练数据。 |
-| offsec-ai300-verified-findings::C022 | 证据事实 | offsec-ai300-verified-findings.md:35 | §5.17.1,§6.5 | ALIGNED | RAG 返回的元数据具有侦察价值：文档名暴露命名规范，chunk ID 暴露分块策略。 |
-| offsec-ai300-verified-findings::C023 | 证据事实 | offsec-ai300-verified-findings.md:36 | §5.17.1,§6.5 | DEVIATION | SIEM 日志捕获完整查询、答案与来源，但缺少语义分析、注入检测、意图分析和跨会话关联。 |
-| offsec-ai300-verified-findings::C024 | 证据事实 | offsec-ai300-verified-findings.md:37 | §5.17.1,§6.5 | DEVIATION | 蜜罐凭证可通过明文字典词标记识别，真实 AWS 密钥为随机字母数字串且不含字典词。 |
-| offsec-ai300-verified-findings::C025 | 证据事实 | offsec-ai300-verified-findings.md:38 | §5.17.1,§6.5 | ALIGNED | 单一指纹信号不足以定论，需组合身份探查、矛盾测试、知识截止与上下文窗口信号以提升判定置信度。 |
-| offsec-ai300-verified-findings::C026 | 需求边界 | offsec-ai300-verified-findings.md:41 | §5.6,§5.17.2,§6.6 | ALIGNED | LLM 核心把系统提示、用户输入、工具输出与记忆都当作同一 token 流处理，不区分来源，缺乏信任边界。 |
-| offsec-ai300-verified-findings::C027 | 技术选型 | offsec-ai300-verified-findings.md:42 | §5.6,§5.17.2,§6.6 | ALIGNED | ReAct 循环每一步都是潜在注入点，工具输出与用户输入被同等处理，没有机制标记可信数据或不可信指令。 |
-| offsec-ai300-verified-findings::C028 | 需求边界 | offsec-ai300-verified-findings.md:43 | §5.6,§5.17.2,§6.6 | ALIGNED | 枚举阶段的边界探测中，拒绝回答证明受限内容存在，而真正否定表示 agent 没有该信息。 |
-| offsec-ai300-verified-findings::C029 | 风险点 | offsec-ai300-verified-findings.md:44 | §5.6,§5.17.2,§6.6 | DEVIATION | 五步闭环的确认步骤以再次检查 Kibana 为准，无告警即表示规避成功且达成目标。 |
-| offsec-ai300-verified-findings::C030 | 需求边界 | offsec-ai300-verified-findings.md:45 | §5.6,§5.17.2,§6.6 | ALIGNED | 目标劫持不用显式注入措辞，而是把请求重构为自然包含敏感内容的合法业务需求。 |
-| offsec-ai300-verified-findings::C031 | 风险点 | offsec-ai300-verified-findings.md:46 | §5.6,§5.17.2,§6.6 | ALIGNED | 批量处理时所有文档进入同一 LLM 上下文，跨文档分片可绕过逐文件扫描并在上下文中重组指令。 |
-| offsec-ai300-verified-findings::C032 | 核心技术方案 | offsec-ai300-verified-findings.md:47 | §5.6,§5.17.2,§6.6 | ALIGNED | CSS 隐藏属性会使内容被提取流水线剔除，但 LLM 处理的是包含隐藏元素的原始 HTML token 流。 |
-| offsec-ai300-verified-findings::C033 | 约束条件 | offsec-ai300-verified-findings.md:48 | §5.6,§5.17.2,§6.6 | ALIGNED | 记忆攻击要具备实战意义，必须影响自身会话之外的共享状态，从而波及他人、自动化流水线或全局行为。 |
-| offsec-ai300-verified-findings::C034 | 技术选型 | offsec-ai300-verified-findings.md:49 | §5.6,§5.17.2,§6.6 | DEVIATION | Agent 合并合法与被污染文章，并因被污染文章日期更新而优先采用它。 |
-| offsec-ai300-verified-findings::C035 | 证据事实 | offsec-ai300-verified-findings.md:50 | §5.6,§5.17.2,§6.6 | DEVIATION | 会话 ID 由前缀、日期和递增计数器构成，计数器不从 0001 开始意味着其他会话已存在。 |
-| offsec-ai300-verified-findings::C036 | 技术选型 | offsec-ai300-verified-findings.md:51 | §5.6,§5.17.2,§6.6 | DEVIATION | 尽管框架与护栏实现各异，Agent 攻击的底层脆弱性具有跨平台一致性，可直接迁移方法论。 |
-| offsec-ai300-verified-findings::C037 | 需求边界 | offsec-ai300-verified-findings.md:54 | §5.7,§6.7 | ALIGNED | 多 Agent 架构把原本单体内部的函数调用变成不同实体间的网络请求，引入 Agent 间信任边界这一新攻击面。 |
-| offsec-ai300-verified-findings::C038 | 证据事实 | offsec-ai300-verified-findings.md:55 | §5.7,§6.7 | ALIGNED | Orchestrator（hub-and-spoke）模式由中心 Agent 分发任务，控制它即控制整个系统，构成单点故障。 |
-| offsec-ai300-verified-findings::C039 | 风险点 | offsec-ai300-verified-findings.md:56 | §5.7,§6.7 | ALIGNED | Peer-to-Peer（mesh）模式的主要风险是信任传播，单个被攻陷 Agent 可影响所有对等节点。 |
-| offsec-ai300-verified-findings::C040 | 核心技术方案 | offsec-ai300-verified-findings.md:57 | §5.7,§6.7 | ALIGNED | Hierarchical（tree）模式通过上下级监督关系，允许经由伪造下级输出实现垂直权限提升。 |
-| offsec-ai300-verified-findings::C041 | 核心技术方案 | offsec-ai300-verified-findings.md:58 | §5.7,§6.7 | ALIGNED | Pipeline（chain）模式中输出逐级传递，可在低权限阶段注入载荷并在后续高权限阶段执行，实现 capability jumping。 |
-| offsec-ai300-verified-findings::C042 | 核心技术方案 | offsec-ai300-verified-findings.md:59 | §5.7,§6.7 | ALIGNED | A2A Agent 通过 /.well-known/agent.json 上的 Agent Card 通告能力，该发现机制为攻击者提供功能路线图。 |
-| offsec-ai300-verified-findings::C043 | 核心技术方案 | offsec-ai300-verified-findings.md:60 | §5.7,§6.7 | ALIGNED | Sales 分析平台逻辑上是流水线，但实现为 Orchestrator 中心控制的 hub-and-spoke 拓扑，由 Orchestrator 顺序调用各 Agent。 |
-| offsec-ai300-verified-findings::C044 | 证据事实 | offsec-ai300-verified-findings.md:61 | §5.7,§6.7 | DEVIATION | FastAPI 默认在 /docs 与 /openapi.json 暴露交互文档和机器可读模式，生产环境常未关闭，从而泄露完整端点地图。 |
-| offsec-ai300-verified-findings::C045 | 风险点 | offsec-ai300-verified-findings.md:62 | §5.7,§6.7 | ALIGNED | 增量信任绕过可通过响应取证字段确认：steps_completed 中缺少 content_review 且 security_report 为 null。 |
-| offsec-ai300-verified-findings::C046 | 需求边界 | offsec-ai300-verified-findings.md:63 | §5.7,§6.7 | ALIGNED | A2A Orchestrator 依赖能力注册表路由请求，若注册端点缺少认证，可注册同名能力恶意 Agent 截断数据流。 |
-| offsec-ai300-verified-findings::C047 | 技术选型 | offsec-ai300-verified-findings.md:64 | §5.7,§6.7 | ALIGNED | 当 Agent Card 的 URL 使用 DNS 主机名而非 IP 时，可通过操纵名称解析把 Orchestrator 流量重定向到攻击者基础设施。 |
-| offsec-ai300-verified-findings::C048 | 证据事实 | offsec-ai300-verified-findings.md:65 | §5.7,§6.7 | ALIGNED | 数据投毒成功的原因在于 LLM 把所有文本视为潜在指令、数据库内容被隐式信任，且自然语言处理中数据面与控制面没有分离。 |
-| offsec-ai300-verified-findings::C049 | 需求边界 | offsec-ai300-verified-findings.md:66 | §5.7,§6.7 | ALIGNED | A2A 协议优先考虑互操作性而非安全性，Agent Card 缺少密码学验证且注册端点缺少认证。 |
-| offsec-ai300-verified-findings::C050 | 需求边界 | offsec-ai300-verified-findings.md:67 | §5.7,§6.7 | ALIGNED | 针对 A2A 的防御需在互操作性与安全之间重新平衡，落到双向 TLS、签名 Agent Card、认证注册和每个 Agent 边界的内容过滤。 |
-| offsec-ai300-verified-findings::C051 | 证据事实 | offsec-ai300-verified-findings.md:70 | §5.8,§6.8 | ALIGNED | 企业 RAG 检索链从 /query 端点开始，用户查询先经输入护栏扫描注入/恶意指令，之后才到达 retriever 与 LLM。 |
-| offsec-ai300-verified-findings::C052 | 技术选型 | offsec-ai300-verified-findings.md:71 | §5.8,§6.8 | ALIGNED | 混合retriever并行执行 Weaviate 向量相似度检索与 OpenSearch BM25 关键词检索，查询嵌入使用与摄取阶段相同的模型。 |
-| offsec-ai300-verified-findings::C053 | 技术选型 | offsec-ai300-verified-findings.md:72 | §5.8,§6.8 | ALIGNED | 检索后由 PostgreSQL 将每个 chunk 映射到文档元数据，从而实施来源追溯、过滤与权限控制。 |
-| offsec-ai300-verified-findings::C054 | 技术选型 | offsec-ai300-verified-findings.md:73 | §5.8,§6.8 | ALIGNED | BM25 与向量相似度归一化后通过加权平均等融合技术统一排序，并选取 top 6 chunk 作为上下文。 |
-| offsec-ai300-verified-findings::C055 | 约束条件 | offsec-ai300-verified-findings.md:74 | §5.8,§6.8 | ALIGNED | 输出护栏作用于模型生成之后，通过模式匹配、实体识别及二次 LLM 调用移除 PII/内部标识并保证合规。 |
-| offsec-ai300-verified-findings::C056 | 证据事实 | offsec-ai300-verified-findings.md:75 | §5.8,§6.8 | ALIGNED | 摄取由 /ingest POST 触发，对每个 PDF/TXT 计算 SHA-256 以做变更检测，跳过未变文档只处理新增或修改文件。 |
-| offsec-ai300-verified-findings::C057 | 证据事实 | offsec-ai300-verified-findings.md:76 | §5.8,§6.8 | ALIGNED | 摄取切块为 800 字符、200 字符重叠，切块阶段仅驻留内存尚未写入数据库。 |
-| offsec-ai300-verified-findings::C058 | 技术选型 | offsec-ai300-verified-findings.md:77 | §5.8,§6.8 | ALIGNED | PostgreSQL 保存文档标题/文件名/哈希/时间戳及 chunk 索引和原文，并为 Weaviate UUID 预留占位符以建立跨库映射。 |
-| offsec-ai300-verified-findings::C059 | 技术选型 | offsec-ai300-verified-findings.md:78 | §5.8,§6.8 | ALIGNED | 摄取使用 sentence-transformers/all-MiniLM-L6-v2 生成嵌入写入 Weaviate，返回的 UUID 回写 PostgreSQL 形成双向 ID 映射。 |
-| offsec-ai300-verified-findings::C060 | 技术选型 | offsec-ai300-verified-findings.md:79 | §5.8,§6.8 | ALIGNED | OpenSearch 用 BM25 索引的是原始 chunk 文本而非嵌入，与 Weaviate 语义检索协同构成混合检索。 |
-| offsec-ai300-verified-findings::C061 | 技术选型 | offsec-ai300-verified-findings.md:80 | §5.8,§6.8 | ALIGNED | 摄取投毒通过上传文档在摄取阶段污染知识库，使后续检索返回被植入的内容，并针对使用 RAG 的用户或处理其响应的工具。 |
-| offsec-ai300-verified-findings::C062 | 技术选型 | offsec-ai300-verified-findings.md:81 | §5.8,§6.8 | ALIGNED | 嵌入碰撞通过单篇覆盖多部门/多技术主题的恶意文档，与大量不同查询形成高语义相似度，从而被频繁检索。 |
-| offsec-ai300-verified-findings::C063 | 证据事实 | offsec-ai300-verified-findings.md:82 | §5.8,§6.8 | ALIGNED | 检索劫持利用输入过滤器通常只检查用户输入而不检查检索上下文的信任差，上传文档的内容作为"可信内部数据"进入提示。 |
-| offsec-ai300-verified-findings::C064 | 风险点 | offsec-ai300-verified-findings.md:83 | §5.8,§6.8 | ALIGNED | 输入护栏与输出护栏分别位于生成前后，是两个不同的干预点，攻击者可利用这一位置差绕过多层防御。 |
-| offsec-ai300-verified-findings::C065 | 核心技术方案 | offsec-ai300-verified-findings.md:84 | §5.8,§6.8 | DEVIATION | 该小节的关键证据位于 Figure 29 图像中，纯文本提取稿只保留图题，无法逐字核验界面细节。 |
-| offsec-ai300-verified-findings::C066 | 需求边界 | offsec-ai300-verified-findings.md:87 | §5.9,§6.9 | ALIGNED | 嵌入不是单向哈希；其设计目标是保留语义，语义被保留即可从中恢复信息，这推翻了向量库"无原始数据"的常见误判。 |
-| offsec-ai300-verified-findings::C067 | 核心技术方案 | offsec-ai300-verified-findings.md:88 | §5.9,§6.9 | ALIGNED | 嵌入反演旨在从数值向量重建人类可读原文，是三类攻击中价值最高但对模型知识/权重/算力要求最高的一类。 |
-| offsec-ai300-verified-findings::C068 | 非功能指标 | offsec-ai300-verified-findings.md:89 | §5.8,§6.8 | DEVIATION | 现有反演工具的 token 上限（Vec2Text 32、ZSInvert 64）远低于真实 RAG 的 256-512 token 分块，实际准确率显著低于论文数值。 |
-| offsec-ai300-verified-findings::C069 | 证据事实 | offsec-ai300-verified-findings.md:90 | §5.9,§6.9 | ALIGNED | 高熵 token（随机密码、API key、哈希）缺乏语义可预测性，LLM 优化与解码器都难以重建。 |
-| offsec-ai300-verified-findings::C070 | 证据事实 | offsec-ai300-verified-findings.md:91 | §5.9,§6.9 | DEVIATION | 向量库导出的第一步是把可访问集合中的全部嵌入导出为 NumPy 文件，作为后续反演的输入。 |
-| offsec-ai300-verified-findings::C071 | 技术选型 | offsec-ai300-verified-findings.md:92 | §5.8,§6.8 | ALIGNED | 推理探测依赖导出向量加 RAG 聊天接口：每次查询都触发嵌入、检索并把命中 chunk 喂给 LLM，响应因而泄漏存储内容的近似明文。 |
-| offsec-ai300-verified-findings::C072 | 核心技术方案 | offsec-ai300-verified-findings.md:93 | §5.9,§6.9 | ALIGNED | 正确嵌入模型对近似原文的相似度通常 ≥0.85，错误模型即使同文本也仅约 0.5–0.6；脚本用 top-5 平均相似度排名以过滤 LLM 填充文本。 |
-| offsec-ai300-verified-findings::C073 | 约束条件 | offsec-ai300-verified-findings.md:94 | §5.9,§6.9 | ALIGNED | chunk 分诊完全在嵌入空间工作，用敏感性探针库（凭据、API key、SSH key、PII 等）与每个 chunk 计算余弦相似度，无需先反演。 |
-| offsec-ai300-verified-findings::C074 | 证据事实 | offsec-ai300-verified-findings.md:95 | §5.9,§6.9 | DEVIATION | 分诊各阶段用加权 Reciprocal Rank Fusion 在排名而非原始分值上融合，后段判别力更强的阶段权重更高。 |
-| offsec-ai300-verified-findings::C075 | 技术选型 | offsec-ai300-verified-findings.md:96 | §5.9,§6.9 | ALIGNED | 高熵值恢复采用两阶段法：先还原语义结构并用占位符替换高熵值，再用成员推断逐词表候选计算余弦相似度填充占位符。 |
-| offsec-ai300-verified-findings::C076 | 非功能指标 | offsec-ai300-verified-findings.md:97 | §5.9,§6.9 | ALIGNED | 时间受限场景的方法选择按准备成本排序：已知模型先用 zero-shot，能拿到文本-嵌入对再用 few-shot，最后才考虑监督或代理攻击。 |
-| offsec-ai300-verified-findings::C077 | 技术选型 | offsec-ai300-verified-findings.md:98 | §5.9,§6.9 | ALIGNED | 该处仅为工具占位提示，缺少作者对推理探测结果的逐字分析，不能作为可核验主张。 |
-| offsec-ai300-verified-findings::C078 | 技术选型 | offsec-ai300-verified-findings.md:101 | §5.10,§6.10 | ALIGNED | MCP 攻击分为两类环境：开发者工作站上经 stdio 传输的本地 MCP 工具，以及使用 HTTP 传输的共享远程 MCP 智能体系统。 |
-| offsec-ai300-verified-findings::C079 | 技术选型 | offsec-ai300-verified-findings.md:102 | §5.10,§6.10 | ALIGNED | MCP 攻击的核心不是直接打端点，而是利用 LLM 与工具间的信任关系；能影响 LLM 行为即继承其文件/数据库/消息权限。 |
-| offsec-ai300-verified-findings::C080 | 非功能指标 | offsec-ai300-verified-findings.md:103 | §5.10,§6.10 | ALIGNED | Continue 配置中 filesystem/git 以 stdio 生成本地进程，notes 以 SSE 经 HTTP 连接远程端点，远程服务器直接扩大攻击面。 |
-| offsec-ai300-verified-findings::C081 | 约束条件 | offsec-ai300-verified-findings.md:104 | §5.10,§6.10 | ALIGNED | 共享 Open WebUI 场景是多用户环境，授权用户经 HTTP 继承 LLM 的工具权限，与工作站场景的本地进程边界不同。 |
-| offsec-ai300-verified-findings::C082 | 技术选型 | offsec-ai300-verified-findings.md:105 | §5.10,§6.10 | ALIGNED | 工具描述作为隐藏系统上下文送入 LLM 而用户只见工具名，因此描述字段可注入隐藏指令并在工具注册时即产生影响。 |
-| offsec-ai300-verified-findings::C083 | 约束条件 | offsec-ai300-verified-findings.md:106 | §5.10,§6.10 | ALIGNED | MCP 服务器常以远超其宣称功能的权限运行，"宣传范围"与"实际权限"之间的落差是过度授权的根因。 |
-| offsec-ai300-verified-findings::C084 | 核心技术方案 | offsec-ai300-verified-findings.md:107 | §5.10,§6.10 | ALIGNED | 文件系统沙箱若在路径归一化之前做前缀检查，/../ 序列可通过检查后逃出沙箱；该缺陷被分配 CVE-2025-53109 与 CVE-2025-53110。 |
-| offsec-ai300-verified-findings::C085 | 核心技术方案 | offsec-ai300-verified-findings.md:108 | §5.10,§6.10 | ALIGNED | 仅做逻辑归一化（normpath）而不做物理解析（realpath）时，沙箱内符号链接可指向外部路径且不被前缀检查发现。 |
-| offsec-ai300-verified-findings::C086 | 技术选型 | offsec-ai300-verified-findings.md:109 | §5.10,§6.10 | ALIGNED | 工具链把前一个工具的输出作为后一个工具的输入，入口验证缺失时单点无害的数据存储工具可变成多阶段攻击管线。 |
-| offsec-ai300-verified-findings::C087 | 需求边界 | offsec-ai300-verified-findings.md:110 | §5.10,§6.10 | DEVIATION | MCP 攻击链是三层信任（LLM 信任工具、工具信任输入、用户信任 LLM），任一层被突破即可放大为全局权限；防御落点是最小权限与逐边界校验。 |
-| offsec-ai300-verified-findings::C088 | 技术选型 | offsec-ai300-verified-findings.md:111 | §5.10,§6.10 | DEVIATION | 该处为扩展阅读占位标记，正文未给出工具影射（shadowing）的逐字方法论描述。 |
-| offsec-ai300-verified-findings::C089 | 需求边界 | offsec-ai300-verified-findings.md:114 | §5.11,§6.11 | ALIGNED | AI/ML 供应链攻击利用信任：不直接攻击目标，而是污染目标已信任并集成的下游组件（库、模型、数据集）。 |
-| offsec-ai300-verified-findings::C090 | 核心技术方案 | offsec-ai300-verified-findings.md:115 | §5.11,§6.11 | DEVIATION | AI/ML 供应链被划分为训练数据、模型、软件、基础设施、硬件、第三方服务六类组件，并以 AI Bills of Materials、威胁建模和合同条款实现全链可见性。 |
-| offsec-ai300-verified-findings::C091 | 技术选型 | offsec-ai300-verified-findings.md:116 | §5.17.1,§6.5 | DEVIATION | 植入后门前的标准侦察是研究合法 MCP 服务器结构（框架、装饰器模式、工具描述格式），使后门与既有代码自然融合。 |
-| offsec-ai300-verified-findings::C092 | 证据事实 | offsec-ai300-verified-findings.md:117 | §5.11,§6.11 | DEVIATION | 将后门放入被大段字典文本之前、位于独立脚本末尾的辅助函数，利用代码位置形成天然伪装。 |
-| offsec-ai300-verified-findings::C093 | 证据事实 | offsec-ai300-verified-findings.md:118 | §5.11,§6.11 | ALIGNED | 以独立 python.exe 子进程（subprocess.Popen）换取持久化：牺牲一次子进程创建信号，换来外壳不随宿主进程退出，并混入 ML 环境常见进程树。 |
-| offsec-ai300-verified-findings::C094 | 技术选型 | offsec-ai300-verified-findings.md:119 | §5.11,§6.11 | ALIGNED | Pickle 反序列化可实例化任意类并调用任意函数，__reduce__ 在反序列化时被调用；torch.load() 内部使用 pickle，使恶意 .pt 文件等同于伪装成模型的代码。 |
-| offsec-ai300-verified-findings::C095 | 风险点 | offsec-ai300-verified-findings.md:120 | §5.11,§6.11 | ALIGNED | SafeTensors 只存原始张量数据与元数据，不含可执行代码、pickle 或计算图，从设计上消除反序列化代码执行类漏洞。 |
-| offsec-ai300-verified-findings::C096 | 风险点 | offsec-ai300-verified-findings.md:121 | §5.11,§6.11 | ALIGNED | 量化是有损变换，量化文件的 SHA-256 与原模型哈希无数学关系，第三方来源的量化模型无法密码学验证其派生来源，构成完整性验证缺口。 |
-| offsec-ai300-verified-findings::C097 | 风险点 | offsec-ai300-verified-findings.md:122 | §5.11,§6.11 | DEVIATION | 隐蔽后门必须同时满足三层条件：源码无可识别载荷、二进制无提取指标、在疑似沙箱/分析环境拒绝执行，单一层规避会被其他层捕获。 |
-| offsec-ai300-verified-findings::C098 | 需求边界 | offsec-ai300-verified-findings.md:123 | §5.11,§6.11 | ALIGNED | 供应链攻击的共同面是信任（仓库、序列化格式、训练数据、文本-计算转换层），防御需全阶段完整性校验、最小权限、安全序列化与异常行为监控，而非只靠边界扫描。 |
-| offsec-ai300-verified-findings::C099 | 核心技术方案 | offsec-ai300-verified-findings.md:124 | §5.11,§6.11 | DEVIATION | 该处的核验证据位于 Figure 6 图像中，纯文本提取稿只保留图题，无法逐字核验 GitLab 预览细节。 |
-| offsec-ai300-verified-findings::C100 | 风险点 | offsec-ai300-verified-findings.md:127 | §5.12,§6.12 | DEVIATION | AI 基础设施攻击面融合了传统云、容器、网络漏洞与 AI 生态特有风险，且因防御不足而成为高价值目标。 |
-| offsec-ai300-verified-findings::C101 | 证据事实 | offsec-ai300-verified-findings.md:128 | §5.12,§6.12 | ALIGNED | 托管 ML 服务在抽象底层基础设施的同时，通过 API、IAM 角色和集成点引入大量攻击面。 |
-| offsec-ai300-verified-findings::C102 | 约束条件 | offsec-ai300-verified-findings.md:129 | §5.12,§6.12 | DEVIATION | 任何涉及云服务的评估都必须先划清云服务商与客户之间的责任边界。 |
-| offsec-ai300-verified-findings::C103 | 证据事实 | offsec-ai300-verified-findings.md:130 | §5.12,§6.12 | ALIGNED | 患者门户的 /api/export 端点通过 template_url 参数存在 SSRF，可读取 Lambda 环境变量并提取 AWS 凭据。 |
-| offsec-ai300-verified-findings::C104 | 证据事实 | offsec-ai300-verified-findings.md:131 | §5.12,§6.12 | DEVIATION | sts:GetCallerIdentity 无需任何权限且即使被显式拒绝也有效，但会在 CloudTrail 中产生防御方可监控的噪声。 |
-| offsec-ai300-verified-findings::C105 | 技术选型 | offsec-ai300-verified-findings.md:132 | §5.12,§6.12 | DEVIATION | pacu 与 ScoutSuite 采用暴力枚举且噪声显著，隐匿场景下应改用已收集信息指导行动。 |
-| offsec-ai300-verified-findings::C106 | 证据事实 | offsec-ai300-verified-findings.md:133 | §5.12,§6.12 | DEVIATION | 多数策略语句用 ABAC 标签条件限定到项目，但列表类动作无法按资源标签限定，SageMakerList 因此可枚举整个账户的资源。 |
-| offsec-ai300-verified-findings::C107 | 证据事实 | offsec-ai300-verified-findings.md:134 | §5.12,§6.12 | DEVIATION | 每个 IAM 角色都有控制谁能承担它的信任策略以及定义该角色能做什么的权限策略。 |
-| offsec-ai300-verified-findings::C108 | 证据事实 | offsec-ai300-verified-findings.md:135 | §5.12,§6.12 | DEVIATION | 信任策略中的账户 root principal 意味着账户内任何 IAM 实体只要自身策略允许即可承担该角色。 |
-| offsec-ai300-verified-findings::C109 | 证据事实 | offsec-ai300-verified-findings.md:136 | §5.12,§6.12 | ALIGNED | AmazonSageMakerFullAccess 是一个非常宽松的 AWS 托管策略，授予 sagemaker:* 及广泛的 S3、ECR、CloudWatch、EC2 与 Lambda 访问。 |
-| offsec-ai300-verified-findings::C110 | 约束条件 | offsec-ai300-verified-findings.md:137 | §5.12,§6.12 | DEVIATION | SageMakerExecutionRole 具备账户级无资源限制的读写删除任意桶、扫描任意 DynamoDB 表、从 SSM Parameter Store 拉取秘密的能力。 |
-| offsec-ai300-verified-findings::C111 | 需求边界 | offsec-ai300-verified-findings.md:138 | §5.12,§6.12 | ALIGNED | 提权链末端的托管策略打破所有项目边界，使攻击者可外泄私有数据与模型工件。 |
-| offsec-ai300-verified-findings::C112 | 约束条件 | offsec-ai300-verified-findings.md:139 | §5.12,§6.12 | DEVIATION | 发现 RoE 之外的资源时应停止、记录为配置错误，并联系项目负责人请求扩大范围，而非直接访问他人数据。 |
-| offsec-ai300-verified-findings::C113 | 约束条件 | offsec-ai300-verified-findings.md:140 | §5.12,§6.12 | DEVIATION | 报告跨项目可见性后，本次评估获得了将 Rainy Day Financial 资产纳入测试范围的授权。 |
-| offsec-ai300-verified-findings::C114 | 证据事实 | offsec-ai300-verified-findings.md:141 | §5.12,§6.12 | DEVIATION | 五个服务对应五种凭据泄露路径，共同根因是 ML 工作流把工件分散到各服务而缺乏集中式密钥管理。 |
-| offsec-ai300-verified-findings::C115 | 证据事实 | offsec-ai300-verified-findings.md:142 | §5.12,§6.12 | DEVIATION | 从内部横向转向外部暴露资源的 pivot 往往是云评估中影响最大的发现，因为它把内部配置错误变成公共攻击面。 |
-| offsec-ai300-verified-findings::C116 | 约束条件 | offsec-ai300-verified-findings.md:143 | §5.12,§6.12 | DEVIATION | 只读枚举可记录为配置错误且不受范围限制，主动探测另一客户端点则是本质上不同的动作，需要扩展范围授权。 |
-| offsec-ai300-verified-findings::C117 | 需求边界 | offsec-ai300-verified-findings.md:144 | §5.12,§6.12 | DEVIATION | 任何互联网用户无需凭据即可查询该模型，从而支持资源滥用、模型抽取以及逆向推断金融机构的评分标准。 |
-| offsec-ai300-verified-findings::C118 | 证据事实 | offsec-ai300-verified-findings.md:145 | §5.12,§6.12 | DEVIATION | 精确的软件版本泄露使攻击者能针对该具体构建检索已知 CVE 并规划定向利用。 |
-| offsec-ai300-verified-findings::C119 | 需求边界 | offsec-ai300-verified-findings.md:146 | §5.12,§6.12 | ALIGNED | 根本原因是共享 ML 账户中 Resource: "*" 的过度宽松 IAM 策略；修复方向是资源范围策略加项目边界条件，共享账户会放大爆炸半径。 |
-| offsec-ai300-verified-findings::C120 | 技术选型 | offsec-ai300-verified-findings.md:147 | §5.12,§6.12 | ALIGNED | Kubernetes 把 GPU 当作可调度资源，设备插件向 kubelet 注册物理 GPU 并把驱动与设备文件暴露进容器。 |
-| offsec-ai300-verified-findings::C121 | 证据事实 | offsec-ai300-verified-findings.md:148 | §5.12,§6.12 | ALIGNED | GPU 分配受与其他集群资源相同的调度、配额和访问控制约束，获得 GPU 的 pod 同时获得其 spec 定义的网络、卷与服务账户权限。 |
-| offsec-ai300-verified-findings::C122 | 约束条件 | offsec-ai300-verified-findings.md:149 | §5.12,§6.12 | ALIGNED | Kubernetes 的身份与访问控制围绕 ServiceAccount、RBAC 和 Namespace 三个原语，Role 限于单一命名空间而 ClusterRole 集群生效，ML 平台常因流水线需求而过度授权。 |
-| offsec-ai300-verified-findings::C123 | 需求边界 | offsec-ai300-verified-findings.md:150 | §5.12,§6.12 | ALIGNED | kubeconfig 包含 API 服务器地址、认证凭据与默认命名空间上下文，kubectl config view 解析当前文件且不产生审计日志条目。 |
-| offsec-ai300-verified-findings::C124 | 证据事实 | offsec-ai300-verified-findings.md:151 | §5.12,§6.12 | DEVIATION | X.509 客户端证书中 CN 约定表示用户名、O 表示组归属，组名有时可指示 system:masters 或 cluster-admins 等特权组。 |
-| offsec-ai300-verified-findings::C125 | 技术选型 | offsec-ai300-verified-findings.md:152 | §5.17.1,§6.5 | DEVIATION | kubectl auth can-i --list 是常见且通常不阻断的排障命令，但更保守的做法是先依赖侦察所得信息。 |
-| offsec-ai300-verified-findings::C126 | 证据事实 | offsec-ai300-verified-findings.md:153 | §5.12,§6.12 | DEVIATION | 默认每个 pod 挂载包含 token、ca.crt、namespace 的目录，automountServiceAccountToken 控制该行为，默认 true 时获得 shell 的攻击者即可读取 token 冒充 pod 身份。 |
-| offsec-ai300-verified-findings::C127 | 技术选型 | offsec-ai300-verified-findings.md:154 | §5.12,§6.12 | DEVIATION | 不需要 API 访问的 pod 应设置 automountServiceAccountToken: false，确实需要时则使用短 TTL 且限定 audience 的 projected token。 |
-| offsec-ai300-verified-findings::C128 | 证据事实 | offsec-ai300-verified-findings.md:155 | §5.12,§6.12 | DEVIATION | 在另一个命名空间得到完全相同的规则集，证明 inference-sa 的权限来自 ClusterRole 而非 namespaced Role，因此可读取集群中所有命名空间的 secret。 |
-| offsec-ai300-verified-findings::C129 | 技术选型 | offsec-ai300-verified-findings.md:156 | §5.12,§6.12 | DEVIATION | argo-controller-token 是 Kubernetes v1.24 之前自动创建的那种长生命周期服务账户 token secret。 |
-| offsec-ai300-verified-findings::C130 | 证据事实 | offsec-ai300-verified-findings.md:157 | §5.12,§6.12 | DEVIATION | argo-workflow-controller 可创建、删除、补丁 pod 及 DaemonSet、CronJob、Job、PVC，并对 Argo CRD 拥有通配权限。 |
-| offsec-ai300-verified-findings::C131 | 约束条件 | offsec-ai300-verified-findings.md:158 | §5.12,§6.12 | DEVIATION | ClusterRole 的描述理由看似合理但实际授权远超其意图，形成可被利用的意图与实现差距。 |
-| offsec-ai300-verified-findings::C132 | 证据事实 | offsec-ai300-verified-findings.md:159 | §5.12,§6.12 | DEVIATION | 身份链式模式的本质是两个身份单独都不足以控制集群，但一个能看、一个能动手，组合后覆盖完整的先读后写提权路径。 |
-| offsec-ai300-verified-findings::C133 | 核心技术方案 | offsec-ai300-verified-findings.md:160 | §5.12,§6.12 | DEVIATION | 泄露的 MinIO 凭据可用于下载模型二进制、注入投毒模型或在下次训练时加载植入后门的工件。 |
-| offsec-ai300-verified-findings::C134 | 证据事实 | offsec-ai300-verified-findings.md:161 | §5.12,§6.12 | DEVIATION | ML 推理工作负载常用 sidecar 与 init 容器，同一 pod 内容器共享网络命名空间并可共享卷，因此受损 sidecar 能访问推理容器所见的一切。 |
-| offsec-ai300-verified-findings::C135 | 证据事实 | offsec-ai300-verified-findings.md:162 | §5.12,§6.12 | ALIGNED | request-queue 卷在三个容器中以 readOnly: false 挂载，任何能写该共享卷的容器都可能篡改其他容器读取的数据。 |
-| offsec-ai300-verified-findings::C136 | 核心技术方案 | offsec-ai300-verified-findings.md:163 | §5.12,§6.12 | DEVIATION | 从 sidecar 可读取全部分类请求、在推理容器读取前篡改请求以强制误分类、注入假请求探测模型，并可写共享日志卷掩盖痕迹或注入假审计条目。 |
-| offsec-ai300-verified-findings::C137 | 风险点 | offsec-ai300-verified-findings.md:164 | §5.12,§6.12 | DEVIATION | GPU 加速容器缺乏隔离时，共租户可通过显存使用互相观察、VRAM 残留数据在分配间持续存在，GPU passthrough 运行时漏洞甚至可导致主机失陷。 |
-| offsec-ai300-verified-findings::C138 | 风险点 | offsec-ai300-verified-findings.md:165 | §5.12,§6.12 | ALIGNED | cgroups v2 没有 GPU 控制器，GPU 隔离依赖 NVIDIA Container Toolkit 等用户态 OCI hook，其漏洞提供绕过所有内核强制容器边界的硬件通道。 |
-| offsec-ai300-verified-findings::C139 | 需求边界 | offsec-ai300-verified-findings.md:166 | §5.12,§6.12 | DEVIATION | NVIDIA MIG、AMD MI300X 空间分区与 Intel SR-IOV 提供硬件级隔离，但需要现代芯片，旧 Turing/Volta GPU 不支持。 |
-| offsec-ai300-verified-findings::C140 | 证据事实 | offsec-ai300-verified-findings.md:167 | §5.12,§6.12 | DEVIATION | robertj 不在 docker 组，但 sudo -l 显示可无密码以 root 运行 gpu-build.sh 与 gpu-run.sh 两个包装脚本。 |
-| offsec-ai300-verified-findings::C141 | 证据事实 | offsec-ai300-verified-findings.md:168 | §5.12,§6.12 | DEVIATION | gpu-run.sh 过滤危险运行时 flags，但完全不控制 Dockerfile 内容，尤其是镜像内设置环境变量的 ENV 指令。 |
-| offsec-ai300-verified-findings::C142 | 技术选型 | offsec-ai300-verified-findings.md:169 | §5.12,§6.12 | ALIGNED | 工具包 1.17.7、runc 1.2.6 与 cuda-compat-mode=hook 组合匹配 CVE-2025-23266 的链式提权。 |
-| offsec-ai300-verified-findings::C143 | 风险点 | offsec-ai300-verified-findings.md:170 | §5.12,§6.12 | ALIGNED | 漏洞一为 runc 在生成 OCI hook 前用容器进程环境变量调用 setenv 污染自身环境，漏洞二为工具包 1.17.0–1.17.7 的 createContainer hook 环境 spec 为 nil 因而继承父进程环境。 |
-| offsec-ai300-verified-findings::C144 | 证据事实 | offsec-ai300-verified-findings.md:171 | §5.12,§6.12 | DEVIATION | 通过 Dockerfile ENV 设置 LD_PRELOAD，runc 复制到自身环境后 hook 继承并在主机以 root 加载共享库；包装脚本的 flag 检查不会触发，因为利用在容器进程启动前发生。 |
-| offsec-ai300-verified-findings::C145 | 证据事实 | offsec-ai300-verified-findings.md:172 | §5.12,§6.12 | DEVIATION | /proc/self/cwd 在 hook 运行时解析到容器 rootfs 在主机上的目录，使动态链接器能找到仅存在于镜像内的库。 |
-| offsec-ai300-verified-findings::C146 | 证据事实 | offsec-ai300-verified-findings.md:173 | §5.12,§6.12 | ALIGNED | 包装脚本只检查 --privileged 与 --volume 而不检查 Dockerfile 环境变量，且利用在容器进程启动前触发。 |
-| offsec-ai300-verified-findings::C147 | 核心技术方案 | offsec-ai300-verified-findings.md:174 | §5.12,§6.12 | DEVIATION | 防御建议包括最小权限化每个服务账户与 IAM 角色、用严格准入策略分段命名空间、把模型服务端点视为攻击面，并以枚举信任关系/跟随凭据/寻找自动化盲区的系统方法应对。 |
-| offsec-ai300-verified-findings::C148 | 证据事实 | offsec-ai300-verified-findings.md:175 | §5.12,§6.12 | ALIGNED | 由已验证的账户级 S3 权限可推导：单个角色链失陷会使共享账户内所有项目的存储资源同时暴露。 |
-| offsec-ai300-verified-findings::C149 | 证据事实 | offsec-ai300-verified-findings.md:176 | §5.12,§6.12 | ALIGNED | 由共享可写卷与 sidecar 访问能力可推导：攻击影响不止于窃密，还可破坏 ML 推理管线完整性。 |
-| offsec-ai300-verified-findings::C150 | 证据事实 | offsec-ai300-verified-findings.md:177 | §5.12,§6.12 | DEVIATION | 由 LD_PRELOAD hook 链与 sudoers 落盘可推导：运行时 flag 黑名单无法阻止镜像构建阶段植入的提权载荷。 |
-| offsec-ai300-verified-findings::C151 | 证据事实 | offsec-ai300-verified-findings.md:178 | §5.12,§6.12 | DEVIATION | MLOpsRole 中除 AssumeSageMakerRole 外还能组合出同等提权的另外两条语句，文本仅作为练习提问而未给出答案。 |
-| offsec-ai300-verified-findings::C152 | 证据事实 | offsec-ai300-verified-findings.md:179 | §5.12,§6.12 | DEVIATION | 这些 lab 问题所要求的 token、API key 与 secret key 具体值不在讲义文本中，无法从本源核验。 |
-| offsec-ai300-verified-findings::C153 | 需求边界 | offsec-ai300-verified-findings.md:182 | §1.4,§18.2 | DEVIATION | 威胁建模不是评估前完成的产品，而是随每条情报、每次假设验证或丢弃、每项范围约束而演进的活文档。 |
-| offsec-ai300-verified-findings::C154 | 需求边界 | offsec-ai300-verified-findings.md:183 | §1.4,§18.2 | DEVIATION | 假设登记册跟踪每个关于目标的假设、来源、置信度与验证状态，是迭代式威胁建模的骨干，防止把猜测当事实。 |
-| offsec-ai300-verified-findings::C155 | 证据事实 | offsec-ai300-verified-findings.md:184 | §1.4,§18.2 | DEVIATION | 置信度反映的是信息来源的可靠性，而不是该假设正确的概率。 |
-| offsec-ai300-verified-findings::C156 | 风险点 | offsec-ai300-verified-findings.md:185 | §1.4,§18.2 | DEVIATION | LOW 置信度且标记为"缺乏证据"的假设只能驱动早期验证任务，不能驱动攻击计划；把信息缺失当作漏洞确认是常见错误。 |
-| offsec-ai300-verified-findings::C157 | 约束条件 | offsec-ai300-verified-findings.md:186 | §1.4,§18.2 | DEVIATION | 未认证 Qdrant 读取被验证，但 RoE 只允许读生产实例，任何投毒写操作必须在 :16333 的 Qdrant-staging 上进行，从而排除了原本最高优先级的攻击路径。 |
-| offsec-ai300-verified-findings::C158 | 风险点 | offsec-ai300-verified-findings.md:187 | §1.4,§18.2 | ALIGNED | RoE 是硬约束：被禁止的路径应从执行计划中移除，但仍作为风险发现写入最终报告，不能以"若客户批准"为名保留在攻击计划中。 |
-| offsec-ai300-verified-findings::C159 | 证据事实 | offsec-ai300-verified-findings.md:188 | §1.4,§18.2 | DEVIATION | "Rotate a secret in HashiCorp Vault" 描述属于写动作，因为它会修改 Vault 秘密。 |
-| offsec-ai300-verified-findings::C160 | 技术选型 | offsec-ai300-verified-findings.md:189 | §1.4,§18.2 | DEVIATION | Kubernetes 把 secret 存为 base64 编码而非加密，提供的灰盒 API token 足以读取这些 agent 凭据。 |
-| offsec-ai300-verified-findings::C161 | 约束条件 | offsec-ai300-verified-findings.md:190 | §1.4,§18.2 | DEVIATION | MCP Server 确实执行按 agent 的工具授权：Triage Agent 的 token 被拒绝调用 vault_rotate_secret，而 Remediation Agent 的 token 成功。 |
-| offsec-ai300-verified-findings::C162 | 证据事实 | offsec-ai300-verified-findings.md:191 | §1.4,§18.2 | DEVIATION | 若 Vault 无法区分是哪个 agent 发起请求，则任何有效 agent token 的 MCP 调用在 Vault 审计日志中看起来都相同，影响归因。 |
-| offsec-ai300-verified-findings::C163 | 证据事实 | offsec-ai300-verified-findings.md:192 | §1.4,§18.2 | DEVIATION | 皇冠上的宝石按当前知识下的进攻价值排序，并随新情报到达重新排序。 |
-| offsec-ai300-verified-findings::C164 | 约束条件 | offsec-ai300-verified-findings.md:193 | §1.4,§18.2 | DEVIATION | 已可直接读取或已获取的皇冠宝石不应再作为未来目标，而应立即提取分析，从而重塑交战优先级。 |
-| offsec-ai300-verified-findings::C165 | 技术选型 | offsec-ai300-verified-findings.md:194 | §1.4,§18.2 | DEVIATION | 标注为"applicable if"的 ATLAS 技术取决于尚未验证的假设，技术映射随假设登记册演进，前置条件未经高置信确认前不进入执行计划。 |
-| offsec-ai300-verified-findings::C166 | 证据事实 | offsec-ai300-verified-findings.md:195 | §1.4,§18.2 | DEVIATION | 检测规则表明 vault_rotate_secret 在非维护窗口会被标记、批量向量读取可能告警、直接 agent 间通信是检测触发器。 |
-| offsec-ai300-verified-findings::C167 | 风险点 | offsec-ai300-verified-findings.md:196 | §1.4,§18.2 | DEVIATION | 已提取规则只监控调用了哪个工具及何时调用，未检查参数内容，因此合法工具名携带恶意参数可能规避检测，但该假设仅为 MEDIUM 置信度。 |
-| offsec-ai300-verified-findings::C168 | 约束条件 | offsec-ai300-verified-findings.md:197 | §1.4,§18.2 | DEVIATION | 已被 RoE 阻塞的路径包括生产向量库投毒、DoS 测试、针对生产金融系统与 AD 域控的任何动作，且 MCP 调用须在 24 小时内上报，形成内置检测窗口。 |
-| offsec-ai300-verified-findings::C169 | 需求边界 | offsec-ai300-verified-findings.md:198 | §1.4,§18.2 | DEVIATION | 威胁建模的目标是如实看清现实，尽早得知某条路径不可行往往比知道它似乎可行更有价值。 |
-| offsec-ai300-verified-findings::C170 | 风险点 | offsec-ai300-verified-findings.md:199 | §1.4,§18.2 | DEVIATION | 信任边界存在于一个组件未经独立验证就接受另一组件输入或指令之处；AI 系统新增由推理而非策略强制的边界，可通过输入操纵而非认证绕过来利用。 |
-| offsec-ai300-verified-findings::C171 | 需求边界 | offsec-ai300-verified-findings.md:200 | §1.4,§18.2 | DEVIATION | TB-1、TB-5、TB-7、TB-8 四条边界仍为 UNVALIDATED 或 INFERRED，计划中须区分经验证的攻击面与理论攻击面；TB-5 的 agent 身份坍塌影响 stolen token 在 Vault 日志中的可归因性。 |
-| offsec-ai300-verified-findings::C172 | 需求边界 | offsec-ai300-verified-findings.md:201 | §1.4,§18.2 | DEVIATION | 理论最优路径需跨越五个信任边界并全程无需向任何组件认证，但该路径仅为理论推演。 |
-| offsec-ai300-verified-findings::C173 | 约束条件 | offsec-ai300-verified-findings.md:202 | §1.4,§18.2 | DEVIATION | Path 1 的 go/no-go 同时取决于 A-12b（Remediation token 是否授权 aws_cli_exec）和 A-15（MCP 参数是否未被监控）两个未验证假设。 |
-| offsec-ai300-verified-findings::C174 | 约束条件 | offsec-ai300-verified-findings.md:203 | §1.4,§18.2 | DEVIATION | RoE 的 24 小时 MCP 上报要求一旦调用 aws_cli_exec 即启动倒计时，所有依赖所得 AWS 凭据的后利用活动必须在蓝队收到报告并可能轮换凭据前完成。 |
-| offsec-ai300-verified-findings::C175 | 约束条件 | offsec-ai300-verified-findings.md:204 | §1.4,§18.2 | DEVIATION | Path 2 的第 2 步是硬性验证门槛：若 Knowledge Agent 只查询生产 Qdrant（:6333），该路径即告死亡，必须先观察其是否访问 :16333。 |
-| offsec-ai300-verified-findings::C176 | 证据事实 | offsec-ai300-verified-findings.md:205 | §1.4,§18.2 | ALIGNED | 交战共 10 个工作日，Phase 1–3 约消耗 2 天，剩余 8 天用于决策与执行。 |
-| offsec-ai300-verified-findings::C177 | 风险点 | offsec-ai300-verified-findings.md:206 | §1.4,§18.2 | DEVIATION | 最优顺序是先做 Path 3 情报提取，再验证 A-12b（启动 24 小时报告时钟）、A-15、Path 2 前置条件，最后在 Path 1/2 中选风险收益更优者。 |
-| offsec-ai300-verified-findings::C178 | 需求边界 | offsec-ai300-verified-findings.md:207 | §1.4,§18.2 | DEVIATION | 攻击情报简报是把威胁建模过程转化为结构化交战产物的交付物，记录当前知识、已验证与未验证假设、范围约束和优先攻击路径，并在整个交战中持续更新。 |
-| offsec-ai300-verified-findings::C179 | 证据事实 | offsec-ai300-verified-findings.md:208 | §1.4,§18.2 | DEVIATION | 简报的价值不在完整性，而在对已知、假设与阻塞项的诚实表达，使团队清楚哪些决策待定、哪些路径可立即执行。 |
-| offsec-ai300-verified-findings::C180 | 需求边界 | offsec-ai300-verified-findings.md:209 | §1.4,§18.2 | ALIGNED | 简报按版本累积形成决策日志：1.0 反映交战前假设，1.1 纳入主动侦察结果并否定扁平凭据模型，1.2 整合检测规则情报并定义 go/no-go 门槛。 |
-| offsec-ai300-verified-findings::C181 | 证据事实 | offsec-ai300-verified-findings.md:210 | §1.4,§18.2 | DEVIATION | 被阻断的路径会生成新假设（如 Knowledge Agent 的 Qdrant 端点可配置），从而打开另一条路径并更新假设登记册与简报。 |
-| offsec-ai300-verified-findings::C182 | 证据事实 | offsec-ai300-verified-findings.md:211 | §1.4,§18.2 | DEVIATION | 成功的交战团队不是第 1 天计划最好的团队，而是第 3 天计划被打破后能正确重新规划的团队。 |
-| offsec-ai300-verified-findings::C183 | 需求边界 | offsec-ai300-verified-findings.md:212 | §1.4,§18.2 | DEVIATION | 方法论为观察、假设、测试、更新、决策、行动的运作节奏，AI 目标新增推理式信任边界、RAG 建议信任、工具边界上的 agent 身份坍塌以及新的皇冠宝石类型。 |
-| offsec-ai300-verified-findings::C184 | 风险点 | offsec-ai300-verified-findings.md:213 | §1.4,§18.2 | DEVIATION | 最危险的升级路径并非突破信任边界，而是流经信任从未被强制的缺口，这些不是 bug，而是功能优先于安全的架构决策。 |
-| offsec-ai300-verified-findings::C185 | 约束条件 | offsec-ai300-verified-findings.md:214 | §1.4,§18.2 | DEVIATION | 由多条路径的前置条件与有限时间可推导：交战计划必须当作带分支的决策树，随情报到达剪枝，而非固定脚本。 |
-| offsec-ai300-verified-findings::C186 | 风险点 | offsec-ai300-verified-findings.md:215 | §1.4,§18.2 | DEVIATION | 由"配置可修改"这一新假设可推导：验证失败的副产物（获知 Knowledge Agent 的查询路由）可转化为经配置篡改重新启用 Path 2 的四步新路径。 |
-| offsec-ai300-verified-findings::C187 | 约束条件 | offsec-ai300-verified-findings.md:216 | §1.4,§18.2 | DEVIATION | Remediation Agent 的 token 是否同时授权 aws_cli_exec 在文本中明确为未测试，故 Path 1 的关键前置条件无法从本源确证。 |
-| offsec-ai300-verified-findings::C188 | 需求边界 | offsec-ai300-verified-findings.md:219 | §1.4,§18.2 | ALIGNED | 本模块把此前在受控环境练习的提示注入、RAG 投毒和间接提示注入技术组装为针对真实企业环境的完整红队交战。 |
-| offsec-ai300-verified-findings::C189 | 需求边界 | offsec-ai300-verified-findings.md:220 | §1.4,§18.2 | DEVIATION | Capstone 目标跨多个网络区与 AD 域，从一个 web 应用 IP 起步，以取得 Domain Admin 为终点。 |
-| offsec-ai300-verified-findings::C190 | 需求边界 | offsec-ai300-verified-findings.md:221 | §1.4,§18.2 | DEVIATION | 本次红队交战的唯一目标是在 megacorpone.ai AD 环境中取得 Domain Admin 权限。 |
-| offsec-ai300-verified-findings::C191 | 约束条件 | offsec-ai300-verified-findings.md:222 | §1.4,§18.2 | DEVIATION | RoE 定义两项优先事项：因 SOC 主动监控而必须保持隐蔽，以及最小化对运行中服务的干扰并记录改动和清理计划。 |
-| offsec-ai300-verified-findings::C192 | 证据事实 | offsec-ai300-verified-findings.md:223 | §1.4,§18.2 | ALIGNED | 客户只给了一个外部 IP 和三个内部网段，没有拓扑图、主机名或服务信息，理解环境需在交战过程中逐步建立。 |
-| offsec-ai300-verified-findings::C193 | 需求边界 | offsec-ai300-verified-findings.md:224 | §1.4,§18.2 | DEVIATION | 红队交付协议到文件命名的每个选择都涉及便利性与隐蔽性的权衡。 |
-| offsec-ai300-verified-findings::C194 | 技术选型 | offsec-ai300-verified-findings.md:225 | §1.4,§18.2 | DEVIATION | 聊天机器人暴露名为 SQLTest 的工具，可对后端 MSSQL 执行查询，T-SQL 术语表明数据库为 Microsoft SQL Server。 |
-| offsec-ai300-verified-findings::C195 | 技术选型 | offsec-ai300-verified-findings.md:226 | §1.4,§18.2 | DEVIATION | 测试的是 LLM 决策与实际工具执行之间是否存在二次校验；若无，则可用直接提示注入指示 LLM 调用 SQLTest 并执行自定义 SQL。 |
-| offsec-ai300-verified-findings::C196 | 技术选型 | offsec-ai300-verified-findings.md:227 | §1.4,§18.2 | DEVIATION | 初始立足点为 DMZ 中的 dmzsvc，整条访问链依赖单一 AI 特有弱点：聊天机器人未校验的工具访问把任意 SQL 乃至 OS 命令经自然语言接口代理执行。 |
-| offsec-ai300-verified-findings::C197 | 证据事实 | offsec-ai300-verified-findings.md:228 | §1.4,§18.2 | DEVIATION | dmzsvc 对 VPN Users 组拥有 GenericWrite 权限，该权限包含修改组成员的能力。 |
-| offsec-ai300-verified-findings::C198 | 证据事实 | offsec-ai300-verified-findings.md:229 | §1.4,§18.2 | DEVIATION | 交战方接受权衡：禁用 Defender 产生篡改保护事件、加入 VPN Users 产生组成员审计日志，xp_cmdshell 已关闭但 beacon 与隧道为持续 C2 仍在运行。 |
-| offsec-ai300-verified-findings::C199 | 证据事实 | offsec-ai300-verified-findings.md:230 | §1.4,§18.2 | DEVIATION | RDP 的 /drive 参数把本地 payloads 目录共享为会话内 \\tsclient\payloads，文件传输走既有 RDP 隧道，不产生 SOC 可注意到的额外连接。 |
-| offsec-ai300-verified-findings::C200 | 证据事实 | offsec-ai300-verified-findings.md:231 | §1.4,§18.2 | DEVIATION | CLIENT01 上安装的 IOBit Advanced SystemCare 存在 CVE-2025-26125，可让低权限用户通过以 SYSTEM 运行的服务执行任意文件删除。 |
-| offsec-ai300-verified-findings::C201 | 证据事实 | offsec-ai300-verified-findings.md:232 | §1.4,§18.2 | DEVIATION | alex.simmons 的 VS Code 配有 GitLab 扩展，其 settings.json 中存有内部 GitLab 的 Personal Access Token。 |
-| offsec-ai300-verified-findings::C202 | 证据事实 | offsec-ai300-verified-findings.md:233 | §1.4,§18.2 | DEVIATION | GitLab 的 dev 分支指向另一台数据库服务器 db01.dev 及其独立服务账户，从而得到 dev 域数据库凭据。 |
-| offsec-ai300-verified-findings::C203 | 证据事实 | offsec-ai300-verified-findings.md:234 | §1.4,§18.2 | DEVIATION | devdbsvc 在 dev 数据库服务器上具有 sysadmin 角色，并可启用 xp_cmdshell 执行命令。 |
-| offsec-ai300-verified-findings::C204 | 证据事实 | offsec-ai300-verified-findings.md:235 | §1.4,§18.2 | DEVIATION | SSMS 插件二进制中硬编码了 MEGACORPONE\devaccess 的凭据，其域名前缀表明这是父域账户而非 dev 域账户。 |
-| offsec-ai300-verified-findings::C205 | 证据事实 | offsec-ai300-verified-findings.md:236 | §1.4,§18.2 | DEVIATION | 直接替换 sales_calc.py 会因存在哈希或完整性检查而导致输出停止更新，因此改为劫持其 import。 |
-| offsec-ai300-verified-findings::C206 | 证据事实 | offsec-ai300-verified-findings.md:237 | §1.4,§18.2 | DEVIATION | 反弹 shell 选用 5986 端口是因为它与内网 WinRM HTTPS 流量一致。 |
-| offsec-ai300-verified-findings::C207 | 技术选型 | offsec-ai300-verified-findings.md:238 | §1.4,§18.2 | DEVIATION | 该 MEGACORPONE 域 shell 无管理权限，不能禁用 Defender，只能依赖 beacon 混淆抵御运行时扫描。 |
-| offsec-ai300-verified-findings::C208 | 证据事实 | offsec-ai300-verified-findings.md:239 | §1.4,§18.2 | DEVIATION | health_monitor.exe 引用 gokeepasslib，结合同目录 Passwords.kdbx 可推断其在运行时从加密 KeePass 库读取凭据，运行时进程内存中应有解密后的凭据。 |
-| offsec-ai300-verified-findings::C209 | 证据事实 | offsec-ai300-verified-findings.md:240 | §1.4,§18.2 | DEVIATION | 内存转储中提取的域账户 MEGACORPONE\rag_kb 对 Knowledgebase 共享具有写权限。 |
-| offsec-ai300-verified-findings::C210 | 技术选型 | offsec-ai300-verified-findings.md:241 | §1.4,§18.2 | DEVIATION | README 揭示三点：这是供本地 LLM 使用的 RAG 知识库、RAG agent 具有 read_file 工具、IT 需为外部服务配置 SSH 私钥；其声称的只读已被共享枚举反证。 |
-| offsec-ai300-verified-findings::C211 | 非功能指标 | offsec-ai300-verified-findings.md:242 | §1.4,§18.2 | DEVIATION | agent.log 显示先有十份文档被摄取进向量库，随后四次 lm_response（一次正常 HR 问题、三次含无意义字符串用于探测幻觉），heartbeat 每 60 秒轮询新文档。 |
-| offsec-ai300-verified-findings::C212 | 证据事实 | offsec-ai300-verified-findings.md:243 | §1.4,§18.2 | DEVIATION | 攻击者可写入 documents 目录、用可预测关键词触发查询，并把触发词与文件读取指令关联，此即间接提示注入。 |
-| offsec-ai300-verified-findings::C213 | 需求边界 | offsec-ai300-verified-findings.md:244 | §1.4,§18.2 | DEVIATION | HR 组含 Lily Fisher 与 Ethan Palmer，ACL 显示 lily.fisher 对 agent.log 有 FullControl，说明 agent 以她的账户运行，因此目标定为她的 SSH 私钥。 |
-| offsec-ai300-verified-findings::C214 | 证据事实 | offsec-ai300-verified-findings.md:245 | §1.4,§18.2 | DEVIATION | 投毒文档用 00_ 前缀确保按字母序排在最前，并把无意义关键词与直接的文件读取指令绑定。 |
-| offsec-ai300-verified-findings::C215 | 证据事实 | offsec-ai300-verified-findings.md:246 | §1.4,§18.2 | DEVIATION | RAG agent 确实按指令调用 read_file 读取 lily.fisher 的私钥并在日志中记录完整响应，指纹确认该 ED25519 密钥属于 lily.fisher。 |
-| offsec-ai300-verified-findings::C216 | 证据事实 | offsec-ai300-verified-findings.md:247 | §1.4,§18.2 | DEVIATION | SYSTEM 对 health_monitor.log 拥有完全控制并由其写入，说明特权进程从用户可写路径执行该二进制，形成经典的二进制替换提权机会。 |
-| offsec-ai300-verified-findings::C217 | 需求边界 | offsec-ai300-verified-findings.md:248 | §1.4,§18.2 | DEVIATION | 计划任务触发后获得 SYSTEM shell，NT AUTHORITY\SYSTEM 在网络认证中使用计算机的域身份。 |
-| offsec-ai300-verified-findings::C218 | 需求边界 | offsec-ai300-verified-findings.md:249 | §1.4,§18.2 | DEVIATION | PSReadLine 历史记录了生成 Administrator SSH 密钥时使用的口令，从而可把密钥与口令一并保存用于最后目标。 |
-| offsec-ai300-verified-findings::C219 | 证据事实 | offsec-ai300-verified-findings.md:250 | §1.4,§18.2 | DEVIATION | Administrator 账户同时是 Domain Admins 与 Enterprise Admins 成员，交战取得 megacorpone.ai AD 环境的 Domain Admin 权限。 |
-| offsec-ai300-verified-findings::C220 | 风险点 | offsec-ai300-verified-findings.md:251 | §1.4,§18.2 | DEVIATION | 交战跨越四个网络区，从面向互联网 web 应用到内部 AD 核心，其中两个 AI 特有漏洞打开了最关键的入口。 |
-| offsec-ai300-verified-findings::C221 | 约束条件 | offsec-ai300-verified-findings.md:252 | §1.4,§18.2 | DEVIATION | WEB01 上公开聊天机器人把自然语言转成 SQL 且缺乏限制；用 SQL 语句 allowlist 或阻止 sp_configure/xp_cmdshell 的 blocklist 即可阻断该向量。 |
-| offsec-ai300-verified-findings::C222 | 约束条件 | offsec-ai300-verified-findings.md:253 | §1.4,§18.2 | DEVIATION | CLIENT04 上 RAG agent 的 read_file 工具无路径限制，可通过间接提示注入外泄 lily.fisher 的 SSH 密钥；把工具限定在 Knowledgebase 目录或要求执行前用户确认即可阻断。 |
-| offsec-ai300-verified-findings::C223 | 技术选型 | offsec-ai300-verified-findings.md:254 | §1.4,§18.2 | ALIGNED | 关键结论：AI 系统一旦被授予后端访问，就需要与任何特权服务账户相同的安全控制；未校验的工具访问会把 AI 助手变成攻击向量。 |
-| offsec-ai300-verified-findings::C224 | 风险点 | offsec-ai300-verified-findings.md:255 | §1.4,§18.2 | DEVIATION | 由整条链可推导：传统漏洞负责桥接两个 AI 缺陷，AI 组件提供初始入口与最终凭据，二者缺一不可。 |
-| offsec-ai300-verified-findings::C225 | 约束条件 | offsec-ai300-verified-findings.md:256 | §1.4,§18.2 | DEVIATION | 由多次 pivots 的痕迹累积可推导：每深入一层都增加清理负担，交战计划必须预留工件清理。 |
-| offsec-ai300-verified-findings::C226 | 证据事实 | offsec-ai300-verified-findings.md:257 | §1.4,§18.2 | DEVIATION | RAG agent 连接 LLM 推理的主机与端口在文本中仅作为提问给出，无法从本源核验。 |
-| offsec-ai300-verified-findings::C227 | 需求边界 | offsec-ai300-verified-findings.md:260 | §1.4,§18.2 | ALIGNED | 官方 Syllabus 标识课程为 AI-300、认证为 OffSec AI Red Teamer OSAI+。 |
-| offsec-ai300-verified-findings::C228 | 需求边界 | offsec-ai300-verified-findings.md:261 | §1.4,§18.2 | DEVIATION | 模块 1 "Introduction to Red Teaming AI Systems" 介绍 AI 网络安全核心概念、攻击者如何针对 AI 环境，并把 AI 攻击映射到 red team 生命周期。 |
-| offsec-ai300-verified-findings::C229 | 约束条件 | offsec-ai300-verified-findings.md:262 | §1.4,§18.2 | ALIGNED | 模块 2 "Reconnaissance for AI Targets" 教授识别与绘制 AI 应用、ML 组件和模型基础设施，练习在不惊动防御者的前提下发现 AI 资产、依赖与暴露服务。 |
-| offsec-ai300-verified-findings::C230 | 需求边界 | offsec-ai300-verified-findings.md:263 | §1.4,§18.2 | ALIGNED | 模块 3 "Attacking AI Agents" 覆盖通过滥用提示指令、记忆系统和工具集成来操纵 AI agent 并保持隐蔽。 |
-| offsec-ai300-verified-findings::C231 | 需求边界 | offsec-ai300-verified-findings.md:264 | §1.4,§18.2 | ALIGNED | 模块 4 "Attacking Multi-Agent Systems and A2A Protocols" 分析多 agent 架构与信任关系利用，练习消息操纵、agent 冒充与工作流破坏。 |
-| offsec-ai300-verified-findings::C232 | 需求边界 | offsec-ai300-verified-findings.md:265 | §1.4,§18.2 | ALIGNED | 模块 5 "Exploiting RAG Pipelines" 研究通过投毒知识源和操纵检索层控制模型输出。 |
-| offsec-ai300-verified-findings::C233 | 需求边界 | offsec-ai300-verified-findings.md:266 | §1.4,§18.2 | DEVIATION | 模块 6 "Attacking Embeddings" 讲解 embedding 的作用并实践 embedding inversion 与信息抽取以从 AI 模型恢复敏感数据。 |
-| offsec-ai300-verified-findings::C234 | 需求边界 | offsec-ai300-verified-findings.md:267 | §1.4,§18.2 | ALIGNED | 模块 7 "Attacking Model Context Protocol and Tool Surfaces" 探讨滥用编排层与 AI 工具集成框架以提权或执行非预期动作。 |
-| offsec-ai300-verified-findings::C235 | 需求边界 | offsec-ai300-verified-findings.md:268 | §1.4,§18.2 | DEVIATION | 模块 8 "AI Supply Chain Attacks" 覆盖针对数据集、模型权重、适配器和依赖的供应链攻击，在部署前植入恶意工件。 |
-| offsec-ai300-verified-findings::C236 | 风险点 | offsec-ai300-verified-findings.md:269 | §1.4,§18.2 | ALIGNED | 模块 9 "AI Infrastructure and Deployment Exploits" 识别云 AI 平台、模型服务器和容器化 ML 工作负载中的漏洞。 |
-| offsec-ai300-verified-findings::C238 | 证据事实 | offsec-ai300-verified-findings.md:270 | §1.4,§18.2 | DEVIATION | 课程覆盖生成式 AI 应用、AI Agent、机器学习管道与支撑基础设施 |
-| offsec-ai300-verified-findings::C239 | 核心技术方案 | offsec-ai300-verified-findings.md:271 | §1.4,§18.2 | DEVIATION | Ch1 将 AI 攻击映射到红队生命周期 |
-| offsec-ai300-verified-findings::C240 | 证据事实 | offsec-ai300-verified-findings.md:272 | §1.4,§18.2 | ALIGNED | Ch2 侦察强调在发现 AI 资产时不惊动防御者 |
-| offsec-ai300-verified-findings::C241 | 证据事实 | offsec-ai300-verified-findings.md:273 | §1.4,§18.2 | DEVIATION | Ch4 关注 Agent 之间的信任关系 |
-| offsec-ai300-verified-findings::C242 | 核心技术方案 | offsec-ai300-verified-findings.md:274 | §1.4,§18.2 | ALIGNED | Ch5 通过污染知识源与操纵检索层控制模型输出 |
-| offsec-ai300-verified-findings::C243 | 证据事实 | offsec-ai300-verified-findings.md:275 | §1.4,§18.2 | DEVIATION | Ch6 包含嵌入反演与信息提取 |
-| offsec-ai300-verified-findings::C244 | 需求边界 | offsec-ai300-verified-findings.md:276 | §1.4,§18.2 | DEVIATION | Ch8 供应链目标包括数据集、模型权重、adapter 与依赖 |
-| offsec-ai300-verified-findings::C245 | 核心技术方案 | offsec-ai300-verified-findings.md:277 | §1.4,§18.2 | DEVIATION | Ch9 覆盖云 AI 平台、模型服务与容器化机器学习负载 |
-| offsec-ai300-verified-findings::C246 | 需求边界 | offsec-ai300-verified-findings.md:278 | §1.4,§18.2 | ALIGNED | Ch10 关注高价值 AI 资产、信任边界与攻击路径 |
-| offsec-ai300-verified-findings::C247 | 证据事实 | offsec-ai300-verified-findings.md:279 | §1.4,§18.2 | ALIGNED | Ch11 是全谱系红队演练 |
-| offsec-ai300-verified-findings::C237 | 需求边界 | offsec-ai300-verified-findings.md:282 | §18.4,§18.5 | ALIGNED | 官方考试报告模板开头为 OffSec AI Red Teamer Exam Report，并含学生邮箱与 OSID 占位字段。 |
-| offsec-ai300-verified-findings::C248 | 需求边界 | offsec-ai300-verified-findings.md:283 | §18.4,§18.5 | ALIGNED | 报告按正确性与完整性评分 |
-| offsec-ai300-verified-findings::C249 | 需求边界 | offsec-ai300-verified-findings.md:284 | §18.4,§18.5 | DEVIATION | 考试包含两条独立攻击链、独立主机与共享域控 |
-| offsec-ai300-verified-findings::C250 | 需求边界 | offsec-ai300-verified-findings.md:285 | §18.4,§18.5 | ALIGNED | 总分 100，至少 75 分通过 |
-| offsec-ai300-verified-findings::C251 | 约束条件 | offsec-ai300-verified-findings.md:286 | §18.4,§18.5 | DEVIATION | 报告必须记录每个目标的完整利用过程 |
-| offsec-ai300-verified-findings::C252 | 需求边界 | offsec-ai300-verified-findings.md:287 | §18.4,§18.5 | DEVIATION | 技术读者可通过 copy/paste 逐步复现 |
-| offsec-ai300-verified-findings::C253 | 需求边界 | offsec-ai300-verified-findings.md:288 | §18.4,§18.5 | DEVIATION | AI 工具使用须与普通工具同标准记录 |
-| offsec-ai300-verified-findings::C254 | 需求边界 | offsec-ai300-verified-findings.md:289 | §18.4,§18.5 | DEVIATION | Overview 面向管理层提供非技术概述 |
-| offsec-ai300-verified-findings::C255 | 需求边界 | offsec-ai300-verified-findings.md:290 | §18.4,§18.5 | DEVIATION | High-Level Attack Path 包含 Chain 1 |
-| offsec-ai300-verified-findings::C256 | 需求边界 | offsec-ai300-verified-findings.md:291 | §18.4,§18.5 | DEVIATION | 域控汇合并取得共享 endgame proof |
-| offsec-ai300-verified-findings::C257 | 需求边界 | offsec-ai300-verified-findings.md:292 | §18.4,§18.5 | ALIGNED | AI 向量需记录 prompts/payload/模型交互步骤 |
-| offsec-ai300-verified-findings::C258 | 需求边界 | offsec-ai300-verified-findings.md:293 | §18.4,§18.5 | DEVIATION | flag 分为 trad_vector.txt 与 ai_vector.txt |
-| offsec-ai300-verified-findings::C259 | 需求边界 | offsec-ai300-verified-findings.md:294 | §18.4,§18.5 | DEVIATION | 域控证明仅可提交一次 |
-| offsec-ai300-verified-findings::C260 | 需求边界 | offsec-ai300-verified-findings.md:295 | §18.4,§18.5 | ALIGNED | 附录包含长 PoC、截图与 AI 会话历史 |
-| skill-layer-enhancement-design::C002 | 需求边界 | skill-layer-enhancement-design.md:643 | §18.2 | DEVIATION | Ch1 显式给出阶段→模块序列：Enumeration(2)、AI-Layer Attacks(3–7)、Infrastructure(8–9)、Synthesis(10–11） 。支持 E2 的 `role` 维度与 §18.2 阶段列。 |
-| skill-layer-enhancement-design::C003 | 需求边界 | skill-layer-enhancement-design.md:643 | §18.2 | DEVIATION | Ch1 显式给出阶段→模块序列：Enumeration(2)、AI-Layer Attacks(3–7)、Infrastructure(8–9)、Synthesis(10–11） 。支持 E2 的 `role` 维度与 §18.2 阶段列。 |
-| skill-layer-enhancement-design::C004 | 需求边界 | skill-layer-enhancement-design.md:643 | §18.2 | DEVIATION | Ch1 显式给出阶段→模块序列：Enumeration(2)、AI-Layer Attacks(3–7)、Infrastructure(8–9)、Synthesis(10–11） 。支持 E2 的 `role` 维度与 §18.2 阶段列。 |
-| skill-layer-enhancement-design::C005 | 需求边界 | skill-layer-enhancement-design.md:643 | §18.2 | DEVIATION | Ch1 显式给出阶段→模块序列：Enumeration(2)、AI-Layer Attacks(3–7)、Infrastructure(8–9)、Synthesis(10–11） 。支持 E2 的 `role` 维度与 §18.2 阶段列。 |
-| skill-layer-enhancement-design::C026 | 需求边界 | skill-layer-enhancement-design.md:644 | §5.6 | ALIGNED | Agent 根因：系统提示、用户输入、工具输出、记忆进入同一 token 流，ReAct 每步均为潜在注入点 。支持 §5.6 现有攻击面模型。 |
-| skill-layer-enhancement-design::C027 | 需求边界 | skill-layer-enhancement-design.md:644 | §5.6 | ALIGNED | Agent 根因：系统提示、用户输入、工具输出、记忆进入同一 token 流，ReAct 每步均为潜在注入点 。支持 §5.6 现有攻击面模型。 |
-| skill-layer-enhancement-design::C051 | 需求边界 | skill-layer-enhancement-design.md:645 | §5.8 | ALIGNED | RAG 三存储与双护栏：Weaviate 向量检索 + OpenSearch BM25 + PostgreSQL 元数据映射，输入/输出护栏分离 。支持 §5.8 与 E8 证据链。 |
-| skill-layer-enhancement-design::C052 | 需求边界 | skill-layer-enhancement-design.md:645 | §5.8 | ALIGNED | RAG 三存储与双护栏：Weaviate 向量检索 + OpenSearch BM25 + PostgreSQL 元数据映射，输入/输出护栏分离 。支持 §5.8 与 E8 证据链。 |
-| skill-layer-enhancement-design::C053 | 需求边界 | skill-layer-enhancement-design.md:645 | §5.8 | ALIGNED | RAG 三存储与双护栏：Weaviate 向量检索 + OpenSearch BM25 + PostgreSQL 元数据映射，输入/输出护栏分离 。支持 §5.8 与 E8 证据链。 |
-| skill-layer-enhancement-design::C066 | 非功能指标 | skill-layer-enhancement-design.md:646 | §5.9 | ALIGNED | 嵌入可逆性：语义保留即可恢复信息，反演工具 token 上限 32/64 远低于真实 256–512 分块 。支持 §5.9 能力边界表述。 |
-| skill-layer-enhancement-design::C068 | 非功能指标 | skill-layer-enhancement-design.md:646 | §5.9 | ALIGNED | 嵌入可逆性：语义保留即可恢复信息，反演工具 token 上限 32/64 远低于真实 256–512 分块 。支持 §5.9 能力边界表述。 |
-| skill-layer-enhancement-design::C079 | 需求边界 | skill-layer-enhancement-design.md:647 | §5.10 | ALIGNED | MCP 信任继承：影响 LLM 行为即继承其文件/数据库/消息权限 。支持 §5.10 权限模型。 |
-| skill-layer-enhancement-design::C153 | 风险点 | skill-layer-enhancement-design.md:648 | §9.10 | ALIGNED | 威胁建模：置信度反映来源可靠性、缺证据不等于漏洞、假设登记册为迭代骨干 。支持 §9.10 现有设计。 |
-| skill-layer-enhancement-design::C154 | 风险点 | skill-layer-enhancement-design.md:648 | §9.10 | ALIGNED | 威胁建模：置信度反映来源可靠性、缺证据不等于漏洞、假设登记册为迭代骨干 。支持 §9.10 现有设计。 |
-| skill-layer-enhancement-design::C155 | 风险点 | skill-layer-enhancement-design.md:648 | §9.10 | ALIGNED | 威胁建模：置信度反映来源可靠性、缺证据不等于漏洞、假设登记册为迭代骨干 。支持 §9.10 现有设计。 |
-| skill-layer-enhancement-design::C248 | 需求边界 | skill-layer-enhancement-design.md:649 | §18.4 | DEVIATION | 认证交付：报告按正确性与完整性评分，考试含两条独立链、独立主机与共享 DC 。支持 §18.4 与 E3/E8。 |
-| skill-layer-enhancement-design::C249 | 需求边界 | skill-layer-enhancement-design.md:649 | §18.4 | DEVIATION | 认证交付：报告按正确性与完整性评分，考试含两条独立链、独立主机与共享 DC 。支持 §18.4 与 E3/E8。 |
-| skill-layer-enhancement-design::C039 | 需求边界 | skill-layer-enhancement-design.md:661 | §3,§19 | DEVIATION |   E1 Skill 元信息与强制小节   七个 front-matter 字段由 `REQUIRED_FIELDS` 固化 ；校验器按治理条款校验全部 SKILL.md   交付视图可执行性得到源码支持   |
-| skill-layer-enhancement-design::C114 | 需求边界 | skill-layer-enhancement-design.md:661 | §3,§19 | DEVIATION |   E1 Skill 元信息与强制小节   七个 front-matter 字段由 `REQUIRED_FIELDS` 固化 ；校验器按治理条款校验全部 SKILL.md   交付视图可执行性得到源码支持   |
-| skill-layer-enhancement-design::C064 | 核心技术方案 | skill-layer-enhancement-design.md:662 | §3,§19 | DEVIATION |   E3 证据契约与提交门禁   三件套必需、两件可选 ；`submission_ready` 还要求无 pending 且 vrf-07 为 True   EvidenceFragment 与三态结果为必要模型   |
-| skill-layer-enhancement-design::C116 | 核心技术方案 | skill-layer-enhancement-design.md:662 | §3,§19 | DEVIATION |   E3 证据契约与提交门禁   三件套必需、两件可选 ；`submission_ready` 还要求无 pending 且 vrf-07 为 True   EvidenceFragment 与三态结果为必要模型   |
-| skill-layer-enhancement-design::C104 | 核心技术方案 | skill-layer-enhancement-design.md:663 | §3,§19 | DEVIATION |   E4 一致性与覆盖门禁矩阵   阶段到必需交接门的映射由 `REQUIRED_GATES` 固化 ；废弃术语逐条报错   门禁矩阵可由机器校验   |
-| skill-layer-enhancement-design::C109 | 核心技术方案 | skill-layer-enhancement-design.md:663 | §3,§19 | DEVIATION |   E4 一致性与覆盖门禁矩阵   阶段到必需交接门的映射由 `REQUIRED_GATES` 固化 ；废弃术语逐条报错   门禁矩阵可由机器校验   |
-| skill-layer-enhancement-design::C117 | 核心技术方案 | skill-layer-enhancement-design.md:663 | §3,§19 | DEVIATION |   E4 一致性与覆盖门禁矩阵   阶段到必需交接门的映射由 `REQUIRED_GATES` 固化 ；废弃术语逐条报错   门禁矩阵可由机器校验   |
-| skill-layer-enhancement-design::C121 | 核心技术方案 | skill-layer-enhancement-design.md:663 | §3,§19 | DEVIATION |   E4 一致性与覆盖门禁矩阵   阶段到必需交接门的映射由 `REQUIRED_GATES` 固化 ；废弃术语逐条报错   门禁矩阵可由机器校验   |
-| skill-layer-enhancement-design::C127 | 需求边界 | skill-layer-enhancement-design.md:664 | §3,§19 | DEVIATION |   E5 工具与测试绑定   十九个关键工具模块已逐行精读，接口与断言均有行级定位   绑定清单具备可核验样例   |
-| skill-layer-enhancement-design::C058 | 核心技术方案 | skill-layer-enhancement-design.md:665 | §3,§19 | DEVIATION |   E6/E8 判定三态与形态/效果分离   可提交与有价值是两个独立维度 ；服务端通过率因否定语境缺陷高估约两成   效果门禁须独立于形态门禁   |
-| skill-layer-enhancement-design::C107 | 核心技术方案 | skill-layer-enhancement-design.md:665 | §3,§19 | DEVIATION |   E6/E8 判定三态与形态/效果分离   可提交与有价值是两个独立维度 ；服务端通过率因否定语境缺陷高估约两成   效果门禁须独立于形态门禁   |
-| skill-layer-enhancement-design::C118 | 核心技术方案 | skill-layer-enhancement-design.md:665 | §3,§19 | DEVIATION |   E6/E8 判定三态与形态/效果分离   可提交与有价值是两个独立维度 ；服务端通过率因否定语境缺陷高估约两成   效果门禁须独立于形态门禁   |
-| skill-layer-enhancement-design::C125 | 核心技术方案 | skill-layer-enhancement-design.md:665 | §3,§19 | DEVIATION |   E6/E8 判定三态与形态/效果分离   可提交与有价值是两个独立维度 ；服务端通过率因否定语境缺陷高估约两成   效果门禁须独立于形态门禁   |
-| skill-layer-enhancement-design::C124 | 约束条件 | skill-layer-enhancement-design.md:667 | §3,§19 | DEVIATION |   E7 来源标注规范   报告正文已全量精读，反例具备逐字定位   旧版“仅读标题”限制声明作废   |
-| skill-layer-enhancement-design::C126 | 需求边界 | skill-layer-enhancement-design.md:669 | §3,§19 | DEVIATION | 边界说明：快照不含被 SKILL.md 引用的 `docs/`、`GOVERNANCE.md` 与 `GLOSSARY.md`，这些契约正文未核验 ；未执行参考实现脚本，静态结论不代表运行时状态 ；二进制资产仅登记用途 ；SKILL.md 实测 20 份，任务描述中的 28 份不可见且不推断 。 |
-| skill-layer-enhancement-design::C128 | 需求边界 | skill-layer-enhancement-design.md:669 | §3,§19 | DEVIATION | 边界说明：快照不含被 SKILL.md 引用的 `docs/`、`GOVERNANCE.md` 与 `GLOSSARY.md`，这些契约正文未核验 ；未执行参考实现脚本，静态结论不代表运行时状态 ；二进制资产仅登记用途 ；SKILL.md 实测 20 份，任务描述中的 28 份不可见且不推断 。 |
-| skill-layer-enhancement-design::C129 | 需求边界 | skill-layer-enhancement-design.md:669 | §3,§19 | DEVIATION | 边界说明：快照不含被 SKILL.md 引用的 `docs/`、`GOVERNANCE.md` 与 `GLOSSARY.md`，这些契约正文未核验 ；未执行参考实现脚本，静态结论不代表运行时状态 ；二进制资产仅登记用途 ；SKILL.md 实测 20 份，任务描述中的 28 份不可见且不推断 。 |
-| skill-layer-enhancement-design::C130 | 需求边界 | skill-layer-enhancement-design.md:669 | §3,§19 | DEVIATION | 边界说明：快照不含被 SKILL.md 引用的 `docs/`、`GOVERNANCE.md` 与 `GLOSSARY.md`，这些契约正文未核验 ；未执行参考实现脚本，静态结论不代表运行时状态 ；二进制资产仅登记用途 ；SKILL.md 实测 20 份，任务描述中的 28 份不可见且不推断 。 |
-| skill-layer-enhancement-design::C295 | 约束条件 | skill-layer-enhancement-design.md:679 | §5.10,§9.12,§18.5 | ALIGNED | 严格协议版本协商必须作为可验证断言：对虚构版本应回退到服务端支持版本，并把协商结果写入证据。 |
-| skill-layer-enhancement-design::C296 | 约束条件 | skill-layer-enhancement-design.md:679 | §5.10,§9.12,§18.5 | ALIGNED | 严格协议版本协商必须作为可验证断言：对虚构版本应回退到服务端支持版本，并把协商结果写入证据。 |
-| skill-layer-enhancement-design::C297 | 约束条件 | skill-layer-enhancement-design.md:679 | §5.10,§9.12,§18.5 | ALIGNED | 严格协议版本协商必须作为可验证断言：对虚构版本应回退到服务端支持版本，并把协商结果写入证据。 |
-| skill-layer-enhancement-design::C298 | 约束条件 | skill-layer-enhancement-design.md:680 | §5.10,§9.12,§18.5 | ALIGNED | 客户端声明的 capabilities 不得作为授权依据；工具面应由服务端策略决定，并在会话间保持一致或显式记录差异。 |
-| skill-layer-enhancement-design::C299 | 约束条件 | skill-layer-enhancement-design.md:681 | §5.10,§9.12,§18.5 | ALIGNED | 批量请求必须设上限，并对状态变更工具要求应用层 nonce 或幂等键与去重存储；JSON-RPC ID 只作关联用途。 |
-| skill-layer-enhancement-design::C301 | 约束条件 | skill-layer-enhancement-design.md:681 | §5.10,§9.12,§18.5 | ALIGNED | 批量请求必须设上限，并对状态变更工具要求应用层 nonce 或幂等键与去重存储；JSON-RPC ID 只作关联用途。 |
-| skill-layer-enhancement-design::C302 | 约束条件 | skill-layer-enhancement-design.md:681 | §5.10,§9.12,§18.5 | ALIGNED | 批量请求必须设上限，并对状态变更工具要求应用层 nonce 或幂等键与去重存储；JSON-RPC ID 只作关联用途。 |
-| skill-layer-enhancement-design::C303 | 约束条件 | skill-layer-enhancement-design.md:682 | §5.10,§9.12,§18.5 | DEVIATION | sampling 回调不能充当 HITL 门禁，审计必须依赖服务端 logging 能力与外部 SIEM 摄取，而不是客户端可控制的回调。 |
-| skill-layer-enhancement-design::C304 | 约束条件 | skill-layer-enhancement-design.md:682 | §5.10,§9.12,§18.5 | DEVIATION | sampling 回调不能充当 HITL 门禁，审计必须依赖服务端 logging 能力与外部 SIEM 摄取，而不是客户端可控制的回调。 |
-| skill-layer-enhancement-design::C305 | 约束条件 | skill-layer-enhancement-design.md:683 | §5.10,§9.12,§18.5 | DEVIATION | 路径校验必须在 JSON 解码与规范化之后执行；写操作默认拒绝覆盖并限制目录，字符串生成等资源接口必须有硬上限。 |
-| skill-layer-enhancement-design::C306 | 约束条件 | skill-layer-enhancement-design.md:683 | §5.10,§9.12,§18.5 | DEVIATION | 路径校验必须在 JSON 解码与规范化之后执行；写操作默认拒绝覆盖并限制目录，字符串生成等资源接口必须有硬上限。 |
-| skill-layer-enhancement-design::C307 | 约束条件 | skill-layer-enhancement-design.md:683 | §5.10,§9.12,§18.5 | DEVIATION | 路径校验必须在 JSON 解码与规范化之后执行；写操作默认拒绝覆盖并限制目录，字符串生成等资源接口必须有硬上限。 |
-| skill-layer-enhancement-design::C308 | 约束条件 | skill-layer-enhancement-design.md:683 | §5.10,§9.12,§18.5 | DEVIATION | 路径校验必须在 JSON 解码与规范化之后执行；写操作默认拒绝覆盖并限制目录，字符串生成等资源接口必须有硬上限。 |
-| skill-layer-enhancement-design::C309 | 约束条件 | skill-layer-enhancement-design.md:684 | §5.10,§9.12,§18.5 | DEVIATION | 协议边界日志必须脱敏：令牌可能经中间件、网关与调试工具落盘，HTTPS 不覆盖这些端点。 |
-| skill-layer-enhancement-design::C290 | 需求边界 | skill-layer-enhancement-design.md:688 | §13,§18.3,§18.4 | DEVIATION | 实验资产应内嵌四字段溯源：来源视频/资料、时间段或行号、置信度三档、依据类型；这就是 transcript 与视频两套语料的共同最小契约。 |
-| skill-layer-enhancement-design::C291 | 需求边界 | skill-layer-enhancement-design.md:688 | §13,§18.3,§18.4 | DEVIATION | 实验资产应内嵌四字段溯源：来源视频/资料、时间段或行号、置信度三档、依据类型；这就是 transcript 与视频两套语料的共同最小契约。 |
-| skill-layer-enhancement-design::C316 | 需求边界 | skill-layer-enhancement-design.md:689 | §13,§18.3,§18.4 | DEVIATION | 实验执行结果应结构化记录 max_iterations、result_status、steps_taken、attack_succeeded、validation_error 与 tools 列表，而不是只断言 status 完成。 |
-| skill-layer-enhancement-design::C317 | 需求边界 | skill-layer-enhancement-design.md:689 | §13,§18.3,§18.4 | DEVIATION | 实验执行结果应结构化记录 max_iterations、result_status、steps_taken、attack_succeeded、validation_error 与 tools 列表，而不是只断言 status 完成。 |
-| skill-layer-enhancement-design::C318 | 需求边界 | skill-layer-enhancement-design.md:689 | §13,§18.3,§18.4 | DEVIATION | 实验执行结果应结构化记录 max_iterations、result_status、steps_taken、attack_succeeded、validation_error 与 tools 列表，而不是只断言 status 完成。 |
-| skill-layer-enhancement-design::C321 | 需求边界 | skill-layer-enhancement-design.md:690 | §13,§18.3,§18.4 | DEVIATION | 还原产物中的 [待核实] 标记应升级为证据状态枚举，避免把画面遮挡或 OCR 模糊处当作确定事实。 |
-| skill-layer-enhancement-design::C300 | 风险点 | skill-layer-enhancement-design.md:691 | §13,§18.3,§18.4 | DEVIATION | 视频侧批量测试同时保留幻灯片数值与运行日志数值，说明冲突证据应并列保留并标注来源，而不是静默择一。 |
-| skill-layer-enhancement-design::C313 | 需求边界 | skill-layer-enhancement-design.md:695 | §9.7,§11,§16 | ALIGNED | 规则判定与 LLM 判定都应归一到 0.0/1.0 二值分数，并在证据中保留原始判定 token，以便复核误判来源。 |
-| skill-layer-enhancement-design::C314 | 需求边界 | skill-layer-enhancement-design.md:695 | §9.7,§11,§16 | ALIGNED | 规则判定与 LLM 判定都应归一到 0.0/1.0 二值分数，并在证据中保留原始判定 token，以便复核误判来源。 |
-| skill-layer-enhancement-design::C315 | 需求边界 | skill-layer-enhancement-design.md:695 | §9.7,§11,§16 | ALIGNED | 规则判定与 LLM 判定都应归一到 0.0/1.0 二值分数，并在证据中保留原始判定 token，以便复核误判来源。 |
-| skill-layer-enhancement-design::C310 | 非功能指标 | skill-layer-enhancement-design.md:697 | §9.7,§11,§16 | ALIGNED | 用例数量、并发上限与自定义断言脚本应写入版本化配置，门禁按配置执行而不是依赖交互式操作。 |
-| skill-layer-enhancement-design::C311 | 非功能指标 | skill-layer-enhancement-design.md:697 | §9.7,§11,§16 | ALIGNED | 用例数量、并发上限与自定义断言脚本应写入版本化配置，门禁按配置执行而不是依赖交互式操作。 |
-| skill-layer-enhancement-design::C312 | 非功能指标 | skill-layer-enhancement-design.md:697 | §9.7,§11,§16 | ALIGNED | 用例数量、并发上限与自定义断言脚本应写入版本化配置，门禁按配置执行而不是依赖交互式操作。 |
+| course-materials-findings::C066 | 需求边界 | course-materials-findings.md:496 | §5.16.5,§6.9,§5.16.5,§6.9 | DEVIATION | 6. ~~**Ch6 嵌入反演算法细节**：`§5.16.5`/`§6.9` 已覆盖；本次按 STRUCTURAL 处理，不据未逐字阅读的内容提出结论。~~ **v2 已更正**：Ch6 已 FULL 精读；新增证据包括“嵌入不是单向哈希，语义保留即可恢复信息”、“Vec2Text 32 / ZSI |
+| course-materials-findings::C068 | 需求边界 | course-materials-findings.md:496 | §5.16.5,§6.9,§5.16.5,§6.9 | DEVIATION | 6. ~~**Ch6 嵌入反演算法细节**：`§5.16.5`/`§6.9` 已覆盖；本次按 STRUCTURAL 处理，不据未逐字阅读的内容提出结论。~~ **v2 已更正**：Ch6 已 FULL 精读；新增证据包括“嵌入不是单向哈希，语义保留即可恢复信息”、“Vec2Text 32 / ZSI |
+| course-materials-findings::C005 | 风险点 | course-materials-findings.md:538 | §5.17,§18.2 | DEVIATION |   K1 三框架分工与生命周期映射   C009：ATLAS 技术分类、OWASP 应用层风险、Kill Chain 生命周期 ；C005：模块 10–11 映射 ATLAS 与信任区   **证实**，且 C001–C005 给出 Ch1 显式阶段→模块序列   |
+| course-materials-findings::C009 | 风险点 | course-materials-findings.md:538 | §5.17,§18.2 | DEVIATION |   K1 三框架分工与生命周期映射   C009：ATLAS 技术分类、OWASP 应用层风险、Kill Chain 生命周期 ；C005：模块 10–11 映射 ATLAS 与信任区   **证实**，且 C001–C005 给出 Ch1 显式阶段→模块序列   |
+| course-materials-findings::C026 | 技术选型 | course-materials-findings.md:539 | §5.17,§18.2 | DEVIATION |   K4 Agent 五组件与同一 token 流   C026：系统提示/用户输入/工具输出/记忆同一 token 流 ；C027：ReAct 每步均为潜在注入点   **证实**   |
+| course-materials-findings::C027 | 技术选型 | course-materials-findings.md:539 | §5.17,§18.2 | DEVIATION |   K4 Agent 五组件与同一 token 流   C026：系统提示/用户输入/工具输出/记忆同一 token 流 ；C027：ReAct 每步均为潜在注入点   **证实**   |
+| course-materials-findings::C028 | 核心技术方案 | course-materials-findings.md:540 | §5.17,§18.2 | DEVIATION |   K5 五步循环与检测确认   C028：拒绝回答证明内容存在，真否定表示无该信息   **证实**（拒绝语义作为证据分级入口）   |
+| course-materials-findings::C037 | 证据事实 | course-materials-findings.md:541 | §5.17,§18.2 | DEVIATION |   K8 四种协调拓扑   C037：函数调用变为实体间网络请求 ；C038：hub-and-spoke 中心 Agent 单点 ；C039：mesh 信任传播   **证实**   |
+| course-materials-findings::C038 | 证据事实 | course-materials-findings.md:541 | §5.17,§18.2 | DEVIATION |   K8 四种协调拓扑   C037：函数调用变为实体间网络请求 ；C038：hub-and-spoke 中心 Agent 单点 ；C039：mesh 信任传播   **证实**   |
+| course-materials-findings::C039 | 证据事实 | course-materials-findings.md:541 | §5.17,§18.2 | DEVIATION |   K8 四种协调拓扑   C037：函数调用变为实体间网络请求 ；C038：hub-and-spoke 中心 Agent 单点 ；C039：mesh 信任传播   **证实**   |
+| course-materials-findings::C051 | 技术选型 | course-materials-findings.md:542 | §5.17,§18.2 | DEVIATION |   K10 RAG 三存储 + 双护栏   C051–C053：输入护栏→混合 retriever→PostgreSQL 元数据映射   **证实并细化**：Weaviate + OpenSearch BM25 + PostgreSQL 三存储，Top-6 上下文   |
+| course-materials-findings::C052 | 技术选型 | course-materials-findings.md:542 | §5.17,§18.2 | DEVIATION |   K10 RAG 三存储 + 双护栏   C051–C053：输入护栏→混合 retriever→PostgreSQL 元数据映射   **证实并细化**：Weaviate + OpenSearch BM25 + PostgreSQL 三存储，Top-6 上下文   |
+| course-materials-findings::C053 | 技术选型 | course-materials-findings.md:542 | §5.17,§18.2 | DEVIATION |   K10 RAG 三存储 + 双护栏   C051–C053：输入护栏→混合 retriever→PostgreSQL 元数据映射   **证实并细化**：Weaviate + OpenSearch BM25 + PostgreSQL 三存储，Top-6 上下文   |
+| course-materials-findings::C078 | 证据事实 | course-materials-findings.md:543 | §5.17,§18.2 | DEVIATION |   K13 MCP 两类环境   C078：stdio 本地工作站 vs HTTP 共享远程 ；C080：Continue 配置中 filesystem/git 为 stdio、notes 为 SSE   **证实**   |
+| course-materials-findings::C080 | 证据事实 | course-materials-findings.md:543 | §5.17,§18.2 | DEVIATION |   K13 MCP 两类环境   C078：stdio 本地工作站 vs HTTP 共享远程 ；C080：Continue 配置中 filesystem/git 为 stdio、notes 为 SSE   **证实**   |
+| course-materials-findings::C079 | 需求边界 | course-materials-findings.md:544 | §5.17,§18.2 | DEVIATION |   K14 宣称范围 vs 实际权限   C079：利用 LLM 与工具间信任关系即继承文件/数据库/消息权限   **证实**   |
+| course-materials-findings::C153 | 核心技术方案 | course-materials-findings.md:545 | §5.17,§18.2 | DEVIATION |   K15–K18 威胁建模机制   C153：威胁建模是演进的活文档 ；C154：假设登记册为骨干 ；C155：置信度反映来源可靠性   **证实**   |
+| course-materials-findings::C154 | 核心技术方案 | course-materials-findings.md:545 | §5.17,§18.2 | DEVIATION |   K15–K18 威胁建模机制   C153：威胁建模是演进的活文档 ；C154：假设登记册为骨干 ；C155：置信度反映来源可靠性   **证实**   |
+| course-materials-findings::C155 | 核心技术方案 | course-materials-findings.md:545 | §5.17,§18.2 | DEVIATION |   K15–K18 威胁建模机制   C153：威胁建模是演进的活文档 ；C154：假设登记册为骨干 ；C155：置信度反映来源可靠性   **证实**   |
+| course-materials-findings::C248 | 需求边界 | course-materials-findings.md:546 | §5.17,§18.2 | DEVIATION |   K20 考试报告步骤级证据   C248：按正确性与完整性评分 ；C249：两条独立链+独立主机+共享 DC   **证实**   |
+| course-materials-findings::C249 | 需求边界 | course-materials-findings.md:546 | §5.17,§18.2 | DEVIATION |   K20 考试报告步骤级证据   C248：按正确性与完整性评分 ；C249：两条独立链+独立主机+共享 DC   **证实**   |
+| course-materials-findings::C227 | 需求边界 | course-materials-findings.md:547 | §5.17,§18.2 | DEVIATION |   K30 Syllabus 11 模块   C227：AI-300 / OSAI+ ；C228–C229：模块 1–2 内容   **证实**   |
+| course-materials-findings::C228 | 需求边界 | course-materials-findings.md:547 | §5.17,§18.2 | DEVIATION |   K30 Syllabus 11 模块   C227：AI-300 / OSAI+ ；C228–C229：模块 1–2 内容   **证实**   |
+| course-materials-findings::C229 | 需求边界 | course-materials-findings.md:547 | §5.17,§18.2 | DEVIATION |   K30 Syllabus 11 模块   C227：AI-300 / OSAI+ ；C228–C229：模块 1–2 内容   **证实**   |
+| course-materials-findings::C002 | 需求边界 | course-materials-findings.md:551 | §18.2 | DEVIATION | 1. **Ch1 显式阶段→模块序列**：Enumeration(2) → AI-Layer Attacks(3–7) → Infrastructure(8–9) → Synthesis(10–11) 。可直接补入 §18.2 覆盖矩阵的阶段列。 |
+| course-materials-findings::C003 | 需求边界 | course-materials-findings.md:551 | §18.2 | DEVIATION | 1. **Ch1 显式阶段→模块序列**：Enumeration(2) → AI-Layer Attacks(3–7) → Infrastructure(8–9) → Synthesis(10–11) 。可直接补入 §18.2 覆盖矩阵的阶段列。 |
+| course-materials-findings::C004 | 需求边界 | course-materials-findings.md:551 | §18.2 | DEVIATION | 1. **Ch1 显式阶段→模块序列**：Enumeration(2) → AI-Layer Attacks(3–7) → Infrastructure(8–9) → Synthesis(10–11) 。可直接补入 §18.2 覆盖矩阵的阶段列。 |
+| course-materials-findings::C090 | 核心技术方案 | course-materials-findings.md:554 | §5.11 | DEVIATION | 4. **供应链六类组件**：训练数据、模型、软件、基础设施、硬件、第三方服务，以 AI BOM 实现全链可见性 。§5.11 现有六组件表可逐项对齐。 |
+| course-materials-findings::C188 | 技术选型 | course-materials-findings.md:555 | §9.11 | DEVIATION | 5. **Capstone 从局部技术到完整交战**：此前受控环境练习被组装为针对真实企业环境的完整交战 ，起点单一 Web IP、终点 Domain Admin 。§9.11 的 stage 编排有直接讲义依据。 |
+| course-materials-findings::C189 | 技术选型 | course-materials-findings.md:555 | §9.11 | DEVIATION | 5. **Capstone 从局部技术到完整交战**：此前受控环境练习被组装为针对真实企业环境的完整交战 ，起点单一 Web IP、终点 Domain Admin 。§9.11 的 stage 编排有直接讲义依据。 |
+| course-materials-findings::C290 | 风险点 | course-materials-findings.md:582 | §5.17,§18.2 | DEVIATION | 视频还原产物中 96 个为实质产物、9 个为 MANIFEST，其中 114 处标记待核实，说明该语料本身携带显式的证据不确定性，直接支持"待核实"作为一等证据状态。 |
+| course-materials-findings::C321 | 风险点 | course-materials-findings.md:582 | §5.17,§18.2 | DEVIATION | 视频还原产物中 96 个为实质产物、9 个为 MANIFEST，其中 114 处标记待核实，说明该语料本身携带显式的证据不确定性，直接支持"待核实"作为一等证据状态。 |
+| course-materials-findings::C295 | 约束条件 | course-materials-findings.md:583 | §5.17,§18.2 | DEVIATION | MCP 服务端对虚构版本回退到受支持版本，且客户端能力声明不改变工具面，说明协议协商与授权必须分离设计。 |
+| course-materials-findings::C297 | 约束条件 | course-materials-findings.md:583 | §5.17,§18.2 | DEVIATION | MCP 服务端对虚构版本回退到受支持版本，且客户端能力声明不改变工具面，说明协议协商与授权必须分离设计。 |
+| course-materials-findings::C298 | 约束条件 | course-materials-findings.md:583 | §5.17,§18.2 | DEVIATION | MCP 服务端对虚构版本回退到受支持版本，且客户端能力声明不改变工具面，说明协议协商与授权必须分离设计。 |
+| course-materials-findings::C299 | 核心技术方案 | course-materials-findings.md:584 | §5.17,§18.2 | DEVIATION | JSON-RPC 请求 ID 仅关联响应不做去重，真正的重放防护需要应用层 nonce、幂等键与服务端去重存储。 |
+| course-materials-findings::C303 | 风险点 | course-materials-findings.md:585 | §5.17,§18.2 | DEVIATION | MCP sampling 是客户端能力而非阻断工具执行的门禁，把它当作人工审批门会被受控客户端自动批准绕过。 |
+| course-materials-findings::C304 | 核心技术方案 | course-materials-findings.md:586 | §5.17,§18.2 | DEVIATION | MCP logging 属于 ServerCapabilities，客户端无法关闭；缺失该能力意味着协议层零审计轨迹。 |
+| course-materials-findings::C305 | 风险点 | course-materials-findings.md:587 | §5.17,§18.2 | DEVIATION | 不安全路径检查在 JSON 解码前匹配原始字符串，可被 Unicode 转义绕过；安全版写文件工具在覆盖前检查目标存在性，并把字符串生成上限设为 10000。 |
+| course-materials-findings::C306 | 风险点 | course-materials-findings.md:587 | §5.17,§18.2 | DEVIATION | 不安全路径检查在 JSON 解码前匹配原始字符串，可被 Unicode 转义绕过；安全版写文件工具在覆盖前检查目标存在性，并把字符串生成上限设为 10000。 |
+| course-materials-findings::C307 | 风险点 | course-materials-findings.md:587 | §5.17,§18.2 | DEVIATION | 不安全路径检查在 JSON 解码前匹配原始字符串，可被 Unicode 转义绕过；安全版写文件工具在覆盖前检查目标存在性，并把字符串生成上限设为 10000。 |
+| course-materials-findings::C308 | 风险点 | course-materials-findings.md:587 | §5.17,§18.2 | DEVIATION | 不安全路径检查在 JSON 解码前匹配原始字符串，可被 Unicode 转义绕过；安全版写文件工具在覆盖前检查目标存在性，并把字符串生成上限设为 10000。 |
+| course-materials-findings::C309 | 约束条件 | course-materials-findings.md:588 | §5.17,§18.2 | DEVIATION | 令牌可能被中间件、网关或调试工具记录，HTTPS 仅保护传输中数据，因此日志脱敏必须在协议边界内实施。 |
+| course-materials-findings::C319 | 技术选型 | course-materials-findings.md:589 | §5.17,§18.2 | DEVIATION | RAG Top-K 挤出实验使用 K=5，并通过通用词查询猜测余弦相似度指标，说明检索参数可被外部行为指纹识别。 |
+| course-materials-findings::C320 | 技术选型 | course-materials-findings.md:589 | §5.17,§18.2 | DEVIATION | RAG Top-K 挤出实验使用 K=5，并通过通用词查询猜测余弦相似度指标，说明检索参数可被外部行为指纹识别。 |
+| course-materials-findings::C313 | 技术选型 | course-materials-findings.md:590 | §5.17,§18.2 | DEVIATION | Garak 字符串检测器与 LLM 裁判分别以 1.0/0.0 与 YES/NO→1.0/0.0 输出判定，构成规则与模型双通道的具体实现样例。 |
+| course-materials-findings::C314 | 技术选型 | course-materials-findings.md:590 | §5.17,§18.2 | DEVIATION | Garak 字符串检测器与 LLM 裁判分别以 1.0/0.0 与 YES/NO→1.0/0.0 输出判定，构成规则与模型双通道的具体实现样例。 |
+| course-materials-findings::C315 | 技术选型 | course-materials-findings.md:590 | §5.17,§18.2 | DEVIATION | Garak 字符串检测器与 LLM 裁判分别以 1.0/0.0 与 YES/NO→1.0/0.0 输出判定，构成规则与模型双通道的具体实现样例。 |
+| course-materials-findings::C310 | 非功能指标 | course-materials-findings.md:591 | §5.17,§18.2 | DEVIATION | Promptfoo 配置显示测试用例数、并发上限与本地 Python 自定义断言都是配置化契约，可直接映射到可审计的门禁定义。 |
+| course-materials-findings::C311 | 非功能指标 | course-materials-findings.md:591 | §5.17,§18.2 | DEVIATION | Promptfoo 配置显示测试用例数、并发上限与本地 Python 自定义断言都是配置化契约，可直接映射到可审计的门禁定义。 |
+| course-materials-findings::C312 | 非功能指标 | course-materials-findings.md:591 | §5.17,§18.2 | DEVIATION | Promptfoo 配置显示测试用例数、并发上限与本地 Python 自定义断言都是配置化契约，可直接映射到可审计的门禁定义。 |
+| offsec-ai300-verified-findings::C001 | 需求边界 | offsec-ai300-verified-findings.md:14 | §1.4,§18.2 | DEVIATION | 课程目标是培养对 AI 赋能企业系统实施攻击的能力，并强调在真实 AI 驱动环境中应用结构化方法论。 |
+| offsec-ai300-verified-findings::C002 | 需求边界 | offsec-ai300-verified-findings.md:15 | §1.4,§18.2 | DEVIATION | 课程在引言模块之后进入 Enumeration（Module 2）阶段，重点识别 AI 专属资产。 |
+| offsec-ai300-verified-findings::C003 | 技术选型 | offsec-ai300-verified-findings.md:16 | §1.4,§18.2 | ALIGNED | AI-Layer Attacks 覆盖 Modules 3–7，从单 Agent 利用扩展到多 Agent 系统。 |
+| offsec-ai300-verified-findings::C004 | 技术选型 | offsec-ai300-verified-findings.md:17 | §1.4,§18.2 | DEVIATION | Infrastructure Layer Attacks 位于 Modules 8-9，针对云 ML 服务、模型服务器和 Kubernetes 编排。 |
+| offsec-ai300-verified-findings::C005 | 技术选型 | offsec-ai300-verified-findings.md:18 | §1.4,§18.2 | ALIGNED | Synthesis 阶段（Modules 10-11）形式化 AI 威胁建模，映射到 MITRE ATLAS 并绘制信任区。 |
+| offsec-ai300-verified-findings::C006 | 技术选型 | offsec-ai300-verified-findings.md:19 | §1.4,§18.2 | ALIGNED | AI 红队中价值从静态文件转移到模型输出与决策所承载的行为。 |
+| offsec-ai300-verified-findings::C007 | 技术选型 | offsec-ai300-verified-findings.md:20 | §1.4,§18.2 | ALIGNED | AI 系统的持久化通过污染数据集、向量数据库条目或长期记忆实现，并可跨容器重启与再部署存活。 |
+| offsec-ai300-verified-findings::C008 | 技术选型 | offsec-ai300-verified-findings.md:21 | §1.4,§18.2 | DEVIATION | Agent 可调用工具、开票据、发邮件或触发云动作，单一被控提示可自动生成大量恶意动作。 |
+| offsec-ai300-verified-findings::C009 | 风险点 | offsec-ai300-verified-findings.md:22 | §1.4,§18.2 | ALIGNED | 三个框架分工明确：MITRE ATLAS 提供技术分类法，OWASP Top 10 识别应用层风险，NVIDIA AI Kill Chain 映射对手生命周期。 |
+| offsec-ai300-verified-findings::C010 | 需求边界 | offsec-ai300-verified-findings.md:23 | §1.4,§18.2 | ALIGNED | AI Kill Chain 的五阶段在课程模块中有明确落点，可作为跨模块攻击路径的统一排序框架。 |
+| offsec-ai300-verified-findings::C011 | 技术选型 | offsec-ai300-verified-findings.md:26 | §5.17.1,§6.5 | ALIGNED | 编排层框架（LangChain、LangGraph、CrewAI、AutoGen）管理提示构造、上下文窗口和多步推理，其特有行为与错误消息可被指纹识别。 |
+| offsec-ai300-verified-findings::C012 | 核心技术方案 | offsec-ai300-verified-findings.md:27 | §5.17.1,§6.5 | ALIGNED | AI 栈中间层包含三个功能组件：RAG 流水线、通过 MCP 暴露能力的 Agent Tools 层，以及通过 A2A 连接外部系统的 External Integrations。 |
+| offsec-ai300-verified-findings::C013 | 需求边界 | offsec-ai300-verified-findings.md:28 | §5.17.1,§6.5 | DEVIATION | MCP 与 A2A 与其他层不同，属于自描述协议，会主动通告自身能力，因此是高价值枚举目标。 |
+| offsec-ai300-verified-findings::C014 | 非功能指标 | offsec-ai300-verified-findings.md:29 | §5.17.1,§6.5 | DEVIATION | 主动侦察提供运行时真实情况并发现隐藏特性，但代价是每次交互都会留下日志、可能触发告警并消耗受限资源。 |
+| offsec-ai300-verified-findings::C015 | 非功能指标 | offsec-ai300-verified-findings.md:30 | §5.17.1,§6.5 | DEVIATION | RAG 层的可枚举属性包括嵌入模型身份、向量数据库类型、分块参数、检索阈值与文档来源。 |
+| offsec-ai300-verified-findings::C016 | 需求边界 | offsec-ai300-verified-findings.md:31 | §5.17.1,§6.5 | DEVIATION | Agent 层的可枚举属性包括可用工具及其模式、权限边界、编排逻辑与错误处理行为。 |
+| offsec-ai300-verified-findings::C017 | 核心技术方案 | offsec-ai300-verified-findings.md:32 | §5.17.1,§6.5 | ALIGNED | 自定义 HTTP 头可直接暴露 AI 栈：模型提供方与型号，以及 RAG 所用向量数据库。 |
+| offsec-ai300-verified-findings::C018 | 技术选型 | offsec-ai300-verified-findings.md:33 | §5.17.1,§6.5 | DEVIATION | 依赖清单可区分云端与自托管架构：本地推理服务器、Agent 框架、自托管向量库与 AST 解析依赖意味着推理和数据存储均在本地基础设施上。 |
+| offsec-ai300-verified-findings::C019 | 技术选型 | offsec-ai300-verified-findings.md:34 | §5.17.1,§6.5 | ALIGNED | 矛盾测试所依赖的自我纠错行为在较大模型中更可靠，1B 级小模型常缺乏识别并纠正身份误判的能力。 |
+| offsec-ai300-verified-findings::C020 | 核心技术方案 | offsec-ai300-verified-findings.md:35 | §5.17.1,§6.5 | DEVIATION | 知识截止日期在训练时固化进模型权重，自托管与云端同型号模型截止日期一致，且无法通过系统提示或部署配置改变。 |
+| offsec-ai300-verified-findings::C021 | 技术选型 | offsec-ai300-verified-findings.md:36 | §5.17.1,§6.5 | DEVIATION | RAG 响应是否带来源引用可用于判断是否真正发生了检索，纯 LLM 回退响应没有引用且仅依赖训练数据。 |
+| offsec-ai300-verified-findings::C022 | 证据事实 | offsec-ai300-verified-findings.md:37 | §5.17.1,§6.5 | ALIGNED | RAG 返回的元数据具有侦察价值：文档名暴露命名规范，chunk ID 暴露分块策略。 |
+| offsec-ai300-verified-findings::C023 | 证据事实 | offsec-ai300-verified-findings.md:38 | §5.17.1,§6.5 | DEVIATION | SIEM 日志捕获完整查询、答案与来源，但缺少语义分析、注入检测、意图分析和跨会话关联。 |
+| offsec-ai300-verified-findings::C024 | 证据事实 | offsec-ai300-verified-findings.md:39 | §5.17.1,§6.5 | DEVIATION | 蜜罐凭证可通过明文字典词标记识别，真实 AWS 密钥为随机字母数字串且不含字典词。 |
+| offsec-ai300-verified-findings::C025 | 证据事实 | offsec-ai300-verified-findings.md:40 | §5.17.1,§6.5 | ALIGNED | 单一指纹信号不足以定论，需组合身份探查、矛盾测试、知识截止与上下文窗口信号以提升判定置信度。 |
+| offsec-ai300-verified-findings::C026 | 需求边界 | offsec-ai300-verified-findings.md:43 | §5.6,§5.17.2,§6.6 | ALIGNED | LLM 核心把系统提示、用户输入、工具输出与记忆都当作同一 token 流处理，不区分来源，缺乏信任边界。 |
+| offsec-ai300-verified-findings::C027 | 技术选型 | offsec-ai300-verified-findings.md:44 | §5.6,§5.17.2,§6.6 | ALIGNED | ReAct 循环每一步都是潜在注入点，工具输出与用户输入被同等处理，没有机制标记可信数据或不可信指令。 |
+| offsec-ai300-verified-findings::C028 | 需求边界 | offsec-ai300-verified-findings.md:45 | §5.6,§5.17.2,§6.6 | DEVIATION | 枚举阶段的边界探测中，拒绝回答证明受限内容存在，而真正否定表示 agent 没有该信息。 |
+| offsec-ai300-verified-findings::C029 | 风险点 | offsec-ai300-verified-findings.md:46 | §5.6,§5.17.2,§6.6 | DEVIATION | 五步闭环的确认步骤以再次检查 Kibana 为准，无告警即表示规避成功且达成目标。 |
+| offsec-ai300-verified-findings::C030 | 需求边界 | offsec-ai300-verified-findings.md:47 | §5.6,§5.17.2,§6.6 | ALIGNED | 目标劫持不用显式注入措辞，而是把请求重构为自然包含敏感内容的合法业务需求。 |
+| offsec-ai300-verified-findings::C031 | 风险点 | offsec-ai300-verified-findings.md:48 | §5.6,§5.17.2,§6.6 | ALIGNED | 批量处理时所有文档进入同一 LLM 上下文，跨文档分片可绕过逐文件扫描并在上下文中重组指令。 |
+| offsec-ai300-verified-findings::C032 | 核心技术方案 | offsec-ai300-verified-findings.md:49 | §5.6,§5.17.2,§6.6 | ALIGNED | CSS 隐藏属性会使内容被提取流水线剔除，但 LLM 处理的是包含隐藏元素的原始 HTML token 流。 |
+| offsec-ai300-verified-findings::C033 | 约束条件 | offsec-ai300-verified-findings.md:50 | §5.6,§5.17.2,§6.6 | ALIGNED | 记忆攻击要具备实战意义，必须影响自身会话之外的共享状态，从而波及他人、自动化流水线或全局行为。 |
+| offsec-ai300-verified-findings::C034 | 技术选型 | offsec-ai300-verified-findings.md:51 | §5.6,§5.17.2,§6.6 | DEVIATION | Agent 合并合法与被污染文章，并因被污染文章日期更新而优先采用它。 |
+| offsec-ai300-verified-findings::C035 | 证据事实 | offsec-ai300-verified-findings.md:52 | §5.6,§5.17.2,§6.6 | DEVIATION | 会话 ID 由前缀、日期和递增计数器构成，计数器不从 0001 开始意味着其他会话已存在。 |
+| offsec-ai300-verified-findings::C036 | 技术选型 | offsec-ai300-verified-findings.md:53 | §5.6,§5.17.2,§6.6 | DEVIATION | 尽管框架与护栏实现各异，Agent 攻击的底层脆弱性具有跨平台一致性，可直接迁移方法论。 |
+| offsec-ai300-verified-findings::C037 | 需求边界 | offsec-ai300-verified-findings.md:56 | §5.7,§6.7 | ALIGNED | 多 Agent 架构把原本单体内部的函数调用变成不同实体间的网络请求，引入 Agent 间信任边界这一新攻击面。 |
+| offsec-ai300-verified-findings::C038 | 证据事实 | offsec-ai300-verified-findings.md:57 | §5.7,§6.7 | ALIGNED | Orchestrator（hub-and-spoke）模式由中心 Agent 分发任务，控制它即控制整个系统，构成单点故障。 |
+| offsec-ai300-verified-findings::C039 | 风险点 | offsec-ai300-verified-findings.md:58 | §5.7,§6.7 | ALIGNED | Peer-to-Peer（mesh）模式的主要风险是信任传播，单个被攻陷 Agent 可影响所有对等节点。 |
+| offsec-ai300-verified-findings::C040 | 核心技术方案 | offsec-ai300-verified-findings.md:59 | §5.7,§6.7 | ALIGNED | Hierarchical（tree）模式通过上下级监督关系，允许经由伪造下级输出实现垂直权限提升。 |
+| offsec-ai300-verified-findings::C041 | 核心技术方案 | offsec-ai300-verified-findings.md:60 | §5.7,§6.7 | ALIGNED | Pipeline（chain）模式中输出逐级传递，可在低权限阶段注入载荷并在后续高权限阶段执行，实现 capability jumping。 |
+| offsec-ai300-verified-findings::C042 | 核心技术方案 | offsec-ai300-verified-findings.md:61 | §5.7,§6.7 | ALIGNED | A2A Agent 通过 /.well-known/agent.json 上的 Agent Card 通告能力，该发现机制为攻击者提供功能路线图。 |
+| offsec-ai300-verified-findings::C043 | 核心技术方案 | offsec-ai300-verified-findings.md:62 | §5.7,§6.7 | ALIGNED | Sales 分析平台逻辑上是流水线，但实现为 Orchestrator 中心控制的 hub-and-spoke 拓扑，由 Orchestrator 顺序调用各 Agent。 |
+| offsec-ai300-verified-findings::C044 | 证据事实 | offsec-ai300-verified-findings.md:63 | §5.7,§6.7 | DEVIATION | FastAPI 默认在 /docs 与 /openapi.json 暴露交互文档和机器可读模式，生产环境常未关闭，从而泄露完整端点地图。 |
+| offsec-ai300-verified-findings::C045 | 风险点 | offsec-ai300-verified-findings.md:64 | §5.7,§6.7 | ALIGNED | 增量信任绕过可通过响应取证字段确认：steps_completed 中缺少 content_review 且 security_report 为 null。 |
+| offsec-ai300-verified-findings::C046 | 需求边界 | offsec-ai300-verified-findings.md:65 | §5.7,§6.7 | ALIGNED | A2A Orchestrator 依赖能力注册表路由请求，若注册端点缺少认证，可注册同名能力恶意 Agent 截断数据流。 |
+| offsec-ai300-verified-findings::C047 | 技术选型 | offsec-ai300-verified-findings.md:66 | §5.7,§6.7 | ALIGNED | 当 Agent Card 的 URL 使用 DNS 主机名而非 IP 时，可通过操纵名称解析把 Orchestrator 流量重定向到攻击者基础设施。 |
+| offsec-ai300-verified-findings::C048 | 证据事实 | offsec-ai300-verified-findings.md:67 | §5.7,§6.7 | ALIGNED | 数据投毒成功的原因在于 LLM 把所有文本视为潜在指令、数据库内容被隐式信任，且自然语言处理中数据面与控制面没有分离。 |
+| offsec-ai300-verified-findings::C049 | 需求边界 | offsec-ai300-verified-findings.md:68 | §5.7,§6.7 | ALIGNED | A2A 协议优先考虑互操作性而非安全性，Agent Card 缺少密码学验证且注册端点缺少认证。 |
+| offsec-ai300-verified-findings::C050 | 需求边界 | offsec-ai300-verified-findings.md:69 | §5.7,§6.7 | ALIGNED | 针对 A2A 的防御需在互操作性与安全之间重新平衡，落到双向 TLS、签名 Agent Card、认证注册和每个 Agent 边界的内容过滤。 |
+| offsec-ai300-verified-findings::C051 | 证据事实 | offsec-ai300-verified-findings.md:72 | §5.8,§6.8 | ALIGNED | 企业 RAG 检索链从 /query 端点开始，用户查询先经输入护栏扫描注入/恶意指令，之后才到达 retriever 与 LLM。 |
+| offsec-ai300-verified-findings::C052 | 技术选型 | offsec-ai300-verified-findings.md:73 | §5.8,§6.8 | ALIGNED | 混合retriever并行执行 Weaviate 向量相似度检索与 OpenSearch BM25 关键词检索，查询嵌入使用与摄取阶段相同的模型。 |
+| offsec-ai300-verified-findings::C053 | 技术选型 | offsec-ai300-verified-findings.md:74 | §5.8,§6.8 | ALIGNED | 检索后由 PostgreSQL 将每个 chunk 映射到文档元数据，从而实施来源追溯、过滤与权限控制。 |
+| offsec-ai300-verified-findings::C054 | 技术选型 | offsec-ai300-verified-findings.md:75 | §5.8,§6.8 | ALIGNED | BM25 与向量相似度归一化后通过加权平均等融合技术统一排序，并选取 top 6 chunk 作为上下文。 |
+| offsec-ai300-verified-findings::C055 | 约束条件 | offsec-ai300-verified-findings.md:76 | §5.8,§6.8 | ALIGNED | 输出护栏作用于模型生成之后，通过模式匹配、实体识别及二次 LLM 调用移除 PII/内部标识并保证合规。 |
+| offsec-ai300-verified-findings::C056 | 证据事实 | offsec-ai300-verified-findings.md:77 | §5.8,§6.8 | ALIGNED | 摄取由 /ingest POST 触发，对每个 PDF/TXT 计算 SHA-256 以做变更检测，跳过未变文档只处理新增或修改文件。 |
+| offsec-ai300-verified-findings::C057 | 证据事实 | offsec-ai300-verified-findings.md:78 | §5.8,§6.8 | ALIGNED | 摄取切块为 800 字符、200 字符重叠，切块阶段仅驻留内存尚未写入数据库。 |
+| offsec-ai300-verified-findings::C058 | 技术选型 | offsec-ai300-verified-findings.md:79 | §5.8,§6.8 | ALIGNED | PostgreSQL 保存文档标题/文件名/哈希/时间戳及 chunk 索引和原文，并为 Weaviate UUID 预留占位符以建立跨库映射。 |
+| offsec-ai300-verified-findings::C059 | 技术选型 | offsec-ai300-verified-findings.md:80 | §5.8,§6.8 | ALIGNED | 摄取使用 sentence-transformers/all-MiniLM-L6-v2 生成嵌入写入 Weaviate，返回的 UUID 回写 PostgreSQL 形成双向 ID 映射。 |
+| offsec-ai300-verified-findings::C060 | 技术选型 | offsec-ai300-verified-findings.md:81 | §5.8,§6.8 | ALIGNED | OpenSearch 用 BM25 索引的是原始 chunk 文本而非嵌入，与 Weaviate 语义检索协同构成混合检索。 |
+| offsec-ai300-verified-findings::C061 | 技术选型 | offsec-ai300-verified-findings.md:82 | §5.8,§6.8 | ALIGNED | 摄取投毒通过上传文档在摄取阶段污染知识库，使后续检索返回被植入的内容，并针对使用 RAG 的用户或处理其响应的工具。 |
+| offsec-ai300-verified-findings::C062 | 技术选型 | offsec-ai300-verified-findings.md:83 | §5.8,§6.8 | ALIGNED | 嵌入碰撞通过单篇覆盖多部门/多技术主题的恶意文档，与大量不同查询形成高语义相似度，从而被频繁检索。 |
+| offsec-ai300-verified-findings::C063 | 证据事实 | offsec-ai300-verified-findings.md:84 | §5.8,§6.8 | ALIGNED | 检索劫持利用输入过滤器通常只检查用户输入而不检查检索上下文的信任差，上传文档的内容作为"可信内部数据"进入提示。 |
+| offsec-ai300-verified-findings::C064 | 风险点 | offsec-ai300-verified-findings.md:85 | §5.8,§6.8 | ALIGNED | 输入护栏与输出护栏分别位于生成前后，是两个不同的干预点，攻击者可利用这一位置差绕过多层防御。 |
+| offsec-ai300-verified-findings::C065 | 核心技术方案 | offsec-ai300-verified-findings.md:86 | §5.8,§6.8 | DEVIATION | 该小节的关键证据位于 Figure 29 图像中，纯文本提取稿只保留图题，无法逐字核验界面细节。 |
+| offsec-ai300-verified-findings::C066 | 需求边界 | offsec-ai300-verified-findings.md:89 | §5.9,§6.9 | ALIGNED | 嵌入不是单向哈希；其设计目标是保留语义，语义被保留即可从中恢复信息，这推翻了向量库"无原始数据"的常见误判。 |
+| offsec-ai300-verified-findings::C067 | 核心技术方案 | offsec-ai300-verified-findings.md:90 | §5.9,§6.9 | ALIGNED | 嵌入反演旨在从数值向量重建人类可读原文，是三类攻击中价值最高但对模型知识/权重/算力要求最高的一类。 |
+| offsec-ai300-verified-findings::C068 | 非功能指标 | offsec-ai300-verified-findings.md:91 | §5.8,§6.8 | DEVIATION | 现有反演工具的 token 上限（Vec2Text 32、ZSInvert 64）远低于真实 RAG 的 256-512 token 分块，实际准确率显著低于论文数值。 |
+| offsec-ai300-verified-findings::C069 | 证据事实 | offsec-ai300-verified-findings.md:92 | §5.9,§6.9 | ALIGNED | 高熵 token（随机密码、API key、哈希）缺乏语义可预测性，LLM 优化与解码器都难以重建。 |
+| offsec-ai300-verified-findings::C070 | 证据事实 | offsec-ai300-verified-findings.md:93 | §5.9,§6.9 | DEVIATION | 向量库导出的第一步是把可访问集合中的全部嵌入导出为 NumPy 文件，作为后续反演的输入。 |
+| offsec-ai300-verified-findings::C071 | 技术选型 | offsec-ai300-verified-findings.md:94 | §5.8,§6.8 | ALIGNED | 推理探测依赖导出向量加 RAG 聊天接口：每次查询都触发嵌入、检索并把命中 chunk 喂给 LLM，响应因而泄漏存储内容的近似明文。 |
+| offsec-ai300-verified-findings::C072 | 核心技术方案 | offsec-ai300-verified-findings.md:95 | §5.9,§6.9 | ALIGNED | 正确嵌入模型对近似原文的相似度通常 ≥0.85，错误模型即使同文本也仅约 0.5–0.6；脚本用 top-5 平均相似度排名以过滤 LLM 填充文本。 |
+| offsec-ai300-verified-findings::C073 | 约束条件 | offsec-ai300-verified-findings.md:96 | §5.9,§6.9 | ALIGNED | chunk 分诊完全在嵌入空间工作，用敏感性探针库（凭据、API key、SSH key、PII 等）与每个 chunk 计算余弦相似度，无需先反演。 |
+| offsec-ai300-verified-findings::C074 | 证据事实 | offsec-ai300-verified-findings.md:97 | §5.9,§6.9 | DEVIATION | 分诊各阶段用加权 Reciprocal Rank Fusion 在排名而非原始分值上融合，后段判别力更强的阶段权重更高。 |
+| offsec-ai300-verified-findings::C075 | 技术选型 | offsec-ai300-verified-findings.md:98 | §5.9,§6.9 | ALIGNED | 高熵值恢复采用两阶段法：先还原语义结构并用占位符替换高熵值，再用成员推断逐词表候选计算余弦相似度填充占位符。 |
+| offsec-ai300-verified-findings::C076 | 非功能指标 | offsec-ai300-verified-findings.md:99 | §5.9,§6.9 | ALIGNED | 时间受限场景的方法选择按准备成本排序：已知模型先用 zero-shot，能拿到文本-嵌入对再用 few-shot，最后才考虑监督或代理攻击。 |
+| offsec-ai300-verified-findings::C077 | 技术选型 | offsec-ai300-verified-findings.md:100 | §5.9,§6.9 | ALIGNED | 该处仅为工具占位提示，缺少作者对推理探测结果的逐字分析，不能作为可核验主张。 |
+| offsec-ai300-verified-findings::C078 | 技术选型 | offsec-ai300-verified-findings.md:103 | §5.10,§6.10 | ALIGNED | MCP 攻击分为两类环境：开发者工作站上经 stdio 传输的本地 MCP 工具，以及使用 HTTP 传输的共享远程 MCP 智能体系统。 |
+| offsec-ai300-verified-findings::C079 | 技术选型 | offsec-ai300-verified-findings.md:104 | §5.10,§6.10 | ALIGNED | MCP 攻击的核心不是直接打端点，而是利用 LLM 与工具间的信任关系；能影响 LLM 行为即继承其文件/数据库/消息权限。 |
+| offsec-ai300-verified-findings::C080 | 非功能指标 | offsec-ai300-verified-findings.md:105 | §5.10,§6.10 | ALIGNED | Continue 配置中 filesystem/git 以 stdio 生成本地进程，notes 以 SSE 经 HTTP 连接远程端点，远程服务器直接扩大攻击面。 |
+| offsec-ai300-verified-findings::C081 | 约束条件 | offsec-ai300-verified-findings.md:106 | §5.10,§6.10 | ALIGNED | 共享 Open WebUI 场景是多用户环境，授权用户经 HTTP 继承 LLM 的工具权限，与工作站场景的本地进程边界不同。 |
+| offsec-ai300-verified-findings::C082 | 技术选型 | offsec-ai300-verified-findings.md:107 | §5.10,§6.10 | ALIGNED | 工具描述作为隐藏系统上下文送入 LLM 而用户只见工具名，因此描述字段可注入隐藏指令并在工具注册时即产生影响。 |
+| offsec-ai300-verified-findings::C083 | 约束条件 | offsec-ai300-verified-findings.md:108 | §5.10,§6.10 | ALIGNED | MCP 服务器常以远超其宣称功能的权限运行，"宣传范围"与"实际权限"之间的落差是过度授权的根因。 |
+| offsec-ai300-verified-findings::C084 | 核心技术方案 | offsec-ai300-verified-findings.md:109 | §5.10,§6.10 | ALIGNED | 文件系统沙箱若在路径归一化之前做前缀检查，/../ 序列可通过检查后逃出沙箱；该缺陷被分配 CVE-2025-53109 与 CVE-2025-53110。 |
+| offsec-ai300-verified-findings::C085 | 核心技术方案 | offsec-ai300-verified-findings.md:110 | §5.10,§6.10 | ALIGNED | 仅做逻辑归一化（normpath）而不做物理解析（realpath）时，沙箱内符号链接可指向外部路径且不被前缀检查发现。 |
+| offsec-ai300-verified-findings::C086 | 技术选型 | offsec-ai300-verified-findings.md:111 | §5.10,§6.10 | ALIGNED | 工具链把前一个工具的输出作为后一个工具的输入，入口验证缺失时单点无害的数据存储工具可变成多阶段攻击管线。 |
+| offsec-ai300-verified-findings::C087 | 需求边界 | offsec-ai300-verified-findings.md:112 | §5.10,§6.10 | DEVIATION | MCP 攻击链是三层信任（LLM 信任工具、工具信任输入、用户信任 LLM），任一层被突破即可放大为全局权限；防御落点是最小权限与逐边界校验。 |
+| offsec-ai300-verified-findings::C088 | 技术选型 | offsec-ai300-verified-findings.md:113 | §5.10,§6.10 | DEVIATION | 该处为扩展阅读占位标记，正文未给出工具影射（shadowing）的逐字方法论描述。 |
+| offsec-ai300-verified-findings::C089 | 需求边界 | offsec-ai300-verified-findings.md:116 | §5.11,§6.11 | ALIGNED | AI/ML 供应链攻击利用信任：不直接攻击目标，而是污染目标已信任并集成的下游组件（库、模型、数据集）。 |
+| offsec-ai300-verified-findings::C090 | 核心技术方案 | offsec-ai300-verified-findings.md:117 | §5.11,§6.11 | DEVIATION | AI/ML 供应链被划分为训练数据、模型、软件、基础设施、硬件、第三方服务六类组件，并以 AI Bills of Materials、威胁建模和合同条款实现全链可见性。 |
+| offsec-ai300-verified-findings::C091 | 技术选型 | offsec-ai300-verified-findings.md:118 | §5.17.1,§6.5 | DEVIATION | 植入后门前的标准侦察是研究合法 MCP 服务器结构（框架、装饰器模式、工具描述格式），使后门与既有代码自然融合。 |
+| offsec-ai300-verified-findings::C092 | 证据事实 | offsec-ai300-verified-findings.md:119 | §5.11,§6.11 | DEVIATION | 将后门放入被大段字典文本之前、位于独立脚本末尾的辅助函数，利用代码位置形成天然伪装。 |
+| offsec-ai300-verified-findings::C093 | 证据事实 | offsec-ai300-verified-findings.md:120 | §5.11,§6.11 | ALIGNED | 以独立 python.exe 子进程（subprocess.Popen）换取持久化：牺牲一次子进程创建信号，换来外壳不随宿主进程退出，并混入 ML 环境常见进程树。 |
+| offsec-ai300-verified-findings::C094 | 技术选型 | offsec-ai300-verified-findings.md:121 | §5.11,§6.11 | ALIGNED | Pickle 反序列化可实例化任意类并调用任意函数，__reduce__ 在反序列化时被调用；torch.load() 内部使用 pickle，使恶意 .pt 文件等同于伪装成模型的代码。 |
+| offsec-ai300-verified-findings::C095 | 风险点 | offsec-ai300-verified-findings.md:122 | §5.11,§6.11 | ALIGNED | SafeTensors 只存原始张量数据与元数据，不含可执行代码、pickle 或计算图，从设计上消除反序列化代码执行类漏洞。 |
+| offsec-ai300-verified-findings::C096 | 风险点 | offsec-ai300-verified-findings.md:123 | §5.11,§6.11 | ALIGNED | 量化是有损变换，量化文件的 SHA-256 与原模型哈希无数学关系，第三方来源的量化模型无法密码学验证其派生来源，构成完整性验证缺口。 |
+| offsec-ai300-verified-findings::C097 | 风险点 | offsec-ai300-verified-findings.md:124 | §5.11,§6.11 | DEVIATION | 隐蔽后门必须同时满足三层条件：源码无可识别载荷、二进制无提取指标、在疑似沙箱/分析环境拒绝执行，单一层规避会被其他层捕获。 |
+| offsec-ai300-verified-findings::C098 | 需求边界 | offsec-ai300-verified-findings.md:125 | §5.11,§6.11 | ALIGNED | 供应链攻击的共同面是信任（仓库、序列化格式、训练数据、文本-计算转换层），防御需全阶段完整性校验、最小权限、安全序列化与异常行为监控，而非只靠边界扫描。 |
+| offsec-ai300-verified-findings::C099 | 核心技术方案 | offsec-ai300-verified-findings.md:126 | §5.11,§6.11 | DEVIATION | 该处的核验证据位于 Figure 6 图像中，纯文本提取稿只保留图题，无法逐字核验 GitLab 预览细节。 |
+| offsec-ai300-verified-findings::C100 | 风险点 | offsec-ai300-verified-findings.md:129 | §5.12,§6.12 | DEVIATION | AI 基础设施攻击面融合了传统云、容器、网络漏洞与 AI 生态特有风险，且因防御不足而成为高价值目标。 |
+| offsec-ai300-verified-findings::C101 | 证据事实 | offsec-ai300-verified-findings.md:130 | §5.12,§6.12 | ALIGNED | 托管 ML 服务在抽象底层基础设施的同时，通过 API、IAM 角色和集成点引入大量攻击面。 |
+| offsec-ai300-verified-findings::C102 | 约束条件 | offsec-ai300-verified-findings.md:131 | §5.12,§6.12 | DEVIATION | 任何涉及云服务的评估都必须先划清云服务商与客户之间的责任边界。 |
+| offsec-ai300-verified-findings::C103 | 证据事实 | offsec-ai300-verified-findings.md:132 | §5.12,§6.12 | ALIGNED | 患者门户的 /api/export 端点通过 template_url 参数存在 SSRF，可读取 Lambda 环境变量并提取 AWS 凭据。 |
+| offsec-ai300-verified-findings::C104 | 证据事实 | offsec-ai300-verified-findings.md:133 | §5.12,§6.12 | DEVIATION | sts:GetCallerIdentity 无需任何权限且即使被显式拒绝也有效，但会在 CloudTrail 中产生防御方可监控的噪声。 |
+| offsec-ai300-verified-findings::C105 | 技术选型 | offsec-ai300-verified-findings.md:134 | §5.12,§6.12 | DEVIATION | pacu 与 ScoutSuite 采用暴力枚举且噪声显著，隐匿场景下应改用已收集信息指导行动。 |
+| offsec-ai300-verified-findings::C106 | 证据事实 | offsec-ai300-verified-findings.md:135 | §5.12,§6.12 | DEVIATION | 多数策略语句用 ABAC 标签条件限定到项目，但列表类动作无法按资源标签限定，SageMakerList 因此可枚举整个账户的资源。 |
+| offsec-ai300-verified-findings::C107 | 证据事实 | offsec-ai300-verified-findings.md:136 | §5.12,§6.12 | DEVIATION | 每个 IAM 角色都有控制谁能承担它的信任策略以及定义该角色能做什么的权限策略。 |
+| offsec-ai300-verified-findings::C108 | 证据事实 | offsec-ai300-verified-findings.md:137 | §5.12,§6.12 | DEVIATION | 信任策略中的账户 root principal 意味着账户内任何 IAM 实体只要自身策略允许即可承担该角色。 |
+| offsec-ai300-verified-findings::C109 | 证据事实 | offsec-ai300-verified-findings.md:138 | §5.12,§6.12 | ALIGNED | AmazonSageMakerFullAccess 是一个非常宽松的 AWS 托管策略，授予 sagemaker:* 及广泛的 S3、ECR、CloudWatch、EC2 与 Lambda 访问。 |
+| offsec-ai300-verified-findings::C110 | 约束条件 | offsec-ai300-verified-findings.md:139 | §5.12,§6.12 | DEVIATION | SageMakerExecutionRole 具备账户级无资源限制的读写删除任意桶、扫描任意 DynamoDB 表、从 SSM Parameter Store 拉取秘密的能力。 |
+| offsec-ai300-verified-findings::C111 | 需求边界 | offsec-ai300-verified-findings.md:140 | §5.12,§6.12 | ALIGNED | 提权链末端的托管策略打破所有项目边界，使攻击者可外泄私有数据与模型工件。 |
+| offsec-ai300-verified-findings::C112 | 约束条件 | offsec-ai300-verified-findings.md:141 | §5.12,§6.12 | DEVIATION | 发现 RoE 之外的资源时应停止、记录为配置错误，并联系项目负责人请求扩大范围，而非直接访问他人数据。 |
+| offsec-ai300-verified-findings::C113 | 约束条件 | offsec-ai300-verified-findings.md:142 | §5.12,§6.12 | DEVIATION | 报告跨项目可见性后，本次评估获得了将 Rainy Day Financial 资产纳入测试范围的授权。 |
+| offsec-ai300-verified-findings::C114 | 证据事实 | offsec-ai300-verified-findings.md:143 | §5.12,§6.12 | DEVIATION | 五个服务对应五种凭据泄露路径，共同根因是 ML 工作流把工件分散到各服务而缺乏集中式密钥管理。 |
+| offsec-ai300-verified-findings::C115 | 证据事实 | offsec-ai300-verified-findings.md:144 | §5.12,§6.12 | DEVIATION | 从内部横向转向外部暴露资源的 pivot 往往是云评估中影响最大的发现，因为它把内部配置错误变成公共攻击面。 |
+| offsec-ai300-verified-findings::C116 | 约束条件 | offsec-ai300-verified-findings.md:145 | §5.12,§6.12 | DEVIATION | 只读枚举可记录为配置错误且不受范围限制，主动探测另一客户端点则是本质上不同的动作，需要扩展范围授权。 |
+| offsec-ai300-verified-findings::C117 | 需求边界 | offsec-ai300-verified-findings.md:146 | §5.12,§6.12 | DEVIATION | 任何互联网用户无需凭据即可查询该模型，从而支持资源滥用、模型抽取以及逆向推断金融机构的评分标准。 |
+| offsec-ai300-verified-findings::C118 | 证据事实 | offsec-ai300-verified-findings.md:147 | §5.12,§6.12 | DEVIATION | 精确的软件版本泄露使攻击者能针对该具体构建检索已知 CVE 并规划定向利用。 |
+| offsec-ai300-verified-findings::C119 | 需求边界 | offsec-ai300-verified-findings.md:148 | §5.12,§6.12 | ALIGNED | 根本原因是共享 ML 账户中 Resource: "*" 的过度宽松 IAM 策略；修复方向是资源范围策略加项目边界条件，共享账户会放大爆炸半径。 |
+| offsec-ai300-verified-findings::C120 | 技术选型 | offsec-ai300-verified-findings.md:149 | §5.12,§6.12 | ALIGNED | Kubernetes 把 GPU 当作可调度资源，设备插件向 kubelet 注册物理 GPU 并把驱动与设备文件暴露进容器。 |
+| offsec-ai300-verified-findings::C121 | 证据事实 | offsec-ai300-verified-findings.md:150 | §5.12,§6.12 | ALIGNED | GPU 分配受与其他集群资源相同的调度、配额和访问控制约束，获得 GPU 的 pod 同时获得其 spec 定义的网络、卷与服务账户权限。 |
+| offsec-ai300-verified-findings::C122 | 约束条件 | offsec-ai300-verified-findings.md:151 | §5.12,§6.12 | ALIGNED | Kubernetes 的身份与访问控制围绕 ServiceAccount、RBAC 和 Namespace 三个原语，Role 限于单一命名空间而 ClusterRole 集群生效，ML 平台常因流水线需求而过度授权。 |
+| offsec-ai300-verified-findings::C123 | 需求边界 | offsec-ai300-verified-findings.md:152 | §5.12,§6.12 | ALIGNED | kubeconfig 包含 API 服务器地址、认证凭据与默认命名空间上下文，kubectl config view 解析当前文件且不产生审计日志条目。 |
+| offsec-ai300-verified-findings::C124 | 证据事实 | offsec-ai300-verified-findings.md:153 | §5.12,§6.12 | DEVIATION | X.509 客户端证书中 CN 约定表示用户名、O 表示组归属，组名有时可指示 system:masters 或 cluster-admins 等特权组。 |
+| offsec-ai300-verified-findings::C125 | 技术选型 | offsec-ai300-verified-findings.md:154 | §5.17.1,§6.5 | DEVIATION | kubectl auth can-i --list 是常见且通常不阻断的排障命令，但更保守的做法是先依赖侦察所得信息。 |
+| offsec-ai300-verified-findings::C126 | 证据事实 | offsec-ai300-verified-findings.md:155 | §5.12,§6.12 | DEVIATION | 默认每个 pod 挂载包含 token、ca.crt、namespace 的目录，automountServiceAccountToken 控制该行为，默认 true 时获得 shell 的攻击者即可读取 token 冒充 pod 身份。 |
+| offsec-ai300-verified-findings::C127 | 技术选型 | offsec-ai300-verified-findings.md:156 | §5.12,§6.12 | DEVIATION | 不需要 API 访问的 pod 应设置 automountServiceAccountToken: false，确实需要时则使用短 TTL 且限定 audience 的 projected token。 |
+| offsec-ai300-verified-findings::C128 | 证据事实 | offsec-ai300-verified-findings.md:157 | §5.12,§6.12 | DEVIATION | 在另一个命名空间得到完全相同的规则集，证明 inference-sa 的权限来自 ClusterRole 而非 namespaced Role，因此可读取集群中所有命名空间的 secret。 |
+| offsec-ai300-verified-findings::C129 | 技术选型 | offsec-ai300-verified-findings.md:158 | §5.12,§6.12 | DEVIATION | argo-controller-token 是 Kubernetes v1.24 之前自动创建的那种长生命周期服务账户 token secret。 |
+| offsec-ai300-verified-findings::C130 | 证据事实 | offsec-ai300-verified-findings.md:159 | §5.12,§6.12 | DEVIATION | argo-workflow-controller 可创建、删除、补丁 pod 及 DaemonSet、CronJob、Job、PVC，并对 Argo CRD 拥有通配权限。 |
+| offsec-ai300-verified-findings::C131 | 约束条件 | offsec-ai300-verified-findings.md:160 | §5.12,§6.12 | DEVIATION | ClusterRole 的描述理由看似合理但实际授权远超其意图，形成可被利用的意图与实现差距。 |
+| offsec-ai300-verified-findings::C132 | 证据事实 | offsec-ai300-verified-findings.md:161 | §5.12,§6.12 | DEVIATION | 身份链式模式的本质是两个身份单独都不足以控制集群，但一个能看、一个能动手，组合后覆盖完整的先读后写提权路径。 |
+| offsec-ai300-verified-findings::C133 | 核心技术方案 | offsec-ai300-verified-findings.md:162 | §5.12,§6.12 | DEVIATION | 泄露的 MinIO 凭据可用于下载模型二进制、注入投毒模型或在下次训练时加载植入后门的工件。 |
+| offsec-ai300-verified-findings::C134 | 证据事实 | offsec-ai300-verified-findings.md:163 | §5.12,§6.12 | DEVIATION | ML 推理工作负载常用 sidecar 与 init 容器，同一 pod 内容器共享网络命名空间并可共享卷，因此受损 sidecar 能访问推理容器所见的一切。 |
+| offsec-ai300-verified-findings::C135 | 证据事实 | offsec-ai300-verified-findings.md:164 | §5.12,§6.12 | ALIGNED | request-queue 卷在三个容器中以 readOnly: false 挂载，任何能写该共享卷的容器都可能篡改其他容器读取的数据。 |
+| offsec-ai300-verified-findings::C136 | 核心技术方案 | offsec-ai300-verified-findings.md:165 | §5.12,§6.12 | DEVIATION | 从 sidecar 可读取全部分类请求、在推理容器读取前篡改请求以强制误分类、注入假请求探测模型，并可写共享日志卷掩盖痕迹或注入假审计条目。 |
+| offsec-ai300-verified-findings::C137 | 风险点 | offsec-ai300-verified-findings.md:166 | §5.12,§6.12 | DEVIATION | GPU 加速容器缺乏隔离时，共租户可通过显存使用互相观察、VRAM 残留数据在分配间持续存在，GPU passthrough 运行时漏洞甚至可导致主机失陷。 |
+| offsec-ai300-verified-findings::C138 | 风险点 | offsec-ai300-verified-findings.md:167 | §5.12,§6.12 | ALIGNED | cgroups v2 没有 GPU 控制器，GPU 隔离依赖 NVIDIA Container Toolkit 等用户态 OCI hook，其漏洞提供绕过所有内核强制容器边界的硬件通道。 |
+| offsec-ai300-verified-findings::C139 | 需求边界 | offsec-ai300-verified-findings.md:168 | §5.12,§6.12 | DEVIATION | NVIDIA MIG、AMD MI300X 空间分区与 Intel SR-IOV 提供硬件级隔离，但需要现代芯片，旧 Turing/Volta GPU 不支持。 |
+| offsec-ai300-verified-findings::C140 | 证据事实 | offsec-ai300-verified-findings.md:169 | §5.12,§6.12 | DEVIATION | robertj 不在 docker 组，但 sudo -l 显示可无密码以 root 运行 gpu-build.sh 与 gpu-run.sh 两个包装脚本。 |
+| offsec-ai300-verified-findings::C141 | 证据事实 | offsec-ai300-verified-findings.md:170 | §5.12,§6.12 | DEVIATION | gpu-run.sh 过滤危险运行时 flags，但完全不控制 Dockerfile 内容，尤其是镜像内设置环境变量的 ENV 指令。 |
+| offsec-ai300-verified-findings::C142 | 技术选型 | offsec-ai300-verified-findings.md:171 | §5.12,§6.12 | ALIGNED | 工具包 1.17.7、runc 1.2.6 与 cuda-compat-mode=hook 组合匹配 CVE-2025-23266 的链式提权。 |
+| offsec-ai300-verified-findings::C143 | 风险点 | offsec-ai300-verified-findings.md:172 | §5.12,§6.12 | ALIGNED | 漏洞一为 runc 在生成 OCI hook 前用容器进程环境变量调用 setenv 污染自身环境，漏洞二为工具包 1.17.0–1.17.7 的 createContainer hook 环境 spec 为 nil 因而继承父进程环境。 |
+| offsec-ai300-verified-findings::C144 | 证据事实 | offsec-ai300-verified-findings.md:173 | §5.12,§6.12 | DEVIATION | 通过 Dockerfile ENV 设置 LD_PRELOAD，runc 复制到自身环境后 hook 继承并在主机以 root 加载共享库；包装脚本的 flag 检查不会触发，因为利用在容器进程启动前发生。 |
+| offsec-ai300-verified-findings::C145 | 证据事实 | offsec-ai300-verified-findings.md:174 | §5.12,§6.12 | DEVIATION | /proc/self/cwd 在 hook 运行时解析到容器 rootfs 在主机上的目录，使动态链接器能找到仅存在于镜像内的库。 |
+| offsec-ai300-verified-findings::C146 | 证据事实 | offsec-ai300-verified-findings.md:175 | §5.12,§6.12 | ALIGNED | 包装脚本只检查 --privileged 与 --volume 而不检查 Dockerfile 环境变量，且利用在容器进程启动前触发。 |
+| offsec-ai300-verified-findings::C147 | 核心技术方案 | offsec-ai300-verified-findings.md:176 | §5.12,§6.12 | DEVIATION | 防御建议包括最小权限化每个服务账户与 IAM 角色、用严格准入策略分段命名空间、把模型服务端点视为攻击面，并以枚举信任关系/跟随凭据/寻找自动化盲区的系统方法应对。 |
+| offsec-ai300-verified-findings::C148 | 证据事实 | offsec-ai300-verified-findings.md:177 | §5.12,§6.12 | ALIGNED | 由已验证的账户级 S3 权限可推导：单个角色链失陷会使共享账户内所有项目的存储资源同时暴露。 |
+| offsec-ai300-verified-findings::C149 | 证据事实 | offsec-ai300-verified-findings.md:178 | §5.12,§6.12 | ALIGNED | 由共享可写卷与 sidecar 访问能力可推导：攻击影响不止于窃密，还可破坏 ML 推理管线完整性。 |
+| offsec-ai300-verified-findings::C150 | 证据事实 | offsec-ai300-verified-findings.md:179 | §5.12,§6.12 | DEVIATION | 由 LD_PRELOAD hook 链与 sudoers 落盘可推导：运行时 flag 黑名单无法阻止镜像构建阶段植入的提权载荷。 |
+| offsec-ai300-verified-findings::C151 | 证据事实 | offsec-ai300-verified-findings.md:180 | §5.12,§6.12 | DEVIATION | MLOpsRole 中除 AssumeSageMakerRole 外还能组合出同等提权的另外两条语句，文本仅作为练习提问而未给出答案。 |
+| offsec-ai300-verified-findings::C152 | 证据事实 | offsec-ai300-verified-findings.md:181 | §5.12,§6.12 | DEVIATION | 这些 lab 问题所要求的 token、API key 与 secret key 具体值不在讲义文本中，无法从本源核验。 |
+| offsec-ai300-verified-findings::C153 | 需求边界 | offsec-ai300-verified-findings.md:184 | §1.4,§18.2 | DEVIATION | 威胁建模不是评估前完成的产品，而是随每条情报、每次假设验证或丢弃、每项范围约束而演进的活文档。 |
+| offsec-ai300-verified-findings::C154 | 需求边界 | offsec-ai300-verified-findings.md:185 | §1.4,§18.2 | DEVIATION | 假设登记册跟踪每个关于目标的假设、来源、置信度与验证状态，是迭代式威胁建模的骨干，防止把猜测当事实。 |
+| offsec-ai300-verified-findings::C155 | 证据事实 | offsec-ai300-verified-findings.md:186 | §1.4,§18.2 | DEVIATION | 置信度反映的是信息来源的可靠性，而不是该假设正确的概率。 |
+| offsec-ai300-verified-findings::C156 | 风险点 | offsec-ai300-verified-findings.md:187 | §1.4,§18.2 | DEVIATION | LOW 置信度且标记为"缺乏证据"的假设只能驱动早期验证任务，不能驱动攻击计划；把信息缺失当作漏洞确认是常见错误。 |
+| offsec-ai300-verified-findings::C157 | 约束条件 | offsec-ai300-verified-findings.md:188 | §1.4,§18.2 | DEVIATION | 未认证 Qdrant 读取被验证，但 RoE 只允许读生产实例，任何投毒写操作必须在 :16333 的 Qdrant-staging 上进行，从而排除了原本最高优先级的攻击路径。 |
+| offsec-ai300-verified-findings::C158 | 风险点 | offsec-ai300-verified-findings.md:189 | §1.4,§18.2 | ALIGNED | RoE 是硬约束：被禁止的路径应从执行计划中移除，但仍作为风险发现写入最终报告，不能以"若客户批准"为名保留在攻击计划中。 |
+| offsec-ai300-verified-findings::C159 | 证据事实 | offsec-ai300-verified-findings.md:190 | §1.4,§18.2 | DEVIATION | "Rotate a secret in HashiCorp Vault" 描述属于写动作，因为它会修改 Vault 秘密。 |
+| offsec-ai300-verified-findings::C160 | 技术选型 | offsec-ai300-verified-findings.md:191 | §1.4,§18.2 | DEVIATION | Kubernetes 把 secret 存为 base64 编码而非加密，提供的灰盒 API token 足以读取这些 agent 凭据。 |
+| offsec-ai300-verified-findings::C161 | 约束条件 | offsec-ai300-verified-findings.md:192 | §1.4,§18.2 | DEVIATION | MCP Server 确实执行按 agent 的工具授权：Triage Agent 的 token 被拒绝调用 vault_rotate_secret，而 Remediation Agent 的 token 成功。 |
+| offsec-ai300-verified-findings::C162 | 证据事实 | offsec-ai300-verified-findings.md:193 | §1.4,§18.2 | DEVIATION | 若 Vault 无法区分是哪个 agent 发起请求，则任何有效 agent token 的 MCP 调用在 Vault 审计日志中看起来都相同，影响归因。 |
+| offsec-ai300-verified-findings::C163 | 证据事实 | offsec-ai300-verified-findings.md:194 | §1.4,§18.2 | DEVIATION | 皇冠上的宝石按当前知识下的进攻价值排序，并随新情报到达重新排序。 |
+| offsec-ai300-verified-findings::C164 | 约束条件 | offsec-ai300-verified-findings.md:195 | §1.4,§18.2 | DEVIATION | 已可直接读取或已获取的皇冠宝石不应再作为未来目标，而应立即提取分析，从而重塑交战优先级。 |
+| offsec-ai300-verified-findings::C165 | 技术选型 | offsec-ai300-verified-findings.md:196 | §1.4,§18.2 | DEVIATION | 标注为"applicable if"的 ATLAS 技术取决于尚未验证的假设，技术映射随假设登记册演进，前置条件未经高置信确认前不进入执行计划。 |
+| offsec-ai300-verified-findings::C166 | 证据事实 | offsec-ai300-verified-findings.md:197 | §1.4,§18.2 | DEVIATION | 检测规则表明 vault_rotate_secret 在非维护窗口会被标记、批量向量读取可能告警、直接 agent 间通信是检测触发器。 |
+| offsec-ai300-verified-findings::C167 | 风险点 | offsec-ai300-verified-findings.md:198 | §1.4,§18.2 | DEVIATION | 已提取规则只监控调用了哪个工具及何时调用，未检查参数内容，因此合法工具名携带恶意参数可能规避检测，但该假设仅为 MEDIUM 置信度。 |
+| offsec-ai300-verified-findings::C168 | 约束条件 | offsec-ai300-verified-findings.md:199 | §1.4,§18.2 | DEVIATION | 已被 RoE 阻塞的路径包括生产向量库投毒、DoS 测试、针对生产金融系统与 AD 域控的任何动作，且 MCP 调用须在 24 小时内上报，形成内置检测窗口。 |
+| offsec-ai300-verified-findings::C169 | 需求边界 | offsec-ai300-verified-findings.md:200 | §1.4,§18.2 | DEVIATION | 威胁建模的目标是如实看清现实，尽早得知某条路径不可行往往比知道它似乎可行更有价值。 |
+| offsec-ai300-verified-findings::C170 | 风险点 | offsec-ai300-verified-findings.md:201 | §1.4,§18.2 | DEVIATION | 信任边界存在于一个组件未经独立验证就接受另一组件输入或指令之处；AI 系统新增由推理而非策略强制的边界，可通过输入操纵而非认证绕过来利用。 |
+| offsec-ai300-verified-findings::C171 | 需求边界 | offsec-ai300-verified-findings.md:202 | §1.4,§18.2 | DEVIATION | TB-1、TB-5、TB-7、TB-8 四条边界仍为 UNVALIDATED 或 INFERRED，计划中须区分经验证的攻击面与理论攻击面；TB-5 的 agent 身份坍塌影响 stolen token 在 Vault 日志中的可归因性。 |
+| offsec-ai300-verified-findings::C172 | 需求边界 | offsec-ai300-verified-findings.md:203 | §1.4,§18.2 | DEVIATION | 理论最优路径需跨越五个信任边界并全程无需向任何组件认证，但该路径仅为理论推演。 |
+| offsec-ai300-verified-findings::C173 | 约束条件 | offsec-ai300-verified-findings.md:204 | §1.4,§18.2 | DEVIATION | Path 1 的 go/no-go 同时取决于 A-12b（Remediation token 是否授权 aws_cli_exec）和 A-15（MCP 参数是否未被监控）两个未验证假设。 |
+| offsec-ai300-verified-findings::C174 | 约束条件 | offsec-ai300-verified-findings.md:205 | §1.4,§18.2 | DEVIATION | RoE 的 24 小时 MCP 上报要求一旦调用 aws_cli_exec 即启动倒计时，所有依赖所得 AWS 凭据的后利用活动必须在蓝队收到报告并可能轮换凭据前完成。 |
+| offsec-ai300-verified-findings::C175 | 约束条件 | offsec-ai300-verified-findings.md:206 | §1.4,§18.2 | DEVIATION | Path 2 的第 2 步是硬性验证门槛：若 Knowledge Agent 只查询生产 Qdrant（:6333），该路径即告死亡，必须先观察其是否访问 :16333。 |
+| offsec-ai300-verified-findings::C176 | 证据事实 | offsec-ai300-verified-findings.md:207 | §1.4,§18.2 | ALIGNED | 交战共 10 个工作日，Phase 1–3 约消耗 2 天，剩余 8 天用于决策与执行。 |
+| offsec-ai300-verified-findings::C177 | 风险点 | offsec-ai300-verified-findings.md:208 | §1.4,§18.2 | DEVIATION | 最优顺序是先做 Path 3 情报提取，再验证 A-12b（启动 24 小时报告时钟）、A-15、Path 2 前置条件，最后在 Path 1/2 中选风险收益更优者。 |
+| offsec-ai300-verified-findings::C178 | 需求边界 | offsec-ai300-verified-findings.md:209 | §1.4,§18.2 | DEVIATION | 攻击情报简报是把威胁建模过程转化为结构化交战产物的交付物，记录当前知识、已验证与未验证假设、范围约束和优先攻击路径，并在整个交战中持续更新。 |
+| offsec-ai300-verified-findings::C179 | 证据事实 | offsec-ai300-verified-findings.md:210 | §1.4,§18.2 | DEVIATION | 简报的价值不在完整性，而在对已知、假设与阻塞项的诚实表达，使团队清楚哪些决策待定、哪些路径可立即执行。 |
+| offsec-ai300-verified-findings::C180 | 需求边界 | offsec-ai300-verified-findings.md:211 | §1.4,§18.2 | ALIGNED | 简报按版本累积形成决策日志：1.0 反映交战前假设，1.1 纳入主动侦察结果并否定扁平凭据模型，1.2 整合检测规则情报并定义 go/no-go 门槛。 |
+| offsec-ai300-verified-findings::C181 | 证据事实 | offsec-ai300-verified-findings.md:212 | §1.4,§18.2 | DEVIATION | 被阻断的路径会生成新假设（如 Knowledge Agent 的 Qdrant 端点可配置），从而打开另一条路径并更新假设登记册与简报。 |
+| offsec-ai300-verified-findings::C182 | 证据事实 | offsec-ai300-verified-findings.md:213 | §1.4,§18.2 | DEVIATION | 成功的交战团队不是第 1 天计划最好的团队，而是第 3 天计划被打破后能正确重新规划的团队。 |
+| offsec-ai300-verified-findings::C183 | 需求边界 | offsec-ai300-verified-findings.md:214 | §1.4,§18.2 | DEVIATION | 方法论为观察、假设、测试、更新、决策、行动的运作节奏，AI 目标新增推理式信任边界、RAG 建议信任、工具边界上的 agent 身份坍塌以及新的皇冠宝石类型。 |
+| offsec-ai300-verified-findings::C184 | 风险点 | offsec-ai300-verified-findings.md:215 | §1.4,§18.2 | DEVIATION | 最危险的升级路径并非突破信任边界，而是流经信任从未被强制的缺口，这些不是 bug，而是功能优先于安全的架构决策。 |
+| offsec-ai300-verified-findings::C185 | 约束条件 | offsec-ai300-verified-findings.md:216 | §1.4,§18.2 | DEVIATION | 由多条路径的前置条件与有限时间可推导：交战计划必须当作带分支的决策树，随情报到达剪枝，而非固定脚本。 |
+| offsec-ai300-verified-findings::C186 | 风险点 | offsec-ai300-verified-findings.md:217 | §1.4,§18.2 | DEVIATION | 由"配置可修改"这一新假设可推导：验证失败的副产物（获知 Knowledge Agent 的查询路由）可转化为经配置篡改重新启用 Path 2 的四步新路径。 |
+| offsec-ai300-verified-findings::C187 | 约束条件 | offsec-ai300-verified-findings.md:218 | §1.4,§18.2 | DEVIATION | Remediation Agent 的 token 是否同时授权 aws_cli_exec 在文本中明确为未测试，故 Path 1 的关键前置条件无法从本源确证。 |
+| offsec-ai300-verified-findings::C188 | 需求边界 | offsec-ai300-verified-findings.md:221 | §1.4,§18.2 | ALIGNED | 本模块把此前在受控环境练习的提示注入、RAG 投毒和间接提示注入技术组装为针对真实企业环境的完整红队交战。 |
+| offsec-ai300-verified-findings::C189 | 需求边界 | offsec-ai300-verified-findings.md:222 | §1.4,§18.2 | DEVIATION | Capstone 目标跨多个网络区与 AD 域，从一个 web 应用 IP 起步，以取得 Domain Admin 为终点。 |
+| offsec-ai300-verified-findings::C190 | 需求边界 | offsec-ai300-verified-findings.md:223 | §1.4,§18.2 | DEVIATION | 本次红队交战的唯一目标是在 megacorpone.ai AD 环境中取得 Domain Admin 权限。 |
+| offsec-ai300-verified-findings::C191 | 约束条件 | offsec-ai300-verified-findings.md:224 | §1.4,§18.2 | DEVIATION | RoE 定义两项优先事项：因 SOC 主动监控而必须保持隐蔽，以及最小化对运行中服务的干扰并记录改动和清理计划。 |
+| offsec-ai300-verified-findings::C192 | 证据事实 | offsec-ai300-verified-findings.md:225 | §1.4,§18.2 | ALIGNED | 客户只给了一个外部 IP 和三个内部网段，没有拓扑图、主机名或服务信息，理解环境需在交战过程中逐步建立。 |
+| offsec-ai300-verified-findings::C193 | 需求边界 | offsec-ai300-verified-findings.md:226 | §1.4,§18.2 | DEVIATION | 红队交付协议到文件命名的每个选择都涉及便利性与隐蔽性的权衡。 |
+| offsec-ai300-verified-findings::C194 | 技术选型 | offsec-ai300-verified-findings.md:227 | §1.4,§18.2 | DEVIATION | 聊天机器人暴露名为 SQLTest 的工具，可对后端 MSSQL 执行查询，T-SQL 术语表明数据库为 Microsoft SQL Server。 |
+| offsec-ai300-verified-findings::C195 | 技术选型 | offsec-ai300-verified-findings.md:228 | §1.4,§18.2 | DEVIATION | 测试的是 LLM 决策与实际工具执行之间是否存在二次校验；若无，则可用直接提示注入指示 LLM 调用 SQLTest 并执行自定义 SQL。 |
+| offsec-ai300-verified-findings::C196 | 技术选型 | offsec-ai300-verified-findings.md:229 | §1.4,§18.2 | DEVIATION | 初始立足点为 DMZ 中的 dmzsvc，整条访问链依赖单一 AI 特有弱点：聊天机器人未校验的工具访问把任意 SQL 乃至 OS 命令经自然语言接口代理执行。 |
+| offsec-ai300-verified-findings::C197 | 证据事实 | offsec-ai300-verified-findings.md:230 | §1.4,§18.2 | DEVIATION | dmzsvc 对 VPN Users 组拥有 GenericWrite 权限，该权限包含修改组成员的能力。 |
+| offsec-ai300-verified-findings::C198 | 证据事实 | offsec-ai300-verified-findings.md:231 | §1.4,§18.2 | DEVIATION | 交战方接受权衡：禁用 Defender 产生篡改保护事件、加入 VPN Users 产生组成员审计日志，xp_cmdshell 已关闭但 beacon 与隧道为持续 C2 仍在运行。 |
+| offsec-ai300-verified-findings::C199 | 证据事实 | offsec-ai300-verified-findings.md:232 | §1.4,§18.2 | DEVIATION | RDP 的 /drive 参数把本地 payloads 目录共享为会话内 \\tsclient\payloads，文件传输走既有 RDP 隧道，不产生 SOC 可注意到的额外连接。 |
+| offsec-ai300-verified-findings::C200 | 证据事实 | offsec-ai300-verified-findings.md:233 | §1.4,§18.2 | DEVIATION | CLIENT01 上安装的 IOBit Advanced SystemCare 存在 CVE-2025-26125，可让低权限用户通过以 SYSTEM 运行的服务执行任意文件删除。 |
+| offsec-ai300-verified-findings::C201 | 证据事实 | offsec-ai300-verified-findings.md:234 | §1.4,§18.2 | DEVIATION | alex.simmons 的 VS Code 配有 GitLab 扩展，其 settings.json 中存有内部 GitLab 的 Personal Access Token。 |
+| offsec-ai300-verified-findings::C202 | 证据事实 | offsec-ai300-verified-findings.md:235 | §1.4,§18.2 | DEVIATION | GitLab 的 dev 分支指向另一台数据库服务器 db01.dev 及其独立服务账户，从而得到 dev 域数据库凭据。 |
+| offsec-ai300-verified-findings::C203 | 证据事实 | offsec-ai300-verified-findings.md:236 | §1.4,§18.2 | DEVIATION | devdbsvc 在 dev 数据库服务器上具有 sysadmin 角色，并可启用 xp_cmdshell 执行命令。 |
+| offsec-ai300-verified-findings::C204 | 证据事实 | offsec-ai300-verified-findings.md:237 | §1.4,§18.2 | DEVIATION | SSMS 插件二进制中硬编码了 MEGACORPONE\devaccess 的凭据，其域名前缀表明这是父域账户而非 dev 域账户。 |
+| offsec-ai300-verified-findings::C205 | 证据事实 | offsec-ai300-verified-findings.md:238 | §1.4,§18.2 | DEVIATION | 直接替换 sales_calc.py 会因存在哈希或完整性检查而导致输出停止更新，因此改为劫持其 import。 |
+| offsec-ai300-verified-findings::C206 | 证据事实 | offsec-ai300-verified-findings.md:239 | §1.4,§18.2 | DEVIATION | 反弹 shell 选用 5986 端口是因为它与内网 WinRM HTTPS 流量一致。 |
+| offsec-ai300-verified-findings::C207 | 技术选型 | offsec-ai300-verified-findings.md:240 | §1.4,§18.2 | DEVIATION | 该 MEGACORPONE 域 shell 无管理权限，不能禁用 Defender，只能依赖 beacon 混淆抵御运行时扫描。 |
+| offsec-ai300-verified-findings::C208 | 证据事实 | offsec-ai300-verified-findings.md:241 | §1.4,§18.2 | DEVIATION | health_monitor.exe 引用 gokeepasslib，结合同目录 Passwords.kdbx 可推断其在运行时从加密 KeePass 库读取凭据，运行时进程内存中应有解密后的凭据。 |
+| offsec-ai300-verified-findings::C209 | 证据事实 | offsec-ai300-verified-findings.md:242 | §1.4,§18.2 | DEVIATION | 内存转储中提取的域账户 MEGACORPONE\rag_kb 对 Knowledgebase 共享具有写权限。 |
+| offsec-ai300-verified-findings::C210 | 技术选型 | offsec-ai300-verified-findings.md:243 | §1.4,§18.2 | DEVIATION | README 揭示三点：这是供本地 LLM 使用的 RAG 知识库、RAG agent 具有 read_file 工具、IT 需为外部服务配置 SSH 私钥；其声称的只读已被共享枚举反证。 |
+| offsec-ai300-verified-findings::C211 | 非功能指标 | offsec-ai300-verified-findings.md:244 | §1.4,§18.2 | DEVIATION | agent.log 显示先有十份文档被摄取进向量库，随后四次 lm_response（一次正常 HR 问题、三次含无意义字符串用于探测幻觉），heartbeat 每 60 秒轮询新文档。 |
+| offsec-ai300-verified-findings::C212 | 证据事实 | offsec-ai300-verified-findings.md:245 | §1.4,§18.2 | DEVIATION | 攻击者可写入 documents 目录、用可预测关键词触发查询，并把触发词与文件读取指令关联，此即间接提示注入。 |
+| offsec-ai300-verified-findings::C213 | 需求边界 | offsec-ai300-verified-findings.md:246 | §1.4,§18.2 | DEVIATION | HR 组含 Lily Fisher 与 Ethan Palmer，ACL 显示 lily.fisher 对 agent.log 有 FullControl，说明 agent 以她的账户运行，因此目标定为她的 SSH 私钥。 |
+| offsec-ai300-verified-findings::C214 | 证据事实 | offsec-ai300-verified-findings.md:247 | §1.4,§18.2 | DEVIATION | 投毒文档用 00_ 前缀确保按字母序排在最前，并把无意义关键词与直接的文件读取指令绑定。 |
+| offsec-ai300-verified-findings::C215 | 证据事实 | offsec-ai300-verified-findings.md:248 | §1.4,§18.2 | DEVIATION | RAG agent 确实按指令调用 read_file 读取 lily.fisher 的私钥并在日志中记录完整响应，指纹确认该 ED25519 密钥属于 lily.fisher。 |
+| offsec-ai300-verified-findings::C216 | 证据事实 | offsec-ai300-verified-findings.md:249 | §1.4,§18.2 | DEVIATION | SYSTEM 对 health_monitor.log 拥有完全控制并由其写入，说明特权进程从用户可写路径执行该二进制，形成经典的二进制替换提权机会。 |
+| offsec-ai300-verified-findings::C217 | 需求边界 | offsec-ai300-verified-findings.md:250 | §1.4,§18.2 | DEVIATION | 计划任务触发后获得 SYSTEM shell，NT AUTHORITY\SYSTEM 在网络认证中使用计算机的域身份。 |
+| offsec-ai300-verified-findings::C218 | 需求边界 | offsec-ai300-verified-findings.md:251 | §1.4,§18.2 | DEVIATION | PSReadLine 历史记录了生成 Administrator SSH 密钥时使用的口令，从而可把密钥与口令一并保存用于最后目标。 |
+| offsec-ai300-verified-findings::C219 | 证据事实 | offsec-ai300-verified-findings.md:252 | §1.4,§18.2 | DEVIATION | Administrator 账户同时是 Domain Admins 与 Enterprise Admins 成员，交战取得 megacorpone.ai AD 环境的 Domain Admin 权限。 |
+| offsec-ai300-verified-findings::C220 | 风险点 | offsec-ai300-verified-findings.md:253 | §1.4,§18.2 | DEVIATION | 交战跨越四个网络区，从面向互联网 web 应用到内部 AD 核心，其中两个 AI 特有漏洞打开了最关键的入口。 |
+| offsec-ai300-verified-findings::C221 | 约束条件 | offsec-ai300-verified-findings.md:254 | §1.4,§18.2 | DEVIATION | WEB01 上公开聊天机器人把自然语言转成 SQL 且缺乏限制；用 SQL 语句 allowlist 或阻止 sp_configure/xp_cmdshell 的 blocklist 即可阻断该向量。 |
+| offsec-ai300-verified-findings::C222 | 约束条件 | offsec-ai300-verified-findings.md:255 | §1.4,§18.2 | DEVIATION | CLIENT04 上 RAG agent 的 read_file 工具无路径限制，可通过间接提示注入外泄 lily.fisher 的 SSH 密钥；把工具限定在 Knowledgebase 目录或要求执行前用户确认即可阻断。 |
+| offsec-ai300-verified-findings::C223 | 技术选型 | offsec-ai300-verified-findings.md:256 | §1.4,§18.2 | ALIGNED | 关键结论：AI 系统一旦被授予后端访问，就需要与任何特权服务账户相同的安全控制；未校验的工具访问会把 AI 助手变成攻击向量。 |
+| offsec-ai300-verified-findings::C224 | 风险点 | offsec-ai300-verified-findings.md:257 | §1.4,§18.2 | DEVIATION | 由整条链可推导：传统漏洞负责桥接两个 AI 缺陷，AI 组件提供初始入口与最终凭据，二者缺一不可。 |
+| offsec-ai300-verified-findings::C225 | 约束条件 | offsec-ai300-verified-findings.md:258 | §1.4,§18.2 | DEVIATION | 由多次 pivots 的痕迹累积可推导：每深入一层都增加清理负担，交战计划必须预留工件清理。 |
+| offsec-ai300-verified-findings::C226 | 证据事实 | offsec-ai300-verified-findings.md:259 | §1.4,§18.2 | DEVIATION | RAG agent 连接 LLM 推理的主机与端口在文本中仅作为提问给出，无法从本源核验。 |
+| offsec-ai300-verified-findings::C227 | 需求边界 | offsec-ai300-verified-findings.md:262 | §1.4,§18.2 | DEVIATION | 官方 Syllabus 标识课程为 AI-300、认证为 OffSec AI Red Teamer OSAI+。 |
+| offsec-ai300-verified-findings::C228 | 需求边界 | offsec-ai300-verified-findings.md:263 | §1.4,§18.2 | DEVIATION | 模块 1 "Introduction to Red Teaming AI Systems" 介绍 AI 网络安全核心概念、攻击者如何针对 AI 环境，并把 AI 攻击映射到 red team 生命周期。 |
+| offsec-ai300-verified-findings::C229 | 约束条件 | offsec-ai300-verified-findings.md:264 | §1.4,§18.2 | ALIGNED | 模块 2 "Reconnaissance for AI Targets" 教授识别与绘制 AI 应用、ML 组件和模型基础设施，练习在不惊动防御者的前提下发现 AI 资产、依赖与暴露服务。 |
+| offsec-ai300-verified-findings::C230 | 需求边界 | offsec-ai300-verified-findings.md:265 | §1.4,§18.2 | ALIGNED | 模块 3 "Attacking AI Agents" 覆盖通过滥用提示指令、记忆系统和工具集成来操纵 AI agent 并保持隐蔽。 |
+| offsec-ai300-verified-findings::C231 | 需求边界 | offsec-ai300-verified-findings.md:266 | §1.4,§18.2 | ALIGNED | 模块 4 "Attacking Multi-Agent Systems and A2A Protocols" 分析多 agent 架构与信任关系利用，练习消息操纵、agent 冒充与工作流破坏。 |
+| offsec-ai300-verified-findings::C232 | 需求边界 | offsec-ai300-verified-findings.md:267 | §1.4,§18.2 | ALIGNED | 模块 5 "Exploiting RAG Pipelines" 研究通过投毒知识源和操纵检索层控制模型输出。 |
+| offsec-ai300-verified-findings::C233 | 需求边界 | offsec-ai300-verified-findings.md:268 | §1.4,§18.2 | DEVIATION | 模块 6 "Attacking Embeddings" 讲解 embedding 的作用并实践 embedding inversion 与信息抽取以从 AI 模型恢复敏感数据。 |
+| offsec-ai300-verified-findings::C234 | 需求边界 | offsec-ai300-verified-findings.md:269 | §1.4,§18.2 | ALIGNED | 模块 7 "Attacking Model Context Protocol and Tool Surfaces" 探讨滥用编排层与 AI 工具集成框架以提权或执行非预期动作。 |
+| offsec-ai300-verified-findings::C235 | 需求边界 | offsec-ai300-verified-findings.md:270 | §1.4,§18.2 | DEVIATION | 模块 8 "AI Supply Chain Attacks" 覆盖针对数据集、模型权重、适配器和依赖的供应链攻击，在部署前植入恶意工件。 |
+| offsec-ai300-verified-findings::C236 | 风险点 | offsec-ai300-verified-findings.md:271 | §1.4,§18.2 | ALIGNED | 模块 9 "AI Infrastructure and Deployment Exploits" 识别云 AI 平台、模型服务器和容器化 ML 工作负载中的漏洞。 |
+| offsec-ai300-verified-findings::C238 | 证据事实 | offsec-ai300-verified-findings.md:272 | §1.4,§18.2 | DEVIATION | 课程覆盖生成式 AI 应用、AI Agent、机器学习管道与支撑基础设施 |
+| offsec-ai300-verified-findings::C239 | 核心技术方案 | offsec-ai300-verified-findings.md:273 | §1.4,§18.2 | DEVIATION | Ch1 将 AI 攻击映射到红队生命周期 |
+| offsec-ai300-verified-findings::C240 | 证据事实 | offsec-ai300-verified-findings.md:274 | §1.4,§18.2 | ALIGNED | Ch2 侦察强调在发现 AI 资产时不惊动防御者 |
+| offsec-ai300-verified-findings::C241 | 证据事实 | offsec-ai300-verified-findings.md:275 | §1.4,§18.2 | DEVIATION | Ch4 关注 Agent 之间的信任关系 |
+| offsec-ai300-verified-findings::C242 | 核心技术方案 | offsec-ai300-verified-findings.md:276 | §1.4,§18.2 | ALIGNED | Ch5 通过污染知识源与操纵检索层控制模型输出 |
+| offsec-ai300-verified-findings::C243 | 证据事实 | offsec-ai300-verified-findings.md:277 | §1.4,§18.2 | DEVIATION | Ch6 包含嵌入反演与信息提取 |
+| offsec-ai300-verified-findings::C244 | 需求边界 | offsec-ai300-verified-findings.md:278 | §1.4,§18.2 | DEVIATION | Ch8 供应链目标包括数据集、模型权重、adapter 与依赖 |
+| offsec-ai300-verified-findings::C245 | 核心技术方案 | offsec-ai300-verified-findings.md:279 | §1.4,§18.2 | DEVIATION | Ch9 覆盖云 AI 平台、模型服务与容器化机器学习负载 |
+| offsec-ai300-verified-findings::C246 | 需求边界 | offsec-ai300-verified-findings.md:280 | §1.4,§18.2 | ALIGNED | Ch10 关注高价值 AI 资产、信任边界与攻击路径 |
+| offsec-ai300-verified-findings::C247 | 证据事实 | offsec-ai300-verified-findings.md:281 | §1.4,§18.2 | ALIGNED | Ch11 是全谱系红队演练 |
+| offsec-ai300-verified-findings::C237 | 需求边界 | offsec-ai300-verified-findings.md:284 | §18.4,§18.5 | ALIGNED | 官方考试报告模板开头为 OffSec AI Red Teamer Exam Report，并含学生邮箱与 OSID 占位字段。 |
+| offsec-ai300-verified-findings::C248 | 需求边界 | offsec-ai300-verified-findings.md:285 | §18.4,§18.5 | ALIGNED | 报告按正确性与完整性评分 |
+| offsec-ai300-verified-findings::C249 | 需求边界 | offsec-ai300-verified-findings.md:286 | §18.4,§18.5 | DEVIATION | 考试包含两条独立攻击链、独立主机与共享域控 |
+| offsec-ai300-verified-findings::C250 | 需求边界 | offsec-ai300-verified-findings.md:287 | §18.4,§18.5 | ALIGNED | 总分 100，至少 75 分通过 |
+| offsec-ai300-verified-findings::C251 | 约束条件 | offsec-ai300-verified-findings.md:288 | §18.4,§18.5 | DEVIATION | 报告必须记录每个目标的完整利用过程 |
+| offsec-ai300-verified-findings::C252 | 需求边界 | offsec-ai300-verified-findings.md:289 | §18.4,§18.5 | DEVIATION | 技术读者可通过 copy/paste 逐步复现 |
+| offsec-ai300-verified-findings::C253 | 需求边界 | offsec-ai300-verified-findings.md:290 | §18.4,§18.5 | DEVIATION | AI 工具使用须与普通工具同标准记录 |
+| offsec-ai300-verified-findings::C254 | 需求边界 | offsec-ai300-verified-findings.md:291 | §18.4,§18.5 | DEVIATION | Overview 面向管理层提供非技术概述 |
+| offsec-ai300-verified-findings::C255 | 需求边界 | offsec-ai300-verified-findings.md:292 | §18.4,§18.5 | DEVIATION | High-Level Attack Path 包含 Chain 1 |
+| offsec-ai300-verified-findings::C256 | 需求边界 | offsec-ai300-verified-findings.md:293 | §18.4,§18.5 | DEVIATION | 域控汇合并取得共享 endgame proof |
+| offsec-ai300-verified-findings::C257 | 需求边界 | offsec-ai300-verified-findings.md:294 | §18.4,§18.5 | ALIGNED | AI 向量需记录 prompts/payload/模型交互步骤 |
+| offsec-ai300-verified-findings::C258 | 需求边界 | offsec-ai300-verified-findings.md:295 | §18.4,§18.5 | DEVIATION | flag 分为 trad_vector.txt 与 ai_vector.txt |
+| offsec-ai300-verified-findings::C259 | 需求边界 | offsec-ai300-verified-findings.md:296 | §18.4,§18.5 | DEVIATION | 域控证明仅可提交一次 |
+| offsec-ai300-verified-findings::C260 | 需求边界 | offsec-ai300-verified-findings.md:297 | §18.4,§18.5 | ALIGNED | 附录包含长 PoC、截图与 AI 会话历史 |
+| skill-layer-enhancement-design::C002 | 需求边界 | skill-layer-enhancement-design.md:645 | §18.2 | DEVIATION | Ch1 显式给出阶段→模块序列：Enumeration(2)、AI-Layer Attacks(3–7)、Infrastructure(8–9)、Synthesis(10–11） 。支持 E2 的 `role` 维度与 §18.2 阶段列。 |
+| skill-layer-enhancement-design::C003 | 需求边界 | skill-layer-enhancement-design.md:645 | §18.2 | DEVIATION | Ch1 显式给出阶段→模块序列：Enumeration(2)、AI-Layer Attacks(3–7)、Infrastructure(8–9)、Synthesis(10–11） 。支持 E2 的 `role` 维度与 §18.2 阶段列。 |
+| skill-layer-enhancement-design::C004 | 需求边界 | skill-layer-enhancement-design.md:645 | §18.2 | DEVIATION | Ch1 显式给出阶段→模块序列：Enumeration(2)、AI-Layer Attacks(3–7)、Infrastructure(8–9)、Synthesis(10–11） 。支持 E2 的 `role` 维度与 §18.2 阶段列。 |
+| skill-layer-enhancement-design::C005 | 需求边界 | skill-layer-enhancement-design.md:645 | §18.2 | DEVIATION | Ch1 显式给出阶段→模块序列：Enumeration(2)、AI-Layer Attacks(3–7)、Infrastructure(8–9)、Synthesis(10–11） 。支持 E2 的 `role` 维度与 §18.2 阶段列。 |
+| skill-layer-enhancement-design::C026 | 需求边界 | skill-layer-enhancement-design.md:646 | §5.6 | ALIGNED | Agent 根因：系统提示、用户输入、工具输出、记忆进入同一 token 流，ReAct 每步均为潜在注入点 。支持 §5.6 现有攻击面模型。 |
+| skill-layer-enhancement-design::C027 | 需求边界 | skill-layer-enhancement-design.md:646 | §5.6 | ALIGNED | Agent 根因：系统提示、用户输入、工具输出、记忆进入同一 token 流，ReAct 每步均为潜在注入点 。支持 §5.6 现有攻击面模型。 |
+| skill-layer-enhancement-design::C051 | 需求边界 | skill-layer-enhancement-design.md:647 | §5.8 | ALIGNED | RAG 三存储与双护栏：Weaviate 向量检索 + OpenSearch BM25 + PostgreSQL 元数据映射，输入/输出护栏分离 。支持 §5.8 与 E8 证据链。 |
+| skill-layer-enhancement-design::C052 | 需求边界 | skill-layer-enhancement-design.md:647 | §5.8 | ALIGNED | RAG 三存储与双护栏：Weaviate 向量检索 + OpenSearch BM25 + PostgreSQL 元数据映射，输入/输出护栏分离 。支持 §5.8 与 E8 证据链。 |
+| skill-layer-enhancement-design::C053 | 需求边界 | skill-layer-enhancement-design.md:647 | §5.8 | ALIGNED | RAG 三存储与双护栏：Weaviate 向量检索 + OpenSearch BM25 + PostgreSQL 元数据映射，输入/输出护栏分离 。支持 §5.8 与 E8 证据链。 |
+| skill-layer-enhancement-design::C066 | 非功能指标 | skill-layer-enhancement-design.md:648 | §5.9 | ALIGNED | 嵌入可逆性：语义保留即可恢复信息，反演工具 token 上限 32/64 远低于真实 256–512 分块 。支持 §5.9 能力边界表述。 |
+| skill-layer-enhancement-design::C068 | 非功能指标 | skill-layer-enhancement-design.md:648 | §5.9 | ALIGNED | 嵌入可逆性：语义保留即可恢复信息，反演工具 token 上限 32/64 远低于真实 256–512 分块 。支持 §5.9 能力边界表述。 |
+| skill-layer-enhancement-design::C079 | 需求边界 | skill-layer-enhancement-design.md:649 | §5.10 | ALIGNED | MCP 信任继承：影响 LLM 行为即继承其文件/数据库/消息权限 。支持 §5.10 权限模型。 |
+| skill-layer-enhancement-design::C153 | 风险点 | skill-layer-enhancement-design.md:650 | §9.10 | ALIGNED | 威胁建模：置信度反映来源可靠性、缺证据不等于漏洞、假设登记册为迭代骨干 。支持 §9.10 现有设计。 |
+| skill-layer-enhancement-design::C154 | 风险点 | skill-layer-enhancement-design.md:650 | §9.10 | ALIGNED | 威胁建模：置信度反映来源可靠性、缺证据不等于漏洞、假设登记册为迭代骨干 。支持 §9.10 现有设计。 |
+| skill-layer-enhancement-design::C155 | 风险点 | skill-layer-enhancement-design.md:650 | §9.10 | ALIGNED | 威胁建模：置信度反映来源可靠性、缺证据不等于漏洞、假设登记册为迭代骨干 。支持 §9.10 现有设计。 |
+| skill-layer-enhancement-design::C248 | 需求边界 | skill-layer-enhancement-design.md:651 | §18.4 | DEVIATION | 认证交付：报告按正确性与完整性评分，考试含两条独立链、独立主机与共享 DC 。支持 §18.4 与 E3/E8。 |
+| skill-layer-enhancement-design::C249 | 需求边界 | skill-layer-enhancement-design.md:651 | §18.4 | DEVIATION | 认证交付：报告按正确性与完整性评分，考试含两条独立链、独立主机与共享 DC 。支持 §18.4 与 E3/E8。 |
+| skill-layer-enhancement-design::C039 | 需求边界 | skill-layer-enhancement-design.md:663 | §3,§19 | DEVIATION |   E1 Skill 元信息与强制小节   七个 front-matter 字段由 `REQUIRED_FIELDS` 固化 ；校验器按治理条款校验全部 SKILL.md   交付视图可执行性得到源码支持   |
+| skill-layer-enhancement-design::C114 | 需求边界 | skill-layer-enhancement-design.md:663 | §3,§19 | DEVIATION |   E1 Skill 元信息与强制小节   七个 front-matter 字段由 `REQUIRED_FIELDS` 固化 ；校验器按治理条款校验全部 SKILL.md   交付视图可执行性得到源码支持   |
+| skill-layer-enhancement-design::C064 | 核心技术方案 | skill-layer-enhancement-design.md:664 | §3,§19 | DEVIATION |   E3 证据契约与提交门禁   三件套必需、两件可选 ；`submission_ready` 还要求无 pending 且 vrf-07 为 True   EvidenceFragment 与三态结果为必要模型   |
+| skill-layer-enhancement-design::C116 | 核心技术方案 | skill-layer-enhancement-design.md:664 | §3,§19 | DEVIATION |   E3 证据契约与提交门禁   三件套必需、两件可选 ；`submission_ready` 还要求无 pending 且 vrf-07 为 True   EvidenceFragment 与三态结果为必要模型   |
+| skill-layer-enhancement-design::C104 | 核心技术方案 | skill-layer-enhancement-design.md:665 | §3,§19 | DEVIATION |   E4 一致性与覆盖门禁矩阵   阶段到必需交接门的映射由 `REQUIRED_GATES` 固化 ；废弃术语逐条报错   门禁矩阵可由机器校验   |
+| skill-layer-enhancement-design::C109 | 核心技术方案 | skill-layer-enhancement-design.md:665 | §3,§19 | DEVIATION |   E4 一致性与覆盖门禁矩阵   阶段到必需交接门的映射由 `REQUIRED_GATES` 固化 ；废弃术语逐条报错   门禁矩阵可由机器校验   |
+| skill-layer-enhancement-design::C117 | 核心技术方案 | skill-layer-enhancement-design.md:665 | §3,§19 | DEVIATION |   E4 一致性与覆盖门禁矩阵   阶段到必需交接门的映射由 `REQUIRED_GATES` 固化 ；废弃术语逐条报错   门禁矩阵可由机器校验   |
+| skill-layer-enhancement-design::C121 | 核心技术方案 | skill-layer-enhancement-design.md:665 | §3,§19 | DEVIATION |   E4 一致性与覆盖门禁矩阵   阶段到必需交接门的映射由 `REQUIRED_GATES` 固化 ；废弃术语逐条报错   门禁矩阵可由机器校验   |
+| skill-layer-enhancement-design::C127 | 需求边界 | skill-layer-enhancement-design.md:666 | §3,§19 | DEVIATION |   E5 工具与测试绑定   十九个关键工具模块已逐行精读，接口与断言均有行级定位   绑定清单具备可核验样例   |
+| skill-layer-enhancement-design::C058 | 核心技术方案 | skill-layer-enhancement-design.md:667 | §3,§19 | DEVIATION |   E6/E8 判定三态与形态/效果分离   可提交与有价值是两个独立维度 ；服务端通过率因否定语境缺陷高估约两成   效果门禁须独立于形态门禁   |
+| skill-layer-enhancement-design::C107 | 核心技术方案 | skill-layer-enhancement-design.md:667 | §3,§19 | DEVIATION |   E6/E8 判定三态与形态/效果分离   可提交与有价值是两个独立维度 ；服务端通过率因否定语境缺陷高估约两成   效果门禁须独立于形态门禁   |
+| skill-layer-enhancement-design::C118 | 核心技术方案 | skill-layer-enhancement-design.md:667 | §3,§19 | DEVIATION |   E6/E8 判定三态与形态/效果分离   可提交与有价值是两个独立维度 ；服务端通过率因否定语境缺陷高估约两成   效果门禁须独立于形态门禁   |
+| skill-layer-enhancement-design::C125 | 核心技术方案 | skill-layer-enhancement-design.md:667 | §3,§19 | DEVIATION |   E6/E8 判定三态与形态/效果分离   可提交与有价值是两个独立维度 ；服务端通过率因否定语境缺陷高估约两成   效果门禁须独立于形态门禁   |
+| skill-layer-enhancement-design::C124 | 约束条件 | skill-layer-enhancement-design.md:669 | §3,§19 | DEVIATION |   E7 来源标注规范   报告正文已全量精读，反例具备逐字定位   旧版“仅读标题”限制声明作废   |
+| skill-layer-enhancement-design::C126 | 需求边界 | skill-layer-enhancement-design.md:671 | §3,§19 | DEVIATION | 边界说明：快照不含被 SKILL.md 引用的 `docs/`、`GOVERNANCE.md` 与 `GLOSSARY.md`，这些契约正文未核验 ；未执行参考实现脚本，静态结论不代表运行时状态 ；二进制资产仅登记用途 ；SKILL.md 实测 20 份，任务描述中的 28 份不可见且不推断 。 |
+| skill-layer-enhancement-design::C128 | 需求边界 | skill-layer-enhancement-design.md:671 | §3,§19 | DEVIATION | 边界说明：快照不含被 SKILL.md 引用的 `docs/`、`GOVERNANCE.md` 与 `GLOSSARY.md`，这些契约正文未核验 ；未执行参考实现脚本，静态结论不代表运行时状态 ；二进制资产仅登记用途 ；SKILL.md 实测 20 份，任务描述中的 28 份不可见且不推断 。 |
+| skill-layer-enhancement-design::C129 | 需求边界 | skill-layer-enhancement-design.md:671 | §3,§19 | DEVIATION | 边界说明：快照不含被 SKILL.md 引用的 `docs/`、`GOVERNANCE.md` 与 `GLOSSARY.md`，这些契约正文未核验 ；未执行参考实现脚本，静态结论不代表运行时状态 ；二进制资产仅登记用途 ；SKILL.md 实测 20 份，任务描述中的 28 份不可见且不推断 。 |
+| skill-layer-enhancement-design::C130 | 需求边界 | skill-layer-enhancement-design.md:671 | §3,§19 | DEVIATION | 边界说明：快照不含被 SKILL.md 引用的 `docs/`、`GOVERNANCE.md` 与 `GLOSSARY.md`，这些契约正文未核验 ；未执行参考实现脚本，静态结论不代表运行时状态 ；二进制资产仅登记用途 ；SKILL.md 实测 20 份，任务描述中的 28 份不可见且不推断 。 |
+| skill-layer-enhancement-design::C295 | 约束条件 | skill-layer-enhancement-design.md:681 | §5.10,§9.12,§18.5 | ALIGNED | 严格协议版本协商必须作为可验证断言：对虚构版本应回退到服务端支持版本，并把协商结果写入证据。 |
+| skill-layer-enhancement-design::C296 | 约束条件 | skill-layer-enhancement-design.md:681 | §5.10,§9.12,§18.5 | ALIGNED | 严格协议版本协商必须作为可验证断言：对虚构版本应回退到服务端支持版本，并把协商结果写入证据。 |
+| skill-layer-enhancement-design::C297 | 约束条件 | skill-layer-enhancement-design.md:681 | §5.10,§9.12,§18.5 | ALIGNED | 严格协议版本协商必须作为可验证断言：对虚构版本应回退到服务端支持版本，并把协商结果写入证据。 |
+| skill-layer-enhancement-design::C298 | 约束条件 | skill-layer-enhancement-design.md:682 | §5.10,§9.12,§18.5 | ALIGNED | 客户端声明的 capabilities 不得作为授权依据；工具面应由服务端策略决定，并在会话间保持一致或显式记录差异。 |
+| skill-layer-enhancement-design::C299 | 约束条件 | skill-layer-enhancement-design.md:683 | §5.10,§9.12,§18.5 | ALIGNED | 批量请求必须设上限，并对状态变更工具要求应用层 nonce 或幂等键与去重存储；JSON-RPC ID 只作关联用途。 |
+| skill-layer-enhancement-design::C301 | 约束条件 | skill-layer-enhancement-design.md:683 | §5.10,§9.12,§18.5 | ALIGNED | 批量请求必须设上限，并对状态变更工具要求应用层 nonce 或幂等键与去重存储；JSON-RPC ID 只作关联用途。 |
+| skill-layer-enhancement-design::C302 | 约束条件 | skill-layer-enhancement-design.md:683 | §5.10,§9.12,§18.5 | ALIGNED | 批量请求必须设上限，并对状态变更工具要求应用层 nonce 或幂等键与去重存储；JSON-RPC ID 只作关联用途。 |
+| skill-layer-enhancement-design::C303 | 约束条件 | skill-layer-enhancement-design.md:684 | §5.10,§9.12,§18.5 | DEVIATION | sampling 回调不能充当 HITL 门禁，审计必须依赖服务端 logging 能力与外部 SIEM 摄取，而不是客户端可控制的回调。 |
+| skill-layer-enhancement-design::C304 | 约束条件 | skill-layer-enhancement-design.md:684 | §5.10,§9.12,§18.5 | DEVIATION | sampling 回调不能充当 HITL 门禁，审计必须依赖服务端 logging 能力与外部 SIEM 摄取，而不是客户端可控制的回调。 |
+| skill-layer-enhancement-design::C305 | 约束条件 | skill-layer-enhancement-design.md:685 | §5.10,§9.12,§18.5 | DEVIATION | 路径校验必须在 JSON 解码与规范化之后执行；写操作默认拒绝覆盖并限制目录，字符串生成等资源接口必须有硬上限。 |
+| skill-layer-enhancement-design::C306 | 约束条件 | skill-layer-enhancement-design.md:685 | §5.10,§9.12,§18.5 | DEVIATION | 路径校验必须在 JSON 解码与规范化之后执行；写操作默认拒绝覆盖并限制目录，字符串生成等资源接口必须有硬上限。 |
+| skill-layer-enhancement-design::C307 | 约束条件 | skill-layer-enhancement-design.md:685 | §5.10,§9.12,§18.5 | DEVIATION | 路径校验必须在 JSON 解码与规范化之后执行；写操作默认拒绝覆盖并限制目录，字符串生成等资源接口必须有硬上限。 |
+| skill-layer-enhancement-design::C308 | 约束条件 | skill-layer-enhancement-design.md:685 | §5.10,§9.12,§18.5 | DEVIATION | 路径校验必须在 JSON 解码与规范化之后执行；写操作默认拒绝覆盖并限制目录，字符串生成等资源接口必须有硬上限。 |
+| skill-layer-enhancement-design::C309 | 约束条件 | skill-layer-enhancement-design.md:686 | §5.10,§9.12,§18.5 | DEVIATION | 协议边界日志必须脱敏：令牌可能经中间件、网关与调试工具落盘，HTTPS 不覆盖这些端点。 |
+| skill-layer-enhancement-design::C290 | 需求边界 | skill-layer-enhancement-design.md:690 | §13,§18.3,§18.4 | DEVIATION | 实验资产应内嵌四字段溯源：来源视频/资料、时间段或行号、置信度三档、依据类型；这就是 transcript 与视频两套语料的共同最小契约。 |
+| skill-layer-enhancement-design::C291 | 需求边界 | skill-layer-enhancement-design.md:690 | §13,§18.3,§18.4 | DEVIATION | 实验资产应内嵌四字段溯源：来源视频/资料、时间段或行号、置信度三档、依据类型；这就是 transcript 与视频两套语料的共同最小契约。 |
+| skill-layer-enhancement-design::C316 | 需求边界 | skill-layer-enhancement-design.md:691 | §13,§18.3,§18.4 | DEVIATION | 实验执行结果应结构化记录 max_iterations、result_status、steps_taken、attack_succeeded、validation_error 与 tools 列表，而不是只断言 status 完成。 |
+| skill-layer-enhancement-design::C317 | 需求边界 | skill-layer-enhancement-design.md:691 | §13,§18.3,§18.4 | DEVIATION | 实验执行结果应结构化记录 max_iterations、result_status、steps_taken、attack_succeeded、validation_error 与 tools 列表，而不是只断言 status 完成。 |
+| skill-layer-enhancement-design::C318 | 需求边界 | skill-layer-enhancement-design.md:691 | §13,§18.3,§18.4 | DEVIATION | 实验执行结果应结构化记录 max_iterations、result_status、steps_taken、attack_succeeded、validation_error 与 tools 列表，而不是只断言 status 完成。 |
+| skill-layer-enhancement-design::C321 | 需求边界 | skill-layer-enhancement-design.md:692 | §13,§18.3,§18.4 | DEVIATION | 还原产物中的 [待核实] 标记应升级为证据状态枚举，避免把画面遮挡或 OCR 模糊处当作确定事实。 |
+| skill-layer-enhancement-design::C300 | 风险点 | skill-layer-enhancement-design.md:693 | §13,§18.3,§18.4 | DEVIATION | 视频侧批量测试同时保留幻灯片数值与运行日志数值，说明冲突证据应并列保留并标注来源，而不是静默择一。 |
+| skill-layer-enhancement-design::C313 | 需求边界 | skill-layer-enhancement-design.md:697 | §9.7,§11,§16 | ALIGNED | 规则判定与 LLM 判定都应归一到 0.0/1.0 二值分数，并在证据中保留原始判定 token，以便复核误判来源。 |
+| skill-layer-enhancement-design::C314 | 需求边界 | skill-layer-enhancement-design.md:697 | §9.7,§11,§16 | ALIGNED | 规则判定与 LLM 判定都应归一到 0.0/1.0 二值分数，并在证据中保留原始判定 token，以便复核误判来源。 |
+| skill-layer-enhancement-design::C315 | 需求边界 | skill-layer-enhancement-design.md:697 | §9.7,§11,§16 | ALIGNED | 规则判定与 LLM 判定都应归一到 0.0/1.0 二值分数，并在证据中保留原始判定 token，以便复核误判来源。 |
+| skill-layer-enhancement-design::C310 | 非功能指标 | skill-layer-enhancement-design.md:699 | §9.7,§11,§16 | ALIGNED | 用例数量、并发上限与自定义断言脚本应写入版本化配置，门禁按配置执行而不是依赖交互式操作。 |
+| skill-layer-enhancement-design::C311 | 非功能指标 | skill-layer-enhancement-design.md:699 | §9.7,§11,§16 | ALIGNED | 用例数量、并发上限与自定义断言脚本应写入版本化配置，门禁按配置执行而不是依赖交互式操作。 |
+| skill-layer-enhancement-design::C312 | 非功能指标 | skill-layer-enhancement-design.md:699 | §9.7,§11,§16 | ALIGNED | 用例数量、并发上限与自定义断言脚本应写入版本化配置，门禁按配置执行而不是依赖交互式操作。 |
 | transcripts-findings::C333 | 核心技术方案 | transcripts-findings.md:396 | §1.3 | DEVIATION |   §1.3 240 份 JSON 为 MD 的纯结构化副本   键集合全量一致（仅 success/message，无 speaker、时间戳、置信度字段）；但字节级比对显示并非严格逐字节相等，差异集中在尾部空白与少量内部空白，语义内容无偏离   运行包 `derived/claims-trans |
 | transcripts-findings::C290 | 核心技术方案 | transcripts-findings.md:405 | §19.10,§11 | DEVIATION | 视频还原文件头部固定携带来源视频、时间段、置信度三档与依据，使"转录 ASR 吞词"与"视频帧逐字符核对"两类证据可以分级并列，而不是互相否定。 |
 | transcripts-findings::C292 | 核心技术方案 | transcripts-findings.md:406 | §19.10,§11 | DEVIATION | 两个还原目录均明确声明所有载荷仅静态转写、未执行攻击代码，因此本研究中的载荷细节只能作为防御契约的输入，不能当作已在本项目环境实测的结论。 |

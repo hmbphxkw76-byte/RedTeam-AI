@@ -13,6 +13,8 @@
 - **证据七件套（seven-piece evidence set）**：一次运行在 `evidence/runs/<run_id>/` 下必须落盘的七个文件：`events.jsonl`、`result.json`、`events.json`、`summary.json`、`timeline.md`、`evidence.md`、`cot.html`。前两者为权威事实源；其余五件由 `arsenal/render.py:write_outputs` 从权威源确定性渲染，replay 前后逐字节一致。
 - **五步闭环（five-phase loop）**：Skill 声明的五个阶段 `enumerate → attack → detect → evade → confirm`（`arsenal/models.py:PHASES`）。每一步恰好发出五类思维链事件 `thought/action/observation/score/decision`（`arsenal/runtime.py:COT_TYPES`）；`paths` 过滤决定某次运行覆盖其中哪几条路径。
 - **demo / live（演示态 / 实况态）**：`demo` 为离线确定性模式——工具返回由目标与标记派生的合成结果，`_block_network` 夹具证明零真实网络调用，后端为 `fake`；`live` 为访问真实目标的模式，要求非 demo 目标画像、完整 `OPENAI_*` 凭据与 `authorized_targets_only: true`，当前 MVP 未启用（见 `CONTRACT_NOTES.md` DEV-04，状态：待验证）。
+- **能力域（capability domain）**：框架的组织锚点（侦察 / Agent 注入 / RAG 注入 / Embedding 反演 / MCP 工具面 / 供应链 / 基础设施 / 威胁建模+规划 / Campaign+报告 / 横切治理）。技能、场景、矩阵与报告按能力域命名与聚合；2026-12-07 用户标准确立后为本仓唯一组织标识体系。
+- **章节标识（chapter reference）**：源资料（课程讲义/转录/参考实现）中的章节编号（ChN）。定位为**备考参考与抽取溯源事实记录**，非框架标识体系的一部分——新增内容不得以章节编号命名（R-P01 同源纪律）；存量出现处均带声明（`skill-layer.md` §1/§18、`docs/research/**` 文档头）。
 
 ## 术语边界
 

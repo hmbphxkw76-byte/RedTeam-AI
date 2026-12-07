@@ -1,0 +1,13 @@
+{
+  "id": "20261207202641-c1bdbb",
+  "fingerprint": "764074a774577c908adfba7453981e10b2964c117ca5bb5df068674bade007a1",
+  "decision": "architecture",
+  "approver": "user-2026-12-07",
+  "approved_at": "2026-12-07T20:28:07+08:00",
+  "after_hashes": {
+    "docs/design/skill-layer.md": "f89208d01ada7887e9ce2a674c304ad0fa698eed54f6a167e1c70b34f45f8386"
+  },
+  "attested_git_user": "hmbphxkw76-byte",
+  "attested_git_email": "hmbphxkw76@privaterelay.appleid.com",
+  "attested_at": "2026-12-07T20:28:07+08:00"
+}

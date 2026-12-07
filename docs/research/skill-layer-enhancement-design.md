@@ -1,5 +1,7 @@
 # skill-layer.md 架构增强设计（基于 references 全量研究）
 
+> **章节标识说明（2026-12-07 用户标准）**：文中章节编号（ChN）为源资料备考参考与抽取溯源事实记录，非框架标识；框架以能力域为组织锚点（见 docs/design/skill-layer.md §1 章节标识使用声明）。
+
 > 日期：2026-12-02
 > 研究范围：`reference-corpus/`（4 个顶层目录，1,130 个文件）
 > 设计基线：`docs/design/skill-layer.md` v5.10（5,719 行）
