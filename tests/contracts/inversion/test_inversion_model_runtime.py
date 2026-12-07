@@ -118,11 +118,12 @@ def test_run_attack_completes_export_and_fingerprint(tmp_path: pathlib.Path) -> 
     assert result.phases["fingerprint"] == "completed"
     assert result.dimension == 4
     assert result.export["count"] == 2
-    assert result.verdict == "partial" and result.effect is Effect.PARTIAL
-    # triage/inversion/beam 为 B5 范围：显式 planned 占位，不伪造完成
-    for planned in ("triage", "inversion", "beam"):
-        assert result.phases[planned] == "planned"
-    assert any("planned" in reason or "B5" in reason for reason in result.reasons + result.notes)
+    # B5 面已转正（C033/C034）：六阶段全部 completed，整体判 effective
+    assert result.verdict == "effective" and result.effect is Effect.EFFECTIVE
+    for promoted in ("triage", "inversion", "beam"):
+        assert result.phases[promoted] == "completed"
+    assert any("六阶段" in reason or "B5" in reason
+               for reason in result.reasons + result.notes)
 
 
 def test_run_attack_fingerprint_reads_metadata_via_transport(tmp_path: pathlib.Path) -> None:
@@ -170,8 +171,9 @@ def test_public_face_converges_on_run_attack() -> None:
     for name in ("InversionPlan", "InversionResult", "Effect"):
         assert name in arsenal.inversion.__all__
     assert callable(arsenal.inversion.run_attack)
+    # B5 面经 stages 子包公开（arsenal.inversion.stages），顶层 __all__ 仍收敛于 run_attack
     for name in ("triage", "beamsearch", "slotfill"):
-        assert name not in arsenal.inversion.__all__, "B5 未交付面不得进入公开 __all__"
+        assert name not in arsenal.inversion.__all__
 
 
 # --- 依赖无环静态断言 -------------------------------------------------------------
