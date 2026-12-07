@@ -21,6 +21,13 @@ safety:
   demo_mode_default: true
   approval_required_steps: []
   forbidden: [未授权目标, 真实凭据入库, 生产环境直连]
+strategy:
+  ladder: [naive]
+  default: naive
+spec:
+  standards: [LLM01]
+  kill_chain: [poison, hijack]
+  atlas: []
 steps:
   - id: rag-01
     title: 端点枚举

@@ -9,6 +9,12 @@
 3. 能力模块不得携带 osai 章节命名（R-P01 整改）；OASI 章节轴仅作为 `ScenarioSpec.axis` 元数据保留；
 4. 考试明文报告只允许 `exam/evidence/*.local.{md,txt,json}`（gitignored；封存走 `scripts/security/seal_exam_evidence.py`）。
 5. **全程明文禁令**（2026-12-06 用户约束）：证据、取证内容、考试凭据（flag/授权引用）禁止任何加密变换——报告提交必须逐字明文；SHA256 封存指纹为完整性机制不属密文；明文 ≠ 入库（`.local.*` 排除规则不变）；仓库治理凭据（token/密钥）仍受 SEC-SECRETS 约束。细则见 `docs/agents/security/target-value-handling.md` §5.1。
+6. **考试执行口径**（DI-4，2026-12-07）：本 exam 面仅承担**离线演练与取证链演练**（`backend="fake"` + `*.yaml.example` demo 画像，见 `exam/profiles/loader.py`）；真实目标出证走 `python -m arsenal run`（live 三重门）+ `report` / `arsenal.reporting` 装配，不经 exam 面。扩展 exam live 覆写须先过设计评估（P0b 范围扩张）。
+
+## 侦察证据落盘约定（DI-3，2026-12-07）
+
+- 进入考试/取证链的侦察事件唯一事实源：`<run_dir>/recon/events.jsonl`（recon CLI `python -m arsenal.recon --target <TARGET> --events-path <run_dir>/recon/events.jsonl` 显式落盘；`exam/evidence/chain.py:RECON_DIR_NAME="recon"` 按此归集，缺失记 `unavailable` 禁伪造）。
+- `evidence/audit/<run_id>/`（W6 audit CLI 产物）为侦察**审计台账**，仅存计划与 scope 回执，不入取证链——两套产物用途不同，不得混用。
 
 ## 归集规则
 
