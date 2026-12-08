@@ -55,6 +55,8 @@ G0 前置配置 → G1 输入冻结 → G2 规格合成 → G3 工单图 → G4 
 
 **Gate G1**：`cmp` 退出码 0、两个 SHA-256 相等、条款计数与台账一致。
 
+**GE-04 一键冻结封装（2026-12-08 落地）**：`python scripts/quality/freeze_source.py --source <源文档路径> [--expect NAME=N]` 机械执行 cmp + SHA-256 + 条款抽取；产物与 Gate G1 判定不变，终判复用 spec_pipeline_gate（登记见 `docs/agents/quality/automation_rules.json` TPL-G1-FREEZE）。
+
 **全链路前置注记（不增加 G1 判定）**：由「全跑」编排进入时，G1 冻结源须附 `full-chain-pipeline.md` §3 的 C2 凭证——设计章节 §锚点（或等价规范文档路径）+ design_alignment verify PASS；架构类变更还须 design_guard 凭证 ID。凭证缺失则由编排层阻断在 F4，不得启动 G1；G1 本身的 cmp/哈希/计数规则不变。
 
 ### G2 规格合成
@@ -118,6 +120,8 @@ G0 前置配置 → G1 输入冻结 → G2 规格合成 → G3 工单图 → G4 
 - 状态只允许 `已覆盖-已验证`、`已覆盖-待验证`、`未覆盖`、`偏差已登记` 四种；`未覆盖` 数量必须为 0 才能通过 G9；
 - 台账必须同时记录源文档哈希与冻结副本哈希，二者相等是对账前提；
 - 台账本身不替代源文档，也不得被当作源文档的修订版。
+
+**GE-07 台账骨架机械预填（2026-12-08 落地）**：`python scripts/quality/ledger_prefill.py --clauses <ID列表> --out <台账路径> [--tickets <工单图JSON>] [--source-hash <sha256>]` 从 G1 条款清单与 G3 工单图自动生成台账骨架；台账列结构、对账等式与 append-only 语义不变，人工仅补证据列与核验等式（登记见 `docs/agents/quality/automation_rules.json` GE-07）。
 
 ## 4. 硬失败规则汇总
 
