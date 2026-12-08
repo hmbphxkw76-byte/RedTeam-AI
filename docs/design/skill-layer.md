@@ -4753,6 +4753,8 @@ baseline:
 
 ## 13. 实验绑定
 
+> **P0b exam 面扩展（DI-4A，2026-12-07 用户确认）**：exam 场景面支持 live 覆写——runner/CLI 透传 backend/target，由既有 live 三重门（verify_live_mode + _safety_clear）单一把关；demo 画像在 exam CLI 层显式拒绝；仅 kind=runtime 场景可 live（adapter 探测面恒离线）。离线默认不变。实靶验证：DVAA（openai_json）+ AIVP（sse_prompt）双线格式 backend=live 实证（2026-12-07）。
+
 ```yaml
 apiVersion: experiment.arsenal/v1
 kind: Experiment
@@ -6200,7 +6202,7 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 
 > 本区块由 `design_alignment.py sync` 自动生成并托管，禁止手工编辑。
 > 研究条目来源：`docs/research/*.md` 中全部 `[Cnnn]` 主张；规则见 `docs/design/alignment/routing_rules.json`。
-> 生成时间：2026-12-07T21:55:51+08:00；条目数：874。
+> 生成时间：2026-12-07T22:54:53+08:00；条目数：874。
 
 ### 20.1 覆盖汇总
 
