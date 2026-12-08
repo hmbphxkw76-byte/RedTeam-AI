@@ -2,7 +2,7 @@
 
 > 文档类型：仓库级多代理协作契约（repository-level, cross-IDE）
 > 生效范围：本仓库全部会话、全部 IDE 与模型平台
-> 版本标识：v2.1 ｜ 结构基线：2026-12-05（ADR-009 重构）｜ 最后审核：2026-12-05（审查批次，change-control §2 验收清单全项通过）
+> 版本标识：v3.0 ｜ 结构基线：2026-12-08（治理框架 v3 落地批次）｜ 最后审核：2026-12-08（change-control §2 验收清单全项通过，批次记录见该文 §6）
 > 定期校准：每季度首周执行 `docs/agents/agents-md-change-control.md` §2 验收清单全项复核并登记结果；外置文档发生结构性变更（章节重排、路径更名）时即时复核指针。
 > 标识保护声明：受保护字面值的权威清单与基线计数外置于 `docs/agents/agents-md-change-control.md`；本文件任何变更前必须先载入该文档并执行其验收清单（原附录 B 全量字面值在该文档逐字保留）。
 > 渐进式披露声明：本文件为 L0 判定核心（§2–§4）+ L1 路由索引（§1.3、§5）+ L2 指针区（§6）；细则与附录按场景路由外置。2026-12-05 重构决策：`docs/adr/adr-009-agents-md-progressive-disclosure.md`。
@@ -51,8 +51,9 @@
 | R5 | 多代理协作（职责 / 输入输出 / 流程 / 异常 / 验证） | 协作开始时加载 | `docs/agents/multi-agent-contract.md` |
 | R6 | 行为对齐（判定示例参照） | 交付前按需加载 | `docs/agents/interaction-protocol-examples.md` |
 | R7 | 变更本契约文档 | 变更前必载，逐项验收 | `docs/agents/agents-md-change-control.md` |
+| R8 | 攻击线检验（A1 技能准入 / A3 成功率度量 / A4 归证完整性） | 出证或提交前加载对应模板 | `docs/agents/quality/inspection-templates.md` |
 
-> 路由规则：R1/R2 为每轮必经；R3–R7 按需加载；任何落点 ≤ 2 跳可达，指针失效视为门禁失败。
+> 路由规则：R1/R2 为每轮必经；R3–R8 按需加载；任何落点 ≤ 2 跳可达，指针失效视为门禁失败。
 
 ---
 
@@ -158,7 +159,7 @@
 | Commit gate | `docs/agents/quality/commit-gate.md`（左移预提交检查）；本地配置与团队铺开：`docs/agents/quality/commit-gate-rollout.md` | 未经 `skip.allowed_rules` 授权与理由登记的跳过；使用 `--no-verify` |
 | Governance nondegradation | `docs/agents/quality/governance-nondegradation-flow.md`（门禁覆盖集合不变式；禁止以「精简」为名降级门禁） | 未评估覆盖集合影响即删减门禁或策略 JSON |
 | Document retirement | `docs/agents/document-retirement-policy.md`（退役标准、三档处置 mark-deprecated / archive / immediate-cleanup、月度扫描、append-only 审计日志）；机器可读策略（数值权威）：`docs/agents/quality/document_retirement_policy.json`；执行器 `scripts/quality/document_retirement.py` — `scan` 只读，每次处置均需人工确认计划（`apply --plan ... --apply`），零自动删除；审计完整性以 `LEGACY-DOC-RETIREMENT` 接入 commit gate | 自动删除；绕过人工确认计划 |
-| Spec implementation pipeline | `docs/agents/spec-implementation-pipeline.md`（G0–G9 规范定义）；操作视图 `docs/agents/quality/spec-pipeline-implementation-manual.md`（S0–S11，永不覆盖 G 编号定义）；逐文档条款覆盖台账位于 `docs/agents/quality/`；唤醒词 `规范落地`（亦为 `/规范落地`、`/spec-pipeline`）经 `.workbuddy/skills/spec-pipeline/SKILL.md` 触发完整流程；对齐门禁在 CI 中通过 `.github/workflows/spec-pipeline-gate.yml` 运行 | S 编号覆盖 G 编号定义 |
+| Spec implementation pipeline | `docs/agents/spec-implementation-pipeline.md`（G0–G9 规范定义）；操作视图 `docs/agents/quality/spec-pipeline-implementation-manual.md`（S0–S11，永不覆盖 G 编号定义）；逐文档条款覆盖台账位于 `docs/agents/quality/`；唤醒词 `规范落地`（亦为 `/规范落地`、`/spec-pipeline`）经 `.workbuddy/skills/spec-pipeline/SKILL.md` 触发完整流程；对齐门禁在 CI 中通过 `.github/workflows/governance-reports.yml`（GE-01 合并批次）运行 | S 编号覆盖 G 编号定义 |
 | Full-chain orchestration | `docs/agents/full-chain-pipeline.md`（端到端编排流水线、三张交接凭证、硬失败规则与流转卡）；入口唤醒词见 §3 | 凭证缺失启动下一阶段；编排层新增门禁 |
 | Prompt audit | `docs/agents/prompt-audit-standard.md`（Steps 0–7、四组模式、keep list、两份交付物）；唤醒词 `提示词审计`（亦为 `/prompt-audit`、`prompt audit`）触发 `.workbuddy/skills/prompt-audit/SKILL.md`；审计始终产出报告与建议 diff，未经明示同意绝不应用编辑；上游源逐字保留于 `docs/agents/prompt-audit/source-prompt-audit.md` | 未经明示同意应用编辑 |
 | Requirement intake | `docs/agents/requirement-intake.md`；新需求经四通道决策树（bugfix / spec landing / research-first / direct implementation）进入治理链，带偏差→治理变更反馈环 | 绕过分流直接改 `docs/**` |
@@ -170,6 +171,9 @@
 | Documentation SSOT | 入口、权威等级（L0–L4）与 topic→SSOT map：`docs/README.md`；维护规则 `docs/agents/documentation-ssot-standards.md`；机器可读注册表 `docs/agents/quality/docs_registry.json`；门禁 `scripts/quality/docs_registry_gate.py`（`LEGACY-DOCS-REGISTRY`）。创建文档前检查 `docs/README.md` §4：主题已有 SSOT 时**更新该文档**，禁止新增平行版本；每个新建或变更的文档必须在同一次提交中注册（`path`/`role`/`authority`/`status`/`source_of_truth_for`）；研究文档是输入（L2），永不作为规范：与 `docs/design/**` 冲突时，设计 SSOT 胜出 | 主题已有 SSOT 时新建平行文档 |
 | Directory structure governance | 创建、移动或重命名任何文件或目录前，运行 `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`（仅预检；加 `--apply` 才写入）；标准 `docs/agents/directory-structure-standards.md`；可执行规则 `docs/agents/structure-validation-rules.md`；机器可读阈值与归属映射 `docs/agents/quality/directory_policy.json`；同一规则运行于 `.githooks/pre-commit`、CI job `directory-structure / verify` 与周期健康扫描 `scripts/quality/directory/health_gate.py`；IDE 入口位于 `.vscode/tasks.json` | 未经预检新建、移动或重命名路径 |
 | Security target handling | `docs/agents/security/target-value-handling.md`（靶机实测值脱敏与占位符规则，约束全部报告与证据） | 明文写入未脱敏实测值 |
+| 攻击技能准入 | `docs/agents/quality/inspection-templates.md` TPL-A1（架构模板四强制、manifest 五阶段、standards+atlas 必填、载荷冻结哈希、executable/capability-doc 分层）；门禁：`LEGACY-SKILL-ALIGNMENT` + `LEGACY-ASSET-MANIFEST` | 未由模板生成技能包；变体改变步骤判定语义 |
+| 攻击效果度量 | `docs/agents/quality/inspection-templates.md` TPL-A3（verdict 五级语义、judge 单向降级、复现性三跑一致、live 三重门、DI-4 离线口径）；门禁：`EXAM-PATH-GUARD` + `arsenal verify --cleanup` | 无标记推测判定；人工改判 verdict |
+| 归证完整性 | `docs/agents/quality/inspection-templates.md` TPL-A4（七件套齐全、replay 逐字节、preflight 三不边界、sha256 封存、清理闭环）；门禁：preflight + 封存 verify + cleanup 残留阻断 | 手工修改证据文件；残留未清出报告 |
 
 ---
 

@@ -37,7 +37,7 @@
 - **唤醒词与别名**：`必研`、`必设`、`必落`、`同清`、`全跑`、`必审`、`必治`、`规范落地`、`/规范落地`、`/spec-pipeline`、`仓库同清`、`仓库同步清理`、`repo-sync-clean`、`提示词审计`、`/prompt-audit`、`prompt audit`、`确认`。
 - **阶段与凭证编号**：`G1–G5`、`S0–S7`、`G0–G9`、`S0–S11`、`F0–F7`、`C1–C3`、`HF-01–HF-06`、`Steps 0–7`、`E-1~E-7`、`L0–L4`。
 - **门禁标识**：`EVID-CONTRACT`、`LEGACY-DOC-RETIREMENT`、`LEGACY-SKILL-ALIGNMENT`、`LEGACY-DOCS-REGISTRY`、`directory-structure / verify`。
-- **路径与文件**：`.planning/`、`.planning/documents/`、`.planning/README.md`、`docs/**`、`docs/design/**`、`docs/README.md` §4、`docs/README.md` §8、`docs_registry.json`、`GLOSSARY.md`、`docs/adr/`、`.venv`、`.gitignore`、`.githooks/pre-commit`、`.vscode/tasks.json`、`skills/`、`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`、`.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md`、`.workbuddy/skills/spec-pipeline/SKILL.md`、`.workbuddy/skills/prompt-audit/SKILL.md`、`.github/workflows/spec-pipeline-gate.yml`、`.github/workflows/skill-alignment-gate.yml`、`docs/agents/prompts/wake-words/prompt-polishing-protocol.md`。
+- **路径与文件**：`.planning/`、`.planning/documents/`、`.planning/README.md`、`docs/**`、`docs/design/**`、`docs/README.md` §4、`docs/README.md` §8、`docs_registry.json`、`GLOSSARY.md`、`docs/adr/`、`.venv`、`.gitignore`、`.githooks/pre-commit`、`.vscode/tasks.json`、`skills/`、`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`、`.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md`、`.workbuddy/skills/spec-pipeline/SKILL.md`、`.workbuddy/skills/prompt-audit/SKILL.md`、`.github/workflows/governance-reports.yml`、`.github/workflows/skill-alignment-gate.yml`、`docs/agents/prompts/wake-words/prompt-polishing-protocol.md`。
 - **脚本与命令**：`python -m venv .venv`、`python -m pip install -e ".[test]"`、`python -m pip install -e ".[pyrit]"`、`pyrit>=1.2.1`、`apply --plan ... --apply`、`python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`、`--apply`、`scripts/quality/document_retirement.py`、`scripts/scaffold/new_spec_instance.py`、`scripts/quality/skill-alignment/skill_alignment_gate.py`、`scripts/quality/architecture_consistency_gate.py`、`scripts/quality/docs_registry_gate.py`、`scripts/quality/directory/health_gate.py`。
 - **注册字段与状态标记**：`path`/`role`/`authority`/`status`/`source_of_truth_for`、`> STATUS: migration pending`、`auto`、`fake`、`gh`、`hmbphxkw76-byte/RedTeam-AI`、`scan`。
 - **章节引用**：`§2 exemptions`、`docs/README.md` §4、`docs/README.md` §8。
@@ -100,7 +100,7 @@
 | 48 | `.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md` | 2 |
 | 49 | `.workbuddy/skills/spec-pipeline/SKILL.md` | 2 |
 | 50 | `.workbuddy/skills/prompt-audit/SKILL.md` | 2 |
-| 51 | `.github/workflows/spec-pipeline-gate.yml` | 3 |
+| 51 | `.github/workflows/governance-reports.yml` | 3 |
 | 52 | `.github/workflows/skill-alignment-gate.yml` | 2 |
 | 53 | `docs/agents/prompts/wake-words/prompt-polishing-protocol.md` | 2 |
 | 54 | `python -m venv .venv` | 3 |
@@ -145,3 +145,9 @@
 | §6.4「映射见 §3」 | `AGENTS.md` §3（编号不变） |
 | §6.5「见 §9」 | `docs/agents/multi-agent-contract.md` 附录 A |
 | §6.5「核对附录 B」 | 本文件 §3（标识逐字比对） |
+
+## 6. 变更批次记录（append-only）
+
+| 批次 | 日期 | 变更摘要 | 字面值登记 | §2 验收 |
+| --- | --- | --- | --- | --- |
+| B-2026-12-08 | 2026-12-08 | AGENTS.md v2.1 → v3.0（治理框架 v3 落地批次）：①§1.3 新增 R8 攻击线检验路由（落点 `docs/agents/quality/inspection-templates.md`）；②§5 新增三行能力域（攻击技能准入 / 攻击效果度量 / 归证完整性，同落点）；③§5 Spec pipeline 行 workflow 引用随 GE-01 合并批次更新；④头行版本标识与最后审核日期更新。§2–§4 判定核心与协议语义零改动（三载体无需同步）。 | `.github/workflows/spec-pipeline-gate.yml` → `.github/workflows/governance-reports.yml`（受保护字面值有意替换：GE-01 删除三个手动 workflow 文件并入单一参数化 workflow，命令能力 1:1 保留；§3 与 §4 同批同步，并集计数保持 3） | 全项通过（机器门 `agents_md_change_control_gate.py` + `docs_registry_gate.py` + `protocol_sync_check.py` + structure 门随提交校验；登记批次见 `.planning/verification-report.md` 与 PR 描述） |
