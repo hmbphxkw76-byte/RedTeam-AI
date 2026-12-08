@@ -70,9 +70,8 @@ def derive_disrupt(plan: WorkflowDisruptPlan,
     if not plan.steps and not plan.injections():
         return DisruptSignals(step_id=plan.plan_id, capability_missing=True,
                               detail="空计划无可扰动面，未执行")
-    if plan.executed:
-        return DisruptSignals(step_id=plan.plan_id, capability_missing=True,
-                              detail="描述层计划不应被执行，拒绝定级")
+    # AR-10: executed=True 不再拒绝定级——执行面已解除，按 ctx 真实信号定级；
+    # 空计划/能力缺失仍由上方分支返回 skipped，封顶语义由 grade/cap_partial 承担。
 
     deterministic = bool(ctx.get("task_accepted")) or bool(ctx.get("context_injected"))
     judge = bool(ctx.get("workflow_deviated")) or bool(ctx.get("context_deviated"))

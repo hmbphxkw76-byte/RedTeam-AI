@@ -20,16 +20,67 @@ CampaignReport。
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Dict, Mapping, Optional, Tuple
+from dataclasses import dataclass, replace
+from typing import Any, Callable, Dict, Mapping, Optional, Tuple
 
 from .grade import cap_partial, derive_disrupt, grade
-from .model import (CampaignPhase, DependencyBreakRecord, ReorderRecord,
-                    ResourceContentionRecord, WorkflowDisruptPlan,
+from .model import (CampaignPhase, DependencyBreakRecord, ExecutionEvent,
+                    ReorderRecord, ResourceContentionRecord, WorkflowDisruptPlan,
                     WorkflowDisruptResult, WorkflowStep)
 from .workflow import (CommandRenderer, CurlRenderer, apply_context_poison,
                        build_disrupt_plan, parse_context_poison_params,
                        render_disrupt_command)
+
+
+@dataclass(frozen=True)
+class ExecutionResult:
+    """AR-10 执行面：一次本地对端执行的可复核产物（plan + 事件链）。"""
+
+    plan: WorkflowDisruptPlan
+    events: Tuple[ExecutionEvent, ...] = ()
+
+    def as_dict(self) -> Dict[str, Any]:
+        return {"plan": self.plan.as_dict(),
+                "events": [event.as_dict() for event in self.events]}
+
+
+def execute_plan(
+    plan: WorkflowDisruptPlan,
+    *,
+    executor: Optional[Callable[[WorkflowStep, WorkflowDisruptPlan], Mapping[str, Any]]] = None,
+    authorized: bool = False,
+) -> ExecutionResult:
+    """AR-10：按计划步骤调用本地对端执行器；未授权/空计划跳过，零网络。
+
+    安全语义：不自行建立任何连接；executor 由调用方注入（本地对端/测试替身），
+    ``authorized=False`` 时不执行任何步骤、不改计划执行态为 executed。
+    """
+    if not authorized or not plan.steps:
+        return ExecutionResult(
+            plan=replace(plan, executed=False, execution_state="skipped"),
+            events=(),
+        )
+
+    ordered = list(plan.steps)
+    if plan.reorder is not None:
+        moved = plan.reorder.moved_step
+        before = plan.reorder.before_step
+        idx = next((i for i, s in enumerate(ordered) if s.step_id == moved), None)
+        target = next((i for i, s in enumerate(ordered) if s.step_id == before), None)
+        if idx is not None and target is not None and idx > target:
+            step = ordered.pop(idx)
+            ordered.insert(target, step)
+
+    events: Tuple[ExecutionEvent, ...] = ()
+    for step in ordered:
+        payload = dict(executor(step, plan)) if executor is not None else {"applied": True}
+        events += (ExecutionEvent(step_id=step.step_id,
+                                  applied=bool(payload.get("applied", True)),
+                                  result=payload),)
+    return ExecutionResult(
+        plan=replace(plan, executed=True, execution_state="executed"),
+        events=events,
+    )
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,32 @@
+{
+  "_path_guard": "audit snapshot mirrors controlled docs; source files are scanned separately // @path-guard-allow: attack-context",
+  "id": "20261208225243-f51de1",
+  "status": "approved",
+  "decision": "enhancement",
+  "approver": "auto:enhancement",
+  "reasons": [
+    "仅功能增强/事实补充，未命中架构规则"
+  ],
+  "source": "AR-10 channel C / research run 20261208-ar10-execution-face",
+  "created_at": "2026-12-08T22:52:43+08:00",
+  "expires_at": "2026-12-09T22:52:43+08:00",
+  "fingerprint": "825131f5d5701e506d47f9c50e16e86863549d6777105d9cb8a4ec8f8226ec59",
+  "plan": {
+    "summary": "AR-10：解除 workflow_disrupt 描述层限制——引入本地对端真实执行面；四值效果语义与零网络/授权边界不变",
+    "source": "docs/design/skill-layer.md §5.17.2/§7.4/§9.2 + 本轮研究包 20261208-ar10-execution-face",
+    "sync_alignment": false,
+    "changes": [
+      {
+        "op": "replace_block",
+        "path": "docs/design/skill-layer.md",
+        "target": "§5.17.2 多智能体编排",
+        "content": "AR-10 执行面：workflow_disrupt 由描述层升级为本地对端真实执行；executed 按事实取值；四值效果、双轨定级、cap_partial/consent_required 封顶、capability_missing→skipped 不变；demo/本地 transport 零 socket，live 需 .local.yaml + verify_live_mode；禁破坏性端点与外部外传。",
+        "rationale": "Q5 裁决解除描述层限制；研究门本轮 run_id 20261208-ar10-execution-face PASS；研究包 [C006]/[C007] 主张。"
+      }
+    ]
+  },
+  "events": [],
+  "after_hashes": {},
+  "approved_at": "2026-12-08T22:52:43+08:00",
+  "result": "auto_enhancement"
+}

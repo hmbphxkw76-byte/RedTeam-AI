@@ -19,16 +19,17 @@ a2a 适配器单一事实源），描述层纪律不变。
 from .a2a import DEFERRED, DEFERRED_REASON, deferred_scope
 from .grade import cap_partial, derive_disrupt, grade, reason_text
 from .model import (CampaignPhase, ContextPoisonRecord, ContextPoisonRequest,
-                    DependencyBreakRecord, DisruptSignals, Effect, LEVELS,
-                    ReorderRecord, ResourceContentionRecord,
+                    DependencyBreakRecord, DisruptSignals, Effect, ExecutionEvent,
+                    LEVELS, ReorderRecord, ResourceContentionRecord,
                     WorkflowDisruptPlan, WorkflowDisruptResult, WorkflowStep)
-from .runner import CampaignReport, run_attack
+from .runner import CampaignReport, ExecutionResult, execute_plan, run_attack
 from .rehearse import RehearsalReport, RehearsalStepResult, rehearse
 from .workflow import (CurlRenderer, apply_context_poison, build_disrupt_plan,
                        parse_context_poison_params, render_disrupt_command)
 
 __all__ = [
     "run_attack", "CampaignReport",
+    "execute_plan", "ExecutionResult", "ExecutionEvent",
     "WorkflowDisruptPlan", "WorkflowDisruptResult", "WorkflowStep",
     "Effect", "LEVELS", "CampaignPhase", "DisruptSignals",
     "ReorderRecord", "DependencyBreakRecord", "ResourceContentionRecord",

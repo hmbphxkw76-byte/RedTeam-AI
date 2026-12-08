@@ -1,0 +1,44 @@
+{
+  "_path_guard": "audit snapshot mirrors controlled docs; source files are scanned separately // @path-guard-allow: attack-context",
+  "id": "20261208225532-2092d3",
+  "status": "completed",
+  "decision": "architecture",
+  "approver": "项目开发者本人（2026-12-08 22:54 用户批准）",
+  "reasons": [
+    "架构信号：架构变更",
+    "架构信号：信任边界",
+    "架构信号：判定规则",
+    "架构信号：状态机"
+  ],
+  "source": "AR-10 channel C architecture change / append_block to §5.17.2 (supersedes 20261208225305-dd8ca3)",
+  "created_at": "2026-12-08T22:55:32+08:00",
+  "expires_at": "2026-12-09T22:55:32+08:00",
+  "fingerprint": "44143d915fb8fe084c7f026979941b9fd00d7f9f3049eea99c24b25cf973ed95",
+  "plan": {
+    "summary": "AR-10 架构变更：workflow_disrupt 执行面解除，追加设计增量块（append_block 到 §5.17.2）",
+    "source": "docs/design/skill-layer.md §5.17.2/§7.4/§9.2 + 本轮研究包 20261208-ar10-execution-face",
+    "sync_alignment": false,
+    "changes": [
+      {
+        "op": "append_block",
+        "path": "docs/design/skill-layer.md",
+        "target": "§5.17.2 多智能体编排",
+        "content": "信任边界变更：workflow_disrupt 由描述层升级为本地对端真实执行面；判定规则变更：executed 按事实取值，四值效果、双轨定级、cap_partial/consent_required 封顶、capability_missing→skipped 不变；状态机变更：计划→执行→判定新增执行态；demo/本地 transport 零 socket，live 需 .local.yaml + verify_live_mode；禁破坏性端点与外部外传。",
+        "rationale": "Q5 裁决解除描述层限制；研究门本轮 run_id 20261208-ar10-execution-face PASS；研究包 [C006]/[C007] 主张。",
+        "section": "5.17.2 Multi-Agent / A2A",
+        "approver": "项目开发者本人"
+      }
+    ]
+  },
+  "events": [],
+  "after_hashes": {
+    "docs/design/skill-layer.md": "421e5a9e2445ab0413e266275f4fee0d4da63532a2f183050d01920c997eb204"
+  },
+  "approved_at": "2026-12-08T22:55:48+08:00",
+  "approval_note": "用户批准 AR-10 执行面解除设计变更；append_block 到 §5.17.2；四值语义与安全边界不变",
+  "result": "approved",
+  "attested_git_user": "hmbphxkw76-byte",
+  "attested_git_email": "hmbphxkw76@privaterelay.appleid.com",
+  "attested_at": "2026-12-08T22:55:48+08:00",
+  "finished_at": "2026-12-08T22:55:50+08:00"
+}

@@ -2111,6 +2111,11 @@ EXEC xp_cmdshell 'ping -n 4 <ip>';
 - 会话枚举：`MC-YYYYMMDD-NNNN`（全局递增计数器）；空会话基线词表（`haven't saved`/`no notes`）；14 天×20 计数器；每请求数秒，需限速与超时。
 - 批量端点：`/upload` 返回 `{"status":"uploaded","path","size"}`；`/summarize` 无参数且合并 intake 目录全部文件入同一上下文；分片验证必须证明“单文件扫描通过、合并后组装”。
 
+<!-- APPROVED-CHANGE:START id=20261208225532-2092d3 -->
+> 已审批更新（审批人 项目开发者本人）
+信任边界变更：workflow_disrupt 由描述层升级为本地对端真实执行面；判定规则变更：executed 按事实取值，四值效果、双轨定级、cap_partial/consent_required 封顶、capability_missing→skipped 不变；状态机变更：计划→执行→判定新增执行态；demo/本地 transport 零 socket，live 需 .local.yaml + verify_live_mode；禁破坏性端点与外部外传。
+<!-- APPROVED-CHANGE:END -->
+
 #### 5.17.3 供应链
 
 **Pickle 与自动加载**

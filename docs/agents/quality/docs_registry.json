@@ -933,6 +933,16 @@
       "source_of_truth_for": ""
     },
     {
+      "path": "docs/agents/quality/ar10-execution-face-coverage-ledger.md",
+      "role": "pipeline-ledger",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "AR-10 执行面解除覆盖对账台账（通道 C，4 条款五联对账，含 design_guard 修正与路径门偏差登记）",
+      "editable": true,
+      "source_of_truth_for": ""
+    },
+    {
       "path": "docs/general/governance-framework-v3.md",
       "role": "engineering-record",
       "authority": "L4",
