@@ -1,7 +1,7 @@
 # 标准化检验模板清单（提交/出证前检验口径）
 
 > **状态**：active（L1，现行）｜**主题**：标准化检验模板清单 ｜**索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
-> **来源**：治理框架 v3 落地批次（2026-12-08，AGENTS.md §1.3 R8 / §5 三行路由至此）；工作底稿 `.planning/templates/` 与 `.planning/automation-rules.json`（GE-02 落地后受控化）。
+> **来源**：治理框架 v3 落地批次（2026-12-08，AGENTS.md §1.3 R8 / §5 三行路由至此）；自动化规则索引：`docs/agents/quality/automation_rules.json`（2026-12-08 受控化）；工作底稿已消费留存于 `.planning/`（本地，不再维护）。
 > **使用规则**：出证/提交前按节点加载对应模板，逐项核对"通过标准"并留存"证据要求"列产物；每份模板含执行标准、校验规则、责任边界三要素；模板与权威文档冲突时以权威文档为准。
 
 ## 1. 模板总表
@@ -71,7 +71,7 @@ verdict 五级判定正确（全命中=effective/部分=partial/无命中=ineffe
 
 七件套齐全（events.jsonl + result.json 双权威 + 五视图）；replay 逐字节再生；preflight PASS（非 drill/sim/impl、bundle 在 root 下、证据可定位）；三不边界（不重新取证/不虚构利用过程/不调用自动化红队框架）；`seal_exam_evidence.py verify` 封存一致（覆盖走 --rotate 确认）；cleanup 闭环（residuals=[]，残留未清 cleanup_pending 阻断报告，处置走 resolve 追加）；敏感键脱敏保留前 4 字符；明文禁令（SHA256 封存不属密文）；.local.* 不入库。
 
-## 12. planned 规则（GE-03/GE-04，阶段 1 实施项）
+## 12. 封装规则（GE-03/GE-04，2026-12-08 已落地）
 
 - **TPL-F0-CHECKLIST**（GE-03，2026-12-08 已实施）：`scripts/quality/f0_check.py` 一键串联既有门禁采集 6 项自检，产物 `.planning/flow-cards/<id>/f0-check.json` 与 full-chain §4 字段逐字一致；任一 BLOCK 不进 F1。
 - **TPL-G1-FREEZE**（GE-04，2026-12-08 已实施）：`scripts/quality/freeze_source.py` 一键冻结（cmp + sha256sum + 条款机械抽取，正则族与 spec_pipeline_policy id_patterns 对齐），终判复用 spec_pipeline_gate；产物=冻结副本+哈希清单+条款清单；cmp≠0/哈希不等/计数不一致即 BLOCK。
