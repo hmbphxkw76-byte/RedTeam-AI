@@ -55,13 +55,12 @@ def _write_run(run_dir: Path, backend: str, skill: str) -> None:
     )
 
 
-def test_notice_present_for_fake_backend(tmp_path: Path) -> None:
-    """attack-ai-agent declares converters; fake backend must disclose."""
+def test_notice_absent_for_fake_backend(tmp_path: Path) -> None:
+    """AR-02: fake 面已确定性执行 converters，不再声明未应用。"""
     run_dir = tmp_path / "run-fake"
     _write_run(run_dir, backend="fake", skill="attack-ai-agent")
     report = generate_report(run_dir)
-    assert NOTICE in report
-    assert "fake backend" in report
+    assert NOTICE not in report
 
 
 def test_notice_present_for_live_backend(tmp_path: Path) -> None:

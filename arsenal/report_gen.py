@@ -198,14 +198,15 @@ def _converter_notice(result_map: Mapping[str, Any]) -> str | None:
 
     Design anchor ``skill-layer.md`` §9.2 defines converter application only
     on the PyRIT bridge (``request_converters``, whole-prompt scope); §7.4
-    keeps the compile stage free of execution. Live/fake backends send the
-    payload verbatim (pre-launch audit P1-2, demo run 20261207-204637-d0376c),
-    so such a run never executed its declared evasion semantics. The notice
-    mirrors the W8 registration style (report_gen.py:276): missing semantics
-    are disclosed, never inferred.
+    keeps the compile stage free of execution. AR-02 (converter gateway) made
+    the fake face deterministic, so only live (verbatim / fail-closed) still
+    needs this disclosure. The notice mirrors W8 registration style: missing
+    semantics are disclosed, never inferred.
     """
     backend = str(result_map.get("backend") or "")
-    if not backend or backend == "pyrit":
+    # AR-02: fake 面已由 converter_gateway 确定性执行；PyRIT 面按 §9.2 整条应用。
+    # 仅 live 面保持明文，仍需诚实披露声明未执行。
+    if not backend or backend in ("pyrit", "fake"):
         return None
     skill_name = str(result_map.get("skill") or "")
     if not skill_name:
