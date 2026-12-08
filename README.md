@@ -41,6 +41,13 @@ the deterministic `fake` backend; explicit `--backend pyrit` fails with a clear
 version/installation error. Always confirm the active interpreter resolves to
 `.venv` (`python -c "import sys; print(sys.prefix)"`) before troubleshooting.
 
+> **Windows PATH pitfall (verified 2026-12-07)**: a bare `python` on PATH may
+> resolve to a non-project interpreter that lacks `yaml`/`jinja2` and fails
+> pytest collection with `ModuleNotFoundError`. The verified convention is to
+> invoke the project interpreter explicitly —
+> `env -u PYTHONPATH ./.venv/Scripts/python.exe -m pytest tests/ -q` (Git Bash)
+> or `.\.venv\Scripts\python.exe -m pytest tests/ -q` (PowerShell).
+
 ## Offline demo (copy-paste executable)
 
 List the bundled skill and its step count:

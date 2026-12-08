@@ -44,13 +44,23 @@ def run_scenario(
     demo: bool = True,
     output_dir: str | Path | None = None,
     root: str | Path | None = None,
+    backend: str = "fake",
+    target: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Execute one registered scenario and return its normalized payload."""
+    """Execute one registered scenario and return its normalized payload.
+
+    DI-4A (2026-12-07): backend/target pass through for live runs - the
+    arsenal live gates (verify_live_mode + _safety_clear) are the single
+    enforcement point; adapter-kind scenarios stay offline by design.
+    """
     spec: ScenarioSpec | None = SCENARIOS.get(scenario_id)
     if spec is None:
         raise KeyError(f"unknown scenario: {scenario_id}")
-    if not demo:
-        raise ValueError("P0b 仅支持 demo 模式；live 通道在后续批次启用")
+    if not demo and spec.kind != "runtime":
+        raise ValueError(
+            f"live override requires kind=runtime; {spec.scenario_id} is {spec.kind!r} "
+            "(adapter scenarios are offline probes by design)"
+        )
     run_id = f"exam-{new_run_id()}"
     if output_dir:
         out_dir = Path(output_dir)
@@ -62,7 +72,12 @@ def run_scenario(
     if not spec.dispatch:
         raise ValueError(f"scenario missing dispatch route: {spec.scenario_id}")
     module = importlib.import_module(spec.dispatch)
-    payload = module.run(spec, out_dir, demo=demo)
+    # only runtime-kind objectives accept the live override kwargs; adapter
+    # probes keep their offline signature
+    extra = (
+        {"backend": backend, "target": target} if spec.kind == "runtime" else {}
+    )
+    payload = module.run(spec, out_dir, demo=demo, **extra)
 
     payload["run_id"] = run_id
     payload["evidence_dir"] = str(out_dir)

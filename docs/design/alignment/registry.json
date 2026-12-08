@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generated_at": "2026-12-07T21:55:51+08:00",
+  "generated_at": "2026-12-08T10:52:13+08:00",
   "design_doc": "docs/design/skill-layer.md",
   "research_root": "docs/research",
   "documents": [
@@ -716,6 +716,10 @@
           "weight": 1
         },
         {
+          "term": "实证",
+          "weight": 1
+        },
+        {
           "term": "实验",
           "weight": 1
         },
@@ -737,10 +741,6 @@
         },
         {
           "term": "接受",
-          "weight": 1
-        },
-        {
-          "term": "提交",
           "weight": 1
         }
       ],
@@ -10090,10 +10090,12 @@
             "exact": true
           }
         ],
-        "semantic": "absent",
+        "semantic": "partial",
         "semantic_mode": "lexical",
-        "match_ratio": 0.0,
-        "matched_terms": [],
+        "match_ratio": 0.2,
+        "matched_terms": [
+          "26"
+        ],
         "status": "DEVIATION",
         "signature": "00ec87fdd925b548"
       }
@@ -10402,6 +10404,10 @@
           "weight": 1
         },
         {
+          "term": "实证",
+          "weight": 1
+        },
+        {
           "term": "式提",
           "weight": 1
         },
@@ -10411,10 +10417,6 @@
         },
         {
           "term": "接受",
-          "weight": 1
-        },
-        {
-          "term": "提交",
           "weight": 1
         }
       ],
@@ -10436,9 +10438,10 @@
         ],
         "semantic": "partial",
         "semantic_mode": "lexical",
-        "match_ratio": 0.083,
+        "match_ratio": 0.167,
         "matched_terms": [
-          "index"
+          "index",
+          "实证"
         ],
         "status": "DEVIATION",
         "signature": "9a0a0d1e4a8d3de2"
@@ -35624,6 +35627,10 @@
           "weight": 1
         },
         {
+          "term": "式拒",
+          "weight": 1
+        },
+        {
           "term": "拒绝",
           "weight": 1
         },
@@ -35633,10 +35640,6 @@
         },
         {
           "term": "显式",
-          "weight": 1
-        },
-        {
-          "term": "权限",
           "weight": 1
         }
       ],
@@ -35658,13 +35661,12 @@
         ],
         "semantic": "partial",
         "semantic_mode": "lexical",
-        "match_ratio": 0.5,
+        "match_ratio": 0.4,
         "matched_terms": [
           "getcalleridentity",
           "cloudtrail",
           "产生",
-          "噪声",
-          "权限"
+          "噪声"
         ],
         "status": "DEVIATION",
         "signature": "c84516cb2e73a7e8"

@@ -40,9 +40,10 @@ def test_unknown_scenario_refused(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["run", "no-such-scenario"]) == 2
 
 
-def test_live_mode_refused_in_p0b(capsys: pytest.CaptureFixture[str]) -> None:
+def test_live_mode_requires_target(capsys: pytest.CaptureFixture[str]) -> None:
+    """DI-4A: --live is allowed but must carry a real target profile."""
     assert main(["run", "agent-injection", "--live"]) == 2
-    assert "P0b" in capsys.readouterr().err
+    assert "--target" in capsys.readouterr().err
 
 
 def test_report_subcommand_builds_spec_via_adapter(
