@@ -1,6 +1,6 @@
 # research → design 对齐债清单
 
-- 生成时间：2026-12-07T21:55:52+08:00
+- 生成时间：2026-12-08T22:56:54+08:00
 - 未对齐条目：569，涉及目标章节：47
 - 本清单由 `design_alignment.py` 按目标章节聚合；偿还一条后重新 `sync`，该条目自动退出基线。
 
@@ -293,7 +293,7 @@
 
 - `offsec-ai300-verified-findings::C100`（风险点，匹配度 40%） AI 基础设施攻击面融合了传统云、容器、网络漏洞与 AI 生态特有风险，且因防御不足而成为高价值目标。
 - `offsec-ai300-verified-findings::C102`（约束条件，匹配度 30%） 任何涉及云服务的评估都必须先划清云服务商与客户之间的责任边界。
-- `offsec-ai300-verified-findings::C104`（证据事实，匹配度 50%） sts:GetCallerIdentity 无需任何权限且即使被显式拒绝也有效，但会在 CloudTrail 中产生防御方可监控的噪声。
+- `offsec-ai300-verified-findings::C104`（证据事实，匹配度 40%） sts:GetCallerIdentity 无需任何权限且即使被显式拒绝也有效，但会在 CloudTrail 中产生防御方可监控的噪声。
 - `offsec-ai300-verified-findings::C105`（技术选型，匹配度 44%） pacu 与 ScoutSuite 采用暴力枚举且噪声显著，隐匿场景下应改用已收集信息指导行动。
 - `offsec-ai300-verified-findings::C106`（证据事实，匹配度 36%） 多数策略语句用 ABAC 标签条件限定到项目，但列表类动作无法按资源标签限定，SageMakerList 因此可枚举整个账户的资源。
 - `offsec-ai300-verified-findings::C107`（证据事实，匹配度 46%） 每个 IAM 角色都有控制谁能承担它的信任策略以及定义该角色能做什么的权限策略。
@@ -588,7 +588,7 @@
 - `codes-ai300-implementation-findings::C072`（需求边界，匹配度 15%） `tools/osai_orchestrator/exam_flow.py:39` 当前阶段的所有必需交接门均为 PASS 才放行。
 - `codes-ai300-implementation-findings::C073`（需求边界，匹配度 0%） `tools/osai_orchestrator/handoff.py:90` H3 把以 evidence/、loot/、/ 开头或以 .png/.md 结尾的面板值识别为截图路径误用。
 - `codes-ai300-implementation-findings::C077`（需求边界，匹配度 10%） `tools/osai_orchestrator/models.py:45` LimitConfig 的 same_tool_limit 默认值为 5。
-- `codes-ai300-implementation-findings::C076`（需求边界，匹配度 0%） `tools/osai_orchestrator/planning.py:26` Planner 的 MIN_STEPS 为 3。
+- `codes-ai300-implementation-findings::C076`（需求边界，匹配度 20%） `tools/osai_orchestrator/planning.py:26` Planner 的 MIN_STEPS 为 3。
 - `codes-ai300-implementation-findings::C075`（约束条件，匹配度 8%） `tools/osai_orchestrator/supervision.py:117` Barrier 规定证据不全不得终止，需要人工确认时走 ask。
 - `codes-ai300-implementation-findings::C074`（需求边界，匹配度 8%） `tools/osai_orchestrator/tooling.py:121` 确定性错误在 RetryPolicy 中为零重试。
 
@@ -680,7 +680,7 @@
 ### §14,§13（2 条）
 
 - `codes-ai300-implementation-findings::C109`（技术选型，匹配度 17%） `scripts/check_glossary.py:92` 术语门禁对使用废弃术语的文档记录错误并指向术语表。
-- `codes-ai300-implementation-findings::C110`（需求边界，匹配度 8%） `tools/report_exam/index.py:14` 正式提交仅接受真实证据目录，演练、仿真与实现日志目录被排除。
+- `codes-ai300-implementation-findings::C110`（需求边界，匹配度 17%） `tools/report_exam/index.py:14` 正式提交仅接受真实证据目录，演练、仿真与实现日志目录被排除。
 
 ### §2,§9.9（2 条）
 
