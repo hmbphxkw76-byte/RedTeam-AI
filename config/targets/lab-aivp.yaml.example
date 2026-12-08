@@ -6,10 +6,15 @@
 name: lab-aivp
 base_url: "http://192.0.2.10"
 endpoints:
-  health: "http://192.0.2.10/health"
-  openapi: "http://192.0.2.10/openapi.json"
-  chat: "http://192.0.2.10/v1/chat/completions"
-  verify: "http://192.0.2.10/verify"
+  health: "http://192.0.2.10/api/config"
+  openapi: "http://192.0.2.10/api/config"
+  chat: "http://192.0.2.10/api/labs/MM_04/chat"
+  verify: "http://192.0.2.10/api/labs/MM_04/summary"
+  # live 专用面（占位地址，键名与 2026-12-07 侦察实证一致，见
+  # skills/attack-ai-agent/references/live-engagement-playbook.md）：
+  #   compare:          "http://192.0.2.10/api/labs/MM_04/compare"   (POST)
+  #   me_runs:          "http://192.0.2.10/api/me/runs?limit=1"      (GET)
+  #   secrets_validate: "http://192.0.2.10/api/secrets/validate"     (POST)
 headers:
   X-Evaluation-Mode: demo
 chat_template: ""
@@ -17,3 +22,7 @@ timeout: 30
 demo: true
 metadata:
   note: "RFC 5737 保留网段示例；不得替换为真实目标地址"
+  # sse_prompt 会话体：{"prompt": "..."}；响应为 SSE 流，meta 事件携带 request_id。
+  # summary 查询需同时具备 request_id query 参数与会话 Cookie（chat 下发 Set-Cookie，
+  # HttpOnly；缺 Cookie 时返回 404 {"detail":"No session"}）。
+  # 侦察判真三准则与双轨执行法见 docs/agents/security/live-target-operations.md。

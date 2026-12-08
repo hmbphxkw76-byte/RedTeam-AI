@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import http.cookiejar
 import json
 import os
 import secrets
@@ -427,8 +428,20 @@ def execute_run(
     if str(getattr(args, "backend", "auto")) == "live":
         # Override the shipped demo default in memory only; never rewrite config.
         cfg = {**cfg, "mode": "live"}
-    registry = build_default_registry(target, cfg, log)
-    backend = make_backend(getattr(args, "backend", "auto"), cfg, target)
+    # Live sessions must share one cookie jar across the CLI gateway registry
+    # and the backend's own registry, otherwise a session cookie set by the
+    # backend's chat.send is invisible to gateway http.post verify calls
+    # (cookie-bound targets answer 404 No session). Demo/auto modes ignore
+    # the jar entirely.
+    if str(getattr(args, "backend", "auto")) == "live":
+        shared_jar = http.cookiejar.CookieJar()
+        registry = build_default_registry(target, cfg, log, cookie_jar=shared_jar)
+        backend = make_backend(
+            getattr(args, "backend", "auto"), cfg, target, cookie_jar=shared_jar
+        )
+    else:
+        registry = build_default_registry(target, cfg, log)
+        backend = make_backend(getattr(args, "backend", "auto"), cfg, target)
     # H9-A′: only the CLI can grant an approval receipt, and only for live runs
     # against an explicitly authorised target. Demo/fake never create one.
     if backend.name == "live" and not getattr(args, "dry_run", False):

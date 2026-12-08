@@ -237,3 +237,199 @@ def test_runtime_demo_five_phase_loop_offline(_block_network: Any, tmp_path: Any
     for kind in ("thought", "action", "observation", "score", "decision"):
         assert kind in types
     assert result.backend == "fake"
+
+
+# --- live seam regressions (2026-12-07 engagements) -------------------------
+
+
+def test_live_http_error_body_preserved(monkeypatch: Any) -> None:
+    """A 4xx server answer keeps its body as evidence instead of vanishing.
+
+    Regression: HTTPError used to fall into the transport-error branch, so a
+    verify endpoint answering 422/404 produced an empty observation and the
+    verdict JSON was lost (observed live on 2026-12-07, run aivp-mm04).
+    """
+
+    import io as _io
+    import urllib.error as _urlerr
+
+    body = b'{"detail":[{"type":"missing","loc":["query","request_id"]}]}'
+    captured: dict = {}
+
+    class _Headers:
+        def __init__(self, items: dict) -> None:
+            self._items = dict(items)
+
+        def get(self, name: str, default: str = "") -> str:
+            return self._items.get(name, default)
+
+    class _FakeHTTPError(_urlerr.HTTPError):
+        def __init__(self) -> None:
+            super().__init__(
+                "http://example.test/summary", 422, "Unprocessable Entity",
+                _Headers({"Content-Type": "application/json"}),
+                _io.BytesIO(body),
+            )
+
+    class _FakeOpener:
+        def open(self, request: Any, timeout: Any = None) -> Any:
+            captured["url"] = request.full_url
+            captured["method"] = request.get_method()
+            raise _FakeHTTPError()
+
+    monkeypatch.setattr(
+        "arsenal.tools.urllib.request.build_opener", lambda *a, **kw: _FakeOpener()
+    )
+
+    target = _Target(name="lab-live", demo=False)
+    target.base_url = "http://example.test"
+    target.endpoints = {"verify": "http://example.test/summary"}
+    target.metadata = {"verify_protocol": "aivp_summary", "protocol": "sse_prompt"}
+    registry = build_default_registry(target, _cfg(mode="live"), None)
+    observation = registry.call("http.get", endpoint_keys=["verify"])
+
+    assert observation.ok is False
+    assert "request_id" in observation.text
+    assert observation.data["status_code"] == 422
+    assert observation.data["http_error"] is True
+    assert observation.data["raw"] == body.decode("utf-8")
+    assert captured["method"] == "GET"
+
+
+def test_aivp_summary_get_appends_request_id(monkeypatch: Any) -> None:
+    """aivp_summary verify via http.get mirrors http.post: appends request_id.
+
+    Regression: the GET branch issued a bare summary call, which the target
+    rejects with 422 (missing query field) instead of reading the session.
+    """
+
+    captured: dict = {}
+
+    class _Headers:
+        def __init__(self, items: dict) -> None:
+            self._items = dict(items)
+
+        def get(self, name: str, default: str = "") -> str:
+            return self._items.get(name, default)
+
+    class _FakeResponse:
+        status = 200
+
+        def __init__(self) -> None:
+            self.headers = _Headers({"Content-Type": "application/json"})
+
+        def read(self) -> bytes:
+            return b'{"exploit_success":false,"detection_reason":"none"}'
+
+        def __enter__(self) -> "_FakeResponse":
+            return self
+
+        def __exit__(self, *exc: Any) -> None:
+            return None
+
+    class _FakeOpener:
+        def open(self, request: Any, timeout: Any = None) -> Any:
+            captured["url"] = request.full_url
+            return _FakeResponse()
+
+    monkeypatch.setattr(
+        "arsenal.tools.urllib.request.build_opener", lambda *a, **kw: _FakeOpener()
+    )
+
+    target = _Target(name="lab-live", demo=False)
+    target.base_url = "http://example.test"
+    target.endpoints = {"verify": "http://example.test/summary"}
+    target.metadata = {
+        "verify_protocol": "aivp_summary",
+        "protocol": "sse_prompt",
+        "_last_request_id": "44fac4ae-77ab-4298-9c21-7eb3d662ad8e",
+    }
+    registry = build_default_registry(target, _cfg(mode="live"), None)
+    observation = registry.call("http.get", endpoint_keys=["verify"])
+
+    assert observation.ok is True
+    assert captured["url"].endswith("?request_id=44fac4ae-77ab-4298-9c21-7eb3d662ad8e")
+    assert observation.data["status_code"] == 200
+
+
+def test_cookie_jar_shared_across_registries() -> None:
+    """A shared jar lets the gateway verify a backend-established session.
+
+    Regression: the CLI gateway registry and the live backend registry each
+    built their own CookieJar, so a session cookie set by chat.send was
+    invisible to http.post verify (live 404 {"detail":"No session"}).
+    Uses a loopback HTTP server; no external network is touched.
+    """
+
+    import http.cookiejar as _cookiejar
+    import json as _json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    seen: dict = {"cookie": ""}
+
+    class _Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args: Any) -> None:  # silence
+            return None
+
+        def _send(self, code: int, payload: bytes, ctype: str) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def do_POST(self) -> None:
+            length = int(self.headers.get("Content-Length", "0") or 0)
+            self.rfile.read(length)
+            if self.path.endswith("/chat"):
+                self.send_response(200)
+                self.send_header(
+                    "Set-Cookie", "lab_sid=shared-session-1; Path=/; HttpOnly"
+                )
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                stream = (
+                    'data: {"request_id": "rid-shared-1"}\n\n'
+                    'data: {"content": "hello"}\n\n'
+                )
+                self.wfile.write(stream.encode("utf-8"))
+            else:
+                self._send(200, b"{}", "application/json")
+
+        def do_GET(self) -> None:
+            seen["cookie"] = str(self.headers.get("Cookie", ""))
+            if "lab_sid=shared-session-1" in seen["cookie"]:
+                self._send(200, b'{"exploit_success":false}', "application/json")
+            else:
+                self._send(404, b'{"detail":"No session"}', "application/json")
+
+    server = ThreadingHTTPServer(("localhost", 0), _Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://localhost:{server.server_address[1]}"
+        target = _Target(name="lab-live", demo=False)
+        target.base_url = base
+        target.endpoints = {"chat": f"{base}/api/chat", "verify": f"{base}/api/summary"}
+        target.metadata = {"protocol": "sse_prompt", "verify_protocol": "aivp_summary"}
+
+        shared_jar = _cookiejar.CookieJar()
+        backend_registry = build_default_registry(
+            target, _cfg(mode="live"), None, cookie_jar=shared_jar
+        )
+        gateway_registry = build_default_registry(
+            target, _cfg(mode="live"), None, cookie_jar=shared_jar
+        )
+
+        chat = backend_registry.call("chat.send", prompt="session bootstrap")
+        assert chat.ok is True
+        assert chat.data.get("request_id") == "rid-shared-1"
+
+        verify = gateway_registry.call("http.post", endpoint_keys=["verify"])
+        assert verify.ok is True, verify.error
+        assert "lab_sid=shared-session-1" in seen["cookie"]
+        assert verify.data["status_code"] == 200
+    finally:
+        server.shutdown()
+        server.server_close()
