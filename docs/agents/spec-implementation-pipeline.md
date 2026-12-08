@@ -164,7 +164,7 @@ G0 前置配置 → G1 输入冻结 → G2 规格合成 → G3 工单图 → G4 
 
 ### 7.2 触发点
 
-- GitHub Actions：`.github/workflows/spec-pipeline-gate.yml` 仅手动触发，用于按需生成完整报告与单测证据；PR/push 的阻断由 `commit-gate / verify` 的 `LEGACY-SPEC-PIPELINE` 承担，覆盖同一工件集合。
+- GitHub Actions：`.github/workflows/governance-reports.yml`（GE-01 合并批次，2026-12-08）仅手动触发，`report` 参数可选 spec-pipeline / design-alignment / research-gate / all，用于按需生成完整报告与单测证据；PR/push 的阻断由 `commit-gate / verify` 的 `LEGACY-SPEC-PIPELINE` 承担，覆盖同一工件集合。
 - 本地提交：`.githooks/pre-commit` 经 `commit_gate_policy.json` 的 `LEGACY-SPEC-PIPELINE` 规则自动执行，命中相关路径即拦截。
 - 一键执行：POSIX `sh scripts/quality/run_spec_pipeline_gate.sh`；Windows `scripts\quality\run_spec_pipeline_gate.bat`。
 

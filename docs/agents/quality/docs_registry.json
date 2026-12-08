@@ -881,6 +881,57 @@
       "summary": "授权靶标侦察与攻击 SOP（判真三准则/双轨执行/不可逆变更门禁/伪影清单）",
       "editable": true,
       "source_of_truth_for": "live 靶标操作流程与判定准则"
+    },
+    {
+      "path": "docs/agents/quality/inspection-templates.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "标准化检验模板清单：治理 7 节点 + 攻击线 3 节点 + 2 个 planned 规则的提交/出证前检验口径（AGENTS.md R8/§5 路由至此）",
+      "editable": true,
+      "source_of_truth_for": "标准化检验模板清单"
+    },
+    {
+      "path": "docs/general/governance-framework-v3.md",
+      "role": "engineering-record",
+      "authority": "L4",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "治理框架 v3 蓝图留档（2026-12-08 C3 确认；规范内容经 AGENTS.md v3.0 与 GE-01/GE-05 批次落地）",
+      "editable": true,
+      "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/general/cicd-gate-config-plan.md",
+      "role": "engineering-record",
+      "authority": "L4",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "CI/CD 门禁配置蓝图留档（GE-01/GE-05 已落地；GE-02/03/04 待实施，落点见 §4）",
+      "editable": true,
+      "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/general/attack-line-research-report.md",
+      "role": "engineering-record",
+      "authority": "L4",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "AI 红队攻击线研究报告留档（R1–R3：四能力域现状/行业对标/kill chain 覆盖矩阵）",
+      "editable": true,
+      "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/general/attack-line-optimization-plan.md",
+      "role": "engineering-record",
+      "authority": "L4",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "攻击线优化实施方案留档（AR-01~10 + GE-01~08、分阶段路径、验证指标、合规边界、迭代机制；含 Phase 6 修订附录）",
+      "editable": true,
+      "source_of_truth_for": ""
+
     }
   ],
   "header_scope": [

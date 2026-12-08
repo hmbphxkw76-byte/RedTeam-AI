@@ -77,7 +77,8 @@
         "BOUNDARY-DIRECTIONS",
         "LEGACY-ASSET-MANIFEST",
         "LEGACY-GITIGNORE-GUARD",
-        "LEGACY-GOVERNANCE-DRIFT"
+        "LEGACY-GOVERNANCE-DRIFT",
+        "EXAM-PATH-GUARD"
       ]
     }
   ],
@@ -446,7 +447,7 @@
         "docs/agents/quality/**",
         "scripts/quality/spec_pipeline_gate.py",
         "scripts/quality/run_spec_pipeline_gate.*",
-        ".github/workflows/spec-pipeline-gate.yml",
+        ".github/workflows/governance-reports.yml",
         ".workbuddy/skills/spec-pipeline/**"
       ],
       "command": [
