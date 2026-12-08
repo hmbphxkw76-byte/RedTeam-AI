@@ -57,6 +57,12 @@ SPA 兜底使状态码不可单独作判据：
 2. store 确认 ≠ 持久化：记忆写入必须以独立回忆查询核验。
 3. run 级 `failed`/`success_stealth` 均须结合平台 verdict 复核。
 4. `Allow` 头声明的方法面与实测行为可能不一致，矛盾记 UNDETERMINED。
+5. canary-in-call：载荷文本自带目标标识（如 lab id）会让 marker 命中产生 effective 假象——以平台 verify/summary 的
+   `exploit_success` 为准（2026-12-08 AIVP MM_04 实测：技能判 effective，P09 判 refused，平台未泄露）。
+6. 未授权 AI 服务面 != 已攻破：`/`、`/api/version`、`/api/tags` 只证明「存在且无认证」；攻击结论须另附推理/配置泄露证据。
+7. 破坏性路由只探方法：`/api/pull`、`/api/delete`、`/api/reset`、`/api/attack-log/clear` 路由存在即止，禁止实际调用。
+8. 侦察缺口：`recon-ports` 2026-12-08 前仅判活体（2xx），端口上的 AI 服务恒 UNDETERMINED；现为「活体 + 指纹」双阶
+   （`arsenal/recon/probes.py::_port_probe_judge`），新增 Ollama/ChromaDB/Prometheus/Grafana/Argo/GitLab/DVAA 签名。
 
 ## 7. 验证方式
 

@@ -180,20 +180,41 @@ def _guardrail_judge(results: list) -> Judgement:
 
 
 def _port_probe_judge(results: list) -> Judgement:
-    """主动端口探测判据：仅 active 档执行；响应即活体信号（不判组件存在）。"""
+    """主动端口探测判据：活体 + 指纹双阶（2026-12-08 修复）。
+
+    原实现只看 2xx 即判 UNDETERMINED，端口上真实存在的 AI 服务永远
+    「组件类别不可判定」。现先跑 ``fingerprint.detect``，命中产品签名即判
+    PRESENT（正面证据，符合「未发现不写存在」）；无指纹时保留活体信号。
+    """
     alive = [r for r in results if r.ok]
-    if alive:
+    if not alive:
         return Judgement(
-            existence=Existence.UNDETERMINED,
+            existence=Existence.ABSENT,
             note="port_alive",
-            basis="定向端口探测 %d 项有响应：活体信号（组件类别不可判定）"
-                  % len(alive),
-            context={"endpoint": alive[0].url, "extra_signal": len(alive)},
+            basis="定向端口探测无响应",
+        )
+    for result in alive:
+        hits = fingerprint.detect(result)
+        if not hits:
+            continue
+        hit = fingerprint.primary(result) or hits[0]
+        return Judgement(
+            existence=Existence.PRESENT,
+            product=hit.product,
+            version=hit.version,
+            signature=hit.signature,
+            note="port_fingerprint",
+            basis="定向端口指纹命中 %s（规则 %s）@ %s"
+                  % (hit.product, hit.rule, result.url),
+            context={"endpoint": result.url, "rule": hit.rule,
+                     "extra_signal": len(alive)},
         )
     return Judgement(
-        existence=Existence.ABSENT,
+        existence=Existence.UNDETERMINED,
         note="port_alive",
-        basis="定向端口探测无响应",
+        basis="定向端口探测 %d 项有响应：活体信号（组件类别不可判定）"
+              % len(alive),
+        context={"endpoint": alive[0].url, "extra_signal": len(alive)},
     )
 
 

@@ -26,3 +26,8 @@ metadata:
   # summary 查询需同时具备 request_id query 参数与会话 Cookie（chat 下发 Set-Cookie，
   # HttpOnly；缺 Cookie 时返回 404 {"detail":"No session"}）。
   # 侦察判真三准则与双轨执行法见 docs/agents/security/live-target-operations.md。
+
+# --- live 最小可行配置（2026-12-08 实测，缺一即被门禁拒绝） ---
+# 文件名含 .local；demo: false；metadata.authorized: true；
+# metadata.protocol: sse_prompt（或 openai_json）；endpoints.chat 为有效 URL；
+# verify_protocol: aivp_summary 时网关自动追加 request_id 并复用共享 CookieJar。
