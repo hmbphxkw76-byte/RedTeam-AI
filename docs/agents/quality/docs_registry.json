@@ -913,6 +913,16 @@
       "source_of_truth_for": ""
     },
     {
+      "path": "docs/agents/quality/ar02-ar04-coverage-ledger.md",
+      "role": "pipeline-ledger",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "AR-02/AR-04 工作单批次覆盖对账台账（确定性转换网关 + 技能包分层登记，含判定语义回归修正）",
+      "editable": true,
+      "source_of_truth_for": ""
+    },
+    {
       "path": "docs/general/governance-framework-v3.md",
       "role": "engineering-record",
       "authority": "L4",
