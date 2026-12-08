@@ -68,3 +68,10 @@ engagements/*/targets/*.local.json
 engagements/*/evidence/**/captured-values.local.*
 # W11 披露状态机（P2-11）：findings 明文正文同样只留本地（disclosure-state.json 为结构记录，正常跟踪）
 engagements/*/findings/*.local.*
+
+# WorkBuddy 本地运行时状态（门禁/技能运行产物，不入库）
+.workbuddy/alignment-verify/
+.workbuddy/governance/
+.workbuddy/redteam/
+.workbuddy/redteam-opt/
+.workbuddy/README.md
