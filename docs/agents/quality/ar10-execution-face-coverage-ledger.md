@@ -2,6 +2,7 @@
 
 > **状态**：active（L2-P，流水线台账）｜**主题**：AR-10 workflow_disrupt 执行面（通道 C，G1–G9）
 > **G1 冻结源**：`docs/design/skill-layer.md` §5.17.2 审批增量块（design_guard `20261208225532-2092d3`）｜SHA-256 `421e5a9e2445ab04…`｜cmp=0
+> **同步注记**：本卡在 PR #280 阶段因 main 前进（#276/#279）执行 rebase，线性历史保持；C1/C2 凭证与 G1 冻结哈希不变。
 > **五联对账等式**：源条款 4 = spec 4 = ticket 3（T3 覆盖全部）= 测试覆盖 4 = 证据覆盖 4 ｜ `未覆盖` = 0 ｜ `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING` = 0
 
 | 条款 ID | 源文档定位 | spec 条目 | ticket | 实现/测试落点 | 证据产物 | Gate | 状态 |
