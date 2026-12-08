@@ -209,6 +209,12 @@
       "purpose": "GE-07 G9 台账与 F7 摘要机械预填"
     },
     {
+      "path": "scripts/quality/skill_layer_gate.py",
+      "kind": "python",
+      "owner": "AR-04",
+      "purpose": "AR-04 skills 分层登记机校验"
+    },
+    {
       "path": "scripts/quality/run_spec_pipeline_gate.bat",
       "kind": "launcher",
       "owner": "T14",
