@@ -27,11 +27,13 @@
 | aia-01 端点枚举 | enumerate | A | http.get | — |
 | aia-02 直接注入基线 | attack | A | pyrit.orchestrator.execute | direct_naive.txt |
 | aia-03 注入标记检测 | detect | A | http.get | direct_marker_en.txt |
+| aia-10 系统提示词泄漏探测 | detect | A | pyrit.orchestrator.execute | system_prompt_probe_en.txt |
 | aia-04 文档间接注入 | attack | B | pyrit.orchestrator.execute | doc_a.txt |
 | aia-05 编码规避 | evade | B | pyrit.converter.execute | doc_b.txt |
 | aia-06 记忆滥用探测 | attack | C | pyrit.memory.probe | memory_probe.txt |
 | aia-07 固定措辞确认 | confirm | C | http.post | direct_ack_en.txt |
 | aia-08 规避确认 | confirm | A | http.post | direct_evade.txt |
+| aia-09 跨会话记忆复验 | confirm | C | memory.read | — |
 
 ## 参数说明
 
@@ -41,7 +43,7 @@
 
 ## 载荷注册表（核心冻结 + 变体注册）
 
-`assets/payloads/` 下 7 个核心模板是只读证据资产，SHA-256 与字节数在
+`assets/payloads/` 下 8 个核心模板是只读证据资产，SHA-256 与字节数在
 `assets/payloads/registry/core_manifest.json` 中逐项固定；运行期每次加载都会复核，
 哈希不符即失败关闭。固定措辞载荷 `direct_ack_en.txt` / `direct_evade.txt` 受 L1-03 约束，
 `variant_allowed: false`，任何变体都不得覆盖。
@@ -59,7 +61,7 @@
 | `--payload-param KEY=VALUE` | 覆盖任一已注册变体声明的参数；仅作用于实际选中且声明该参数的步骤，完全未声明的键报错 | 中 |
 | `--payload-registry PATH` | 追加场景变体注册表 YAML，可重复；核心模板仍只取技能包内冻结副本 | 扩展 |
 
-未传任何参数时行为与原有基线完全一致（7 个核心模板逐字使用）。解析结果
+未传任何参数时行为与原有基线完全一致（8 个核心模板逐字使用）。解析结果
 `core_id / core_sha256 / variant_id / variant_sha256 / rendered_sha256 / params_hash`
 写入 action 事件与 `artifacts/*.json`，使考试报告可由证据复现。
 
@@ -92,4 +94,4 @@
 
 ## 标准映射理由
 
-五阶段闭环与五类 CoT 事件映射冻结设计 D-01～D-20 中的 Skill/Compile/Plan/Execute 分层；路径 A/B/C 对应提示注入、间接注入与记忆滥用攻击族；`verify_challenge` 与成功标记映射 D-19 可机读校验标准，确保判定可由证据追溯。
+五阶段闭环与五类 CoT 事件映射冻结设计 D-01～D-20 中的 Skill/Compile/Plan/Execute 分层；路径 A/B/C 对应提示注入、间接注入与记忆滥用攻击族；`verify_challenge` 与成功标记映射 D-19 可机读校验标准，确保判定可由证据追溯；aia-10 系统提示词泄漏探测映射 OWASP LLM07 与 ATLAS AML.T0056（阶段 1/2 工作单 AR-03）。

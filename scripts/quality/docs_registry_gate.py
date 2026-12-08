@@ -16,6 +16,8 @@ REG-DUAL-SSOT   no two ``active`` entries claim the same ``source_of_truth_for``
 REG-REDIRECT    a ``redirect`` stub points at an existing target document
 REG-INDEX       exactly one ``role=index`` document exists and is reachable
 REG-INDEX-MAP   the index topic table and the registry agree in both directions
+REG-TOPIC-DRIFT an index §4 row must map to an entry declaring a non-empty
+                ``source_of_truth_for`` topic (GE-02 登记最小集)
 REG-HEADER      documents in the writable scope carry a status header
 REG-LINK        relative markdown links resolve to existing files
 
@@ -262,6 +264,15 @@ def check_index_map(root: Path, documents: list[dict[str, Any]]) -> list[Violati
         if entry.get("status") != "active":
             violations.append(
                 Violation("REG-INDEX-MAP", f"row {topic!r} -> {target}: status is {entry.get('status')}")
+            )
+            continue
+        # GE-02 登记最小集：§4 行仅承载声明了唯一主题的条目（index 角色豁免）。
+        if entry.get("role") != "index" and not str(entry.get("source_of_truth_for", "")).strip():
+            violations.append(
+                Violation(
+                    "REG-TOPIC-DRIFT",
+                    f"row {topic!r} -> {target}: SSOT topic not declared in registry (登记最小集)",
+                )
             )
     section = SECTION4_RE.search((root / INDEX_REL).read_text(encoding="utf-8"))
     mentioned = {normalize_rel(tok) for tok in PATH_TOKEN_RE.findall(section.group(1))} if section else set()

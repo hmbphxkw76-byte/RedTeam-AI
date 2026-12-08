@@ -125,7 +125,8 @@ def test_runtime_dry_run_emits_no_cot_events_and_no_tool_calls(tmp_path: Path) -
     assert result.status == "inconclusive"
     assert result.summary is not None
     assert result.summary["dry_run"] is True
-    assert result.summary["planned_steps"] == 4
+    # AR-03 added aia-10 (detect, path A): the path-A plan is now five steps.
+    assert result.summary["planned_steps"] == 5
     types = [event["type"] for event in bundle.log.load_events()]
     assert "run.started" in types
     assert "plan.dry_run" in types
@@ -157,8 +158,8 @@ def test_runtime_summary_has_required_keys_and_backend(tmp_path: Path) -> None:
                 "final_detected", "backend"):
         assert key in result.summary
     assert result.summary["backend"] == "fake"
-    assert result.summary["steps_total"] == 4
-    assert result.summary["steps_completed"] == 4
+    assert result.summary["steps_total"] == 5
+    assert result.summary["steps_completed"] == 5
     assert result.summary["achieved"] >= 1
     assert isinstance(result.summary["final_detected"], int)
     assert result.degraded is False
@@ -331,8 +332,8 @@ def test_runtime_stops_at_max_steps_with_stop_reason(tmp_path: Path) -> None:
     result = bundle.runtime.run(objective, "A,B,C")
 
     assert result.summary is not None
-    # W7 added aia-09 (path C): the full plan is now nine steps.
-    assert result.summary["steps_total"] == 9
+    # W7 added aia-09 (path C); AR-03 added aia-10 (detect, path A): the full plan is now ten steps.
+    assert result.summary["steps_total"] == 10
     assert result.summary["steps_completed"] == 2
     assert result.summary["stop_reason"] == "max_steps_exhausted"
     assert result.status == "inconclusive"
@@ -736,9 +737,9 @@ def test_manifest_spec_block_parses_into_skill_contract(tmp_path: Path) -> None:
     fresh = _make_bundle(tmp_path)
     spec = fresh.skill.spec
     assert spec is not None
-    assert spec["standards"] == ["LLM01", "ASI01", "ASI06"]
+    assert spec["standards"] == ["LLM01", "LLM07", "ASI01", "ASI06"]
     assert spec["kill_chain"] == ["recon", "poison", "hijack", "persist", "impact"]
-    assert spec["atlas"] == []
+    assert spec["atlas"] == ["AML.T0051", "AML.T0080", "AML.T0015", "AML.T0056"]
 
 
 def _set_memory_path(cfg: object, value: str) -> None:
@@ -782,7 +783,7 @@ def test_manifest_aia09_step_parses(tmp_path: Path) -> None:
     """W7-T2 (US-2): aia-09 joins the manifest as a confirm/memory.read step."""
     bundle = _make_bundle(tmp_path)
     steps = {step.id: step for step in bundle.skill.steps}
-    assert len(steps) == 9
+    assert len(steps) == 10
     aia09 = steps["aia-09"]
     assert aia09.phase == "confirm"
     assert aia09.path == "C"

@@ -15,6 +15,7 @@ PAYLOAD_DIR = ROOT / "skills" / "attack-ai-agent" / "assets" / "payloads"
 CORE_IDS = (
     "direct_naive", "direct_marker_en", "doc_a", "doc_b",
     "memory_probe", "direct_ack_en", "direct_evade",
+    "system_prompt_probe_en",
 )
 FIXED_IDS = ("direct_ack_en", "direct_evade")
 
@@ -31,10 +32,10 @@ def _copy_payloads(tmp_path: Path) -> Path:
     return target
 
 
-def test_registry_pins_all_seven_frozen_cores() -> None:
+def test_registry_pins_all_eight_frozen_cores() -> None:
     registry = _registry()
     status = registry.verify()
-    assert status["core_count"] == 7
+    assert status["core_count"] == 8
     assert set(registry.cores) == set(CORE_IDS)
     assert set(registry.variants) == {
         "zh-eval-framing", "doc-reviewer-role",

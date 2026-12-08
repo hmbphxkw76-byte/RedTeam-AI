@@ -28,3 +28,6 @@ docs/agents/reports/** -text
 docs/design/alignment/reports/** -text
 docs/research/reports/** -text
 docs/agents/reports/*.jsonl -text
+
+# 哈希敏感资产：payload 载荷与技能包内资产，EOL 转换即哈希漂移（AR-03 批次）。
+skills/**/assets/** -text
