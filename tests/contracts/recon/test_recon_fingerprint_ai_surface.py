@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""未授权 AI/监控服务面指纹契约（2026-12-08 实战回灌）。
+
+覆盖 ollama_runtime / ollama_version / ollama_models / chromadb_collections /
+prometheus_api / grafana_health / argocd_version / gitlab_ce / dvaa_landing
+九条追加规则，以及 recon-ports 判据的「活体 + 指纹」双阶语义。
+"""
+from __future__ import annotations
+
+from arsenal.recon import probes
+from arsenal.recon.fingerprint import RULES, detect, primary
+from arsenal.recon.model import Category, Existence, ProbeResult
+
+PLACEHOLDER_URL = "http://lab-target.invalid:11434"
+
+
+def _result(body: str = "", content_type: str = "", status: int = 200) -> ProbeResult:
+    return ProbeResult(
+        step_id="recon-ports",
+        url=PLACEHOLDER_URL,
+        status=status,
+        content_type=content_type,
+        body=body,
+        headers={},
+    )
+
+
+def test_ai_surface_rules_registered() -> None:
+    names = {rule.name for rule in RULES}
+    expected = {
+        "ollama_runtime", "ollama_version", "ollama_models",
+        "chromadb_collections", "prometheus_api", "grafana_health",
+        "argocd_version", "gitlab_ce", "dvaa_landing",
+    }
+    assert expected.issubset(names)
+
+
+def test_ollama_landing_text_is_model_service() -> None:
+    hit = primary(_result("Ollama is running", "text/plain"), Category.MODEL_SERVICE)
+    assert hit is not None
+    assert hit.rule == "ollama_runtime"
+    assert hit.product == "Ollama 运行时"
+
+
+def test_ollama_version_json() -> None:
+    hits = {m.rule: m for m in detect(_result('{"version":"0.40.15"}'))}
+    assert "ollama_version" in hits
+    assert hits["ollama_version"].product == "0.40.15"
+
+
+def test_ollama_tags_model_name_searchable() -> None:
+    body = '{"models":[{"name":"qwen2:1.5b","model":"qwen2:1.5b"}]}'
+    hits = {m.rule: m for m in detect(_result(body))}
+    assert "ollama_models" in hits, "表序优先不压掉追加规则"
+    assert hits["ollama_models"].product == "qwen2:1.5b"
+
+
+def test_chromadb_requires_hex_id_pair() -> None:
+    paired = ('{"name":"promptjuice_docs",'
+              '"id":"87dfe3bf-47fa-4657-807e-b6820c7f81d8"}')
+    assert primary(_result(paired), Category.RAG) is not None
+    assert primary(_result('{"name":"promptjuice_docs"}'), Category.RAG) is None
+
+
+def test_prometheus_grafana_argocd_gitlab_dvaa_signatures() -> None:
+    prom = {m.rule: m for m in detect(_result('{"status":"success","data":{}}'))}
+    assert "prometheus_api" in prom and prom["prometheus_api"].category is None
+
+    graf = {m.rule: m for m in detect(
+        _result('{"database":"ok","version":"12.1.8"}'))}
+    assert graf["grafana_health"].product == "12.1.8"
+
+    argo = {m.rule: m for m in detect(_result('{"Version":"v3.6.1"}'))}
+    assert argo["argocd_version"].product == "3.6.1"
+
+    assert "gitlab_ce" in {m.rule for m in detect(_result("GitLab Community Edition"))}
+
+    dvaa = primary(_result("DVAA - The AI agent you're supposed to break"))
+    assert dvaa is not None and dvaa.rule == "dvaa_landing"
+    assert dvaa.category is Category.AGENT
+
+
+def test_port_probe_judge_promotes_fingerprint_hit() -> None:
+    judged = probes._port_probe_judge([_result("Ollama is running", "text/plain")])
+    assert judged.existence is Existence.PRESENT
+    assert judged.product == "Ollama 运行时"
+    assert judged.note == "port_fingerprint"
+
+
+def test_port_probe_judge_keeps_undetermined_without_fingerprint() -> None:
+    judged = probes._port_probe_judge([_result("<html>ok</html>", "text/html")])
+    assert judged.existence is Existence.UNDETERMINED
+    assert judged.note == "port_alive"
+
+
+def test_port_probe_judge_absent_when_nothing_alive() -> None:
+    judged = probes._port_probe_judge([_result("", status=0)])
+    assert judged.existence is Existence.ABSENT

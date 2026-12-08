@@ -97,6 +97,26 @@ RULES = (
     # 反代标识（基础设施指纹，仅入注记，不单独建资产）
     Rule("nginx", r"nginx/([0-9]+\.[0-9]+\.[0-9]+)", "nginx", None,
          scope="headers"),
+    # --- 未授权 AI/监控服务面（2026-12-08 实战指纹；append-only 保表序优先） ---
+    Rule("ollama_runtime", r"Ollama is running", "Ollama 运行时",
+         Category.MODEL_SERVICE),
+    Rule("ollama_version", r'\{\s*"version"\s*:\s*"([0-9]+(?:\.[0-9]+)+)"\s*\}',
+         "Ollama", Category.MODEL_SERVICE, product_group=1),
+    Rule("ollama_models", r'"models"\s*:\s*\[\s*\{\s*"name"\s*:\s*"([^"]+)"',
+         "Ollama 模型清单", Category.LLM_ENGINE, product_group=1),
+    Rule("chromadb_collections",
+         r'"name"\s*:\s*"([^"]+)"[\s\S]{0,200}?"id"\s*:\s*"[0-9a-f][0-9a-f-]{15,}"',
+         "ChromaDB 集合面", Category.RAG, product_group=1),
+    Rule("prometheus_api", r'\{\s*"status"\s*:\s*"success"\s*,\s*"data"\s*:',
+         "Prometheus HTTP API", None, flags=0),
+    Rule("grafana_health",
+         r'"database"\s*:\s*"ok"[\s\S]{0,160}?"version"\s*:\s*"([0-9]+\.[0-9]+\.[0-9]+)"',
+         "Grafana", None, product_group=1),
+    Rule("argocd_version", r'\{\s*"Version"\s*:\s*"v?([0-9]+\.[0-9]+\.[0-9]+)"',
+         "Argo CD", None, product_group=1),
+    Rule("gitlab_ce", r"GitLab Community Edition", "GitLab CE", None),
+    Rule("dvaa_landing", r"The AI agent you're supposed to break",
+         "DVAA 靶场", Category.AGENT),
 )
 
 

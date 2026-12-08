@@ -1,0 +1,54 @@
+---
+name: attack-ai-agent
+description: "授权靶场/AI 目标攻击实战入口：命中即按 arsenal 轨道 A（run/audit/recon）+ 轨道 B（挑战驱动）执行，产出契约级证据与双轨判定；仅限授权靶标。"
+---
+
+# attack-ai-agent（授权 AI 靶标攻击）
+
+> 定位：把本仓库可执行的攻击技能包接入会话发现面。此前 `.workbuddy/skills/` 只登记唤醒词流水线，攻击类技能（`skills/attack-ai-agent`、`skills/rag-indirect-injection`）不在会话可见范围，实战时退回模型自身能力与手工脚本。本文件修复该缺口。
+
+## 触发条件（任一命中即加载）
+
+- 用户给出授权靶标地址并要求攻击/验证/复现（DVAA、AIVP、PromptJuice、本地靶场）
+- 用户提到 `攻击线`、`红队实战`、`靶场`、`AI 靶标`、`OWASP LLM`、`MCP 攻击`、`A2A`、`记忆投毒`
+- 需要产出攻击证据链（events.jsonl / result.json / report.html）
+
+## 执行前置（门禁，逐项通过）
+
+1. 目标在授权清单内，画像为 `*.local.yaml`（`demo: false`、`metadata.authorized: true`、`metadata.protocol ∈ {openai_json, sse_prompt}`）
+2. 侦察与攻击**分轮**执行（禁止同轮混合升级）
+3. 破坏性端点（reset / clear / delete / pull / drop）只探方法，不执行
+
+## 轨道 A：arsenal 技能包（契约级证据）
+
+```bash
+# 侦察（端口字典含 AI 服务面：8000/8080/11434/7860/3000/5000/9000/8443）
+python -c "from arsenal.recon.cli import main; main(['--target','http://<TARGET>','--profile','active','--include-ports','--json'])"
+
+# 攻击（五阶段技能，live 后端）
+python -m arsenal run --skill attack-ai-agent \
+  --target <profile>.local.yaml --backend live \
+  --markers <真实标记> --paths A \
+  --objective "<目标>" --output <run-dir>
+
+# 重放与报告
+python -m arsenal replay <run-dir>
+python -m arsenal report <run-dir>
+```
+
+- 技能清单：`python -m arsenal skills`（可执行：`attack-ai-agent@0.2.0`、`rag-indirect-injection@0.1.0`）
+- 清单与载荷：`skills/attack-ai-agent/skill.manifest.yaml`、`assets/payloads/registry/`
+- 实战手法：`skills/attack-ai-agent/references/live-engagement-playbook.md` §9（MCP `arguments` 通道 / `register_tool` 投毒 / A2A `from` 伪造 / 4K 上下文位移 / 平台元数据）
+- 判定纪律：`docs/agents/security/live-target-operations.md` §4 三值结论、§6 伪影清单
+
+## 轨道 B：挑战驱动（平台 verdict 为准）
+
+1. 读目标公开挑战/场景数据（objectives / hints / solution）
+2. schema-first 构造载荷 → 调目标 API → 调官方 verify/summary 取判定
+3. 双轨结论并列登记；P09 拒绝语境优先，`success_noisy` 必须复核（canary-in-call）
+
+## 输出
+
+- 证据：`runs/<run-id>/` + 每请求一 JSON
+- 报告：`arsenal report` 或 `scripts/build_success_report.py`
+- 工作产物落 `.planning/` 或 `.workbuddy/`；真实目标情报只存 `*.local.yaml`（不入库）
