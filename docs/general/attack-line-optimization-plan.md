@@ -59,6 +59,15 @@ GE-01 三手动 workflow 合并（覆盖 diff=∅ 前置）；GE-02 登记单点
 
 ## 7. 风险控制与合规边界
 
+### AR-08 范围裁决（2026-12-08，用户确认批次）
+
+| 攻击面 | 裁决 | 理由 | 复评触发 |
+|---|---|---|---|
+| Credential Access / Lateral Movement | **登记范围外** | 需真实凭据与跨主机权限，超出离线 demo 与已签署靶标边界 | 季度对标出现新一手案例且有签署授权靶标 |
+| LLM10 Unbounded Consumption | **登记范围外** | 资源消耗测试需生产级配额与成本授权，当前无授权面 | 出现可复现离线度量口径并由用户立项 |
+
+裁决依据：宁缺勿误——不声明未实现能力；如后续立项，走 B3 链（研究门 → design_guard → spec-pipeline），不得直接实装。
+
 - **授权边界**：engagements UNSIGNED 零攻击零探测；研究/验证阶段仅离线 fake 后端 + *.yaml.example；live 仅限已签署授权目标且过 verify_live_mode 三重门。
 - **数据边界**：靶机实测值脱敏 + @target-value-observed 放行审计；考试明文禁令（SHA256 封存不属密文）；SEC-SECRETS 全量；.local.* 不入库。
 - **隔离红线**：BOUNDARY-DIRECTIONS R1–R6（arsenal/exam/engagements 方向与客户隔离）；EXAM-PATH-GUARD R1–R4 归集。
