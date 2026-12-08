@@ -75,3 +75,6 @@ engagements/*/findings/*.local.*
 .workbuddy/redteam/
 .workbuddy/redteam-opt/
 .workbuddy/README.md
+
+# WorkBuddy 本地靶场演练产物（只读取证工作产物，不入库）
+.workbuddy/redteam-exercise/
