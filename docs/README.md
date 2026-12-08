@@ -93,6 +93,7 @@
 | 代理配置（领域文档、issue、分诊标签） | `agents/domain.md` | `agents/issue-tracker.md`；`agents/triage-labels.md` | AGENTS.md 的 G0 配置项 |
 | 治理不降级（精简判定） | `agents/quality/governance-nondegradation-flow.md` | 策略：`agents/quality/commit_gate_policy.json` | 覆盖集合不变式；禁止以“精简”为名降级门禁 |
 | 靶机目标值处理 | `agents/security/target-value-handling.md` | — | 脱敏与占位符规则，影响所有报告 |
+| 授权靶标侦察与攻击 SOP | `agents/security/live-target-operations.md` | 方法细节：`skills/attack-ai-agent/references/live-engagement-playbook.md` | 判真三准则、双轨执行、不可逆变更门禁、伪影清单 |
 | 提示词审计工作流（Step 0–7、四组模式、keep list、两份交付物） | `agents/prompt-audit-standard.md` | 冻结输入：`agents/prompt-audit/source-prompt-audit.md`；覆盖台账：`agents/quality/prompt-audit-coverage-ledger.md`；运行时入口：`.workbuddy/skills/prompt-audit/SKILL.md` | 上游原文逐字节保留为输入，规范正文以本表 SSOT 为准 |
 | 提示词审计目标模型判定 | `agents/prompt-audit/model-targets.md` | — | 无证据的具体模型行为降为 flag |
 | 提示词审计缓存失效检查 | `agents/prompt-audit/prompt-caching.md` | — | 上游 `shared/prompt-caching.md` 的项目等价入口 |

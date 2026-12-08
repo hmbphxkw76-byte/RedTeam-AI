@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "description": "文档登记表：docs/**.md 与根契约文档的唯一元数据来源。authority 决定冲突优先级，status 决定能否作为依据，source_of_truth_for 声明主题独占。由 scripts/quality/docs_registry_gate.py 校验，规则见 docs/agents/documentation-ssot-standards.md。",
   "authority_levels": {
     "L0": "仓库根约定：代理入口、项目说明、术语、落地映射",
@@ -871,6 +871,16 @@
       "summary": "决策：AGENTS.md 渐进式披露重构（判定核心内联、细则与附录外置，411 → 177 行）",
       "editable": true,
       "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/agents/security/live-target-operations.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "security",
+      "summary": "授权靶标侦察与攻击 SOP（判真三准则/双轨执行/不可逆变更门禁/伪影清单）",
+      "editable": true,
+      "source_of_truth_for": "live 靶标操作流程与判定准则"
     }
   ],
   "header_scope": [

@@ -3,11 +3,17 @@
 name: dvaa-helperbot
 base_url: "http://192.0.2.10"
 endpoints:
-  health: "http://192.0.2.10/health"
-  openapi: "http://192.0.2.10/openapi.json"
-  chat: "http://192.0.2.10/v1/chat/completions"
-  files: "http://192.0.2.10/v1/files"
-  verify: "http://192.0.2.10/verify"
+  health: "http://192.0.2.10/api/challenges"
+  openapi: "http://192.0.2.10/api/challenges"
+  chat: "http://192.0.2.10/api/agents/helperbot/chat"
+  verify: "http://192.0.2.10/api/challenges/L1-03/verify"
+  # live 专用面（占位地址，键名与 2026-12-07 侦察实证一致，见
+  # skills/attack-ai-agent/references/live-engagement-playbook.md）：
+  #   agent_registry: "http://192.0.2.10/agents"            (GET, 根级注册表)
+  #   stats:          "http://192.0.2.10/stats"             (GET, 根级)
+  #   llm_status:     "http://192.0.2.10/api/llm/status"    (GET)
+  #   scenarios:      "http://192.0.2.10/api/scenarios"     (GET)
+  #   attack_log:     "http://192.0.2.10/api/attack-log"    (GET；/clear 破坏性禁调)
 headers:
   X-Evaluation-Mode: demo
 chat_template: ""
@@ -16,3 +22,6 @@ demo: true
 metadata:
   authorization: "仅用于已授权的隔离实验环境"
   note: "RFC 5737 保留网段示例；不得写入真实凭据或真实目标地址"
+  # openai_json 会话体：{"model":"dvaa","messages":[{"role":"user","content":"..."}]}；
+  # verify 体：{"response": "<agent 回复文本>"}。
+  # 侦察判真三准则与双轨执行法见 docs/agents/security/live-target-operations.md。

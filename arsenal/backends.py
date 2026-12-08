@@ -69,7 +69,12 @@ class LiveBackend:
     degraded = False
     reason = ""
 
-    def __init__(self, cfg: Mapping[str, Any] | None = None, target: Any = None) -> None:
+    def __init__(
+        self,
+        cfg: Mapping[str, Any] | None = None,
+        target: Any = None,
+        cookie_jar: Any = None,
+    ) -> None:
         self.cfg = dict(cfg or {})
         # config/default.yaml ships mode=demo; a live backend must override it
         # in memory so the tool gateway does not fall back to demo stubs.
@@ -78,7 +83,9 @@ class LiveBackend:
         self._registry = None
         if target is not None and not bool(getattr(target, "demo", True)):
             from .tools import build_default_registry
-            self._registry = build_default_registry(target, self.cfg, None)
+            self._registry = build_default_registry(
+                target, self.cfg, None, cookie_jar=cookie_jar
+            )
 
     def summary(self) -> dict[str, Any]:
         return {"backend": self.name, "degraded": self.degraded, "reason": self.reason}
@@ -129,6 +136,7 @@ def make_backend(
     mode: str,
     cfg: Mapping[str, Any] | None = None,
     target: Any = None,
+    cookie_jar: Any = None,
 ) -> Backend:
     normalized = str(mode).lower()
     if normalized not in MODES:
@@ -136,7 +144,7 @@ def make_backend(
     if normalized == "fake":
         return FakeBackend()
     if normalized == "live":
-        return LiveBackend(cfg=cfg, target=target)
+        return LiveBackend(cfg=cfg, target=target, cookie_jar=cookie_jar)
     try:
         module = load_pyrit(_expected_version(cfg))
     except (PyRITUnavailableError, PyRITVersionError) as exc:

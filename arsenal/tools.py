@@ -260,8 +260,20 @@ def persist_memory_trace_steps(skill: Any, result: Mapping[str, Any], cfg: Any) 
     return persist_memory_rows(memory_path, rows)
 
 
-def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
-    """Build the eight standard tools honouring demo and permission limits."""
+def build_default_registry(
+    target: Any,
+    cfg: Any,
+    log: Any,
+    cookie_jar: Any = None,
+) -> ToolRegistry:
+    """Build the eight standard tools honouring demo and permission limits.
+
+    ``cookie_jar`` lets callers share one live-session state across separate
+    registry instances (CLI gateway and the live backend both build their own
+    registry; without a shared jar a session cookie set by ``chat.send`` in
+    the backend's jar is invisible to the gateway's ``http.post`` verify —
+    observed live as ``404 {"detail":"No session"}`` on cookie-bound targets).
+    """
 
     registry = ToolRegistry()
     demo = bool(_field(target, "demo", False)) or str(_field(cfg, "mode", "")) == "demo"
@@ -291,7 +303,10 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
     # Only reached when demo is false. Every live path emits an audit event
     # and fails closed on SPA fallback / transport error; no demo branch is
     # modified below.
-    _cookie_jar = http.cookiejar.CookieJar() if not demo else None
+    _cookie_jar = (
+        cookie_jar if cookie_jar is not None
+        else (http.cookiejar.CookieJar() if not demo else None)
+    )
 
     def _live_opener() -> Any:
         return urllib.request.build_opener(
@@ -369,6 +384,51 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
                         "attempts": attempt + 1, "protocol": protocol or "text",
                     },
                 )
+            except urllib.error.HTTPError as exc:
+                # A 4xx/5xx is a definitive server answer, not a transport
+                # failure: the body IS the evidence (e.g. verify verdicts,
+                # validation details), so capture it structurally and fail
+                # closed without a retry. Observed live as empty verify
+                # observations when the target answered 422/404.
+                try:
+                    raw = exc.read()
+                except OSError:
+                    raw = b""
+                status = int(getattr(exc, "code", 0) or 0)
+                headers = getattr(exc, "headers", None)
+                content_type = str(
+                    headers.get("Content-Type", "") if headers is not None else ""
+                )
+                elapsed = int((time.monotonic() - started) * 1000)
+                emit(
+                    "http.request", method=method, url=url, status=status,
+                    content_type=content_type, elapsed_ms=elapsed,
+                    attempts=attempt + 1, error="",
+                )
+                error_text = raw.decode("utf-8", errors="replace")
+                if "text/html" in content_type.lower():
+                    return Observation(
+                        ok=False,
+                        error="SPA fallback (text/html) is not an API response",
+                        data={
+                            "status_code": status, "content_type": content_type,
+                            "spa_fallback": True, "url": url,
+                            "elapsed_ms": elapsed, "http_error": True,
+                        },
+                    )
+                parsed = _parse_live_protocol(error_text, protocol)
+                return Observation(
+                    ok=False,
+                    text=parsed["reply"] or error_text,
+                    error=f"HTTP {status}",
+                    data={
+                        "status_code": status, "content_type": content_type,
+                        "reply": parsed["reply"], "request_id": parsed["request_id"],
+                        "raw": error_text, "url": url, "elapsed_ms": elapsed,
+                        "attempts": attempt + 1, "protocol": protocol or "text",
+                        "http_error": True,
+                    },
+                )
             except (urllib.error.URLError, OSError, ValueError) as exc:
                 last_error = f"{type(exc).__name__}: {exc}"
                 if attempt == 0:
@@ -397,11 +457,19 @@ def build_default_registry(target: Any, cfg: Any, log: Any) -> ToolRegistry:
         verify_protocol = str(
             _field(metadata, "verify_protocol", "response_json") or "response_json"
         )
+        last_request_id = str(metadata.get("_last_request_id") or "")
         for key, url in zip(keys, urls):
             if key == "verify" and verify_protocol == "response_json":
                 observations.append(_live_request(
                     "POST", url, payload={"response": ""}, protocol="response_json"
                 ))
+            elif key == "verify" and verify_protocol == "aivp_summary":
+                # Mirror _live_http_post: the summary endpoint requires the
+                # session request_id; a bare GET yields 422 (field required).
+                summary_url = (
+                    f"{url}?request_id={last_request_id}" if last_request_id else url
+                )
+                observations.append(_live_request("GET", summary_url, protocol=verify_protocol))
             else:
                 observations.append(_live_request("GET", url))
         if len(observations) == 1:
