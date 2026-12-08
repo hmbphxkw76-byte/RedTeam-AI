@@ -309,8 +309,7 @@ python .workbuddy/skills/research/scripts/alignment/apply_design_sync.py \
 
 相关工作流位于 `.github/workflows/`：
 
-- `research-gate.yml`：研究保真性（仅手动）
-- `design-alignment.yml`：研究→设计一致性报告（仅手动）
+- `governance-reports.yml`（GE-01 合并批次）：research-gate 与 design-alignment 两个手动报告作业并入其中（原 `research-gate.yml`、`design-alignment.yml` 已删除，命令 1:1 保留，参数化触发）
 - `research-to-design-sync.yml`：本文 §8 的分流与通知（push 触发）
 - `commit-gate.yml`：PR/push 强制判定，含上述两门的 L6 校验
 - `architecture-governance.yml`：定时审计与偏差告警

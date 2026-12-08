@@ -11,10 +11,8 @@
 | `branch-guard.yml` | PR、全分支 push、`v*` 标签 | `branch-name`、`commit-format`、`merge-conflict`、`tag-integrity` | `contents: read` | 前三项是 |
 | `architecture-governance.yml` | `docs/design/**` 等路径 push/PR；每周定时；手动 | `consistency`、`alert`、`directory_health`、`policy_audit`（+`policy_alert`）、`coverage_baseline`（report-only）、`supply_chain_audit`（warn-only） | 顶层 `contents: read`、`issues: write`；`alert`/`policy_alert` 额外 `issues: write` | 否（判定由 `commit-gate` 承担） |
 | `research-to-design-sync.yml` | `docs/research/**` push | `classify`、`notify`（创建 Issue） | `contents: read`、`issues: write` | 否 |
-| `design-alignment.yml` | 仅手动 | `align`（对齐报告） | `contents: read` | 否 |
-| `spec-pipeline-gate.yml` | 仅手动 | 对齐门 + 单测 | `contents: read` | 否 |
+| `governance-reports.yml` | 仅手动（`report` 参数：all / spec-pipeline / design-alignment / research-gate） | 三个参数化报告作业（spec 对齐门+单测 / design_alignment verify / research gate），命令与原三个独立 workflow 1:1 | `contents: read` | 否 |
 | `structure-gate.yml` | PR 四类事件、全分支 push、手动 | `verify`（结构门禁） | `contents: read` | 是：`directory-structure / verify` |
-| `research-gate.yml` | 仅手动 | 路径门 + 研究门 | `contents: read` | 否 |
 | `portability.yml` | 平台敏感路径 PR/push、每周、手动 | 三 OS 矩阵 + `alert`（schedule/manual 失败建 Issue） | 顶层 `contents: read`；`alert` 额外 `issues: write` | 否 |
 | `skill-alignment-gate.yml` | `skills/**` 等技能路径 PR/push、手动 | `verify`（技能架构对齐 + 契约测试） | `contents: read` | 否（阻断由路径触发的作业失败与 `commit-gate` 的 `LEGACY-SKILL-ALIGNMENT` 承担） |
 | `document-retirement-scan.yml` | 每月 1 日定时、手动 | `scan`（只读扫描 + 候选 Issue） | 顶层 `contents: read`、`issues: write`；`scan` 作业 `contents: read` | 否（处置判定由 `commit-gate` 的 `LEGACY-DOC-RETIREMENT` 承担） |

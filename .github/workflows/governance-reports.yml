@@ -1,0 +1,137 @@
+name: governance-reports
+
+# GE-01（2026-12-08 治理框架 v3 落地批次）：合并原 spec-pipeline-gate / research-gate /
+# design-alignment 三个仅手动 workflow；三个作业命令 1:1 保留，参数化按需选择。
+# PR/push 阻断由 commit-gate L6（LEGACY-SPEC-PIPELINE / LEGACY-PATHS + LEGACY-RESEARCH /
+# LEGACY-DESIGN-ALIGN）承担；覆盖集合校验见 docs/agents/quality/governance-nondegradation-flow.md
+# 承接登记与 .planning/verification-report.md 验证 2（diff 为空）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      report:
+        description: 选择要生成的治理报告
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - spec-pipeline
+          - design-alignment
+          - research-gate
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-reports-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spec-pipeline:
+    if: ${{ github.event.inputs.report == 'all' || github.event.inputs.report == 'spec-pipeline' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Verify spec pipeline alignment
+        shell: bash
+        run: |
+          # 仓库级路径/结构子门已由 commit-gate 的 L6 与 directory-structure / verify 承担；
+          # 此处只运行规范流水线自身的对齐检查，避免重复执行。
+          python scripts/quality/spec_pipeline_gate.py --root .
+
+      - name: Run unit and integration tests
+        shell: bash
+        run: python -m pytest
+
+      - name: Append gate summary
+        if: always()
+        shell: bash
+        run: |
+          echo '## spec-implementation-pipeline 对齐门' >> "$GITHUB_STEP_SUMMARY"
+          cat .reports/spec-pipeline-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spec-pipeline-gate-reports
+          path: |
+            .reports/spec-pipeline-report.md
+            .reports/spec-pipeline-report.json
+          if-no-files-found: warn
+
+  design-alignment:
+    if: ${{ github.event.inputs.report == 'all' || github.event.inputs.report == 'design-alignment' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # verify 为非破坏性校验：registry 与追溯矩阵必须已随变更提交。
+      - name: Verify research → design alignment
+        run: |
+          python .workbuddy/skills/research/scripts/alignment/design_alignment.py verify --root .
+
+      - name: Append gate summary to job summary
+        if: always()
+        run: |
+          echo '## research → design 对齐门' >> "$GITHUB_STEP_SUMMARY"
+          cat docs/design/alignment/reports/ci-comment.md >> "$GITHUB_STEP_SUMMARY" || true
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo '[下载可视化差异报告](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-alignment-reports
+          path: |
+            docs/design/alignment/reports/alignment-report.html
+            docs/design/alignment/reports/alignment-report.md
+            docs/design/alignment/reports/alignment-report.json
+            docs/design/alignment/reports/alignment-debt.md
+            docs/design/alignment/reports/ci-comment.md
+          if-no-files-found: warn
+
+  research-gate:
+    if: ${{ github.event.inputs.report == 'all' || github.event.inputs.report == 'research-gate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # 路径引用检查由 commit-gate 的 LEGACY-PATHS 与 portability 作业承担，
+      # 此处只运行研究治理门，避免同一检查重复执行。
+      - name: Run research governance gate
+        run: |
+          python .workbuddy/skills/research/scripts/research/research_gate.py \
+            --root docs/research \
+            --json docs/research/reports/gate-report.json \
+            --report docs/research/reports/gate-report.md
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-gate-report
+          path: |
+            docs/research/reports/gate-report.json
+            docs/research/reports/gate-report.md
+          if-no-files-found: warn
