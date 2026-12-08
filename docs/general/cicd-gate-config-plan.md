@@ -35,7 +35,7 @@
 | document_retirement_policy.json | 类型矩阵 T0–T14 + 处置前置 + 宽限期 + 审计 9 要素 | LEGACY-DOC-RETIREMENT + retirement-scan | 用户终审；零自动删除 |
 | docs_registry.json | 84 份登记 + header_scope + generated_globs | docs_registry_gate（GE-02 扩展：README §4 双向机校验） | registry 单源人工维护 |
 
-## 3. 自动化规则接线（.planning/automation-rules.json，12 条）
+## 3. 自动化规则接线（docs/agents/quality/automation_rules.json，12 条；2026-12-08 受控化，原 `.planning/automation-rules.json` 工作稿）
 
 - 10 条 existing：TPL-COMMIT-GATE / TPL-BRANCH-GUARD / TPL-TESTING / TPL-DOC-RETIREMENT / TPL-CHANGE-CONTROL / TPL-STRUCTURE-GATE / TPL-PLANNING-ARTIFACTS / TPL-A1-SKILL-ADMISSION / TPL-A3-SCORING / TPL-A4-EVIDENCE——全部绑定现行命令与挂载点，零新增门禁本体。
 - 2 条 planned：TPL-F0-CHECKLIST（GE-03）、TPL-G1-FREEZE（GE-04）——落点在本文件 §4 登记，实现后转入 existing。

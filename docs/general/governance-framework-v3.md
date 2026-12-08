@@ -1,6 +1,6 @@
 # RedTeam-AI 治理框架 v3（蓝图留档）
 
-> **状态**：active（L4，历史蓝图留档：2026-12-08 C3 确认后按 `docs/README.md` §8.2 迁入；规范内容已经 AGENTS.md v3.0（change-control 批次 B-2026-12-08）、GE-01 workflow 合并与 GE-05 L6 补齐落地）｜ **主题**：治理框架 v3 蓝图记录 ｜ **登记**：docs_registry.json ｜ 工作底稿：`.planning/deliverables/`（本地）
+> **状态**：active（L4，历史蓝图留档：2026-12-08 C3 确认后按 `docs/README.md` §8.2 迁入；规范内容已经 AGENTS.md v3.0（change-control 批次 B-2026-12-08）、GE-01 workflow 合并与 GE-05 L6 补齐落地）｜ **主题**：治理框架 v3 蓝图记录 ｜ **登记**：docs_registry.json ｜ 工作底稿已消费并受控化（2026-12-08 T7 批次：模板清单→`docs/agents/quality/inspection-templates.md`，自动化索引→`docs/agents/quality/automation_rules.json`）
 > **不降级声明**：v3 相对 v2.1 门禁覆盖集合零删减；唯一覆盖集合变化为 GE-05 补齐显式化（EXAM-PATH-GUARD 入 L6 清单，属覆盖增强）；全部内嵌确认点保留。
 > **三要素**：每节含执行标准、校验规则、责任边界。
 
@@ -13,7 +13,7 @@
 
 ## 2. L1 路由索引
 
-- **执行标准**：场景路由表 R1–R7 保持；**新增 R8**：攻击线检验节点（A1 技能准入 / A3 成功率度量 / A4 归证完整性）出证前加载对应模板（`.planning/templates/` 落地后受控化）。能力域索引在 v2.1 §5 基础上新增三行（攻击技能准入/攻击效果度量/归证完整性），commit gate 行更新为"L6 含 EXAM-PATH-GUARD，16 条 legacy 检查"。
+- **执行标准**：场景路由表 R1–R7 保持；**新增 R8**：攻击线检验节点（A1 技能准入 / A3 成功率度量 / A4 归证完整性）出证前加载对应模板（受控清单：`docs/agents/quality/inspection-templates.md`；自动化索引：`docs/agents/quality/automation_rules.json`）。能力域索引在 v2.1 §5 基础上新增三行（攻击技能准入/攻击效果度量/归证完整性），commit gate 行更新为"L6 含 EXAM-PATH-GUARD，16 条 legacy 检查"。
 - **校验规则**：指针 ≤2 跳；未列入索引的 L1 文档以 docs/README.md §4 兜底（GE-02 后由 gate 机校验双向一致）。
 - **责任边界**：索引不替代权威文档；capability-doc 分层技能（AR-04）不得在索引中声明可执行能力。
 

@@ -1,0 +1,291 @@
+{
+  "version": "1.0",
+  "updated": "2026-12-08",
+  "description": "自动化校验规则注册表（机器权威索引）：12 条 TPL-* 规则绑定既有命令与 CI 挂载点，机器参数兼容 commit_gate_policy.json legacy_checks 结构；全部 existing（GE-03 f0_check.py / GE-04 freeze_source.py 2026-12-08 落地）。全部规则不加新门禁本体，仅登记执行口径；模板正文见 docs/agents/quality/inspection-templates.md。",
+  "compat": {
+    "schema_ref": "docs/agents/quality/commit_gate_policy.json#legacy_checks",
+    "field_mapping": "id=规则ID; when=触发路径; command=执行命令; template=检验模板; blocking=阻断行为; exemption=豁免登记要求"
+  },
+  "rules": [
+    {
+      "id": "TPL-COMMIT-GATE",
+      "status": "existing",
+      "when": [
+        "**"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/commit_gate.py",
+        "--root",
+        ".",
+        "run"
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#2-tpl-commit-gate",
+      "mount": [
+        ".githooks/pre-commit",
+        ".githooks/pre-push",
+        ".github/workflows/commit-gate.yml"
+      ],
+      "blocking": "任一层违规即拦截提交/PR；报告出库 .reports/commit-gate-report.*",
+      "exemption": "仅 skip.allowed_rules 6 条可跳过，理由>=8字符，登记 docs/agents/reports/commit-gate-skip.jsonl；SEC-*/SCOPE-*/CM-*/LEGACY-* 不可跳"
+    },
+    {
+      "id": "TPL-BRANCH-GUARD",
+      "status": "existing",
+      "when": [
+        "PR",
+        "push"
+      ],
+      "command": [
+        "python",
+        "scripts/branching/branch_guard.py",
+        "--root",
+        ".",
+        "branch-name"
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#3-tpl-branch-guard",
+      "mount": [
+        ".github/workflows/branch-guard.yml",
+        "scripts/branching/runners/*"
+      ],
+      "blocking": "分支名/提交格式/冲突预检任一失败阻断合并；远端 5 项必需检查",
+      "exemption": "无豁免；受保护分支直接提交为禁止动作"
+    },
+    {
+      "id": "TPL-TESTING",
+      "status": "existing",
+      "when": [
+        "scripts/**",
+        "tests/**",
+        "arsenal/**",
+        "exam/**",
+        "config/**",
+        "skills/**",
+        ".githooks/**"
+      ],
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#4-tpl-testing",
+      "mount": [
+        "commit_gate_policy.json#unit_test",
+        ".github/workflows/commit-gate.yml"
+      ],
+      "blocking": "触发面命中且 pytest 失败即 UNIT-TESTS 阻断",
+      "exemption": "UNIT-TESTS 在 skip.allowed_rules 内，可带理由跳过并登记"
+    },
+    {
+      "id": "TPL-DOC-RETIREMENT",
+      "status": "existing",
+      "when": [
+        "docs/archive/**",
+        "docs/agents/document-retirement-policy.md",
+        "docs/agents/quality/document_retirement_policy.json",
+        "scripts/quality/document_retirement.py"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/document_retirement.py",
+        "verify",
+        "--root",
+        ".",
+        "--quiet"
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#5-tpl-doc-retirement",
+      "mount": [
+        ".githooks/pre-commit LEGACY-DOC-RETIREMENT",
+        ".github/workflows/document-retirement-scan.yml (scan 只读)"
+      ],
+      "blocking": "审计日志改写/缺要素/时间倒序/指纹不符/登记簿指向缺失即阻断",
+      "exemption": "处置修正走新计划+新追加记录，禁止改写历史日志"
+    },
+    {
+      "id": "TPL-CHANGE-CONTROL",
+      "status": "existing",
+      "when": [
+        "AGENTS.md",
+        "docs/agents/agents-md-change-control.md",
+        "docs/agents/multi-agent-contract.md",
+        "docs/agents/interaction-protocol-examples.md",
+        "docs/agents/planning-artifacts-policy.md"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/agents_md_change_control_gate.py",
+        "--root",
+        ".",
+        "--quiet"
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#6-tpl-change-control",
+      "mount": [
+        ".githooks/pre-commit AGENTS-CHANGE-CONTROL"
+      ],
+      "blocking": "缺字面值/清单-计数不一致/悬空指针即阻断",
+      "exemption": "无豁免"
+    },
+    {
+      "id": "TPL-STRUCTURE-GATE",
+      "status": "existing",
+      "when": [
+        "**"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/structure_gate.py",
+        "--since",
+        "<base>",
+        "--root",
+        "."
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#8-tpl-structure-gate",
+      "mount": [
+        ".githooks/pre-commit (--staged)",
+        ".github/workflows/structure-gate.yml"
+      ],
+      "blocking": "FO-01~10 任一违规即阻断；预检 new_path.py 提供整改建议",
+      "exemption": "豁免仅存在于 directory_policy.json EX 条目；阈值调整须 PR 审核"
+    },
+    {
+      "id": "TPL-PLANNING-ARTIFACTS",
+      "status": "existing",
+      "when": [
+        "任何文件新增/修改/移动"
+      ],
+      "command": [
+        "人工三项测试（无脚本；机器边界=gitignore 隔离 + docs_registry_gate 拒绝未注册）"
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#7-tpl-planning-artifacts",
+      "mount": [
+        "AGENTS.md §4",
+        "docs_registry_gate.py（间接）"
+      ],
+      "blocking": "工程产物入 .planning/ 或未注册 docs 文档即 gate 失败",
+      "exemption": "冲突时 destination+lifecycle 覆盖 location，标 migration pending 走治理通道"
+    },
+    {
+      "id": "TPL-A1-SKILL-ADMISSION",
+      "status": "existing",
+      "when": [
+        "skills/**",
+        "arsenal/payload_registry.py",
+        "skills/templates/**"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/skill-alignment/skill_alignment_gate.py",
+        "--root",
+        ".",
+        "--quiet"
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#9-tpl-a1-skill-admission",
+      "mount": [
+        ".githooks/pre-commit LEGACY-SKILL-ALIGNMENT",
+        ".github/workflows/skill-alignment-gate.yml",
+        "LEGACY-ASSET-MANIFEST (pytest tests/gates/test_assets_manifest.py)"
+      ],
+      "blocking": "模板四强制缺项/manifest 违规/载荷哈希不符即阻断",
+      "exemption": "无豁免；固定措辞载荷 variant_allowed=false"
+    },
+    {
+      "id": "TPL-A3-SCORING",
+      "status": "existing",
+      "when": [
+        "arsenal run/report 输出",
+        "exam 场景验收"
+      ],
+      "command": [
+        "python",
+        "-m",
+        "arsenal",
+        "verify",
+        "<run_dir>",
+        "--cleanup"
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#10-tpl-a3-scoring",
+      "mount": [
+        "arsenal cli verify_live_mode (live 三重门)",
+        "exam/scenarios/runner.py dispatch",
+        "pytest tests/exam/**"
+      ],
+      "blocking": "verdict 复现不一致/cleanup 残留未清即阻断报告生成（cleanup_pending）",
+      "exemption": "undetermined 单列不计入成功率；禁人工改判"
+    },
+    {
+      "id": "TPL-A4-EVIDENCE",
+      "status": "existing",
+      "when": [
+        "report 生成",
+        "考试提交",
+        "evidence/**",
+        "exam/evidence/**"
+      ],
+      "command": [
+        "python",
+        "-m",
+        "arsenal",
+        "replay",
+        "<run_dir>",
+        "&&",
+        "python",
+        "scripts/security/seal_exam_evidence.py",
+        "verify"
+      ],
+      "template": "docs/agents/quality/inspection-templates.md#11-tpl-a4-evidence",
+      "mount": [
+        "arsenal/reporting/preflight.py",
+        "scripts/security/seal_exam_evidence.py",
+        ".githooks SEC-SECRETS"
+      ],
+      "blocking": "preflight REJECTED / 封存不一致 / 七件套缺件即阻断提交",
+      "exemption": "无豁免；覆盖疑似走 --rotate 确认"
+    },
+    {
+      "id": "TPL-F0-CHECKLIST",
+      "status": "existing",
+      "landed": "2026-12-08",
+      "when": [
+        "全跑 F0 入口"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/f0_check.py",
+        "--flow-card-id",
+        "<id>",
+        "--root",
+        "."
+      ],
+      "template": "docs/agents/full-chain-pipeline.md §4（产物与判定不变）",
+      "mount": [
+        "scripts/quality/f0_check.py（GE-03 落地）"
+      ],
+      "blocking": "6 项任一 BLOCK 不进 F1；产物与现行手工口径逐字节等价",
+      "exemption": "无"
+    },
+    {
+      "id": "TPL-G1-FREEZE",
+      "status": "existing",
+      "landed": "2026-12-08",
+      "when": [
+        "spec-pipeline G1"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/freeze_source.py",
+        "--source",
+        "<源文档路径>",
+        "--expect",
+        "<NAME>=<N>"
+      ],
+      "template": "docs/agents/spec-implementation-pipeline.md §2 G1（判定不变）",
+      "mount": [
+        "scripts/quality/freeze_source.py（GE-04 落地；终判复用 spec_pipeline_gate.py 校验）"
+      ],
+      "blocking": "cmp 非 0 / 哈希不等 / 条款计数不一致即 BLOCK",
+      "exemption": "无"
+    }
+  ],
+  "provenance": "受控化自 .planning/automation-rules.json（Phase 4 工作稿），2026-12-08 T7 收口批次晋升并注册 docs_registry.json（提交批次 feature/governance-template-index-landing）"
+}

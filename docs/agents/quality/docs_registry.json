@@ -888,9 +888,19 @@
       "authority": "L1",
       "status": "active",
       "owner": "architecture",
-      "summary": "标准化检验模板清单：治理 7 节点 + 攻击线 3 节点 + 2 个 planned 规则的提交/出证前检验口径（AGENTS.md R8/§5 路由至此）",
+      "summary": "标准化检验模板清单：治理 7 节点 + 攻击线 3 节点 + 2 个封装规则（GE-03/04 已落地）的提交/出证前检验口径（AGENTS.md R8/§5 路由至此）",
       "editable": true,
       "source_of_truth_for": "标准化检验模板清单"
+    },
+    {
+      "path": "docs/agents/quality/automation_rules.json",
+      "role": "machine-policy",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "自动化校验规则注册表：12 条 TPL-* 规则绑定既有命令与 CI 挂载点（兼容 commit_gate_policy legacy_checks 结构），模板正文见 inspection-templates.md",
+      "editable": true,
+      "source_of_truth_for": "自动化校验规则索引"
     },
     {
       "path": "docs/agents/quality/stage12-workorders-coverage-ledger.md",
@@ -961,7 +971,6 @@
       "summary": "攻击线优化实施方案留档（AR-01~10 + GE-01~08、分阶段路径、验证指标、合规边界、迭代机制；含 Phase 6 修订附录）",
       "editable": true,
       "source_of_truth_for": ""
-
     }
   ],
   "header_scope": [

@@ -99,7 +99,7 @@
 | 提示词审计缓存失效检查 | `agents/prompt-audit/prompt-caching.md` | — | 上游 `shared/prompt-caching.md` 的项目等价入口 |
 | 需求入口与治理演进回路 | `agents/requirement-intake.md` | 分诊标签：`agents/triage-labels.md`；衔接：`agents/spec-implementation-pipeline.md`（G2/G3 确认点） | 四通道决策树（缺陷/规范落地/研究先行/直接实现）；偏差→spec-change 升级条件 |
 | spec-pipeline 过程证据契约 | `agents/quality/spec-pipeline-evidence-contract.md` | 门禁配置：`agents/quality/spec_pipeline_policy.json`（`evidence_contract` 开关） | E-1~E-7 七类证据分类；MVP 证据七件套是其唯一已登记实例形态 |
-| 标准化检验模板清单（提交/出证前检验口径） | `agents/quality/inspection-templates.md` | 自动化规则索引：`.planning/automation-rules.json`（GE-02 落地后受控化）；蓝图留档：`general/` 4 份 L4 记录 | AGENTS.md §1.3 R8 与 §5 三行路由至此；GE-01 批次后 workflow 共 10 个 |
+| 标准化检验模板清单（提交/出证前检验口径） | `agents/quality/inspection-templates.md` | 自动化规则索引：`agents/quality/automation_rules.json`（2026-12-08 受控化）；蓝图留档：`general/` 4 份 L4 记录 | AGENTS.md §1.3 R8 与 §5 三行路由至此；GE-01 批次后 workflow 共 10 个 |
 
 ## 5. 高频困惑
 

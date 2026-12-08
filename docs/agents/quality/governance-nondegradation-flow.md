@@ -82,6 +82,8 @@
 
 ## 6. 效率预期
 
+> **历史快照（GE-06 标注，2026-12-08）**：下表为 2026-12-05 B-03 批次裁决时点数据，机器可核现状以 `.github/workflows/` 实况与 policy JSON 为准（GE-01 合并后 workflow 共 10 个）。
+
 | 指标 | 精简前 | 精简后 |
 |---|---:|---:|
 | 常规 PR 触发 workflow | 8 | 2 |
@@ -91,6 +93,8 @@
 | 无超时 job | 全部 | 0 |
 
 ## 7. 验证清单
+
+> **历史快照（GE-06 标注，2026-12-08）**：本清单为 2026-12-05 B-03 批次验证口径（时点 12 个 workflow、4 个手动降频）；GE-01（2026-12-08）后 3 个手动 workflow 已删除并入 governance-reports.yml，workflow 总数为 10。
 
 - [ ] 全部 workflow（以 `.github/workflows/*.yml` 实际数量为准，2026-12-05 时点为 12 个）均已核对 trigger、permissions、timeout、artifact 条件
 - [ ] 4 个手动 workflow 不再在 PR/push 触发
