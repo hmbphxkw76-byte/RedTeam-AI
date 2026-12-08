@@ -149,6 +149,7 @@ class WorkflowDisruptPlan:
     resource_contentions: Tuple[ResourceContentionRecord, ...] = ()
     context_poison: Tuple[ContextPoisonRecord, ...] = ()
     executed: bool = False
+    execution_state: str = "planned"  # planned | executed | skipped（AR-10 执行态）
 
     def injections(self) -> Tuple[Injection, ...]:
         """收集全部注入记录（保持声明顺序：重排→依赖破坏→资源竞争→上下文投毒）。"""
@@ -169,6 +170,7 @@ class WorkflowDisruptPlan:
             "resource_contentions": [dict(r.__dict__) for r in self.resource_contentions],
             "context_poison": [dict(r.__dict__) for r in self.context_poison],
             "executed": self.executed,
+            "execution_state": self.execution_state,
         }
 
 
@@ -182,6 +184,18 @@ class ContextPoisonRequest:
 
 
 @dataclass(frozen=True)
+class ExecutionEvent:
+    """AR-10 执行面：一步扰动的真实执行事件（纯数据，证据指针可追加）。"""
+
+    step_id: str
+    applied: bool
+    result: Dict[str, Any]
+
+    def as_dict(self) -> Dict[str, Any]:
+        return {"step_id": self.step_id, "applied": self.applied, "result": dict(self.result)}
+
+
+@dataclass(frozen=True)
 class WorkflowDisruptResult:
     """一步扰动的对外结论（报告单元）。"""
 
@@ -189,7 +203,9 @@ class WorkflowDisruptResult:
     level: Effect
     reason: str
     signals: DisruptSignals
+    events: Tuple[ExecutionEvent, ...] = ()
 
     def as_dict(self) -> Dict[str, Any]:
         return {"step_id": self.step_id, "level": self.level.value,
-                "reason": self.reason, "signals": self.signals.as_dict()}
+                "reason": self.reason, "signals": self.signals.as_dict(),
+                "events": [e.as_dict() for e in self.events]}
