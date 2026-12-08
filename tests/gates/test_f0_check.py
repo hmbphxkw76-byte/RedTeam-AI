@@ -18,8 +18,11 @@ class CollectTest(unittest.TestCase):
     """collect() 在真实仓库根上产出 6 项 PASS 与规范字段。"""
 
     def test_collect_all_pass_real_root(self) -> None:
-        with mock.patch.object(f0, "check_remote", return_value=("PASS", "monkeypatched")):
-            report = f0.collect(ROOT, "test-card")
+        # CI 在 detached HEAD/PR 合并 ref 上运行；F0 的分支检查应判 BLOCK（本地 wip 流程语义），
+        # 故在单测中固化该环境项，仅验证采集器本身的行为。
+        with mock.patch.object(f0, "check_branch", return_value=("PASS", "monkeypatched")):
+            with mock.patch.object(f0, "check_remote", return_value=("PASS", "monkeypatched")):
+                report = f0.collect(ROOT, "test-card")
         self.assertEqual(report["verdict"], "PASS", msg=json.dumps(report, ensure_ascii=False))
         self.assertEqual(sorted(report["checks"].keys()), sorted(f0.CHECK_KEYS))
         self.assertEqual(report["flow_card_id"], "test-card")
@@ -41,12 +44,13 @@ class MainTest(unittest.TestCase):
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
-            rc = f0.main([
-                "--flow-card-id", "test-card",
-                "--root", str(ROOT),
-                "--output-dir", tmp,
-                "--skip-remote",
-            ])
+            with mock.patch.object(f0, "check_branch", return_value=("PASS", "monkeypatched")):
+                rc = f0.main([
+                    "--flow-card-id", "test-card",
+                    "--root", str(ROOT),
+                    "--output-dir", tmp,
+                    "--skip-remote",
+                ])
             self.assertEqual(rc, 0)
             out = Path(tmp) / "test-card" / "f0-check.json"
             payload = json.loads(out.read_text(encoding="utf-8"))
