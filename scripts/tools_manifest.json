@@ -173,6 +173,12 @@
       "purpose": "提交一致性门禁"
     },
     {
+      "path": "scripts/quality/concurrent_session_guard.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "并行会话守卫检测器（advisory，pre-commit 自动触发）"
+    },
+    {
       "path": "scripts/quality/f0_check.py",
       "kind": "python",
       "owner": "GE-03",
