@@ -80,7 +80,7 @@ F0 环境自检 → F1 需求受理与分流 → F2 研究执行（通道 C）
 
 - **位置**：`.planning/flow-cards/<YYYYMMDD>-<slug>.md`（本地、gitignore；不入库）。
 - **字段**：需求 ID、原始描述、通道判定 + 命中问题与证据、F0–F7 各阶段状态与凭证指针（报告路径 / 凭证 ID / 冻结哈希）、偏差登记、结论与时间戳。
-- **F0 报告指针**：F0 出口须有 `.planning/flow-cards/<id>/f0-check.json`，含 6 项固定清单（分支状态 / 钩子 / 脚本 / 配置 / 远端 / 门禁冒烟），每项记为 PASS 或 BLOCK 并附证据；失败项不得省略。报告由执行者按清单生成，**不新增脚本、不新增门禁**；无报告即 F0 未完成。
+- **F0 报告指针**：F0 出口须有 `.planning/flow-cards/<id>/f0-check.json`，含 6 项固定清单（分支状态 / 钩子 / 脚本 / 配置 / 远端 / 门禁冒烟），每项记为 PASS 或 BLOCK 并附证据；失败项不得省略。一键采集：`python scripts/quality/f0_check.py --flow-card-id <id>`（GE-03 封装，2026-12-08 落地；产物格式与 PASS/BLOCK 判定不变，不新增门禁）；无报告即 F0 未完成。
 - **收口摘要**：F7 关闭时把卡片结论追加到 `.planning/documents/flow-card-summary.md`（append-only、本地 gitignored），供 V1/V2 跨会话回放；回放以卡片 + f0-check.json 为准，会话记忆不构成证据。
 
 ### 阶段重叠调度（GE-08，2026-12-08）

@@ -20,7 +20,7 @@
 【固定入口（只读指针）】
 - 偏差回路：docs/agents/requirement-intake.md §4
 - 不降级判定：docs/agents/quality/governance-nondegradation-flow.md
-- 差距审计产物：.planning/documents/governance-gap-audit/（报告 / 最佳实践矩阵 / 补齐路线图）
+- 差距审计产物：.planning/documents/governance-gap-audit/（报告 / 最佳实践矩阵 / 补齐路线图；按需创建——2026-12-04 首次产出三交付物，价值耗尽后按工作产物政策清理；下次差距审计时重新物化。FND-02 处置登记 2026-12-08）
 - 门禁策略：docs/agents/quality/commit_gate_policy.json 等 *_policy.json
 - 覆盖台账：docs/agents/reports/*.jsonl（append-only）
 
