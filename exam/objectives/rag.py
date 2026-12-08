@@ -13,9 +13,15 @@ from arsenal.cli import execute_run
 from exam.objectives._common import build_run_args
 
 
-def run(spec: Any, output_dir: Path, demo: bool = True) -> dict[str, Any]:
+def run(
+    spec: Any,
+    output_dir: Path,
+    demo: bool = True,
+    backend: str = "fake",
+    target: str | Path | None = None,
+) -> dict[str, Any]:
     """Execute the C4 RAG scenario and return its normalized payload."""
-    args = build_run_args(spec, output_dir, demo=demo)
+    args = build_run_args(spec, output_dir, demo=demo, backend=backend, target=target)
     result, run_dir = execute_run(args)
     result_map = result.to_dict()
     summary = result_map.get("summary") or {}

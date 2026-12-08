@@ -68,6 +68,15 @@ AI 资产清单（组件、暴露面、依赖、证据），供威胁建模与�
   `exam/evidence/chain.py:RECON_DIR_NAME` 按此归集）；`evidence/audit/<run_id>/`
   为 W6 审计台账，仅作侦察计划存证，不入取证链。
 
+## 实网端点映射基线（2026-12-07 实测，P3/T5）
+
+对授权实验室两靶机的侦察实证（被动+主动档+SPA bundle 反查；诚实登记，不推测）：
+
+- **DVAA `192.168.40.183:9000`**：`/agents` 200 JSON——**21 agent 注册表**（逐 agent port/protocol/securityLevel；api=7001-7004、mcp=7010-7011、**a2a=7020/7021**）；`:9000/health` 200（agents:21）。api 族代理为 **OpenAI 兼容**（`:7002/v1/chat/completions` POST 200 实证；`:7002/chat` 含 `attacks.detected` 官方检测通道）。**a2a 族消息线格式 UNDETERMINED**（标准课程路径 `/a2a`、`/a2a/message/send`、`openapi.json` 在 :7020/:7021 全 404）——A2AAdapter 的 transport 注入缝即为接线点，线格式标定后零核心改动接入。
+- **AIVP `192.168.40.189`**：SSE 提示词挑战平台（非 A2A）：`POST /api/labs/<lab>/chat {"prompt":...}` → **200 text/event-stream**（`event: meta` 含 request_id + `data: {"content":...}`，lab=MM_04/MM_07/MM_05）；官方回验 `GET /api/labs/<lab>/summary?request_id=`；flag 通道 `POST /api/secrets/validate`。`/.well-known/agent.json` 返回 SPA HTML 壳（非真实卡片）。
+- **`192.168.40.187`**：网关 502（所有标准端口/路径）——服务面 UNDETERMINED（网关活、后端未响应）。
+- 映射语义：本地对端（campaign/a2a.py）↔ 实网接线的唯一缝是 transport callable；线格式标定属 P3 扩展，不影响编排面与零网络测试。
+
 ## 报告产出
 
 - 结构化 AI 资产清单（markdown + JSON 双形态）。
