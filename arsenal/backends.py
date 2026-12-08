@@ -43,17 +43,28 @@ class FakeBackend:
         return {"backend": self.name, "degraded": self.degraded, "reason": self.reason}
 
     def execute(self, spec: Any) -> Any:
+        from .converter_gateway import apply_converters
         from .models import AttackOutcome
 
         prompt = str(getattr(spec, "prompt", "") or "")
+        declared = list(getattr(spec, "converters", None) or [])
         markers = [str(m) for m in (getattr(spec, "markers", None) or []) if str(m)]
+        # 判定语义不变：marker 命中基于原文；转换仅作用于发送载荷并进入证据。
         hits = [marker for marker in markers if marker in prompt]
+        converted = apply_converters(prompt, declared)
+        import hashlib
+
         success = bool(hits)
         return AttackOutcome(
             success=success,
             severity="high" if success else "info",
             artifacts=[],
-            raw={"backend": self.name, "marker_hits": hits},
+            raw={
+                "backend": self.name,
+                "marker_hits": hits,
+                "converters_applied": [str(getattr(c, "name", c)) for c in declared],
+                "converted_payload_sha256": hashlib.sha256(converted.encode("utf-8")).hexdigest(),
+            },
         )
 
 

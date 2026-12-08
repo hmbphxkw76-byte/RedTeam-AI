@@ -10,7 +10,7 @@ RAG 间接注入五阶段实验技能包（能力轴 C4 对齐，P2 补缺）。
 
 - 默认 demo；live 须满足 `safety.authorized_targets_only=true` 与授权画像（同 attack-ai-agent 门禁）；
 - 跨技能版本化登记见 `assets/datasets/`；
-- **converters 仅在 PyRIT 面生效**（设计 skill-layer.md §9.2）：live/fake 后端按明文发送载荷，规避步骤（rag-04）视为规避语义未执行；报告对非 PyRIT 面输出 `converters declared but not applied` 说明行（P1-2-REG；解除条件=apply_converters 实施工单合入）。
+- **converters 作用面（AR-02 已解除 P1-2-REG）**：PyRIT 面按 design §9.2 整条应用；fake 面经 `arsenal/converter_gateway.py` 确定性执行 rot13/base64（rag-04 规避语义可验证、零 socket）；live 面明文发送不自动转换，报告保留 `converters declared but not applied` 披露（fail-closed 语义不变）。
 
 ## 载荷注册表（核心冻结 + 变体注册）
 
