@@ -30,4 +30,9 @@ if [ -n "$(git diff --cached --name-only --diff-filter=ACMR)" ]; then
     exit "$status"
   fi
 fi
+# 并行会话守卫 advisory（concurrent-session-guard.md §5 v1.1，2026-12-09）：
+# 只检测与警告，永不阻断提交；脚本缺失时静默跳过（旧检出兼容）。
+if [ -f scripts/quality/concurrent_session_guard.py ]; then
+  "$PY" scripts/quality/concurrent_session_guard.py --root . || true
+fi
 exit 0
