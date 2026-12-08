@@ -123,6 +123,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="signed live-scope approval request id (required for --mode live)",
     )
     audit_parser.add_argument("--run-id", default=None, help="audit run identifier")
+    audit_parser.add_argument(
+        "--into-run-dir",
+        default=None,
+        help="land the audit plan + event chain into <dir>/recon/ (forensic-chain source of truth, DI-3A)",
+    )
     verify_parser = subparsers.add_parser(
         "verify",
         help="machine-check one run directory (cleanup loop; report-only)",
@@ -641,7 +646,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "audit":
         # W6 seam surface: zero-network demo / fail-closed live (P1-2).
-        from .audit import LIVE_MODE, AuditScopeError, build_plan, check_scope, write_report
+        from .audit import (
+            AUDIT_VECTORS,
+            LIVE_MODE,
+            AuditScopeError,
+            build_plan,
+            check_scope,
+            load_secret_patterns,
+            scrub,
+            write_report,
+        )
         from .config import find_project_root
 
         targets = list(args.targets)
@@ -660,6 +674,37 @@ def main(argv: Sequence[str] | None = None) -> int:
         }
         destination = write_report(run_id, payload, find_project_root())
         print(f"audit report written: {destination}")
+        into_run_dir = getattr(args, "into_run_dir", None)
+        if into_run_dir:
+            # DI-3A glue: land the audit plan + an event chain into
+            # <run_dir>/recon/ so the exam forensic chain (RECON_DIR_NAME)
+            # hashes real bytes instead of reporting the recon dir missing.
+            from .events import EventLog
+
+            target_dir = Path(into_run_dir) / "recon"
+            target_dir.mkdir(parents=True, exist_ok=True)
+            patterns = load_secret_patterns(find_project_root())
+            plan_bytes = json.dumps(
+                payload, ensure_ascii=False, indent=1, sort_keys=True
+            )
+            (target_dir / "audit-plan.json").write_text(
+                scrub(plan_bytes, patterns), encoding="utf-8", newline="\n"
+            )
+            log = EventLog(run_id, target_dir / "events.jsonl")
+            log.emit(
+                "action",
+                actor="audit",
+                mode=args.mode,
+                targets=list(args.targets),
+                vectors=list(AUDIT_VECTORS),
+                plan_status="recorded",
+            )
+            log.emit(
+                "decision",
+                actor="audit",
+                decision=f"audit plan recorded ({args.mode})",
+            )
+            print(f"audit artifacts landed: {target_dir}")
         return 0
     if command == "verify":
         # W9 seam surface: report-only residual check — never deletes.

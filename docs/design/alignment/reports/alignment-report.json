@@ -1,7 +1,7 @@
 {
   "summary": {
     "verdict": "PASS",
-    "generated_at": "2026-12-07T21:55:52+08:00",
+    "generated_at": "2026-12-08T11:00:27+08:00",
     "strict": false,
     "total_items": 874,
     "aligned": 305,
@@ -6564,12 +6564,12 @@
       "missing_terms": [
         "只接",
         "字段",
+        "实证",
         "层级",
         "式提",
         "引入",
         "据目",
-        "接受",
-        "提交"
+        "接受"
       ]
     },
     {
@@ -10212,12 +10212,13 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.0,
-      "matched_terms": [],
+      "match_ratio": 0.2,
+      "matched_terms": [
+        "26"
+      ],
       "missing_terms": [
         "tools/osai_orchestrator/planning.py:26",
         "min_steps",
-        "26",
         "osai_orchestrator",
         "planning",
         "planner",
@@ -10346,9 +10347,10 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.083,
+      "match_ratio": 0.167,
       "matched_terms": [
-        "index"
+        "index",
+        "实证"
       ],
       "missing_terms": [
         "tools/report_exam/index.py:14",
@@ -10358,8 +10360,7 @@
         "实现",
         "式提",
         "据目",
-        "接受",
-        "提交"
+        "接受"
       ]
     },
     {
@@ -19495,17 +19496,17 @@
           "exact": true
         }
       ],
-      "match_ratio": 0.5,
+      "match_ratio": 0.4,
       "matched_terms": [
         "getcalleridentity",
         "cloudtrail",
         "产生",
-        "噪声",
-        "权限"
+        "噪声"
       ],
       "missing_terms": [
         "任何",
         "即使",
+        "式拒",
         "拒绝",
         "无需",
         "显式"

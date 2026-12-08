@@ -29,6 +29,11 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("scenario_id")
     run_parser.add_argument("--demo", action="store_true", default=True)
     run_parser.add_argument("--live", action="store_true")
+    run_parser.add_argument(
+        "--target",
+        default="",
+        help="target profile path (required with --live; must satisfy the arsenal live gates)",
+    )
     run_parser.add_argument("--output", default="", help="run directory override")
     report_parser = subparsers.add_parser(
         "report", help="assemble a report spec from one exam run directory"
@@ -59,14 +64,39 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"error: unknown scenario: {scenario_id}", file=sys.stderr)
             return 2
         if bool(getattr(args, "live", False)):
-            print(
-                "error: live 模式在 P0b 范围外（须授权画像 + verify_live_mode 预检，后续批次启用）",
-                file=sys.stderr,
+            # DI-4A (2026-12-07): live override rides the arsenal live gates
+            # (verify_live_mode + _safety_clear) - a real *.local.yaml target
+            # profile is mandatory here; the gates do the rest inside execute_run.
+            target = str(getattr(args, "target", "") or "")
+            if not target:
+                print(
+                    "error: --live requires --target (real target profile, *.local.yaml)",
+                    file=sys.stderr,
+                )
+                return 2
+            from pathlib import Path as _Path
+
+            from arsenal.config import load_target_profile
+
+            profile = load_target_profile(_Path(target))
+            if bool(getattr(profile, "demo", True)):
+                print(
+                    "error: --live refuses demo profiles (*.yaml.example); "
+                    "use a real *.local.yaml target with demo:false",
+                    file=sys.stderr,
+                )
+                return 2
+            result = run_scenario(
+                scenario_id,
+                demo=False,
+                backend="live",
+                target=target,
+                output_dir=str(args.output) or None,
             )
-            return 2
-        result: dict[str, Any] = run_scenario(
-            scenario_id, demo=True, output_dir=str(args.output) or None
-        )
+        else:
+            result = run_scenario(
+                scenario_id, demo=True, output_dir=str(args.output) or None
+            )
         print(
             f"scenario={result['scenario_id']} axis={result['axis']} "
             f"verdict={result['verdict']} evidence={result['evidence_dir']}"

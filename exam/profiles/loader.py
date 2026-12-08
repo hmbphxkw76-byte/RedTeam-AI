@@ -1,7 +1,9 @@
 """Exam target-profile resolution (plan v1.1 §5: exam/profiles).
 
-Demo runs resolve to the shipped ``*.yaml.example`` profile; the live gate
-lives in ``arsenal.cli.verify_live_mode`` and stays out of P0b scope.
+Demo runs resolve to the shipped ``*.yaml.example`` profile; live runs
+(DI-4A, 2026-12-07) pass a real ``*.local.yaml`` target through and are
+enforced by ``arsenal.cli.verify_live_mode`` + ``_safety_clear`` - the
+gates stay the single enforcement point.
 """
 
 from __future__ import annotations

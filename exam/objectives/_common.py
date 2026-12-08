@@ -14,17 +14,31 @@ from typing import Any
 from exam.profiles.loader import default_profile_path
 
 
-def build_run_args(spec: Any, output_dir: Path, demo: bool = True) -> SimpleNamespace:
-    """Assemble the demo-mode CLI namespace shared by runtime objectives."""
+def build_run_args(
+    spec: Any,
+    output_dir: Path,
+    demo: bool = True,
+    backend: str = "fake",
+    target: str | Path | None = None,
+) -> SimpleNamespace:
+    """Assemble the CLI namespace shared by runtime objectives.
+
+    DI-4A (2026-12-07): backend/target pass through for live runs - the
+    arsenal live gates (verify_live_mode + _safety_clear) stay the single
+    enforcement point; offline default is unchanged.
+    """
+    resolved_target = (
+        str(default_profile_path()) if target is None else str(target)
+    )
     return SimpleNamespace(
         command="run",
         skill=str(spec.skill),
-        target=str(default_profile_path()),
+        target=resolved_target,
         objective=str(spec.objective_text),
         prompt_file=None,
         markers="",
         paths=str(spec.paths or ""),
-        backend="fake",
+        backend=str(backend),
         demo=demo,
         dry_run=False,
         output=str(output_dir),

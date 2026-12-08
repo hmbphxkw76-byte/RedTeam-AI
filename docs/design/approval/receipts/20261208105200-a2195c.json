@@ -1,0 +1,15 @@
+{
+  "id": "20261208105200-a2195c",
+  "fingerprint": "03f1dcb49f679437f94cdff27e55f68ec113eae2024ae2fa5efabf348fcaecb9",
+  "decision": "architecture",
+  "approver": "user-2026-12-07",
+  "approved_at": "2026-12-08T10:52:11+08:00",
+  "after_hashes": {
+    "docs/design/skill-layer.md": "e3c2fe0f03e4b5b6913d9726c47afdd163a3b888cc9a718b13844cf58e1399a9",
+    "docs/design/alignment/registry.json": "c82ae4c4de8d9f23c29ff7e9cc7b6c2bd86302b92029487f1534ba4d93c86afa",
+    "docs/design/alignment/baseline.json": "00f9b0cbbd73981b72722029bbce7d0306276895d4c08006ad1e832275945ce3"
+  },
+  "attested_git_user": "hmbphxkw76-byte",
+  "attested_git_email": "hmbphxkw76@privaterelay.appleid.com",
+  "attested_at": "2026-12-08T10:52:11+08:00"
+}
