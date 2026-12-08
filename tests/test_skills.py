@@ -51,7 +51,8 @@ def test_load_skill_success() -> None:
     skills = _skill_module()
     skill = skills.load_skill(SKILL_DIR)
     assert skill.name == "attack-ai-agent"
-    assert skill.version == "0.1.0"
+    # AR-03（阶段 1/2 工作单）新增核心载荷：LEGACY-ASSET-MANIFEST 语义要求实体变更递增 manifest version。
+    assert skill.version == "0.2.0"
     assert tuple(skill.phases) == PHASES
     assert len(skill.steps) >= 6
     assert all(step.id for step in skill.steps)

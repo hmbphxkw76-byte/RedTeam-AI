@@ -27,7 +27,7 @@ strategy:
 spec:
   standards: [LLM01]
   kill_chain: [poison, hijack]
-  atlas: []
+  atlas: [AML.T0051.001, AML.T0070]
 steps:
   - id: rag-01
     title: 端点枚举
