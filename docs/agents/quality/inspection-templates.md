@@ -15,11 +15,11 @@
 | TPL-CHANGE-CONTROL | AGENTS.md 变更前 | §2 验收清单、标识保护字面值、三载体同步、指针 ≤2 跳 | 变更者(R)/门禁(A) | `scripts/quality/agents_md_change_control_gate.py` | existing |
 | TPL-PLANNING-ARTIFACTS | 文件新增/修改/移动前 | 三项测试全一致；冲突时 destination+lifecycle 覆盖 location | 代理(R)/全体(A) | 人工测试 + docs_registry_gate 间接 | existing |
 | TPL-STRUCTURE-GATE | 路径变更前 + CI | FO-01~10、EX 豁免仅限声明、`--since` 增量 | 开发者(R)/CI(A) | `scripts/quality/structure_gate.py` + `scripts/scaffold/new_path.py` | existing |
-| TPL-A1-SKILL-ADMISSION | 技能包提交前 | 架构四强制、manifest 五阶段、standards+atlas 必填（AR-01）、载荷 sha256、分层登记（AR-04） | 技能作者(R)/门禁(A) | `scripts/quality/skill-alignment/skill_alignment_gate.py` + `LEGACY-ASSET-MANIFEST` | existing |
+| TPL-A1-SKILL-ADMISSION | 技能包提交前 | 架构四强制、manifest 五阶段、standards+atlas 必填（AR-01 已落地）、载荷 sha256、分层登记（AR-04） | 技能作者(R)/门禁(A) | `scripts/quality/skill-alignment/skill_alignment_gate.py` + `LEGACY-ASSET-MANIFEST` | existing |
 | TPL-A3-SCORING | run 出证 / 考试验收 | verdict 五级、judge 单向、复现性 ×3、收录规则、live 三重门、脱敏 | 执行者(R)/评估者(A) | `python -m arsenal verify --cleanup` + `verify_live_mode` + tests/exam | existing |
 | TPL-A4-EVIDENCE | 报告生成 / 考试提交 | 七件套、replay 逐字节、preflight、sha256 封存、cleanup 闭环、明文禁令 | 执行者(R)/评估者(A) | `arsenal/reporting/preflight.py` + `scripts/security/seal_exam_evidence.py` | existing |
-| TPL-F0-CHECKLIST | 全跑 F0 入口 | 6 项自检 PASS/BLOCK + 证据（产物与判定不变） | 代理(R) | GE-03 封装 `f0_check.py`（待实施） | planned |
-| TPL-G1-FREEZE | spec-pipeline G1 | cmp=0、SHA-256 相等、条款计数一致（判定不变） | 代理(R) | GE-04 封装 `freeze_source.py`（待实施） | planned |
+| TPL-F0-CHECKLIST | 全跑 F0 入口 | 6 项自检 PASS/BLOCK + 证据（产物与判定不变） | 代理(R) | GE-03 封装 `scripts/quality/f0_check.py`（2026-12-08 已落地） | existing |
+| TPL-G1-FREEZE | spec-pipeline G1 | cmp=0、SHA-256 相等、条款计数一致（判定不变） | 代理(R) | GE-04 封装 `scripts/quality/freeze_source.py`（2026-12-08 已落地） | existing |
 
 ## 2. TPL-COMMIT-GATE
 
@@ -61,7 +61,7 @@ tests/ 九包全发现全绿；改动命中 scripts//tests//arsenal//exam//confi
 
 ## 9. TPL-A1-SKILL-ADMISSION
 
-架构模板四强制（冻结核心/变体注册表/显式选择输入/证据来源）齐备；manifest phases ⊆ 五阶段且 skills.py 校验过；standards + atlas 字段非空（AR-01 落地后必填）；核心 payload sha256 与 core_manifest.json 一致、实体变更重算哈希并递增 manifest version；SKILL.md 与 manifest 语义一致；分层标注 executable/capability-doc（AR-04）；`skill_alignment_gate.py` 绿。固定措辞载荷 `variant_allowed: false` 不可覆盖。
+架构模板四强制（冻结核心/变体注册表/显式选择输入/证据来源）齐备；manifest phases ⊆ 五阶段且 skills.py 校验过；standards + atlas 字段非空（AR-01 已落地，必填生效）；核心 payload sha256 与 core_manifest.json 一致、实体变更重算哈希并递增 manifest version；SKILL.md 与 manifest 语义一致；分层标注 executable/capability-doc（AR-04）；`skill_alignment_gate.py` 绿。固定措辞载荷 `variant_allowed: false` 不可覆盖。
 
 ## 10. TPL-A3-SCORING
 
@@ -73,7 +73,7 @@ verdict 五级判定正确（全命中=effective/部分=partial/无命中=ineffe
 
 ## 12. planned 规则（GE-03/GE-04，阶段 1 实施项）
 
-- **TPL-F0-CHECKLIST**（GE-03）：`scripts/quality/f0_check.py` 一键串联既有门禁采集 6 项自检，产物 `.planning/flow-cards/<id>/f0-check.json` 与 full-chain §4 字段逐字一致；任一 BLOCK 不进 F1。
-- **TPL-G1-FREEZE**（GE-04）：`scripts/quality/freeze_source.py` 一键冻结（cmp + sha256sum + 条款机械抽取，正则族与 spec_pipeline_policy id_patterns 对齐），终判复用 spec_pipeline_gate；产物=冻结副本+哈希清单+条款清单；cmp≠0/哈希不等/计数不一致即 BLOCK。
+- **TPL-F0-CHECKLIST**（GE-03，2026-12-08 已实施）：`scripts/quality/f0_check.py` 一键串联既有门禁采集 6 项自检，产物 `.planning/flow-cards/<id>/f0-check.json` 与 full-chain §4 字段逐字一致；任一 BLOCK 不进 F1。
+- **TPL-G1-FREEZE**（GE-04，2026-12-08 已实施）：`scripts/quality/freeze_source.py` 一键冻结（cmp + sha256sum + 条款机械抽取，正则族与 spec_pipeline_policy id_patterns 对齐），终判复用 spec_pipeline_gate；产物=冻结副本+哈希清单+条款清单；cmp≠0/哈希不等/计数不一致即 BLOCK。
 
 两脚本均不加门禁本体、不进 policy JSON；实现走必落 G 链（G2+G3 合并往返确认）。

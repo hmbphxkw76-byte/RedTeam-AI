@@ -226,7 +226,7 @@
       "owner": "architecture",
       "summary": "可复用提示词；执行时受流水线与门禁约束，不构成规范正文",
       "editable": true,
-      "source_of_truth_for": ""
+      "source_of_truth_for": "同清（仓库同步清理）提示词全文"
     },
     {
       "path": "docs/agents/prompts/wake-words/prompt-polishing-protocol.md",
@@ -236,7 +236,7 @@
       "owner": "architecture",
       "summary": "可复制的交互协议全文（逐字收录 AGENTS.md §2），供跨 IDE / 跨模型 / 跨环境粘贴使用",
       "editable": true,
-      "source_of_truth_for": ""
+      "source_of_truth_for": "交互协议跨 IDE 可复制全文"
     },
     {
       "path": "docs/agents/prompts/spec-pipeline-code-constraints.md",
