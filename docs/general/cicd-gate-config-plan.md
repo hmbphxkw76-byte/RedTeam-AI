@@ -1,6 +1,6 @@
 # CI/CD 质量门禁配置方案（蓝图留档）
 
-> **状态**：active（L4，历史蓝图留档：2026-12-08 C3 确认后按 `docs/README.md` §8.2 迁入；GE-01/GE-05 已随本批次落地，GE-02/GE-03/GE-04 为阶段 1/2 待实施项，落点见 §4）｜ **主题**：CI/CD 门禁配置蓝图记录 ｜ **登记**：docs_registry.json ｜ 现行权威：`docs/agents/quality/architecture-ci-cd.md`
+> **状态**：active（L4，历史蓝图留档：2026-12-08 C3 确认后按 `docs/README.md` §8.2 迁入；GE-01/GE-05 与本批次落地，GE-02/GE-03/GE-04 已由阶段 1/2 工作单 PR #270 实施（两脚本与 REG-TOPIC-DRIFT 均已交付），落点见 §4）｜ **主题**：CI/CD 门禁配置蓝图记录 ｜ **登记**：docs_registry.json ｜ 现行权威：`docs/agents/quality/architecture-ci-cd.md`
 > **三要素**：每表含执行标准（触发/命令）、校验规则（阻断行为）、责任边界（RACI）。
 
 ## 1. Workflow 目标态清单（12 → 10，GE-01）
