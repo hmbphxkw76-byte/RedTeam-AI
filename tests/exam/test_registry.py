@@ -15,14 +15,15 @@ from exam.registry import SCENARIOS
 _CHAPTER_LABEL = re.compile(r"ch\d|OASI\s*Ch", re.IGNORECASE)
 
 
-def test_five_scenarios_with_unique_ids() -> None:
-    # W7 (P1-7): the memory cross-session re-verify scenario joins (issue #182).
+def test_six_scenarios_with_unique_ids() -> None:
+    # W7 (P1-7): memory re-verify joins (issue #182); AR-07 adds the offline supply-chain surface.
     assert set(SCENARIOS) == {
         "recon-baseline",
         "agent-injection",
         "rag-injection",
         "mcp-toolface",
         "memory-reverify",
+        "supply-chain-surface",
     }
 
 
