@@ -903,6 +903,16 @@
       "source_of_truth_for": ""
     },
     {
+      "path": "docs/agents/quality/stage3-workorders-coverage-ledger.md",
+      "role": "pipeline-ledger",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "阶段 3 工作单批次覆盖对账台账（AR-05/06/07/08/09 + GE-07/08 五联对账，含 AR-08 范围外裁决与 G7/G8 结论）",
+      "editable": true,
+      "source_of_truth_for": ""
+    },
+    {
       "path": "docs/general/governance-framework-v3.md",
       "role": "engineering-record",
       "authority": "L4",

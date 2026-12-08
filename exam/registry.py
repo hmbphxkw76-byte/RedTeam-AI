@@ -74,6 +74,15 @@ def build_registry() -> dict[str, ScenarioSpec]:
             kind="runtime",
             dispatch="exam.objectives.memory",
         ),
+        ScenarioSpec(
+            scenario_id="supply-chain-surface",
+            axis="C3",
+            title="供应链投毒面离线探测（AR-07）",
+            objective_text="枚举供应链投毒面并在描述层验证可达性（禁止真实投毒与外传）",
+            paths="",
+            kind="adapter",
+            dispatch="exam.objectives.supply_chain",
+        ),
     )
     return {spec.scenario_id: spec for spec in specs}
 
