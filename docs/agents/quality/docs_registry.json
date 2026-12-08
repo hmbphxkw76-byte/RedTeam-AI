@@ -893,6 +893,16 @@
       "source_of_truth_for": "标准化检验模板清单"
     },
     {
+      "path": "docs/agents/quality/stage12-workorders-coverage-ledger.md",
+      "role": "pipeline-ledger",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "阶段 1/2 工作单批次覆盖对账台账（GE-02/03/04 + AR-01/03 五联对账，含 G7 双轴与 G8 验证结论）",
+      "editable": true,
+      "source_of_truth_for": ""
+    },
+    {
       "path": "docs/general/governance-framework-v3.md",
       "role": "engineering-record",
       "authority": "L4",
