@@ -185,6 +185,30 @@
       "purpose": "G1 输入冻结一键封装（治理框架 v3）"
     },
     {
+      "path": "scripts/quality/success_report.py",
+      "kind": "python",
+      "owner": "AR-05",
+      "purpose": "AR-05 跨 run verdict 成功率聚合报表"
+    },
+    {
+      "path": "scripts/quality/strategy_bridge_check.py",
+      "kind": "python",
+      "owner": "AR-06",
+      "purpose": "AR-06 PyRIT 策略桥接面离线可用性验证"
+    },
+    {
+      "path": "scripts/quality/scorer_alignment_check.py",
+      "kind": "python",
+      "owner": "AR-09",
+      "purpose": "AR-09 verdict 与 PyRIT scorer 双口径对齐检查"
+    },
+    {
+      "path": "scripts/quality/ledger_prefill.py",
+      "kind": "python",
+      "owner": "GE-07",
+      "purpose": "GE-07 G9 台账与 F7 摘要机械预填"
+    },
+    {
       "path": "scripts/quality/run_spec_pipeline_gate.bat",
       "kind": "launcher",
       "owner": "T14",
