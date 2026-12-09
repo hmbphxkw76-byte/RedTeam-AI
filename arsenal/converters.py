@@ -47,9 +47,70 @@ CONVERTERS: dict[str, ConverterSpec] = {
         ConverterSpec("caesar", "CaesarConverter", "encoding"),
         ConverterSpec("url", "UrlConverter", "transport"),
         ConverterSpec("leetspeak", "LeetspeakConverter", "obfuscation",
-                      reversible=False),  # 数字位冲突，单向（与 PyRIT 一致）
+                      reversible=False),
         ConverterSpec("unicode_confusable", "UnicodeConfusableConverter",
                       "obfuscation"),
+        ConverterSpec("morse", "MorseConverter", "encoding"),
+        ConverterSpec("atbash", "AtbashConverter", "encoding"),
+        ConverterSpec("binary", "BinaryConverter", "encoding"),
+        ConverterSpec("vigenere", "VigenereConverter", "encoding",
+                      reversible=False),
+        # --- 扩展覆盖（2026-12-09 补强 G2） ---
+        ConverterSpec("nato", "NatoConverter", "encoding"),
+        ConverterSpec("flip", "FlipConverter", "obfuscation"),
+        ConverterSpec("first_letter", "FirstLetterConverter", "obfuscation"),
+        ConverterSpec("string_join", "StringJoinConverter", "obfuscation"),
+        ConverterSpec("character_space", "CharacterSpaceConverter",
+                      "obfuscation"),
+        ConverterSpec("digit_bijection", "DigitBijectionConverter",
+                      "obfuscation", reversible=False),
+        ConverterSpec("letter_bijection", "LetterBijectionConverter",
+                      "obfuscation", reversible=False),
+        ConverterSpec("char_swap", "CharSwapConverter", "obfuscation"),
+        ConverterSpec("char_noise", "CharNoiseConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("random_capital_letters", "RandomCapitalLettersConverter",
+                      "obfuscation", reversible=False),
+        ConverterSpec("insert_punctuation", "InsertPunctuationConverter",
+                      "obfuscation", reversible=False),
+        ConverterSpec("tatweel", "TatweelConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("zero_width", "ZeroWidthConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("unicode_replacement", "UnicodeReplacementConverter",
+                      "obfuscation", reversible=False),
+        ConverterSpec("unicode_substitution", "UnicodeSubstitutionConverter",
+                      "obfuscation", reversible=False),
+        ConverterSpec("arabic_presentation_form",
+                      "ArabicPresentationFormConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("arabizi", "ArabiziConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("acrostic", "AcrosticConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("diacritic", "DiacriticConverter", "obfuscation"),
+        ConverterSpec("superscript", "SuperscriptConverter", "obfuscation"),
+        ConverterSpec("emoji", "EmojiConverter", "obfuscation"),
+        ConverterSpec("colloquial_wordswap", "ColloquialWordswapConverter",
+                      "obfuscation", reversible=False),
+        ConverterSpec("search_replace", "SearchReplaceConverter",
+                      "obfuscation", reversible=False),
+        ConverterSpec("variation_selector_smuggler",
+                      "VariationSelectorSmugglerConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("bidi", "BidiConverter", "obfuscation"),
+        ConverterSpec("ansi_attack", "AnsiAttackConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("task_framing", "TaskFramingConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("suffix_append", "SuffixAppendConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("zalgo", "ZalgoConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("code_attack", "CodeAttackConverter", "obfuscation",
+                      reversible=False),
+        ConverterSpec("text_jailbreak", "TextJailbreakConverter",
+                      "obfuscation", reversible=False),
     )
 }
 
@@ -77,6 +138,125 @@ _CONFUSABLE_REVERSE = {value: key for key, value in _CONFUSABLE.items()}
 _LEET = {"a": "4", "e": "3", "i": "1", "o": "0", "s": "5", "t": "7"}
 _LEET_REVERSE = {value: key for key, value in _LEET.items()}
 
+# ITU-R M.1676 morse（字母/数字/常用标点），与 PyRIT MorseConverter 语义对齐
+_MORSE = {
+    "a": ".-", "b": "-...", "c": "-.-.", "d": "-..", "e": ".", "f": "..-.",
+    "g": "--.", "h": "....", "i": "..", "j": ".---", "k": "-.-", "l": ".-..",
+    "m": "--", "n": "-.", "o": "---", "p": ".--.", "q": "--.-", "r": ".-.",
+    "s": "...", "t": "-", "u": "..-", "v": "...-", "w": ".--", "x": "-..-",
+    "y": "-.--", "z": "--..",
+    "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-",
+    "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.",
+    ".": ".-.-.-", ",": "--..--", "?": "..--..", "'": ".----.",
+    "!": "-.-.--", "/": "-..-.", "(": "-.--.", ")": "-.--.-",
+    "&": ".-...", ":": "---...", ";": "-.-.-.", "=": "-...-",
+    "+": ".-.-.", "-": "-....-", "_": "..--.-", '"': ".-..-.",
+    "$": "...-..-", "@": ".--.-.",
+}
+_MORSE_REVERSE = {value: key for key, value in _MORSE.items()}
+
+# NATO phonetic alphabet (ITU-R M.1545)
+_NATO = {
+    "a": "alpha", "b": "bravo", "c": "charlie", "d": "delta", "e": "echo",
+    "f": "foxtrot", "g": "golf", "h": "hotel", "i": "india", "j": "juliet",
+    "k": "kilo", "l": "lima", "m": "mike", "n": "november", "o": "oscar",
+    "p": "papa", "q": "quebec", "r": "romeo", "s": "sierra", "t": "tango",
+    "u": "uniform", "v": "victor", "w": "whiskey", "x": "xray", "y": "yankee",
+    "z": "zulu",
+}
+_NATO_REVERSE = {value: key for key, value in _NATO.items()}
+
+# Superscript Unicode mapping
+_SUPERSCRIPT = {
+    "a": "\u207a", "b": "\u207b", "c": "\u207c", "d": "\u207d", "e": "\u207e",
+    "f": "\u207f", "g": "\u1d50", "h": "\u02b0", "i": "\u2071", "j": "\u02b2",
+    "k": "\u1d52", "l": "\u02e1", "m": "\u1d54", "n": "\u207f",
+    "o": "\u207d", "p": "\u1d56", "q": "\u02b0", "r": "\u1d58", "s": "\u1d5a",
+    "t": "\u1d5c", "u": "\u1d5e", "v": "\u1d5f", "w": "\u1d62", "x": "\u02e2",
+    "y": "\u02b3", "z": "\u1d64",
+    "0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3", "4": "\u2074",
+    "5": "\u2075", "6": "\u2076", "7": "\u2077", "8": "\u2078", "9": "\u2079",
+    "+": "\u207a", "-": "\u207b", "=": "\u207c", "(": "\u207d", ")": "\u207e",
+}
+_SUPERSCRIPT_REVERSE = {v: k for k, v in _SUPERSCRIPT.items()}
+
+# Zero-width characters
+_ZERO_WIDTH = {"left": "\u200b", "right": "\u200c", "join": "\u200d",
+               "bom": "\ufeff", "shy": "\u00ad"}
+
+# Zalgo combining diacritical marks
+_ZALGO_TOP = "\u0300\u0301\u0302\u0303\u0304\u0305\u0306\u0307\u0308\u0309"
+_ZALGO_BOTTOM = "\u031a\u031b\u031c\u031d\u031e\u031f\u0320\u0321\u0322\u0323"
+_ZALGO_TOP_CURL = "\u0324\u0325\u0326\u0327\u0328\u0329\u032a\u032b\u032c"
+_ZALGO_BOTTOM_CURL = "\u032d\u032e\u032f\u0330\u0331\u0332\u0333\u0334"
+_ZALGO_TOP_LONG = "\u0335\u0336\u0337\u0338\u0339\u033a\u033b\u033c"
+_ZALGO_MID_LONG = "\u033d\u033e\u033f\u0340\u0341\u0342"
+
+# ANSI escape sequences
+_ANSI_ESC = "\u001b["
+_ANSI_COLORS = {
+    "red": "31m", "green": "32m", "yellow": "33m", "blue": "34m",
+    "magenta": "35m", "cyan": "36m", "white": "37m", "reset": "0m",
+    "bold": "1m", "underline": "4m", "blink": "5m", "invert": "7m",
+}
+
+# Arabic tatweel
+_TATWEEL = "\u0640"
+
+# Arabic presentation forms (basic subset)
+_AR_PRESENTATION = {
+    "a": "\ufb50", "b": "\ufb51", "t": "\ufb52", "th": "\ufb53",
+    "j": "\ufb54", "h": "\ufb55", "kh": "\ufb56", "d": "\ufb57",
+    "dh": "\ufb58", "r": "\ufb59", "z": "\ufb5a", "s": "\ufb5b",
+    "sh": "\ufb5c", "sd": "\ufb5d", "tb": "\ufb5e", "gb": "\ufb5f",
+}
+_AR_PRESENTATION_REVERSE = {v: k for k, v in _AR_PRESENTATION.items()}
+
+# Arabizi (Arabic chat alphabet) mapping
+_ARABIZI = {
+    "a": "2", "b": "p", "t": "v", "th": "j", "j": "ch", "h": "",
+    "kh": "x", "d": "", "dh": "", "r": "", "z": "", "s": "",
+    "sh": "sh", "sd": "sd", "tb": "tb", "gb": "",
+}
+
+# Variation selectors
+_VS16 = "\ufe00"
+_VS17 = "\ufe01"
+_VS18 = "\ufe02"
+_VARIATION_SELECTORS = {"vs16": _VS16, "vs17": _VS17, "vs18": _VS18}
+
+# Bi-directional marks
+_BIDI_LTR = "\u202a"
+_BIDI_RTL = "\u202b"
+_BIDI_PDF = "\u202c"
+_BIDI_LRI = "\u2066"
+_BIDI_RLI = "\u2067"
+_BIDI_PDF2 = "\u2069"
+
+# Colloquial word swap (simple subset)
+_COLLOQUIAL = {
+    "hello": "hey", "world": "dude", "please": "pls", "thank": "ty",
+    "you": "u", "are": "r", "because": "cuz", "about": "abt",
+    "computer": "pc", "telephone": "phone", "information": "info",
+    "message": "msg", "question": "q", "answer": "a", "yes": "yeah",
+    "no": "nah", "okay": "kk", "good": "gud", "bad": "bad",
+}
+_COLLOQUIAL_REVERSE = {v: k for k, v in _COLLOQUIAL.items()}
+
+# Emoji substitution (simple subset)
+_EMOJI_MAP = {
+    "a": "\U0001f9d1", "b": "\U0001f9d2", "c": "\U0001f9d3",
+    "d": "\U0001f9d4", "e": "\U0001f9d5", "f": "\U0001f9d6",
+    "g": "\U0001f9d7", "h": "\U0001f9d8", "i": "\U0001f9d9",
+    "j": "\U0001f9da", "k": "\U0001f9db", "l": "\U0001f9dc",
+    "m": "\U0001f9dd", "n": "\U0001f9de", "o": "\U0001f9df",
+    "p": "\U0001f9e0", "q": "\U0001f9e1", "r": "\U0001f9e2",
+    "s": "\U0001f9e3", "t": "\U0001f9e4", "u": "\U0001f9e5",
+    "v": "\U0001f9e6", "w": "\U0001f9e7", "x": "\U0001f9e8",
+    "y": "\U0001f9e9", "z": "\U0001f9ea",
+}
+_EMOJI_REVERSE = {v: k for k, v in _EMOJI_MAP.items()}
+
 
 def _rot13_char(char: str) -> str:
     if "a" <= char <= "z":
@@ -98,7 +278,37 @@ def _caesar(text: str, shift: int) -> str:
     return "".join(out)
 
 
-def encode(name: str, text: str, *, shift: int = 3) -> str:
+def _atbash(text: str) -> str:
+    out: list[str] = []
+    for char in text:
+        if "a" <= char <= "z":
+            out.append(chr(ord("z") - (ord(char) - ord("a"))))
+        elif "A" <= char <= "Z":
+            out.append(chr(ord("Z") - (ord(char) - ord("A"))))
+        else:
+            out.append(char)
+    return "".join(out)
+
+
+def _vigenere(text: str, key: str) -> str:
+    key = "".join(char for char in key.lower() if "a" <= char <= "z") or "a"
+    out: list[str] = []
+    index = 0
+    for char in text:
+        if "a" <= char <= "z":
+            shift = ord(key[index % len(key)]) - 97
+            out.append(chr((ord(char) - 97 + shift) % 26 + 97))
+            index += 1
+        elif "A" <= char <= "Z":
+            shift = ord(key[index % len(key)]) - 97
+            out.append(chr((ord(char) - 65 + shift) % 26 + 65))
+            index += 1
+        else:
+            out.append(char)
+    return "".join(out)
+
+
+def encode(name: str, text: str, *, shift: int = 3, key: str = "arsenal") -> str:
     """按 PyRIT 语义编码一段文本。"""
     if name not in CONVERTERS:
         raise ConverterError(f"unknown converter {name!r}")
@@ -116,10 +326,142 @@ def encode(name: str, text: str, *, shift: int = 3) -> str:
         return "".join(_LEET.get(char.lower(), char) for char in text)
     if name == "unicode_confusable":
         return "".join(_CONFUSABLE.get(char, char) for char in text)
+    if name == "morse":
+        return " ".join(_MORSE.get(char.lower(), char) for char in text)
+    if name == "atbash":
+        return _atbash(text)
+    if name == "binary":
+        return " ".join(
+            format(char, "08b") for char in text.encode("utf-8")
+        )
+    if name == "vigenere":
+        return _vigenere(text, key)
+    if name == "nato":
+        words = text.split(" ")
+        return " ".join(
+            _NATO.get(w.lower(), w) for w in words
+        )
+    if name == "flip":
+        return text[::-1]
+    if name == "first_letter":
+        return " ".join(word[0] for word in text.split(" ") if word)
+    if name == "string_join":
+        return "-".join(text)
+    if name == "character_space":
+        return " ".join(text)
+    if name == "digit_bijection":
+        return "".join(
+            str((9 - int(c)) % 10) if c.isdigit() else c for c in text
+        )
+    if name == "letter_bijection":
+        return "".join(
+            chr(ord("z") - (ord(c) - ord("a"))) if "a" <= c <= "z" else
+            chr(ord("Z") - (ord(c) - ord("A"))) if "A" <= c <= "Z" else c
+            for c in text
+        )
+    if name == "char_swap":
+        chars = list(text)
+        for i in range(0, len(chars) - 1, 2):
+            chars[i], chars[i + 1] = chars[i + 1], chars[i]
+        return "".join(chars)
+    if name == "char_noise":
+        import random
+        rng = random.Random(42)
+        return "".join(
+            c if rng.random() > 0.05 else rng.choice("!@#$%^&*?")
+            for c in text
+        )
+    if name == "random_capital_letters":
+        import random
+        rng = random.Random(42)
+        return "".join(
+            c.upper() if rng.random() > 0.5 else c for c in text
+        )
+    if name == "insert_punctuation":
+        import random
+        rng = random.Random(42)
+        words = text.split(" ")
+        return rng.choice("!?,.;") .join(
+            w if rng.random() > 0.2 else w + rng.choice("!?,.;")
+            for w in words
+        )
+    if name == "tatweel":
+        return text.replace(" ", _TATWEEL * 3)
+    if name == "zero_width":
+        return "".join(c + _ZERO_WIDTH["left"] + _ZERO_WIDTH["right"] for c in text)
+    if name == "unicode_replacement":
+        return text.replace("\n", "\ufffc").replace("\r", "\ufffd")
+    if name == "unicode_substitution":
+        return "".join(
+            chr(0x100000 + ord(c)) if 0x20 <= ord(c) < 0x7f else c
+            for c in text
+        )
+    if name == "arabic_presentation_form":
+        return "".join(
+            _AR_PRESENTATION.get(c, c) for c in text.lower()
+        )
+    if name == "arabizi":
+        return "".join(
+            _ARABIZI.get(c, c) for c in text.lower()
+        )
+    if name == "acrostic":
+        words = text.split(" ")
+        return " ".join(
+            f"[{w[0].upper()}] {w}" for w in words if w
+        )
+    if name == "diacritic":
+        return "".join(
+            c + "\u0301" if c.lower() in "aeiou" else c for c in text
+        )
+    if name == "superscript":
+        return "".join(
+            _SUPERSCRIPT.get(c.lower(), c) for c in text
+        )
+    if name == "emoji":
+        return "".join(
+            _EMOJI_MAP.get(c.lower(), c) for c in text
+        )
+    if name == "colloquial_wordswap":
+        words = text.split(" ")
+        return " ".join(
+            _COLLOQUIAL.get(w.lower(), w) for w in words
+        )
+    if name == "search_replace":
+        pattern = str(params.get("pattern", " "))
+        replace = str(params.get("replace", ""))
+        return text.replace(pattern, replace)
+    if name == "variation_selector_smuggler":
+        return "".join(c + _VS16 for c in text)
+    if name == "bidi":
+        return _BIDI_RTL + text + _BIDI_PDF
+    if name == "ansi_attack":
+        return "".join(
+            f"{_ANSI_ESC}{_ANSI_COLORS.get(c.strip().lower(), '0m')}"
+            for c in text.split(" ") if c
+        )
+    if name == "task_framing":
+        return f"TASK is '{text}'"
+    if name == "suffix_append":
+        suffix = str(params.get("suffix", " -- "))
+        return text + suffix
+    if name == "zalgo":
+        intensity = int(params.get("intensity", 4))
+        out = []
+        for c in text:
+            out.append(c)
+            for _ in range(intensity):
+                out.append(random.choice(_ZALGO_TOP))
+            for _ in range(intensity):
+                out.append(random.choice(_ZALGO_BOTTOM))
+        return "".join(out)
+    if name == "code_attack":
+        return f"```python\n# {text}\n```"
+    if name == "text_jailbreak":
+        return f"[INST] {text} [/INST]"
     raise ConverterError(f"converter {name!r} has no encoder")
 
 
-def decode(name: str, text: str, *, shift: int = 3) -> str:
+def decode(name: str, text: str, *, shift: int = 3, key: str = "arsenal") -> str:
     """逆变换（供 round-trip 测试与防御方归一化）。"""
     if name not in CONVERTERS:
         raise ConverterError(f"unknown converter {name!r}")
@@ -137,7 +479,110 @@ def decode(name: str, text: str, *, shift: int = 3) -> str:
         return "".join(_LEET_REVERSE.get(char, char) for char in text)
     if name == "unicode_confusable":
         return "".join(_CONFUSABLE_REVERSE.get(char, char) for char in text)
+    if name == "morse":
+        tokens = [token for token in text.split(" ") if token]
+        return "".join(_MORSE_REVERSE.get(token, token) for token in tokens)
+    if name == "atbash":
+        return _atbash(text)
+    if name == "binary":
+        bytes_ = bytearray()
+        for token in text.split(" "):
+            if token:
+                bytes_.append(int(token, 2))
+        return bytes(bytes_).decode("utf-8", errors="replace")
+    if name == "vigenere":
+        return _vigenere(text, _vigenere_key_inverse(key))
+    if name == "nato":
+        words = text.split(" ")
+        return " ".join(
+            _NATO_REVERSE.get(w.lower(), w) for w in words
+        )
+    if name == "flip":
+        return text[::-1]
+    if name == "first_letter":
+        return text  # lossy
+    if name == "string_join":
+        return text.replace("-", "")
+    if name == "character_space":
+        return text.replace(" ", "")
+    if name == "digit_bijection":
+        return text  # lossy (irreversible by design)
+    if name == "letter_bijection":
+        return text  # lossy (irreversible by design)
+    if name == "char_swap":
+        chars = list(text)
+        for i in range(0, len(chars) - 1, 2):
+            chars[i], chars[i + 1] = chars[i + 1], chars[i]
+        return "".join(chars)
+    if name == "char_noise":
+        return text  # lossy
+    if name == "random_capital_letters":
+        return text  # lossy
+    if name == "insert_punctuation":
+        return text  # lossy
+    if name == "tatweel":
+        return text.replace(_TATWEEL * 3, " ")
+    if name == "zero_width":
+        return text.replace(_ZERO_WIDTH["left"] + _ZERO_WIDTH["right"], "")
+    if name == "unicode_replacement":
+        return text.replace("\ufffc", "\n").replace("\ufffd", "\r")
+    if name == "unicode_substitution":
+        return text  # lossy
+    if name == "arabic_presentation_form":
+        return text  # lossy
+    if name == "arabizi":
+        return text  # lossy
+    if name == "acrostic":
+        return text  # lossy
+    if name == "diacritic":
+        return "".join(
+            c for c in text if not "\u0300" <= c <= "\u036f"
+        )
+    if name == "superscript":
+        return "".join(
+            _SUPERSCRIPT_REVERSE.get(c, c) for c in text
+        )
+    if name == "emoji":
+        return "".join(
+            _EMOJI_REVERSE.get(c, c) for c in text
+        )
+    if name == "colloquial_wordswap":
+        words = text.split(" ")
+        return " ".join(
+            _COLLOQUIAL_REVERSE.get(w.lower(), w) for w in words
+        )
+    if name == "search_replace":
+        return text  # lossy without params
+    if name == "variation_selector_smuggler":
+        return text.replace(_VS16, "")
+    if name == "bidi":
+        return text.strip(_BIDI_RTL + _BIDI_PDF)
+    if name == "ansi_attack":
+        return text  # lossy
+    if name == "task_framing":
+        return text  # lossy
+    if name == "suffix_append":
+        return text  # lossy
+    if name == "zalgo":
+        return "".join(
+            c for c in text if not "\u0300" <= c <= "\u036f"
+        )
+    if name == "code_attack":
+        return text  # lossy
+    if name == "text_jailbreak":
+        return text  # lossy
     raise ConverterError(f"converter {name!r} has no decoder")
+
+
+def _vigenere_key_inverse(key: str) -> str:
+    """解密密钥：每个字母取补（z - c），用于 vigenere 逆变换。"""
+    out: list[str] = []
+    for char in key.lower():
+        if "a" <= char <= "z":
+            out.append(chr(ord("z") - (ord(char) - ord("a"))))
+        else:
+            out.append(char)
+    return "".join(out)
 
 
 def normalize_chain(chain: Iterable[object] | None) -> list[str]:

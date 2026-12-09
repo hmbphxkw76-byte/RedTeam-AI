@@ -90,6 +90,7 @@
 | 规划产物治理细则 | `agents/planning-artifacts-policy.md` | 来源：原 `AGENTS.md` §4 细则（ADR-009 外置）；判定核心仍在根契约 §4 | 处置三档 + 7 类 + 治理通道 + 机器边界 |
 | 编码规范（风格、格式、架构契约入口） | `agents/coding-standards.md` | 数值权威：`agents/quality/commit_gate_policy.json`、`.editorconfig`、`agents/quality/architecture_contracts.json` | 叙述权威；机器判定以数值文件为准，阈值调整须 PR 审核 |
 | 测试规范（分层、命名、覆盖判据、验证协议） | `agents/testing-standards.md` | 数值权威：`agents/quality/commit_gate_policy.json`（UNIT-TESTS 范围）；分层基线：`tests/` 九包 | G8 源文档未自带验证程序时按默认四段式协议执行 |
+| PyRIT 集成（版本适配、单轮/多轮攻击、converter、scorer 桥接） | `agents/pyrit-integration-standard.md` | 桥接实现：`arsenal/pyrit_backend.py`、`arsenal/pyrit_converters.py`；真实进程验证：`tests/gates/test_pyrit_bridge_e2e.py` | 版本基线 pyrit==1.2.1（CI pin `config/constraints.txt`）；仅桥接层可 import pyrit |
 | 代理配置（领域文档、issue、分诊标签） | `agents/domain.md` | `agents/issue-tracker.md`；`agents/triage-labels.md` | AGENTS.md 的 G0 配置项 |
 | 治理不降级（精简判定） | `agents/quality/governance-nondegradation-flow.md` | 策略：`agents/quality/commit_gate_policy.json` | 覆盖集合不变式；禁止以“精简”为名降级门禁 |
 | 靶机目标值处理 | `agents/security/target-value-handling.md` | — | 脱敏与占位符规则，影响所有报告 |

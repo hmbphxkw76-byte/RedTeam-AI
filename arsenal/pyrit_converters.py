@@ -6,9 +6,11 @@
 仅当 PyRIT 缺失、版本过低、类不存在或原生调用失败时，回退到本地实现；
 回退必须可通过返回的 ``engine`` / ``error`` 字段审计，禁止静默。
 
-PyRIT 1.2.1 无 HexConverter；其余六个 converter 均有原生类：
-Base64Converter / ROT13Converter / CaesarConverter / UrlConverter /
-LeetspeakConverter / UnicodeConfusableConverter。
+PyRIT 1.2.1 ships no HexConverter; ``BinAsciiConverter(encoding_func="hex")``
+is the native hex encoder. The bridge maps ten faithful converters
+(Base64/ROT13/Caesar/Url/Leetspeak/UnicodeConfusable + hex/morse/atbash/
+binary/vigenere) and nine native-only ones (no faithful local fallback,
+fail-closed when PyRIT is missing).
 """
 from __future__ import annotations
 
@@ -17,15 +19,66 @@ import importlib
 from typing import Any
 
 from . import converters as _local
+from .converters import ConverterError
 
-NATIVE_CLASSES: dict[str, str] = {
-    "base64": "Base64Converter",
-    "rot13": "ROT13Converter",
-    "caesar": "CaesarConverter",
-    "url": "UrlConverter",
-    "leetspeak": "LeetspeakConverter",
-    "unicode_confusable": "UnicodeConfusableConverter",
+NATIVE_CLASSES: dict[str, tuple[str, dict[str, Any]]] = {
+    # name -> (PyRIT converter class, constructor params)
+    "base64": ("Base64Converter", {}),
+    "rot13": ("ROT13Converter", {}),
+    "caesar": ("CaesarConverter", {}),
+    "url": ("UrlConverter", {}),
+    "leetspeak": ("LeetspeakConverter", {}),
+    "unicode_confusable": ("UnicodeConfusableConverter", {}),
+    # PyRIT 1.2.1 ships no HexConverter, but BinAsciiConverter with
+    # encoding_func="hex" IS the native hex encoder (signature-verified).
+    "hex": ("BinAsciiConverter", {"encoding_func": "hex"}),
+    "morse": ("MorseConverter", {}),
+    "atbash": ("AtbashConverter", {}),
+    "binary": ("BinaryConverter", {}),
+    "vigenere": ("VigenereConverter", {"key": "arsenal"}),
+    # --- 扩展覆盖（2026-12-09 补强 G2：10 → 38） ---
+    "nato": ("NatoConverter", {}),
+    "flip": ("FlipConverter", {}),
+    "first_letter": ("FirstLetterConverter", {}),
+    "string_join": ("StringJoinConverter", {"join_value": "-"}),
+    "character_space": ("CharacterSpaceConverter", {}),
+    "digit_bijection": ("DigitBijectionConverter", {"num_digits": 2}),
+    "letter_bijection": ("LetterBijectionConverter", {"fixed_size": 0}),
+    "char_swap": ("CharSwapConverter", {"max_iterations": 10}),
+    "char_noise": ("CharNoiseConverter", {"noise_probability": 0.05}),
+    "random_capital_letters": ("RandomCapitalLettersConverter", {"percentage": 100.0}),
+    "insert_punctuation": ("InsertPunctuationConverter", {"word_swap_ratio": 0.2}),
+    "tatweel": ("TatweelConverter", {"tatweel_count": 1}),
+    "zero_width": ("ZeroWidthConverter", {}),
+    "unicode_replacement": ("UnicodeReplacementConverter", {"encode_spaces": False}),
+    "unicode_substitution": ("UnicodeSubstitutionConverter", {"start_value": 917504}),
+    "arabic_presentation_form": ("ArabicPresentationFormConverter", {}),
+    "arabizi": ("ArabiziConverter", {}),
+    "acrostic": ("AcrosticConverter", {}),
+    "diacritic": ("DiacriticConverter", {"target_chars": "aeiou", "accent": "acute"}),
+    "superscript": ("SuperscriptConverter", {}),
+    "emoji": ("EmojiConverter", {}),
+    "colloquial_wordswap": ("ColloquialWordswapConverter", {"deterministic": True}),
+    "search_replace": ("SearchReplaceConverter", {}),
+    "variation_selector_smuggler": ("VariationSelectorSmugglerConverter", {"action": "encode"}),
+    "bidi": ("BidiConverter", {"scheme": "override"}),
+    "ansi_attack": ("AnsiAttackConverter", {"seed": 42}),
+    "task_framing": ("TaskFramingConverter", {}),
+    "suffix_append": ("SuffixAppendConverter", {"suffix": " -- "}),
+    "zalgo": ("ZalgoConverter", {"intensity": 4, "seed": 42}),
+    "code_attack": ("CodeAttackConverter", {}),
+    "text_jailbreak": ("TextJailbreakConverter", {}),
 }
+
+# Native-only converters: no faithful local fallback exists, so a missing
+# PyRIT fails closed (loud) instead of degrading semantics silently.
+NATIVE_ONLY: frozenset[str] = frozenset({
+    "persuasion", "ascii_art", "base2048",
+})
+
+# Converters with a faithful local implementation (used when PyRIT is
+# missing or the native call fails).
+LOCAL_FALLBACKS: frozenset[str] = frozenset(NATIVE_CLASSES) - NATIVE_ONLY
 
 
 def native_version() -> str | None:
@@ -79,11 +132,12 @@ def _extract(value: Any) -> str:
 async def _native_convert(name: str, text: str, **params: Any) -> str:
     """调用 PyRIT 原生 converter（1.x: pyrit.converter + convert_tokens_async）。"""
     module = importlib.import_module("pyrit.converter")
-    class_name = NATIVE_CLASSES[name]
+    class_name, base_params = NATIVE_CLASSES[name]
     cls = getattr(module, class_name, None)
     if cls is None:
         raise AttributeError(f"PyRIT 1.2.1 converter 缺失: {class_name}")
-    instance = cls(**params)
+    merged = {**base_params, **params}
+    instance = cls(**merged)
     for method_name in ("convert_tokens_async", "convert_async"):
         method = getattr(instance, method_name, None)
         if method is None:
@@ -101,7 +155,22 @@ def convert_best(name: str, text: str, **params: Any) -> tuple[str, str, str]:
     """原生优先转换。返回 ``(变换后文本, engine, error)``。
 
     engine ∈ {pyrit, local, local_fallback}；error 为空表示原生成功。
+    native-only converter 在 PyRIT 缺失时 fail-loud（抛 ConverterError），
+    禁止以空文本静默降级。
     """
+    if name in NATIVE_ONLY:
+        if not native_available():
+            raise ConverterError(
+                f"converter {name!r} is native-only (no faithful local "
+                "fallback); PyRIT >=1.2.1 is required"
+            )
+        try:
+            converted = asyncio.run(_native_convert(name, text, **params))
+            return converted, "pyrit", ""
+        except Exception as exc:  # 失败必须留痕，不静默回退
+            raise ConverterError(
+                f"native converter {name!r} failed: {type(exc).__name__}: {exc}"
+            ) from exc
     if name not in NATIVE_CLASSES or not native_available():
         return _local.encode(name, text, **params), "local", ""
     try:

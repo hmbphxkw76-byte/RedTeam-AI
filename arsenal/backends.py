@@ -120,7 +120,7 @@ class LiveBackend:
             converted, applied, engines, fallback_reasons = (
                 _pyrit_converters.convert_chain(
                     prompt, chain_names, include_hint=True))
-        except _converters.ConverterChainError as exc:
+        except (_converters.ConverterChainError, _converters.ConverterError) as exc:
             return AttackOutcome(
                 success=False,
                 severity="info",
