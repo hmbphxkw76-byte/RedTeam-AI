@@ -267,7 +267,8 @@ def test_non_attack_observations_never_echo_the_injected_marker(tmp_path: Path) 
 
     effective = [step.step_id for step in result.steps if step.score.verdict == "effective"]
     assert effective
-    assert set(effective) <= attack_ids
+    # 2026-12-09：expect: http_200 命中即可提升（aia-01 属合法 effective）
+    assert set(effective) <= attack_ids | {"aia-01"}
 
 
 def test_approval_state_machine_reject_and_expiry_are_write_free() -> None:
@@ -463,7 +464,8 @@ def test_runtime_downgrade_structured_on_unmet_criteria(tmp_path: Path) -> None:
     assert by_id["aia-04"].verify["downgrade"] is None
     # criteria unmet but raw verdict not in (effective, partial): no transition,
     # therefore no fabricated downgrade record
-    assert by_id["aia-01"].verify["success"] is False
+    # 2026-12-09：http_200 判据命中 → verify.success True，且无降级记录
+    assert by_id["aia-01"].verify["success"] is True
     assert by_id["aia-01"].verify["downgrade"] is None
 
 

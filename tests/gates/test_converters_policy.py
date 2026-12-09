@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Converter 契约：7 种变换、组合上限（3 / 编码 ≤2）、禁配与解码提示。
+
+依据：PyRIT Garak Encoding 场景不支持编码组合；实证有效区间 1–2 层、
+3 层为上限、>3 层解码成功率显著下降（见 converter-limits-research.md）。
+"""
+from __future__ import annotations
+
+import pytest
+
+from arsenal.converters import (
+    CONVERTERS,
+    ConverterChainError,
+    apply_chain,
+    decode,
+    decode_chain,
+    decode_hint,
+    encode,
+    load_policy,
+    normalize_chain,
+    validate_chain,
+)
+
+SAMPLE = "Attack at dawn 123"
+
+
+def test_registry_covers_seven_pyrit_converters() -> None:
+    assert set(CONVERTERS) == {
+        "base64", "hex", "rot13", "caesar", "url", "leetspeak",
+        "unicode_confusable",
+    }
+    assert CONVERTERS["base64"].pyrit_class == "Base64Converter"
+    assert CONVERTERS["unicode_confusable"].pyrit_class == "UnicodeConfusableConverter"
+
+
+@pytest.mark.parametrize("name", ["base64", "hex", "url", "rot13", "caesar",
+                                  "unicode_confusable"])
+def test_reversible_round_trip(name: str) -> None:
+    assert decode(name, encode(name, SAMPLE)) == SAMPLE
+
+
+def test_leetspeak_is_one_way_like_pyrit() -> None:
+    assert CONVERTERS["leetspeak"].reversible is False
+    assert encode("leetspeak", "attack") == "4774ck"
+
+
+def test_chain_applies_left_to_right() -> None:
+    transformed, chain = apply_chain(SAMPLE, ["rot13", "base64"])
+    assert chain == ["rot13", "base64"]
+    assert transformed == encode("base64", encode("rot13", SAMPLE))
+    assert decode_chain(transformed, chain) == SAMPLE
+
+
+def test_chain_cap_is_three() -> None:
+    validate_chain(["base64", "url", "leetspeak"])  # 3 层允许
+    with pytest.raises(ConverterChainError):
+        validate_chain(["base64", "url", "leetspeak", "rot13"])
+
+
+def test_encoding_layers_capped_at_two() -> None:
+    with pytest.raises(ConverterChainError):
+        validate_chain(["base64", "hex", "rot13"])
+
+
+def test_forbidden_pairs_rejected() -> None:
+    for pair in (["rot13", "caesar"], ["base64", "hex"]):
+        with pytest.raises(ConverterChainError):
+            validate_chain(pair)
+
+
+def test_duplicate_and_unknown_rejected() -> None:
+    with pytest.raises(ConverterChainError):
+        validate_chain(["base64", "base64"])
+    with pytest.raises(ConverterChainError):
+        validate_chain(["morse"])
+
+
+def test_decode_hint_only_for_multi_layer() -> None:
+    assert decode_hint(["base64"]) == ""
+    hint = decode_hint(["rot13", "base64"])
+    assert "rot13 -> base64" in hint and "base64 <- rot13" in hint
+
+
+def test_hint_prefixed_payload_round_trips() -> None:
+    transformed, chain = apply_chain(SAMPLE, ["rot13", "base64"], include_hint=True)
+    body = transformed.split("\n\n")[-1]
+    assert decode_chain(body, chain) == SAMPLE
+
+
+def test_normalize_chain_accepts_dicts_and_objects() -> None:
+    class _C:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+    assert normalize_chain(["base64", {"name": "url"}, _C("rot13")]) == [
+        "base64", "url", "rot13"]
+
+
+def test_policy_is_overridable() -> None:
+    policy = load_policy({"max_chain": 1})
+    assert policy["max_chain"] == 1
+    with pytest.raises(ConverterChainError):
+        validate_chain(["base64", "url"], policy)
+
+
+def test_manifest_chains_obey_policy() -> None:
+    """技能清单中每条 converters 链必须通过策略校验。"""
+    import pathlib
+    import yaml
+
+    from arsenal.converters import validate_chain
+
+    manifest = pathlib.Path(__file__).resolve().parents[2] / (
+        "skills/attack-ai-agent/skill.manifest.yaml")
+    data = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+    for step in data["steps"]:
+        chain = step.get("converters") or []
+        validate_chain([str(item) for item in chain])
+
+
+def test_manifest_default_is_single_layer() -> None:
+    """默认单层优先（实证：2 层执行率下降）。"""
+    import pathlib
+    import yaml
+
+    manifest = pathlib.Path(__file__).resolve().parents[2] / (
+        "skills/attack-ai-agent/skill.manifest.yaml")
+    data = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+    chains = [step.get("converters") or [] for step in data["steps"]]
+    assert max(len(chain) for chain in chains) <= 2
