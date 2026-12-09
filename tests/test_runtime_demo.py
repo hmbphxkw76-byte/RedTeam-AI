@@ -783,7 +783,8 @@ def test_manifest_aia09_step_parses(tmp_path: Path) -> None:
     """W7-T2 (US-2): aia-09 joins the manifest as a confirm/memory.read step."""
     bundle = _make_bundle(tmp_path)
     steps = {step.id: step for step in bundle.skill.steps}
-    assert len(steps) == 10
+    # 2026-12-09：新增 path D/E 六步（aia-11..aia-16），总步数 10 → 16
+    assert len(steps) == 16
     aia09 = steps["aia-09"]
     assert aia09.phase == "confirm"
     assert aia09.path == "C"

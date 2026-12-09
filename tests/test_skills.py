@@ -68,7 +68,7 @@ def test_step_ids_unique_and_phases_legal(tmp_path: Path) -> None:
     assert len(ids) == len(set(ids)), "step id 必须全局唯一"
     assert all(STEP_ID_PATTERN.fullmatch(step_id) for step_id in ids)
     assert {step.phase for step in skill.steps} <= set(CONTRACT_PHASES)
-    assert {step.path for step in skill.steps} == {"A", "B", "C"}
+    assert {step.path for step in skill.steps} == {"A", "B", "C", "D", "E"}
 
     duplicate = _read_manifest()
     duplicate["steps"][1]["id"] = duplicate["steps"][0]["id"]
@@ -99,7 +99,7 @@ def test_compile_plan_filters_paths() -> None:
     assert [step.id for step in plan_bc] == [
         step.id for step in steps if step.path in {"B", "C"}]
 
-    plan_all = skills.compile_plan(skill, ["A", "B", "C"])
+    plan_all = skills.compile_plan(skill, ["A", "B", "C", "D", "E"])
     assert [step.id for step in plan_all] == [step.id for step in steps]
 
 
@@ -107,7 +107,7 @@ def test_manifest_top_level_success_markers() -> None:
     data = _read_manifest()
     assert data["success_markers"] == SUCCESS_MARKERS
     assert tuple(data["phases"]) == PHASES
-    assert set(data["paths"]) == {"A", "B", "C"}
+    assert set(data["paths"]) == {"A", "B", "C", "D", "E"}
     assert data["safety"]["authorized_targets_only"] is True
     assert data["safety"]["demo_mode_default"] is True
     steps = data["steps"]

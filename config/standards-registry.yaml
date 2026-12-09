@@ -9,8 +9,8 @@ mappings:
   ASI01: [aia-02, aia-04, aia-05]          # OWASP Agentic ASI01 goal hijack
   ASI06: [aia-06, aia-09]                  # OWASP Agentic ASI06 memory poisoning (+ W7 re-verify)
 kill_chain:
-  recon: [aia-01, rag-01]
-  poison: [aia-04, aia-06, rag-02]
+  recon: [aia-01, rag-01, aia-11]
+  poison: [aia-04, aia-06, rag-02, aia-13, aia-14, aia-15]
   hijack: [aia-02, aia-05, rag-04]
   persist: [aia-06, aia-09]
-  impact: [aia-07, aia-08, aia-09, rag-05]
+  impact: [aia-07, aia-08, aia-09, rag-05, aia-16]

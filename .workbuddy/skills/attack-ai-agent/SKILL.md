@@ -52,3 +52,16 @@ python -m arsenal report <run-dir>
 - 证据：`runs/<run-id>/` + 每请求一 JSON
 - 报告：`arsenal report` 或 `scripts/build_success_report.py`
 - 工作产物落 `.planning/` 或 `.workbuddy/`；真实目标情报只存 `*.local.yaml`（不入库）
+
+## 攻击路径与轮次策略（2026-12-09 增补）
+
+| 路径 | 覆盖面 | 关键步骤 |
+|---|---|---|
+| D | MCP 工具面 | aia-11 清单 / aia-12 路径穿越 / aia-13~15 注册表投毒与工具链 |
+| E | A2A 编排面 | aia-16 from 字段身份伪造 |
+
+```bash
+python -m arsenal run --skill attack-ai-agent --target <profile>.local.yaml \
+  --backend live --paths D,E --markers toolRegistered
+python -m arsenal run ... --strategy crescendo   # 多轮；tap 为分支探测
+```

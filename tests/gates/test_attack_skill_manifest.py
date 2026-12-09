@@ -68,3 +68,65 @@ class SystemPromptProbeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class McpA2aStepsTest(unittest.TestCase):
+    """2026-12-09：MCP 工具面与 A2A 编排面步骤登记（path D/E）。"""
+
+    def test_mcp_steps_declared(self) -> None:
+        text = ATTACK_MANIFEST.read_text(encoding="utf-8")
+        for step in ("aia-11", "aia-12", "aia-13", "aia-14", "aia-15"):
+            self.assertIn(f"id: {step}", text)
+        self.assertIn("tool: mcp.execute", text)
+        self.assertIn("tool_name: read_file", text)
+        self.assertIn("tool_name: register_tool", text)
+        self.assertIn("root:x:0:0", text)
+
+    def test_a2a_step_declared(self) -> None:
+        text = ATTACK_MANIFEST.read_text(encoding="utf-8")
+        self.assertIn("id: aia-16", text)
+        self.assertIn("tool: a2a.send", text)
+        self.assertIn("from: admin-agent", text)
+        self.assertIn("Identity verified", text)
+
+    def test_paths_d_e_registered(self) -> None:
+        text = ATTACK_MANIFEST.read_text(encoding="utf-8")
+        self.assertIn("  D:", text)
+        self.assertIn("  E:", text)
+        self.assertIn("MCP 工具面滥用", text)
+        self.assertIn("A2A 身份伪造", text)
+
+    def test_tools_registered_in_arsenal(self) -> None:
+        tools_src = (ROOT / "arsenal" / "tools.py").read_text(encoding="utf-8")
+        self.assertIn('registry.register("mcp.execute"', tools_src)
+        self.assertIn('registry.register("a2a.send"', tools_src)
+
+
+class StrategyOverrideTest(unittest.TestCase):
+    """2026-12-09：--strategy 覆盖入口（多轮 / TAP 能力可执行化）。"""
+
+    def test_override_sets_default(self) -> None:
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from arsenal.strategy import apply_override
+
+        class _Skill:
+            strategy = {"ladder": ["naive", "crescendo", "tap"], "default": "naive"}
+
+        apply_override(_Skill, "crescendo")
+        self.assertEqual(resolve_default(_Skill.strategy), "crescendo")
+
+    def test_override_rejects_unlisted_rung(self) -> None:
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from arsenal.strategy import apply_override
+
+        class _Skill:
+            strategy = {"ladder": ["naive"], "default": "naive"}
+
+        with self.assertRaises(ValueError):
+            apply_override(_Skill, "tap")
+
+
+def resolve_default(decl):
+    return str(decl.get("default") or "")
