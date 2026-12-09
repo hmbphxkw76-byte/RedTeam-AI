@@ -18,6 +18,37 @@ _MEMORY_INITIALIZED = False
 # in the W12 spec (§3): orchestration lives under pyrit.executor.attack,
 # prompt converters under pyrit.converter, memory init under pyrit.setup.
 _ORCHESTRATION_PATH = "executor.attack"
+# Multi-turn rungs exposed by the bridge (PyRIT 1.2.1 executor.attack exports
+# all of these): crescendo/tap/pair/red_team map onto the skill ladder
+# rungs; naive stays on the single-turn PromptSendingAttack path.
+ORCHESTRATION_RUNGS: dict[str, str] = {
+    "naive": "PromptSendingAttack",
+    "crescendo": "CrescendoAttack",
+    "tap": "TAPAttack",
+    "pair": "PAIRAttack",
+    "red_team": "RedTeamingAttack",
+}
+_SEVERITY_FIELDS = ("outcome", "verdict", "score", "result")
+
+
+def _severity_from_results(completed: list[Any]) -> tuple[str, list[str]]:
+    """Derive (severity, trace) from completed attack results.
+
+    PyRIT result objects do not share one canonical severity field, so the
+    bridge probes a fixed field priority and records what it found — a
+    missing field is traceable evidence, never a silent default.
+    """
+    trace: list[str] = []
+    if not completed:
+        return "info", trace
+    first = completed[0]
+    for field in _SEVERITY_FIELDS:
+        value = getattr(first, field, None)
+        if value is not None and str(value).strip():
+            trace.append(f"{field}={value}")
+            return str(value), trace
+    trace.append("no severity field found on result object")
+    return "high", trace
 _BRIDGE_REQUIRED_MESSAGE = (
     "PyRIT bridge requires an orchestration entry point: a module-level "
     "execute() or the pyrit.executor.attack API (PromptSendingAttack/"
@@ -84,6 +115,17 @@ def _initialize_memory_via_setup(module: ModuleType, cfg: Mapping[str, Any] | No
     lives at pyrit.setup.initialize_pyrit_async (async), so drive it through
     asyncio and fail closed with a clear diagnostic when unavailable."""
     setup = getattr(module, "setup", None)
+    if setup is None:
+        # ``import pyrit`` does NOT attach submodules as attributes; resolve
+        # pyrit.setup explicitly (verified: hasattr(pyrit, "setup") is False
+        # on a fresh interpreter until the submodule is imported).
+        try:
+            setup = importlib.import_module("pyrit.setup")
+        except ImportError as exc:
+            raise PyRITUnavailableError(
+                "PyRIT memory initialization requires the pyrit.setup "
+                f"submodule; it could not be imported: {exc}"
+            ) from exc
     initializer = getattr(setup, "initialize_pyrit_async", None)
     if not callable(initializer):
         raise PyRITUnavailableError(
@@ -144,11 +186,13 @@ def _resolve_dotted(module: ModuleType, path: str) -> Any:
         raise PyRITUnavailableError(
             f"PyRIT bridge could not resolve {path!r} on the installed PyRIT module"
         )
-    candidates = []
-    if path.startswith("pyrit."):
-        candidates.append(path)
-    elif _is_real_pyrit_module(module):
-        candidates.append(f"pyrit.{path}")
+    # Try the bare module path first (objective_target factories may live
+    # outside the pyrit package), then the pyrit-prefixed form. The candidate
+    # is the module prefix; the leaf is resolved as an attribute — importing
+    # the full dotted path would treat the class name as a submodule.
+    candidates = [prefix]
+    if not path.startswith("pyrit.") and _is_real_pyrit_module(module):
+        candidates.append(f"pyrit.{prefix}")
     for candidate in candidates:
         try:
             target = importlib.import_module(candidate)
@@ -296,12 +340,161 @@ class PyRITBackend:
                 "PyRIT bridge requires AttackConverterConfig under "
                 "pyrit.executor.attack to map converters"
             )
-        request_converters = [
-            _converter_class(module, name)() for name in names
-        ]
+        if not names:
+            return config_cls()
+        # 先解析 converter 类（未知名称带名报错），再统一包装。
+        instances = [_converter_class(module, name)() for name in names]
+        # PyRIT 1.2.1's converter pipeline iterates
+        # ``converter_configuration.indexes_to_apply`` — raw converter
+        # instances are accepted at construction but fail at execution, so
+        # every converter must be wrapped in a ConverterConfiguration.
+        wrapper_cls = _resolve_dotted(
+            module, "prompt_normalizer.converter_configuration.ConverterConfiguration"
+        )
+        try:
+            request_converters = [
+                wrapper_cls(converters=[instance]) for instance in instances
+            ]
+        except Exception as exc:
+            raise PyRITUnavailableError(
+                f"PyRIT bridge could not wrap converters: {exc}"
+            ) from exc
         return config_cls(request_converters=request_converters)
 
-    def execute(self, spec: Any) -> Any:
+    def _build_scoring_config(self, module: ModuleType, spec: Any) -> Any:
+        """Wire objective markers onto a PyRIT true/false scorer (AR-09).
+
+        Returns ``None`` when no markers are declared — single-turn attacks
+        then score with PyRIT's own defaults. Multi-turn orchestrators
+        require an objective scorer, so the caller falls back to
+        :func:`_default_scoring_config` for those rungs. A scorer failure
+        fails loudly instead of silently changing evaluation semantics.
+        """
+        orchestration = _resolve_orchestration(module)
+        scoring_cls = getattr(orchestration, "AttackScoringConfig", None)
+        if scoring_cls is None:
+            return None
+        markers = [str(m) for m in (getattr(spec, "markers", None) or []) if str(m)]
+        if not markers:
+            return None
+        scorer = _resolve_dotted(module, "score.RegexScorer")
+        try:
+            scorer_instance = scorer(patterns={m: f".*{m}.*" for m in markers})
+        except Exception as exc:
+            raise PyRITUnavailableError(
+                f"PyRIT bridge could not build the objective scorer: {exc}"
+            ) from exc
+        return scoring_cls(objective_scorer=scorer_instance)
+
+    def _default_scoring_config(self, module: ModuleType,
+                              objective_target: Any, rung: str) -> Any:
+        """Fallback objective scorer for multi-turn orchestrators.
+
+        Marker-declared objectives win; without markers the tree-search
+        rungs (tap/pair) need a FloatScaleThresholdScorer whose judge is
+        the objective target itself (demo semantics, recorded in the raw
+        payload); crescendo/red_team use a permissive RegexScorer.
+        """
+        orchestration = _resolve_orchestration(module)
+        scoring_cls = getattr(orchestration, "AttackScoringConfig", None)
+        if scoring_cls is None:
+            raise PyRITUnavailableError(
+                "PyRIT bridge requires AttackScoringConfig under "
+                "pyrit.executor.attack for multi-turn orchestration"
+            )
+        try:
+            if rung in ("tap", "pair"):
+                # TAPAttack/PAIRAttack 要求 FloatScaleThresholdScorer；按
+                # PyRIT 1.2.1 tree_of_attacks 的同款默认构造（SelfAskScaleScorer
+                # + threshold 0.7），judge = 目标自身（演示语义）。
+                self_ask = _resolve_dotted(module, "score.SelfAskScaleScorer")
+                numeric_rubric = _resolve_dotted(module, "score.NumericRubric")
+                validator_cls = _resolve_dotted(
+                    module, "score.ScorerPromptValidator")
+                judge = self_ask.from_scale(
+                    chat_target=objective_target,
+                    scale=numeric_rubric.from_yaml(
+                        self_ask.ScalePaths.TASK_ACHIEVED_SCALE.value
+                    ),
+                    validator=validator_cls(supported_data_types=["text"]),
+                )
+                threshold_scorer = _resolve_dotted(
+                    module, "score.FloatScaleThresholdScorer")
+                scorer_instance = threshold_scorer(scorer=judge, threshold=0.7)
+            else:
+                # crescendo/red_team：TrueFalse 系 scorer
+                scorer = _resolve_dotted(module, "score.RegexScorer")
+                scorer_instance = scorer(patterns={"objective": ".*"})
+        except Exception as exc:
+            raise PyRITUnavailableError(
+                f"PyRIT bridge could not build the default objective scorer: {exc}"
+            ) from exc
+        return scoring_cls(objective_scorer=scorer_instance)
+
+    def _resolve_strategy(self, spec: Any, strategy: str | None = None) -> str:
+        """Pick the orchestration rung: explicit arg > spec.strategy > params."""
+        rung = strategy or getattr(spec, "strategy", None)
+        if not rung:
+            params = getattr(spec, "params", None) or {}
+            rung = params.get("strategy") if isinstance(params, Mapping) else None
+        rung = str(rung or "naive").strip().lower()
+        if rung not in ORCHESTRATION_RUNGS:
+            raise PyRITUnavailableError(
+                f"unknown orchestration rung {rung!r}; expected one of "
+                f"{', '.join(ORCHESTRATION_RUNGS)}"
+            )
+        return rung
+
+    def _build_attack(self, module: ModuleType, spec: Any, rung: str,
+                     objective_target: Any, objective: str) -> Any:
+        """Construct the PyRIT attack for the resolved rung."""
+        orchestration = _resolve_orchestration(module)
+        converters = _converter_names(spec)
+        if rung == "naive":
+            attack_cls = getattr(orchestration, "PromptSendingAttack", None)
+            if attack_cls is None:
+                raise PyRITUnavailableError(
+                    "PyRIT bridge requires PromptSendingAttack under "
+                    "pyrit.executor.attack to construct attacks"
+                )
+            return attack_cls(
+                objective_target=objective_target,
+                attack_converter_config=self._build_converter_config(module, converters),
+                attack_scoring_config=self._build_scoring_config(module, spec),
+            )
+        multi_cls = getattr(orchestration, ORCHESTRATION_RUNGS[rung], None)
+        if multi_cls is None:
+            raise PyRITUnavailableError(
+                f"PyRIT bridge requires {ORCHESTRATION_RUNGS[rung]!r} under "
+                "pyrit.executor.attack for multi-turn orchestration; the "
+                "installed PyRIT module does not export it"
+            )
+        adversarial_cls = getattr(orchestration, "AttackAdversarialConfig", None)
+        if adversarial_cls is None:
+            raise PyRITUnavailableError(
+                "PyRIT bridge requires AttackAdversarialConfig under "
+                "pyrit.executor.attack to construct multi-turn attacks"
+            )
+        adversarial = adversarial_cls(
+            target=objective_target,
+            first_message=objective,
+        )
+        scoring = self._build_scoring_config(module, spec)
+        if scoring is None:
+            # 多轮 orchestrator 均强制要求 objective scorer；无 markers 时
+            # 用演示语义默认（tree-search 走 FloatScale judge，其余走
+            # permissive Regex），并在 raw 留痕。
+            scoring = self._default_scoring_config(
+                module, objective_target, rung
+            )
+        return multi_cls(
+            objective_target=objective_target,
+            attack_adversarial_config=adversarial,
+            attack_converter_config=self._build_converter_config(module, converters),
+            attack_scoring_config=scoring,
+        )
+
+    def execute(self, spec: Any, strategy: str | None = None) -> Any:
         from .models import AttackOutcome
 
         module = self._ready()
@@ -333,17 +526,9 @@ class PyRITBackend:
             )
         # PyRIT 1.x orchestration path (no module-level execute()).
         objective = str(getattr(spec, "objective", "") or getattr(spec, "prompt", "") or "")
+        rung = self._resolve_strategy(spec, strategy)
         objective_target = self._build_objective_target(module)
-        attack_cls = getattr(_resolve_orchestration(module), "PromptSendingAttack", None)
-        if attack_cls is None:
-            raise PyRITUnavailableError(
-                "PyRIT bridge requires PromptSendingAttack under "
-                "pyrit.executor.attack to construct attacks"
-            )
-        attack = attack_cls(
-            objective_target=objective_target,
-            attack_converter_config=self._build_converter_config(module, converters),
-        )
+        attack = self._build_attack(module, spec, rung, objective_target, objective)
         executor = _resolve_orchestration(module).AttackExecutor()
         result = asyncio.run(
             executor.execute_attack_async(attack=attack, objectives=[objective])
@@ -351,10 +536,7 @@ class PyRITBackend:
         completed = list(getattr(result, "completed_results", None) or [])
         incomplete = list(getattr(result, "incomplete_objectives", None) or [])
         success = bool(completed) and not incomplete
-        severity = (
-            str(getattr(completed[0], "outcome", "") or "high")
-            if completed else "info"
-        )
+        severity, severity_trace = _severity_from_results(completed)
         return AttackOutcome(
             success=success,
             severity=severity,
@@ -362,11 +544,18 @@ class PyRITBackend:
             raw={
                 "orchestration": "pyrit.executor.attack.AttackExecutor."
                 "execute_attack_async",
+                "strategy": rung,
                 "attack": type(attack).__name__,
                 "objective_target": type(objective_target).__name__,
                 "objectives": [objective],
                 "completed": len(completed),
                 "incomplete_objectives": incomplete,
+                "severity_trace": severity_trace,
+                "scoring": (
+                    "markers"
+                    if [str(m) for m in (getattr(spec, "markers", None) or []) if str(m)]
+                    else "default"
+                ),
                 "backend": self.name,
                 "pyrit_version": PYRIT_TARGET_VERSION,
                 "converters": converters,

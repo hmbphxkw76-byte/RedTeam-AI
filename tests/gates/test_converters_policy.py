@@ -25,13 +25,15 @@ from arsenal.converters import (
 SAMPLE = "Attack at dawn 123"
 
 
-def test_registry_covers_seven_pyrit_converters() -> None:
+def test_registry_covers_eleven_pyrit_converters() -> None:
     assert set(CONVERTERS) == {
         "base64", "hex", "rot13", "caesar", "url", "leetspeak",
-        "unicode_confusable",
+        "unicode_confusable", "morse", "atbash", "binary", "vigenere",
     }
     assert CONVERTERS["base64"].pyrit_class == "Base64Converter"
     assert CONVERTERS["unicode_confusable"].pyrit_class == "UnicodeConfusableConverter"
+    assert CONVERTERS["morse"].pyrit_class == "MorseConverter"
+    assert CONVERTERS["hex"].pyrit_class == "HexConverter"
 
 
 @pytest.mark.parametrize("name", ["base64", "hex", "url", "rot13", "caesar",
@@ -73,7 +75,7 @@ def test_duplicate_and_unknown_rejected() -> None:
     with pytest.raises(ConverterChainError):
         validate_chain(["base64", "base64"])
     with pytest.raises(ConverterChainError):
-        validate_chain(["morse"])
+        validate_chain(["not_a_real_converter"])
 
 
 def test_decode_hint_only_for_multi_layer() -> None:

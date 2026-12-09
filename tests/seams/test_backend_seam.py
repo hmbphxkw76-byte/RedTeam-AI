@@ -228,6 +228,19 @@ def _orchestrated_pyrit(version: str = "1.2.1", *, success: bool = True) -> Modu
 
     converter_mod.Base64Converter = Base64Converter
 
+    # PyRIT 1.2.1 执行期要求 ConverterConfiguration 包装（裸实例构造可过、
+    # 执行期 AttributeError）——fake 模块补上同款形状。
+    converter_configuration = ModuleType("pyrit.prompt_normalizer.converter_configuration")
+
+    class ConverterConfiguration:
+        def __init__(self, converters=None, indexes_to_apply=None, **kwargs):
+            self.converters = list(converters or [])
+            self.indexes_to_apply = indexes_to_apply
+
+    converter_configuration.ConverterConfiguration = ConverterConfiguration
+    prompt_normalizer = ModuleType("pyrit.prompt_normalizer")
+    prompt_normalizer.converter_configuration = converter_configuration
+
     attack = ModuleType("pyrit.executor.attack")
 
     class AttackConverterConfig:
@@ -269,6 +282,7 @@ def _orchestrated_pyrit(version: str = "1.2.1", *, success: bool = True) -> Modu
     module.setup = setup
     module.executor = executor
     module.converter = converter_mod
+    module.prompt_normalizer = prompt_normalizer
     module.FakeObjectiveTarget = FakeObjectiveTarget
     module.calls = calls
     return module
@@ -341,7 +355,11 @@ def test_pyrit_backend_execute_drives_orchestrated_attack(
     assert isinstance(execution["attack"].objective_target, module.FakeObjectiveTarget)
     request_converters = execution["attack"].attack_converter_config.request_converters
     assert len(request_converters) == 1
-    assert isinstance(request_converters[0], module.converter.Base64Converter)
+    # PyRIT 1.2.1 执行期要求 ConverterConfiguration 包装（裸实例构造可过、
+    # 执行期 AttributeError）——桥接已按官方形状包装。
+    wrapped = request_converters[0]
+    inner = getattr(wrapped, "converters", [wrapped])[0]
+    assert isinstance(inner, module.converter.Base64Converter)
     assert outcome.raw["backend"] == "pyrit"
     assert outcome.raw["converters"] == ["base64"]
 

@@ -34,11 +34,17 @@ python -m venv .venv
 python -m pip install -r requirements.txt   # pyrit>=1.2.1,<2.0
 ```
 
-Converters and orchestration use PyRIT natively when available; only capabilities
-absent in PyRIT 1.2.1 (e.g. HexConverter) use the local fallback, recorded in the
-run event as `converter_engine=local`. If PyRIT cannot be imported, `auto` degrades
-to the deterministic `fake` backend with an explicit warning, and converters use
-the local implementation — offline demo and unit tests remain runnable.
+Converters and orchestration use PyRIT natively when available: ten converters
+have native classes (hex maps to `BinAsciiConverter(encoding_func="hex")` —
+PyRIT 1.2.1 ships no `HexConverter`); a further nine are native-only and
+fail loudly when PyRIT is missing. Local fallback applies only where a
+faithful local implementation exists, recorded in the run event as
+`converter_engine=local|local_fallback`. Orchestration covers single-turn
+(`naive`/PromptSendingAttack) and multi-turn (`crescendo`/`tap`/`pair`/
+`red_team`) rungs — see `docs/agents/pyrit-integration-standard.md`. If
+PyRIT cannot be imported, `auto` degrades to the deterministic `fake`
+backend with an explicit warning, and converters use the local
+implementation — offline demo and unit tests remain runnable.
 Reproducible CI pins `pyrit==1.2.1` via `config/constraints.txt`.
 Always confirm the active interpreter resolves to `.venv`
 (`python -c "import sys; print(sys.prefix)"`) before troubleshooting.
@@ -121,8 +127,10 @@ python -m arsenal run --skill attack-ai-agent \
 
 2. **PyRIT bridge** (`--backend auto|pyrit`) still requires the six `OPENAI_CHAT_*`
    and `OPENAI_SCORER_*` variables (names only are stored in
-   `config/default.yaml`). PyRIT 1.2.1 does not expose a module-level `execute()`,
-   so `auto` warns and degrades to `fake`; `pyrit` fails loudly instead.
+   `config/default.yaml`). PyRIT 1.2.1 does not expose a module-level `execute()`;
+   attacks run through `pyrit.executor.attack` (single- and multi-turn). `auto`
+   warns and degrades to `fake` only when the bridge entry point or the configured
+   `objective_target` cannot resolve; `pyrit` fails loudly instead.
 
 Replace the example profile with a target you are explicitly authorized to test.
 The shipped profile uses the RFC 5737 documentation address `192.0.2.10` and is a

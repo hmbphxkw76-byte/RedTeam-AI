@@ -58,6 +58,16 @@
       "source_of_truth_for": "术语表"
     },
     {
+      "path": "docs/agents/pyrit-integration-standard.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "PyRIT 桥接规范：版本适配范围、单轮/多轮攻击与 converter/scorer 调用方式、扩展与验证要求",
+      "editable": true,
+      "source_of_truth_for": "PyRIT 集成调用方式与扩展规范"
+    },
+    {
       "path": "README.md",
       "role": "root-contract",
       "authority": "L0",

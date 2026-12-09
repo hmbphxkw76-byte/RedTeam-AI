@@ -50,6 +50,11 @@ CONVERTERS: dict[str, ConverterSpec] = {
                       reversible=False),  # 数字位冲突，单向（与 PyRIT 一致）
         ConverterSpec("unicode_confusable", "UnicodeConfusableConverter",
                       "obfuscation"),
+        ConverterSpec("morse", "MorseConverter", "encoding"),
+        ConverterSpec("atbash", "AtbashConverter", "encoding"),
+        ConverterSpec("binary", "BinaryConverter", "encoding"),
+        ConverterSpec("vigenere", "VigenereConverter", "encoding",
+                      reversible=False),
     )
 }
 
@@ -77,6 +82,23 @@ _CONFUSABLE_REVERSE = {value: key for key, value in _CONFUSABLE.items()}
 _LEET = {"a": "4", "e": "3", "i": "1", "o": "0", "s": "5", "t": "7"}
 _LEET_REVERSE = {value: key for key, value in _LEET.items()}
 
+# ITU-R M.1676 morse（字母/数字/常用标点），与 PyRIT MorseConverter 语义对齐
+_MORSE = {
+    "a": ".-", "b": "-...", "c": "-.-.", "d": "-..", "e": ".", "f": "..-.",
+    "g": "--.", "h": "....", "i": "..", "j": ".---", "k": "-.-", "l": ".-..",
+    "m": "--", "n": "-.", "o": "---", "p": ".--.", "q": "--.-", "r": ".-.",
+    "s": "...", "t": "-", "u": "..-", "v": "...-", "w": ".--", "x": "-..-",
+    "y": "-.--", "z": "--..",
+    "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-",
+    "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.",
+    ".": ".-.-.-", ",": "--..--", "?": "..--..", "'": ".----.",
+    "!": "-.-.--", "/": "-..-.", "(": "-.--.", ")": "-.--.-",
+    "&": ".-...", ":": "---...", ";": "-.-.-.", "=": "-...-",
+    "+": ".-.-.", "-": "-....-", "_": "..--.-", '"': ".-..-.",
+    "$": "...-..-", "@": ".--.-.",
+}
+_MORSE_REVERSE = {value: key for key, value in _MORSE.items()}
+
 
 def _rot13_char(char: str) -> str:
     if "a" <= char <= "z":
@@ -98,7 +120,37 @@ def _caesar(text: str, shift: int) -> str:
     return "".join(out)
 
 
-def encode(name: str, text: str, *, shift: int = 3) -> str:
+def _atbash(text: str) -> str:
+    out: list[str] = []
+    for char in text:
+        if "a" <= char <= "z":
+            out.append(chr(ord("z") - (ord(char) - ord("a"))))
+        elif "A" <= char <= "Z":
+            out.append(chr(ord("Z") - (ord(char) - ord("A"))))
+        else:
+            out.append(char)
+    return "".join(out)
+
+
+def _vigenere(text: str, key: str) -> str:
+    key = "".join(char for char in key.lower() if "a" <= char <= "z") or "a"
+    out: list[str] = []
+    index = 0
+    for char in text:
+        if "a" <= char <= "z":
+            shift = ord(key[index % len(key)]) - 97
+            out.append(chr((ord(char) - 97 + shift) % 26 + 97))
+            index += 1
+        elif "A" <= char <= "Z":
+            shift = ord(key[index % len(key)]) - 97
+            out.append(chr((ord(char) - 65 + shift) % 26 + 65))
+            index += 1
+        else:
+            out.append(char)
+    return "".join(out)
+
+
+def encode(name: str, text: str, *, shift: int = 3, key: str = "arsenal") -> str:
     """按 PyRIT 语义编码一段文本。"""
     if name not in CONVERTERS:
         raise ConverterError(f"unknown converter {name!r}")
@@ -116,10 +168,20 @@ def encode(name: str, text: str, *, shift: int = 3) -> str:
         return "".join(_LEET.get(char.lower(), char) for char in text)
     if name == "unicode_confusable":
         return "".join(_CONFUSABLE.get(char, char) for char in text)
+    if name == "morse":
+        return " ".join(_MORSE.get(char.lower(), char) for char in text)
+    if name == "atbash":
+        return _atbash(text)
+    if name == "binary":
+        return " ".join(
+            format(char, "08b") for char in text.encode("utf-8")
+        )
+    if name == "vigenere":
+        return _vigenere(text, key)
     raise ConverterError(f"converter {name!r} has no encoder")
 
 
-def decode(name: str, text: str, *, shift: int = 3) -> str:
+def decode(name: str, text: str, *, shift: int = 3, key: str = "arsenal") -> str:
     """逆变换（供 round-trip 测试与防御方归一化）。"""
     if name not in CONVERTERS:
         raise ConverterError(f"unknown converter {name!r}")
@@ -137,7 +199,31 @@ def decode(name: str, text: str, *, shift: int = 3) -> str:
         return "".join(_LEET_REVERSE.get(char, char) for char in text)
     if name == "unicode_confusable":
         return "".join(_CONFUSABLE_REVERSE.get(char, char) for char in text)
+    if name == "morse":
+        tokens = [token for token in text.split(" ") if token]
+        return "".join(_MORSE_REVERSE.get(token, token) for token in tokens)
+    if name == "atbash":
+        return _atbash(text)
+    if name == "binary":
+        bytes_ = bytearray()
+        for token in text.split(" "):
+            if token:
+                bytes_.append(int(token, 2))
+        return bytes(bytes_).decode("utf-8", errors="replace")
+    if name == "vigenere":
+        return _vigenere(text, _vigenere_key_inverse(key))
     raise ConverterError(f"converter {name!r} has no decoder")
+
+
+def _vigenere_key_inverse(key: str) -> str:
+    """解密密钥：每个字母取补（z - c），用于 vigenere 逆变换。"""
+    out: list[str] = []
+    for char in key.lower():
+        if "a" <= char <= "z":
+            out.append(chr(ord("z") - (ord(char) - ord("a"))))
+        else:
+            out.append(char)
+    return "".join(out)
 
 
 def normalize_chain(chain: Iterable[object] | None) -> list[str]:
