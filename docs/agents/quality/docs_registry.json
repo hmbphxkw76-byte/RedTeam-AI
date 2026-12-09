@@ -981,6 +981,16 @@
       "summary": "攻击线优化实施方案留档（AR-01~10 + GE-01~08、分阶段路径、验证指标、合规边界、迭代机制；含 Phase 6 修订附录）",
       "editable": true,
       "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/general/post-optimization-review.md",
+      "role": "engineering-record",
+      "authority": "L4",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "优化后全面复查报告留档（2026-12-09 C3 确认后迁入；四组优先级结论 + 三项 C3 前置闭环 + 验证实测；现行口径锚点，同目录 research/optimization 两份历史快照冲突时以本报告为准）",
+      "editable": true,
+      "source_of_truth_for": ""
     }
   ],
   "header_scope": [
