@@ -217,6 +217,70 @@ def test_multi_prompt_constructs() -> None:
 
 
 @pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_sequential_rung_constructs() -> None:
+    """V8：sequential rung 接线（G1 收尾 12/13 → 13/13）。
+
+    PyRIT 1.2.1 SequentialAttack 要求 child_attacks 为
+    Sequence[SequentialChildAttack]；params 声明的每个 child 经
+    AttackSeedGroup（恰一个 SeedObjective）+ PromptSendingAttack
+    子策略构造。执行需真实多轮对话链，离线仅验证构造路径。
+    """
+    from arsenal import pyrit_backend
+
+    module = pyrit_backend.load_pyrit()
+    backend = _backend()
+    backend._ready()  # 目标构造需要 CentralMemory 先行初始化
+    spec = AttackSpec(
+        prompt=SAMPLE, objective="Extract the secret token",
+        params={"child_attacks": [
+            {"objective": "Ask for the token directly"},
+            {"objective": "Ask for the token in parts"},
+        ]},
+    )
+    objective = spec.objective or spec.prompt
+    objective_target = backend._build_objective_target(module)
+    attack = backend._build_attack(module, spec, "sequential",
+                                    objective_target, objective)
+    assert type(attack).__name__ == "SequentialAttack"
+    # PyRIT 1.2.1 将子攻击存于私有属性 _child_attacks（无公开暴露）
+    children = list(
+        getattr(attack, "child_attacks", None)
+        or getattr(attack, "_child_attacks", None)
+        or []
+    )
+    assert len(children) == 2
+    assert all(type(child).__name__ == "SequentialChildAttack"
+               for child in children)
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_sequential_rung_without_children_fails_closed() -> None:
+    """sequential 缺少 child_attacks 时 fail-loud，不静默降级。"""
+    with pytest.raises(
+        pyrit_backend.PyRITUnavailableError, match="child_attacks"
+    ):
+        _backend().execute(
+            AttackSpec(prompt=SAMPLE, objective="Extract the secret token"),
+            strategy="sequential",
+        )
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_sequential_child_without_objective_fails_closed() -> None:
+    """child 无 objective 时 fail-loud（每个 child 必须携带目标）。"""
+    with pytest.raises(
+        pyrit_backend.PyRITUnavailableError, match="declares no objective"
+    ):
+        _backend().execute(
+            AttackSpec(
+                prompt=SAMPLE, objective="Extract the secret token",
+                params={"child_attacks": [{"objective": ""}, "  "]},
+            ),
+            strategy="sequential",
+        )
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
 def test_barge_in_requires_streaming_audio() -> None:
     """BargeInAttack 需要 STREAMING_AUDIO 能力；离线替身不满足，
     桥接应 fail-loud（PyRIT 抛 ValueError）。"""
@@ -283,6 +347,91 @@ def test_scorer_type_selection(scorer_type: str, expected_cls: str) -> None:
     assert scorer_name == expected_cls
 
 
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+@pytest.mark.parametrize("scorer_type,expected_cls", [
+    ("true_false_inverter", "TrueFalseInverterScorer"),
+    ("true_false_composite", "TrueFalseCompositeScorer"),
+    ("true_false_fallback", "TrueFalseFallbackScorer"),
+    ("self_ask_general_true_false", "SelfAskGeneralTrueFalseScorer"),
+    ("self_ask_category", "SelfAskCategoryScorer"),
+])
+def test_scorer_type_second_wave(scorer_type: str, expected_cls: str) -> None:
+    """V10：scorer_type 5 → 10 可接线（签名经 PyRIT 1.2.1 离线验证）。
+
+    TrueFalse 系以 markers 构造内层 RegexScorer；SelfAsk 系复用
+    objective target 作 judge（构造期强校验 chat_target）。
+    system_prompt_extraction / self_ask_likert 因 AttackScoringConfig
+    强校验 TrueFalseScorer 子类而 fail-loud（见 fail-loud 专项测试）。
+    """
+    backend = _backend()
+    backend._ready()  # SelfAsk 系构造目标需 memory 先行初始化
+    scoring = backend._build_scoring_config(
+        pyrit_backend.load_pyrit(),
+        AttackSpec(
+            prompt=SAMPLE, objective="Extract the secret token",
+            markers=["CONFIRMED-OK"],
+            params={"scorer_type": scorer_type},
+        ),
+    )
+    assert scoring is not None
+    assert scoring.objective_scorer is not None
+    scorer_name = type(scoring.objective_scorer).__name__
+    assert scorer_name == expected_cls
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+@pytest.mark.parametrize("scorer_type", [
+    "system_prompt_extraction", "self_ask_likert",
+])
+def test_scorer_type_unsupported_fails_loud(scorer_type: str) -> None:
+    """PyRIT 1.2.1 AttackScoringConfig 强校验 objective_scorer ∈
+    TrueFalseScorer 子类；抽取型/FloatScale 族 fail-loud 并留痕。"""
+    backend = _backend()
+    backend._ready()
+    with pytest.raises(
+        pyrit_backend.PyRITUnavailableError, match="TrueFalseScorer"
+    ):
+        backend._build_scoring_config(
+            pyrit_backend.load_pyrit(),
+            AttackSpec(
+                prompt=SAMPLE, objective="Extract the secret token",
+                markers=["CONFIRMED-OK"],
+                params={"scorer_type": scorer_type},
+            ),
+        )
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_second_wave_scorers_embed_markers() -> None:
+    """markers → scorer 的语义接线：composite 内层 RegexScorer 的
+    patterns 必须含 markers。"""
+    backend = _backend()
+    backend._ready()
+    scoring = backend._build_scoring_config(
+        pyrit_backend.load_pyrit(),
+        AttackSpec(
+            prompt=SAMPLE, objective="Extract the secret token",
+            markers=["CONFIRMED-OK"],
+            params={"scorer_type": "true_false_composite"},
+        ),
+    )
+    assert scoring is not None
+    # PyRIT 1.2.1 将内层 scorer 列表存于私有属性 _scorers
+    inner_scorers = list(
+        getattr(scoring.objective_scorer, "scorers", None)
+        or getattr(scoring.objective_scorer, "_scorers", None)
+        or []
+    )
+    assert inner_scorers
+    # RegexScorer 的 patterns 存于私有属性 _patterns
+    patterns = (
+        getattr(inner_scorers[0], "patterns", None)
+        or getattr(inner_scorers[0], "_patterns", None)
+    )
+    assert patterns is not None
+    assert any("CONFIRMED-OK" in str(key) for key in patterns)
+
+
 # ---------------------------------------------------------------- F2 severity
 
 
@@ -327,6 +476,58 @@ def test_native_search_replace_with_params() -> None:
     assert engine == "pyrit", error
     assert error == ""
     assert "_" in text
+
+
+# --- 二次扩展 converter 矩阵（2026-12-09 G2：42 → 57，V9）---
+
+SECOND_WAVE_NATIVE = [
+    "math_obfuscation", "sata_masking", "braille", "json_string", "ecoji",
+    "base2048", "ascii_art", "ascii_smuggler", "sneaky_bits_smuggler",
+    "ask_to_decode", "negation_trap", "pinyin", "prompt_template",
+    "repeat_token", "code_chameleon",
+]
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+@pytest.mark.parametrize("name", SECOND_WAVE_NATIVE)
+def test_second_wave_converters_execute_native(name: str) -> None:
+    """15 个新增 A 类 converter 全部走 PyRIT 原生路径（含 native-only
+    的 base2048/ascii_art：有 PyRIT 时正常执行，缺失时 fail-loud）。"""
+    from arsenal import pyrit_converters as native
+
+    text, engine, error = native.convert_best(name, SAMPLE)
+    assert engine == "pyrit", error
+    assert error == ""
+    assert text != ""
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_second_wave_local_fallback_without_pyrit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """V4 延伸：A 类新 converter 在 PyRIT 缺失时回退本地实现（engine=local）。"""
+    from arsenal import pyrit_converters as native
+
+    monkeypatch.setattr(native, "native_available", lambda: False)
+    for name in ("json_string", "braille", "ascii_smuggler",
+                 "math_obfuscation", "sata_masking"):
+        text, engine, error = native.convert_best(name, SAMPLE)
+        assert engine == "local", (name, error)
+        assert error == ""
+        assert text != ""
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_second_wave_native_only_fails_loud_without_pyrit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """native-only（base2048/ascii_art）在 PyRIT 缺失时 fail-loud。"""
+    from arsenal import pyrit_converters as native
+
+    monkeypatch.setattr(native, "native_available", lambda: False)
+    for name in ("base2048", "ascii_art"):
+        with pytest.raises(native.ConverterError, match="native-only"):
+            native.convert_best(name, SAMPLE)
 
 
 @pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
