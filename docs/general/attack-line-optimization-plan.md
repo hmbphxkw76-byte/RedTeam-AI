@@ -2,12 +2,15 @@
 
 > **状态**：active（L4，实施方案留档：2026-12-08 C3 确认后按 `docs/README.md` §8.2 迁入；实施进度以 AR/GE 各项验收为准，L4 不作规范依据）｜ **主题**：攻击线优化实施蓝图记录（含 Phase 6 修订附录 GE-07/GE-08） ｜ **登记**：docs_registry.json ｜ 验证：`.planning/verification-report.md`（工作底稿）
 > **结构**：差距分析 → 优化项清单 → 更新后流程设计 → 分阶段实施路径 → 角色与资源 → 验证指标与测试方法 → 风险控制与合规边界 → 可持续迭代机制。
+> **口径回灌（2026-12-09，v3 复查销号）**：§1 差距分析标注的「已解决」项系代码级实证后修订（AR-01/02/03/04/05/07）；原快照可通过 git history 追溯。AR-08 范围裁决（§7，2026-12-08 用户确认）为有效业务决策，**原样保留**，不因回灌改动。现行口径锚点：同目录 `post-optimization-review.md`。
 
 ## 1. 现状差距分析
 
-- **覆盖缺口**：evade 面语义未执行（converters 仅 PyRIT 面，P1-2-REG）；system prompt 泄漏（LLM07）无探测；credential/lateral/LLM10 未实现（需范围裁决）；供应链能力未接入 exam 度量面；多轮策略（crescendo/tap）声明未验证。
-- **度量缺口**：manifest 标准映射空置（atlas: []）；无跨 run 成功率聚合与趋势；verdict 与 PyRIT scorer 口径未对齐。
-- **治理缺口**：8/10 技能包无机器契约且未分层标注；模板四强制缺 standards/atlas 必填约束。
+> **销号状态（2026-12-09 v3 复查回灌）**：下列差距中，evade 面 converters（AR-02）、system prompt 映射（AR-03 映射层）、供应链 exam 场景（AR-07）、manifest 映射（AR-01）、跨 run 聚合（AR-05 实现层）、技能分层（AR-04）均已落地。**当前真实残留**为：credential/lateral/LLM10（AR-08 范围裁决，§7 原样保留）、多轮策略可用性（AR-06，flag）、verdict 与 PyRIT scorer 对齐（AR-09，flag）、AR-03 载荷层与 AR-05 报表消费层待核。完整销号表见同目录 `post-optimization-review.md` 与工作底稿 `.planning/phase-r-verification-20261209.md` §2。
+
+- **覆盖缺口（历史基线，部分已解决）**：evade 面语义未执行（AR-02 ✅ 已解决：fake 面确定性转换网关）；system prompt 泄漏（AR-03 映射层 ✅）；credential/lateral/LLM10 未实现（AR-08 需范围裁决，§7）；供应链能力未接入 exam（AR-07 ✅）；多轮策略（AR-06 flag）。
+- **度量缺口（历史基线，部分已解决）**：manifest 标准映射空置（AR-01 ✅）；跨 run 成功率聚合（AR-05 实现层 ✅，消费层待核）；verdict 与 PyRIT scorer 口径（AR-09 flag）。
+- **治理缺口（历史基线，已解决）**：8/10 技能包无机器契约（AR-04 ✅ 分层登记）；模板四强制缺 standards/atlas 必填（AR-01 ✅ 受控 TPL-A1 已声明必填）。
 - **效率缺口**（治理线，承接 OE）：3 个手动报告 workflow 重复维护；文档三处手工登记；F0/G1 手工步骤；G7 双轴两遍、G2/G3 两次往返、G8 全量重跑——固定开销 ≈75 min/需求（详见 `.planning/time-baseline.md`）。
 
 ## 2. 优化项清单
@@ -80,3 +83,11 @@ GE-01 三手动 workflow 合并（覆盖 diff=∅ 前置）；GE-02 登记单点
 - **覆盖矩阵巡检**：kill chain 覆盖矩阵随技能包变更刷新；新缺口按 requirement-intake §4 强制升级（同类 ≥2 次/迭代必发起治理变更）。
 - **偏差并轨**：AR-DEVIATION 进入月度对齐偿付台账口径；攻击线流程演进走 B3 链（研究门→design_guard→spec-pipeline）。
 - **版本锚定**：本方案与交付物 #1–#3 经 C3 确认后按通道晋升受控并登记 docs_registry；后续演进以 registry 记录版本链。
+
+## 9. 执行标准 / 校验规则 / 责任边界（v3 验收三要素）
+
+| 要素 | 内容 |
+|---|---|
+| 执行标准 | 实施项状态须与同目录 `post-optimization-review.md` 销号口径一致；AR-08 裁决（§7）为已确认决策、变更须重新裁决；任何新能力先过设计评估（exam live 扩展按 P0b） |
+| 校验规则 | 覆盖集合不变式（diff 无删减）；耗时实测 ≥30%；AR-* 逐条验收标准；新增用例仅落 G2 已核准接缝；不降级复核通过 |
+| 责任边界 | AI 助手实施与自验；用户 C2/C3 确认与 AR-08 裁决；design_guard 凭证在涉及架构语义时由用户提供；本报告为 L4 留档（不作规范依据），现行口径锚点为同目录 `post-optimization-review.md` |
