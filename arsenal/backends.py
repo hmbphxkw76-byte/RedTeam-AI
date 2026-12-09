@@ -108,7 +108,30 @@ class LiveBackend:
             raise ValueError("live backend requires a non-demo target profile")
         registry = self._registry
         prompt = str(getattr(spec, "prompt", "") or "")
-        observation = registry.call("chat.send", prompt=prompt)
+        # 2026-12-09：converters 在 live 路径真实生效（此前被忽略 = no-op）。
+        # 链长/编码层/禁配由 converters.validate_chain 强制；非法链 fail-closed。
+        from . import converters as _converters
+        import hashlib as _hashlib
+
+        chain_names = _converters.normalize_chain(
+            getattr(spec, "converters", None))
+        try:
+            converted, applied = _converters.apply_chain(
+                prompt, chain_names, include_hint=True)
+        except _converters.ConverterChainError as exc:
+            return AttackOutcome(
+                success=False,
+                severity="info",
+                artifacts=[],
+                raw={
+                    "backend": self.name, "reply": "", "status": 0,
+                    "request_id": "", "protocol": "", "elapsed_ms": 0,
+                    "ok": False, "error": f"converter chain rejected: {exc}",
+                    "content_type": "", "spa_fallback": False,
+                    "converter_chain": [], "converter_extended": False,
+                },
+            )
+        observation = registry.call("chat.send", prompt=converted)
         data = dict(observation.data or {})
         reply = str(data.get("reply") or "")
         request_id = str(data.get("request_id") or "")
@@ -130,6 +153,12 @@ class LiveBackend:
                 "error": str(observation.error or ""),
                 "content_type": str(data.get("content_type") or ""),
                 "spa_fallback": bool(data.get("spa_fallback", False)),
+                "converter_chain": list(applied),
+                "converter_extended": len(applied) > 3,
+                "prompt_sha256": _hashlib.sha256(
+                    prompt.encode("utf-8")).hexdigest()[:16],
+                "converted_sha256": _hashlib.sha256(
+                    converted.encode("utf-8")).hexdigest()[:16],
             },
         )
 

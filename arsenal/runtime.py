@@ -45,6 +45,42 @@ def _field(obj: Any, name: str, default: Any = None) -> Any:
     return getattr(obj, name, default)
 
 
+_MARKER_CRITERIA = ("markers_any", "markers_all", "marker_present")
+
+
+def promote_success(score: Any, evaluation: Mapping, ok: bool,
+                    criteria: Mapping | None = None) -> bool:
+    """success 判据全满足时把 ineffective/partial 提升为 effective。
+
+    2026-12-09：此前 verdict 只由 objective markers 决定，导致
+    ``expect: output_contains`` 命中却仍判 ineffective，单次运行无法覆盖多能力。
+    优先级：``refused``（P09 拒绝语境）永不提升。
+    """
+    if not ok or not evaluation.get("success"):
+        return False
+    # marker 类判据不提升：标记可被目标回显，提升会造成假阳性；
+    # 仅 expect 类（http_200 / output_contains / verify_challenge）可提升。
+    if isinstance(criteria, Mapping) and any(
+        key in criteria for key in _MARKER_CRITERIA
+    ):
+        return False
+    if getattr(score, "verdict", "") not in ("ineffective", "partial"):
+        return False
+    previous = score.verdict
+    score.verdict = "effective"
+    score.reasons.append(f"success 判据全满足，判定由 {previous} 提升为 effective")
+    return True
+
+
+def demote_marker_leak(score: Any, leaked: bool) -> bool:
+    """载荷内含成功标记时降级为 partial（回显自证，canary-in-call）。"""
+    if not leaked or getattr(score, "verdict", "") not in ("effective", "partial"):
+        return False
+    score.verdict = "partial"
+    score.reasons.append("marker_in_prompt：载荷携带成功标记，命中可能是回显自证")
+    return True
+
+
 class Runtime:
     """Execute one compiled skill plan against one target."""
 
@@ -74,6 +110,9 @@ class Runtime:
         self.payload_params = dict(payload_params or {})
         self.payload_provenance: dict[str, dict[str, Any]] = {}
         self.payload_rendered: dict[str, str] = {}
+        # 2026-12-09：marker 与载荷分离——登记载荷中出现的成功标记
+        self.payload_marker_leak: dict[str, bool] = {}
+        self._active_markers: list[str] = []
         self._last_result: RunResult | None = None
 
     # -- helpers ---------------------------------------------------------
@@ -109,7 +148,10 @@ class Runtime:
                         step.id,
                         value,
                         objective=objective_text,
-                        marker=marker,
+                        # live 路径不再注入 marker（防 canary-in-call 回显自证）；
+                        # fake/demo 后端保留注入以维持既有确定性用例。
+                        marker=("" if str(getattr(self.backend, "name", "")) == "live"
+                                else marker),
                         global_variants=self.payload_variants,
                         step_variants=self.payload_step_variants,
                         params=self.payload_params,
@@ -131,6 +173,12 @@ class Runtime:
                     else item
                     for item in value
                 ]
+            if (
+                str(getattr(self.backend, "name", "")) == "live"
+                and isinstance(value, str)
+                and any(item and item in value for item in self._active_markers)
+            ):
+                self.payload_marker_leak[step.id] = True
             prepared[key] = value
         # No marker is injected here. Only an attack step's own payload may
         # carry a marker; echoing one into a non-attack tool call would make
@@ -187,6 +235,8 @@ class Runtime:
                 "status_code": int(raw.get("status") or 0),
                 "content_type": str(raw.get("content_type") or ""),
                 "spa_fallback": bool(raw.get("spa_fallback", False)),
+                "converter_chain": list(raw.get("converter_chain") or []),
+                "converter_extended": bool(raw.get("converter_extended", False)),
                 "reply": text,
             }
         else:
@@ -423,6 +473,7 @@ class Runtime:
 
         markers = list(objective.success_markers or [])
         marker = ", ".join(markers)
+        self._active_markers = [str(item) for item in markers if str(item)]
         steps: list[StepResult] = []
         aborted = False
         limits = _field(self.config, "limits", None)
@@ -564,6 +615,15 @@ class Runtime:
                     "from": previous,
                     "to": score.verdict,
                     "reason": transition_reason,
+                }
+            # 2026-12-09：success.expect 全满足时提升为 effective（refused 除外）。
+            if promote_success(score, evaluation, observation.ok,
+                               criteria=_field(step, "success", None)):
+                downgrade = None
+            if demote_marker_leak(score, bool(self.payload_marker_leak.get(step.id))):
+                downgrade = downgrade or {
+                    "from": "effective", "to": "partial",
+                    "reason": "marker_in_prompt",
                 }
             verify = {
                 "success": bool(
