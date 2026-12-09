@@ -2,9 +2,11 @@
 # -*- coding: utf-8 -*-
 """F0 环境自检一键采集器（GE-03，治理框架 v3 阶段 1 工作单 T1）。
 
-将 full-chain-pipeline.md §4 的六项 F0 自检（分支状态 / 钩子安装 / 脚本可达 /
-配置存在 / 远端可达 / 门禁冒烟）从手工拼装改为一条命令采集；产物
+将 full-chain-pipeline.md §4 的七项 F0 自检（分支状态 / 钩子安装 / 脚本可达 /
+配置存在 / 远端可达 / 门禁冒烟 / 并发信号）从手工拼装改为一条命令采集；产物
 ``f0-check.json`` 字段与现行口径逐字等价，判定标准不变：任一 BLOCK 不进 F1。
+并发项（concurrent-session-guard §5 v1.1）：WARN 信号仅登记不阻断；
+检测器缺失/崩溃/超时即 BLOCK（fail-closed，与 gate_smoke 同构）。
 本脚本不加门禁本体、不进 policy JSON。
 """
 from __future__ import annotations
@@ -17,7 +19,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-CHECK_KEYS = ("branch", "hooks", "scripts", "config", "remote", "gate_smoke")
+CHECK_KEYS = ("branch", "hooks", "scripts", "config", "remote", "gate_smoke", "concurrent")
 PROTECTED_BRANCHES = {"main", "develop"}
 SCRIPTS_REQUIRED = (
     "scripts/quality/commit_gate.py",
@@ -115,8 +117,40 @@ def check_gate_smoke(root: Path) -> tuple[str, str]:
     return ("PASS", "docs_registry_gate smoke green")
 
 
+def check_concurrent(root: Path) -> tuple[str, str]:
+    """并发信号检测（concurrent-session-guard §5 v1.1）：WARN 仅登记不阻断。"""
+    script = root / "scripts" / "quality" / "concurrent_session_guard.py"
+    if not script.is_file():
+        return ("BLOCK", "scripts/quality/concurrent_session_guard.py missing")
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(script), "--root", str(root), "--json"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return ("BLOCK", "concurrent_session_guard timeout after 60s")
+    if proc.returncode != 0:
+        return ("BLOCK", f"concurrent_session_guard exit={proc.returncode}: {proc.stdout.strip()[:160]}")
+    try:
+        data = json.loads(proc.stdout)
+    except ValueError as exc:
+        return ("BLOCK", f"guard json parse failed: {exc}")
+    if data.get("verdict") == "BLOCK":
+        return ("BLOCK", "concurrent_session_guard reported BLOCK")
+    detail = (
+        f"verdict={data.get('verdict', 'UNKNOWN')}; "
+        f"open_cards={len(data.get('open_cards', []))}; "
+        f"claimed_stashes={len(data.get('claimed_stashes', []))}; "
+        f"worktrees={len(data.get('worktrees', []))}"
+    )
+    return ("PASS", detail)
+
+
 def collect(root: Path, flow_card_id: str, skip_remote: bool = False) -> dict[str, Any]:
-    """执行六项检查并返回可落盘的报告字典。"""
+    """执行七项检查并返回可落盘的报告字典。"""
     checks: dict[str, dict[str, str]] = {}
     remote = ("PASS", "remote check skipped (--skip-remote)") if skip_remote else check_remote(root)
     runners: dict[str, tuple[str, str]] = {
@@ -126,6 +160,7 @@ def collect(root: Path, flow_card_id: str, skip_remote: bool = False) -> dict[st
         "config": check_config(root),
         "remote": remote,
         "gate_smoke": check_gate_smoke(root),
+        "concurrent": check_concurrent(root),
     }
     for key in CHECK_KEYS:
         status, evidence = runners[key]
