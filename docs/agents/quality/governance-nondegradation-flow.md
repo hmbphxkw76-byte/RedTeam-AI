@@ -111,3 +111,37 @@
 2. 执行 `python scripts/branching/apply_remote_policy.py --root . --apply` 与 `--check`。
 3. 恢复被降频 workflow 的 PR/push 触发。
 4. 重新验证一个 PR 全绿。
+
+## 9. 零命中规则退役通道（子方案 B，2026-12-09）
+
+> 本节定义**候选产生与审批流程**，不直接删除任何规则。任何实际删减须经独立 PR，
+> 并遵守 §1 不降级不变式（覆盖集合 ⊆，触发事件集合不缩小）。
+
+### 9.1 候选判据
+
+1. **数据源**：`docs/agents/reports/gate-rule-hits.jsonl`（append-only，由
+   `scripts/quality/record_gate_hits.py` 显式调用写入；审计脚本只读消费）。
+2. **零命中**：连续 **2 期**月度审计报告中某规则 `hits=0`（报告由
+   `scripts/quality/governance_nondegradation_audit.py` 生成，附录列出 L6 每规则计数）。
+3. **入队**：零命中规则自动列为退役候选，写入当期报告；**候选 ≠ 退役**，不自动改策略。
+
+### 9.2 退役审批（唯一路径）
+
+候选 → 人工裁定 → PR 修改 `docs/agents/quality/commit_gate_policy.json` → 门禁全绿 → merge。
+PR 描述须含：
+
+| 字段 | 要求 |
+|---|---|
+| 规则 ID | 精确到 `LEGACY-*` 单条 |
+| 不降级判定表 | 精简前/后覆盖集合逐条比对，证明 ⊆ |
+| 触发事件集合 | 证明不缩小；若由更靠前门禁承接，写明承接点 |
+| 承接证据 | 承接门禁的 workflow 路径或 commit-gate 规则 ID |
+| 复检计划 | 下一期审计自动复检的判据 |
+
+**永不退役**：`SEC-*`、`SCOPE-*`、`CM-*`（安全/范围/提交规范底线）与所有
+`L0`–`L5` 规则；退役通道仅面向 `L6 LEGACY-*` 且满足 §9.1 者。
+
+### 9.3 复检
+
+退役后下一期审计报告须记录复检回执（规则已移除 + 覆盖集合不变式仍成立）；
+若复检发现覆盖缺口，按 §8 回滚并在台账追加 `event=revert` 行。
