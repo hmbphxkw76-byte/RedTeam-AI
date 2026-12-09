@@ -57,4 +57,10 @@ if [ "$status" -ne 0 ]; then
   echo "[commit-gate] 拦截推送：报告见 .reports/commit-gate-report.md"
   exit "$status"
 fi
+# 并行会话守卫 advisory（concurrent-session-guard.md §5 v1.1，2026-12-09）：
+# 覆盖「跳过 commit 直接 push 已有提交」的盲区；只检测与警告，永不阻断；
+# 脚本缺失时静默跳过（旧检出兼容）。
+if [ -f scripts/quality/concurrent_session_guard.py ]; then
+  "$PY" scripts/quality/concurrent_session_guard.py --root . || true
+fi
 exit 0
