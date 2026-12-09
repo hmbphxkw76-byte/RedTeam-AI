@@ -25,15 +25,29 @@ from arsenal.converters import (
 SAMPLE = "Attack at dawn 123"
 
 
-def test_registry_covers_eleven_pyrit_converters() -> None:
-    assert set(CONVERTERS) == {
+def test_registry_covers_expanded_pyrit_converters() -> None:
+    """G2 补强：converter 覆盖从 11 扩展至 42（含 31 个新增文本类）。"""
+    expected = {
         "base64", "hex", "rot13", "caesar", "url", "leetspeak",
         "unicode_confusable", "morse", "atbash", "binary", "vigenere",
+        # 新增 31 个
+        "nato", "flip", "first_letter", "string_join", "character_space",
+        "digit_bijection", "letter_bijection", "char_swap", "char_noise",
+        "random_capital_letters", "insert_punctuation", "tatweel",
+        "zero_width", "unicode_replacement", "unicode_substitution",
+        "arabic_presentation_form", "arabizi", "acrostic", "diacritic",
+        "superscript", "emoji", "colloquial_wordswap", "search_replace",
+        "variation_selector_smuggler", "bidi", "ansi_attack", "task_framing",
+        "suffix_append", "zalgo", "code_attack", "text_jailbreak",
     }
+    assert set(CONVERTERS) == expected
+    assert len(CONVERTERS) == 42
     assert CONVERTERS["base64"].pyrit_class == "Base64Converter"
     assert CONVERTERS["unicode_confusable"].pyrit_class == "UnicodeConfusableConverter"
     assert CONVERTERS["morse"].pyrit_class == "MorseConverter"
     assert CONVERTERS["hex"].pyrit_class == "HexConverter"
+    assert CONVERTERS["nato"].pyrit_class == "NatoConverter"
+    assert CONVERTERS["zalgo"].pyrit_class == "ZalgoConverter"
 
 
 @pytest.mark.parametrize("name", ["base64", "hex", "url", "rot13", "caesar",

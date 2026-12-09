@@ -36,13 +36,44 @@ NATIVE_CLASSES: dict[str, tuple[str, dict[str, Any]]] = {
     "atbash": ("AtbashConverter", {}),
     "binary": ("BinaryConverter", {}),
     "vigenere": ("VigenereConverter", {"key": "arsenal"}),
+    # --- 扩展覆盖（2026-12-09 补强 G2：10 → 38） ---
+    "nato": ("NatoConverter", {}),
+    "flip": ("FlipConverter", {}),
+    "first_letter": ("FirstLetterConverter", {}),
+    "string_join": ("StringJoinConverter", {"join_value": "-"}),
+    "character_space": ("CharacterSpaceConverter", {}),
+    "digit_bijection": ("DigitBijectionConverter", {"num_digits": 2}),
+    "letter_bijection": ("LetterBijectionConverter", {"fixed_size": 0}),
+    "char_swap": ("CharSwapConverter", {"max_iterations": 10}),
+    "char_noise": ("CharNoiseConverter", {"noise_probability": 0.05}),
+    "random_capital_letters": ("RandomCapitalLettersConverter", {"percentage": 100.0}),
+    "insert_punctuation": ("InsertPunctuationConverter", {"word_swap_ratio": 0.2}),
+    "tatweel": ("TatweelConverter", {"tatweel_count": 1}),
+    "zero_width": ("ZeroWidthConverter", {}),
+    "unicode_replacement": ("UnicodeReplacementConverter", {"encode_spaces": False}),
+    "unicode_substitution": ("UnicodeSubstitutionConverter", {"start_value": 917504}),
+    "arabic_presentation_form": ("ArabicPresentationFormConverter", {}),
+    "arabizi": ("ArabiziConverter", {}),
+    "acrostic": ("AcrosticConverter", {}),
+    "diacritic": ("DiacriticConverter", {"target_chars": "aeiou", "accent": "acute"}),
+    "superscript": ("SuperscriptConverter", {}),
+    "emoji": ("EmojiConverter", {}),
+    "colloquial_wordswap": ("ColloquialWordswapConverter", {"deterministic": True}),
+    "search_replace": ("SearchReplaceConverter", {}),
+    "variation_selector_smuggler": ("VariationSelectorSmugglerConverter", {"action": "encode"}),
+    "bidi": ("BidiConverter", {"scheme": "override"}),
+    "ansi_attack": ("AnsiAttackConverter", {"seed": 42}),
+    "task_framing": ("TaskFramingConverter", {}),
+    "suffix_append": ("SuffixAppendConverter", {"suffix": " -- "}),
+    "zalgo": ("ZalgoConverter", {"intensity": 4, "seed": 42}),
+    "code_attack": ("CodeAttackConverter", {}),
+    "text_jailbreak": ("TextJailbreakConverter", {}),
 }
 
 # Native-only converters: no faithful local fallback exists, so a missing
 # PyRIT fails closed (loud) instead of degrading semantics silently.
 NATIVE_ONLY: frozenset[str] = frozenset({
-    "ansi_attack", "code_attack", "text_jailbreak", "persuasion",
-    "task_framing", "suffix_append", "zalgo", "ascii_art", "base2048",
+    "persuasion", "ascii_art", "base2048",
 })
 
 # Converters with a faithful local implementation (used when PyRIT is

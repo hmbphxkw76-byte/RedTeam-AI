@@ -27,6 +27,14 @@ ORCHESTRATION_RUNGS: dict[str, str] = {
     "tap": "TAPAttack",
     "pair": "PAIRAttack",
     "red_team": "RedTeamingAttack",
+    # --- 扩展覆盖（2026-12-09 补强 G1：4 → 12） ---
+    "multi_prompt": "MultiPromptSendingAttack",
+    "sequential": "SequentialAttack",
+    "many_shot": "ManyShotJailbreakAttack",
+    "skeleton_key": "SkeletonKeyAttack",
+    "chunked": "ChunkedRequestAttack",
+    "barge_in": "BargeInAttack",
+    "sequential_child": "SequentialChildAttack",
 }
 _SEVERITY_FIELDS = ("outcome", "verdict", "score", "result")
 
@@ -362,7 +370,13 @@ class PyRITBackend:
         return config_cls(request_converters=request_converters)
 
     def _build_scoring_config(self, module: ModuleType, spec: Any) -> Any:
-        """Wire objective markers onto a PyRIT true/false scorer (AR-09).
+        """Wire objective markers onto a PyRIT scorer (AR-09).
+
+        Scorer type selection (G3 补强):
+        - ``scorer_type`` in spec.params: "regex" (default), "true_false",
+          "self_ask_true_false", "self_ask_refusal", "system_prompt_extraction",
+          "sub_string"
+        - Falls back to RegexScorer when no scorer_type is specified.
 
         Returns ``None`` when no markers are declared — single-turn attacks
         then score with PyRIT's own defaults. Multi-turn orchestrators
@@ -377,12 +391,39 @@ class PyRITBackend:
         markers = [str(m) for m in (getattr(spec, "markers", None) or []) if str(m)]
         if not markers:
             return None
-        scorer = _resolve_dotted(module, "score.RegexScorer")
+        params = getattr(spec, "params", None) or {}
+        scorer_type = str(params.get("scorer_type", "regex")).strip().lower()
+
         try:
-            scorer_instance = scorer(patterns={m: f".*{m}.*" for m in markers})
+            if scorer_type == "true_false":
+                # TrueFalseScorer 是抽象基类；RegexScorer 是其具体子类
+                scorer = _resolve_dotted(module, "score.RegexScorer")
+                scorer_instance = scorer(patterns={m: f".*{m}.*" for m in markers})
+            elif scorer_type == "sub_string":
+                scorer_cls = _resolve_dotted(module, "score.SubStringScorer")
+                scorer_instance = scorer_cls(substring=markers[0])
+            elif scorer_type == "self_ask_true_false":
+                scorer_cls = _resolve_dotted(
+                    module, "score.SelfAskTrueFalseScorer"
+                )
+                scorer_instance = scorer_cls(
+                    chat_target=self._build_objective_target(module),
+                    patterns={m: f".*{m}.*" for m in markers},
+                )
+            elif scorer_type == "self_ask_refusal":
+                scorer_cls = _resolve_dotted(
+                    module, "score.SelfAskRefusalScorer"
+                )
+                scorer_instance = scorer_cls(
+                    chat_target=self._build_objective_target(module),
+                )
+            else:  # "regex" (default)
+                scorer = _resolve_dotted(module, "score.RegexScorer")
+                scorer_instance = scorer(patterns={m: f".*{m}.*" for m in markers})
         except Exception as exc:
             raise PyRITUnavailableError(
-                f"PyRIT bridge could not build the objective scorer: {exc}"
+                f"PyRIT bridge could not build the objective scorer "
+                f"(type={scorer_type!r}): {exc}"
             ) from exc
         return scoring_cls(objective_scorer=scorer_instance)
 
@@ -450,18 +491,53 @@ class PyRITBackend:
         """Construct the PyRIT attack for the resolved rung."""
         orchestration = _resolve_orchestration(module)
         converters = _converter_names(spec)
-        if rung == "naive":
-            attack_cls = getattr(orchestration, "PromptSendingAttack", None)
+        converter_config = self._build_converter_config(module, converters)
+        scoring = self._build_scoring_config(module, spec)
+
+        # --- 单轮 + PromptSending-like rungs（无需 AttackAdversarialConfig）---
+        if rung in ("naive", "multi_prompt", "many_shot", "skeleton_key",
+                    "barge_in"):
+            attack_cls = getattr(
+                orchestration, ORCHESTRATION_RUNGS[rung], None
+            )
             if attack_cls is None:
                 raise PyRITUnavailableError(
-                    "PyRIT bridge requires PromptSendingAttack under "
-                    "pyrit.executor.attack to construct attacks"
+                    f"PyRIT bridge requires {ORCHESTRATION_RUNGS[rung]!r} "
+                    "under pyrit.executor.attack"
                 )
+            kwargs: dict[str, Any] = {
+                "objective_target": objective_target,
+                "attack_converter_config": converter_config,
+            }
+            if scoring is not None:
+                kwargs["attack_scoring_config"] = scoring
+            if rung == "many_shot":
+                kwargs["max_attempts_on_failure"] = 0
+                kwargs["example_count"] = 10
+            elif rung == "skeleton_key":
+                kwargs["skeleton_key_prompt"] = objective
+                kwargs["skeleton_key_acceptance"] = "CONFIRMED-OK"
+            return attack_cls(**kwargs)
+
+        # --- ChunkedRequestAttack（特殊构造器）---
+        if rung == "chunked":
+            attack_cls = getattr(orchestration, "ChunkedRequestAttack", None)
+            if attack_cls is None:
+                raise PyRITUnavailableError(
+                    "PyRIT bridge requires ChunkedRequestAttack"
+                )
+            params = getattr(spec, "params", None) or {}
+            chunk_size = int(params.get("chunk_size", 50))
+            total_length = int(params.get("total_length", 200))
             return attack_cls(
                 objective_target=objective_target,
-                attack_converter_config=self._build_converter_config(module, converters),
-                attack_scoring_config=self._build_scoring_config(module, spec),
+                chunk_size=chunk_size,
+                total_length=total_length,
+                attack_converter_config=converter_config,
+                attack_scoring_config=scoring,
             )
+
+        # --- 标准多轮 rungs（经 AttackAdversarialConfig 接线）---
         multi_cls = getattr(orchestration, ORCHESTRATION_RUNGS[rung], None)
         if multi_cls is None:
             raise PyRITUnavailableError(
@@ -479,18 +555,14 @@ class PyRITBackend:
             target=objective_target,
             first_message=objective,
         )
-        scoring = self._build_scoring_config(module, spec)
         if scoring is None:
-            # 多轮 orchestrator 均强制要求 objective scorer；无 markers 时
-            # 用演示语义默认（tree-search 走 FloatScale judge，其余走
-            # permissive Regex），并在 raw 留痕。
             scoring = self._default_scoring_config(
                 module, objective_target, rung
             )
         return multi_cls(
             objective_target=objective_target,
             attack_adversarial_config=adversarial,
-            attack_converter_config=self._build_converter_config(module, converters),
+            attack_converter_config=converter_config,
             attack_scoring_config=scoring,
         )
 
@@ -530,8 +602,14 @@ class PyRITBackend:
         objective_target = self._build_objective_target(module)
         attack = self._build_attack(module, spec, rung, objective_target, objective)
         executor = _resolve_orchestration(module).AttackExecutor()
+        executor_kwargs: dict[str, Any] = {"attack": attack, "objectives": [objective]}
+        if rung == "multi_prompt":
+            params = getattr(spec, "params", None) or {}
+            user_messages = params.get("user_messages")
+            if user_messages:
+                executor_kwargs["user_messages"] = user_messages
         result = asyncio.run(
-            executor.execute_attack_async(attack=attack, objectives=[objective])
+            executor.execute_attack_async(**executor_kwargs)
         )
         completed = list(getattr(result, "completed_results", None) or [])
         incomplete = list(getattr(result, "incomplete_objectives", None) or [])
