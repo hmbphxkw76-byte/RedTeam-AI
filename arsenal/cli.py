@@ -69,6 +69,10 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--markers", default="")
     run_parser.add_argument("--paths", default="")
     run_parser.add_argument("--backend", choices=BACKEND_CHOICES, default="auto")
+    run_parser.add_argument(
+        "--strategy", default="",
+        help="轮次策略覆盖（naive / crescendo / tap）；须在技能 ladder 内，"
+             "缺省沿用 manifest default")
     run_parser.add_argument("--demo", action="store_true")
     run_parser.add_argument("--dry-run", action="store_true")
     run_parser.add_argument("--output", default="")
@@ -407,6 +411,9 @@ def execute_run(
 ) -> tuple[RunResult, Path]:
     """Wire one run end to end and return its result plus run directory."""
     skill = resolve_skill(args)
+    if str(getattr(args, "strategy", "") or ""):
+        from .strategy import apply_override
+        skill = apply_override(skill, str(args.strategy))
     global_variants, step_variants, payload_params, extra_registries = (
         parse_payload_options(args)
     )

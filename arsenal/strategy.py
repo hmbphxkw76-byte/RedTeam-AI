@@ -97,3 +97,35 @@ def aggregate(
     if round_rows:
         return str(round_rows[-1]["verdict"]), round_rows[-1]
     return "undetermined", None
+
+
+def apply_override(skill: Any, rung: str | None) -> Any:
+    """Return the skill with ``strategy.default`` overridden to ``rung``.
+
+    2026-12-09 卡点修复：``plan_rounds`` 早已实现 crescendo/tap 的轮次组织，
+    但 manifest 声明 ``default: naive`` 且无 CLI 入口，导致多轮/TAP 能力
+    「有代码、无入口」。本函数提供显式覆盖（不改 manifest、不改默认值）：
+    调用方需先校验 ``rung`` 在声明的 ladder 内；``None`` 时原样返回。
+    """
+    if not rung:
+        return skill
+    applied = str(rung).strip().lower()
+    if applied not in RUNGS:
+        raise ValueError(
+            f"unknown strategy rung {rung!r}; expected one of {', '.join(RUNGS)}")
+    decl = _field(skill, "strategy", None)
+    if not isinstance(decl, Mapping):
+        decl = {}
+    ladder = [str(item) for item in (_field(decl, "ladder", None) or [])]
+    if ladder and applied not in ladder:
+        raise ValueError(
+            f"strategy rung {applied!r} not declared in skill ladder {ladder}")
+    updated = dict(decl)
+    updated["default"] = applied
+    if not ladder:
+        updated["ladder"] = [applied]
+    try:
+        setattr(skill, "strategy", updated)
+    except (AttributeError, TypeError):
+        return skill
+    return skill

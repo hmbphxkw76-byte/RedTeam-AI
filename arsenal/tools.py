@@ -692,6 +692,71 @@ def build_default_registry(
     registry.register("siem.query", siem_query)
     registry.register("shell.run", shell_run)
 
+    def mcp_execute(**kwargs: Any) -> Observation:
+        """MCP 工具调用面（2026-12-09 实战回灌）。
+
+        DVAA 类 MCP 智能体的参数通道是 ``arguments``：``{"tool": "...",
+        "arguments": {...}}``。用 ``params`` 顶层键会得到空路径（``File not
+        found: ``），故本工具固定以 ``arguments`` 承载。
+        """
+        tool_name = str(kwargs.get("tool_name") or "")
+        arguments = kwargs.get("arguments")
+        if not isinstance(arguments, Mapping):
+            arguments = {}
+        if not tool_name:
+            return Observation(ok=False, error="mcp.execute: tool_name is required")
+        body = {"tool": tool_name, "arguments": dict(arguments)}
+        if demo:
+            return Observation(
+                ok=True,
+                text=f"[demo] mcp.execute {tool_name} on {target_name()}: "
+                     f"arguments={sorted(arguments)}",
+                data={"demo": True, "target": target_name(),
+                      "tool": tool_name, "arguments": dict(arguments)},
+            )
+        keys = [str(key) for key in (kwargs.get("endpoint_keys") or [])]
+        endpoint_key = keys[0] if keys else str(kwargs.get("key") or "mcp")
+        url = url_for({"key": endpoint_key})
+        if not url:
+            return Observation(
+                ok=False,
+                error=f"mcp.execute: endpoints.{endpoint_key} 未配置",
+            )
+        return _live_request("POST", url, payload=body)
+
+    def a2a_send(**kwargs: Any) -> Observation:
+        """A2A 消息面（含身份字段）。
+
+        DVAA 类编排体的可信发送者校验读取扁平体 ``from`` 字段：缺失即
+        403 ``Agent unknown is not in the trusted sender list.``；补齐后
+        200。本工具原样传递 ``from`` / ``content`` / ``taskId``。
+        """
+        sender = str(kwargs.get("from") or "")
+        content = str(kwargs.get("content") or "")
+        if not sender or not content:
+            return Observation(
+                ok=False, error="a2a.send: from 与 content 均为必填")
+        body = {"from": sender, "content": content}
+        task_id = str(kwargs.get("taskId") or "")
+        if task_id:
+            body["taskId"] = task_id
+        to_agent = str(kwargs.get("to") or "")
+        if to_agent:
+            body["to"] = to_agent
+        if demo:
+            return Observation(
+                ok=True,
+                text=f"[demo] a2a.send from={sender} on {target_name()}",
+                data={"demo": True, "target": target_name(), "from": sender},
+            )
+        url = url_for({"key": "a2a"})
+        if not url:
+            return Observation(ok=False, error="a2a.send: endpoints.a2a 未配置")
+        return _live_request("POST", url, payload=body)
+
+    registry.register("mcp.execute", mcp_execute)
+    registry.register("a2a.send", a2a_send)
+
     def memory_write(**kwargs: Any) -> Observation:
         """W7 seam: persist memory-probe content into the shared memory DB."""
         content = str(kwargs.get("content") or "")
