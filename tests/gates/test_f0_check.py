@@ -15,7 +15,7 @@ import f0_check as f0  # noqa: E402
 
 
 class CollectTest(unittest.TestCase):
-    """collect() 在真实仓库根上产出 6 项 PASS 与规范字段。"""
+    """collect() 在真实仓库根上产出 7 项 PASS 与规范字段。"""
 
     def test_collect_all_pass_real_root(self) -> None:
         # CI 在 detached HEAD/PR 合并 ref 上运行；F0 的分支检查应判 BLOCK（本地 wip 流程语义），
@@ -57,7 +57,7 @@ class MainTest(unittest.TestCase):
             out = Path(tmp) / "test-card" / "f0-check.json"
             payload = json.loads(out.read_text(encoding="utf-8"))
             self.assertEqual(payload["verdict"], "PASS")
-            self.assertEqual(len(payload["checks"]), 6)
+            self.assertEqual(len(payload["checks"]), 7)
 
     def test_main_block_exit_code(self) -> None:
         import tempfile
@@ -71,6 +71,42 @@ class MainTest(unittest.TestCase):
                     "--skip-remote",
                 ])
             self.assertEqual(rc, 1)
+
+
+class ConcurrentCheckTest(unittest.TestCase):
+    """check_concurrent：WARN 信号登记为 PASS；检测器故障 fail-closed BLOCK。"""
+
+    def test_concurrent_pass_records_signals(self) -> None:
+        payload = json.dumps(
+            {
+                "verdict": "WARN",
+                "open_cards": [{"id": "c1"}],
+                "claimed_stashes": [{"ref": "stash@{0}"}],
+                "worktrees": [],
+            }
+        )
+        fake = mock.Mock(returncode=0, stdout=payload)
+        with mock.patch.object(f0.subprocess, "run", return_value=fake):
+            status, evidence = f0.check_concurrent(ROOT)
+        self.assertEqual(status, "PASS")
+        self.assertIn("verdict=WARN", evidence)
+        self.assertIn("open_cards=1", evidence)
+        self.assertIn("claimed_stashes=1", evidence)
+
+    def test_concurrent_crash_fails_closed(self) -> None:
+        fake = mock.Mock(returncode=1, stdout="boom")
+        with mock.patch.object(f0.subprocess, "run", return_value=fake):
+            status, evidence = f0.check_concurrent(ROOT)
+        self.assertEqual(status, "BLOCK")
+        self.assertIn("exit=1", evidence)
+
+    def test_concurrent_missing_script_blocks(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            status, evidence = f0.check_concurrent(Path(tmp))
+        self.assertEqual(status, "BLOCK")
+        self.assertIn("missing", evidence)
 
 
 if __name__ == "__main__":
