@@ -36,7 +36,12 @@ jobs:
         run: |
           BASE="${{ github.event.pull_request.base.sha }}"
           if [ -z "$BASE" ]; then BASE="${{ github.event.before }}"; fi
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+          # rebase 后事件载荷可能携带已被改写的旧 SHA（对象不存在），
+          # 须校验对象可达性再使用，否则 structure_gate 的 git 路径获取失败，
+          # 报告不生成并由 upload-artifact 以 No files found 阻断必需检查。
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "[structure-gate] BASE 不可用（空/零值/对象不存在），回退 HEAD~1"
             BASE="HEAD~1"
           fi
           python scripts/quality/structure_gate.py --since "$BASE" --root .
