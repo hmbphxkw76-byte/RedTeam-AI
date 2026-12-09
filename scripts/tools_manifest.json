@@ -173,6 +173,18 @@
       "purpose": "提交一致性门禁"
     },
     {
+      "path": "scripts/quality/governance_nondegradation_audit.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "治理不降级周期审计（只读双对账 + L6 命中附录）"
+    },
+    {
+      "path": "scripts/quality/record_gate_hits.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "门禁规则命中计数追加台账（append-only）"
+    },
+    {
       "path": "scripts/quality/concurrent_session_guard.py",
       "kind": "python",
       "owner": "T14",

@@ -1,0 +1,1 @@
+{"id":"GATE-HITS-BASELINE","ts":"2026-12-09T10:42:00+08:00","event":"ledger-init","rule":"BASELINE","hits":0,"branch":"main","detail":"append-only 台账初始化；由 commit-gate CI verify 每次追加规则命中计数（子方案 B）"}

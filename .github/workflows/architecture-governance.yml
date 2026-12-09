@@ -11,6 +11,7 @@ on:
       - 'docs/agents/architecture-document-governance.md'
       - 'docs/agents/quality/architecture*'
       - 'scripts/quality/architecture_consistency_gate.py'
+      - 'scripts/quality/governance_nondegradation_audit.py'
       - 'docs/agents/directory-structure-standards.md'
       - 'docs/agents/structure-validation-rules.md'
       - 'docs/agents/quality/directory_policy.json'
@@ -24,6 +25,7 @@ on:
       - 'docs/agents/architecture-document-governance.md'
       - 'docs/agents/quality/architecture*'
       - 'scripts/quality/architecture_consistency_gate.py'
+      - 'scripts/quality/governance_nondegradation_audit.py'
       - 'docs/agents/directory-structure-standards.md'
       - 'docs/agents/structure-validation-rules.md'
       - 'docs/agents/quality/directory_policy.json'
@@ -66,6 +68,9 @@ jobs:
           python scripts/quality/architecture_consistency_gate.py --root . \
             --alerts docs/agents/reports/architecture-drift-alerts.jsonl
 
+      - name: Run governance nondegradation audit
+        run: python scripts/quality/governance_nondegradation_audit.py --root .
+
       - name: Verify research to design alignment
         run: python .workbuddy/skills/research/scripts/alignment/design_alignment.py verify --root .
 
@@ -83,6 +88,8 @@ jobs:
           path: |
             .reports/architecture-consistency-report.json
             .reports/architecture-consistency-report.md
+            .reports/governance-nondegradation-report.json
+            .reports/governance-nondegradation-report.md
             docs/agents/reports/architecture-drift-alerts.jsonl
           if-no-files-found: warn
 
