@@ -893,6 +893,16 @@
       "source_of_truth_for": "标准化检验模板清单"
     },
     {
+      "path": "docs/agents/concurrent-session-guard.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "并行会话守卫规范：worktree 隔离、stash 认领与索引保护、任务分支归属、pre-commit/pre-push 自动触发与 F0 第七项",
+      "editable": true,
+      "source_of_truth_for": "并行会话守卫规范"
+    },
+    {
       "path": "docs/agents/quality/automation_rules.json",
       "role": "machine-policy",
       "authority": "L1",
