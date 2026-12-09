@@ -1,7 +1,12 @@
 # Install only inside the project-root virtual environment (.venv).
-# Global/system pip installation is forbidden. PyRIT is optional here: for live
-# mode install pyrit>=1.2.1 inside the activated venv (see README.md).
+# Global/system pip installation is forbidden.
+#
+# PyRIT 是默认首选实现（优先使用框架，避免重复造轮子）：
+# - 范围 >=1.2.1,<2.0；可复现构建由 constraints.txt 固定 1.2.1
+# - 未安装时框架自动降级（local converter + fake backend），并以事件留痕
+# - 安装与版本校验：python scripts/env/setup.py
 PyYAML>=6.0,<7
 Jinja2>=3.1,<4
+pyrit>=1.2.1,<2.0
 pytest>=8,<10
 pytest-asyncio>=0.23

@@ -447,6 +447,12 @@
       "kind": "python",
       "owner": "B1",
       "purpose": "exam 唯一归集守卫（四条路径规则只读判定）"
+    },
+    {
+      "path": "scripts/env/setup.py",
+      "kind": "python",
+      "owner": "T01",
+      "purpose": "一键环境准备（创建 .venv、安装依赖、校验 PyRIT 版本）"
     }
   ],
   "coverage_targets": {

@@ -111,13 +111,15 @@ class LiveBackend:
         # 2026-12-09：converters 在 live 路径真实生效（此前被忽略 = no-op）。
         # 链长/编码层/禁配由 converters.validate_chain 强制；非法链 fail-closed。
         from . import converters as _converters
+        from . import pyrit_converters as _pyrit_converters
         import hashlib as _hashlib
 
         chain_names = _converters.normalize_chain(
             getattr(spec, "converters", None))
         try:
-            converted, applied = _converters.apply_chain(
-                prompt, chain_names, include_hint=True)
+            converted, applied, engines, fallback_reasons = (
+                _pyrit_converters.convert_chain(
+                    prompt, chain_names, include_hint=True))
         except _converters.ConverterChainError as exc:
             return AttackOutcome(
                 success=False,
@@ -129,6 +131,7 @@ class LiveBackend:
                     "ok": False, "error": f"converter chain rejected: {exc}",
                     "content_type": "", "spa_fallback": False,
                     "converter_chain": [], "converter_extended": False,
+                    "converter_engine": [], "converter_fallback": [],
                 },
             )
         observation = registry.call("chat.send", prompt=converted)
@@ -154,6 +157,8 @@ class LiveBackend:
                 "content_type": str(data.get("content_type") or ""),
                 "spa_fallback": bool(data.get("spa_fallback", False)),
                 "converter_chain": list(applied),
+                "converter_engine": list(engines),
+                "converter_fallback": list(fallback_reasons),
                 "converter_extended": len(applied) > 3,
                 "prompt_sha256": _hashlib.sha256(
                     prompt.encode("utf-8")).hexdigest()[:16],

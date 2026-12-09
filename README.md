@@ -16,30 +16,32 @@ version conflicts and environment pollution across projects.
 
 From the repository root:
 
+The single supported setup command creates/reuses `.venv`, installs
+`requirements.txt` (including **PyRIT 1.2.1+**, the default preferred
+implementation) and verifies the imported version:
+
+```bash
+python scripts/env/setup.py                 # install + verify
+python scripts/env/setup.py --check         # verify only
+```
+
+Manual equivalent (only inside the project-root virtual environment):
+
 ```bash
 python -m venv .venv
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-# macOS / Linux
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[test]"
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS / Linux:      source .venv/bin/activate
+python -m pip install -r requirements.txt   # pyrit>=1.2.1,<2.0
 ```
 
-The offline demo and all unit tests run without PyRIT. **Live PyRIT attacks require
-PyRIT 1.2.1 or newer**, installed only inside the activated virtual environment:
-
-```bash
-python -m pip install "pyrit>=1.2.1"
-# equivalent shortcut from this project's optional extra
-python -m pip install -e ".[pyrit]"
-python -c "import pyrit; print(pyrit.__version__)"
-```
-
-If `pyrit` cannot be imported, the `auto` backend emits a warning and degrades to
-the deterministic `fake` backend; explicit `--backend pyrit` fails with a clear
-version/installation error. Always confirm the active interpreter resolves to
-`.venv` (`python -c "import sys; print(sys.prefix)"`) before troubleshooting.
+Converters and orchestration use PyRIT natively when available; only capabilities
+absent in PyRIT 1.2.1 (e.g. HexConverter) use the local fallback, recorded in the
+run event as `converter_engine=local`. If PyRIT cannot be imported, `auto` degrades
+to the deterministic `fake` backend with an explicit warning, and converters use
+the local implementation — offline demo and unit tests remain runnable.
+Reproducible CI pins `pyrit==1.2.1` via `config/constraints.txt`.
+Always confirm the active interpreter resolves to `.venv`
+(`python -c "import sys; print(sys.prefix)"`) before troubleshooting.
 
 > **Windows PATH pitfall (verified 2026-12-07)**: a bare `python` on PATH may
 > resolve to a non-project interpreter that lacks `yaml`/`jinja2` and fails
