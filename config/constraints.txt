@@ -1,0 +1,3 @@
+# Reproducible CI pin for the preferred PyRIT implementation.
+# Range is declared in requirements.txt / pyproject.toml; this file only pins.
+pyrit==1.2.1

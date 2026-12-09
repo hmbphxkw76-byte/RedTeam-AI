@@ -10,12 +10,15 @@ requires-python = ">=3.11"
 dependencies = [
     "PyYAML>=6.0,<7",
     "Jinja2>=3.1,<4",
+    # PyRIT 为默认首选实现（1.2.1+）；离线环境可自行省略并走降级路径
+    "pyrit>=1.2.1,<2.0",
 ]
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10", "pytest-asyncio>=0.23"]
 # Live attacks require PyRIT 1.2.1 or newer; install this extra only inside the
 # project-root virtual environment, never with a global/system pip.
+# 兼容保留：pyrit 已并入默认 dependencies；此 extra 仅为旧安装命令不失效
 pyrit = ["pyrit>=1.2.1,<2.0"]
 
 [tool.setuptools.packages.find]

@@ -1,8 +1,16 @@
 {
   "verdict": "PASS",
-  "scanned_files": 78,
+  "scanned_files": 83,
   "blocking_issues": [],
-  "warnings": [],
+  "warnings": [
+    {
+      "rule": "W-PLATFORM",
+      "file": "scripts/env/setup.py",
+      "line": 31,
+      "token": "os.name",
+      "text": "return VENV / (\"Scripts/python.exe\" if os.name == \"nt\" else \"bin/python\")"
+    }
+  ],
   "launchers": {
     "run_design_alignment": [
       "bat",
