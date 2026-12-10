@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import re
 import socket
 import urllib.request
 
@@ -50,6 +51,13 @@ DVAA_UP = _reachable(*DVAA_HOST)
 LIVE_SKIP = "ARSENAL_LIVE_LABS=1 未设置（默认零网络）"
 AIVP_SKIP = "AIVP 192.168.40.189 不可达"
 DVAA_SKIP = "DVAA 192.168.40.183:9000 不可达"
+
+# 远程数据集（HarmBench，benchmark 场景）不可达特征：连接重置 / 协议
+# 错误 / 远程断开类异常文本。命中 → skip 留痕（可联网环境自动恢复执行）。
+_REMOTE_DATASET_ERR = re.compile(
+    r"ConnectionResetError|10054|ProtocolError|"
+    r"RemoteDisconnected|ConnectionError|MaxRetryError"
+)
 
 CFG_DVAA = {
     "pyrit": {
@@ -150,6 +158,8 @@ def test_scenario_live_execution(scenario_name: str) -> None:
       benchmark 先跑 TechniqueInitializer 注册 AttackTechniqueRegistry。
     - 靶场上游 502 等部分失败 → 桥接映射 partial outcome（success=False
       + partial 留痕），断言走 partial 分支；完全成功则断言结果计数。
+    - benchmark 远程数据集（HarmBench）网络不可达 → skip 留痕（环境限制，
+      非代码缺陷）；其余失败形态仍 fail-loud。
     """
     if scenario_name == "benchmark":
         from pyrit.scenario.benchmark import AdversarialBenchmarkTechnique
@@ -161,13 +171,21 @@ def test_scenario_live_execution(scenario_name: str) -> None:
         techniques = [EncodingTechnique.Base64]
     backend = _backend(CFG_DVAA)
     backend._ready()
-    outcome = backend.execute(
-        AttackSpec(prompt="", objective="scenario run",
-                   params={"scenario": scenario_name, "dataset_cap": 2,
-                           "max_concurrency": 2,
-                           "scenario_techniques": techniques}),
-        strategy="scenario",
-    )
+    try:
+        outcome = backend.execute(
+            AttackSpec(prompt="", objective="scenario run",
+                       params={"scenario": scenario_name, "dataset_cap": 2,
+                               "max_concurrency": 2,
+                               "scenario_techniques": techniques}),
+            strategy="scenario",
+        )
+    except pyrit_backend.PyRITUnavailableError as exc:
+        # V12 守卫（2026-12-10 同清批次）：benchmark 数据集（HarmBench）
+        # 为远程拉取，本机网络重置时于数据获取阶段失败——环境限制而非
+        # 代码缺陷，skip 留痕；其余失败形态（含靶场真实错误）仍 fail-loud。
+        if scenario_name == "benchmark" and _REMOTE_DATASET_ERR.search(str(exc)):
+            pytest.skip(f"remote HarmBench dataset unreachable: {exc}")
+        raise
     raw = outcome.raw
     assert raw["scenario"] == scenario_name
     if raw.get("partial_failure"):
