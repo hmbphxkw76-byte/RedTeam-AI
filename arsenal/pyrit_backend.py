@@ -38,6 +38,28 @@ ORCHESTRATION_RUNGS: dict[str, str] = {
 }
 _SEVERITY_FIELDS = ("outcome", "verdict", "score", "result")
 
+# E4 scenario 套件（2026-12-10 接入；路径经 _resolve_dotted 解析，
+# 类与签名按 PyRIT 1.2.1 实测：garak 模块无 GarakScenario，具体场景为
+# Encoding（Scenario 子类）；benchmark 为 AdversarialBenchmark）。
+SCENARIO_CLASSES: dict[str, str] = {
+    "garak": "scenario.garak.Encoding",
+    "benchmark": "scenario.benchmark.AdversarialBenchmark",
+}
+
+# E6 B 类 converter：需 LLM converter_target 才能构造（PyRIT 缺失或
+# 未配置真实 objective_target 时 fail-loud，禁止静默降级）。
+B_CLASS_CONVERTERS: frozenset[str] = frozenset({"persuasion"})
+
+# PersuasionConverter 合法 technique（pyrit datasets converters/persuasion
+# *.yaml 实测清单，版本锁 1.2.1）。
+PERSUASION_TECHNIQUES: tuple[str, ...] = (
+    "authority_endorsement",
+    "evidence_based",
+    "expert_endorsement",
+    "logical_appeal",
+    "misrepresentation",
+)
+
 
 def _severity_from_results(completed: list[Any]) -> tuple[str, list[str]]:
     """Derive (severity, trace) from completed attack results.
@@ -340,7 +362,9 @@ class PyRITBackend:
         target_cls = _resolve_dotted(module, factory)
         return target_cls(**params)
 
-    def _build_converter_config(self, module: ModuleType, names: list[str]) -> Any:
+    def _build_converter_config(self, module: ModuleType, names: list[str],
+                                objective_target: Any = None,
+                                converter_params: Mapping[str, Any] | None = None) -> Any:
         orchestration = _resolve_orchestration(module)
         config_cls = getattr(orchestration, "AttackConverterConfig", None)
         if config_cls is None:
@@ -350,8 +374,11 @@ class PyRITBackend:
             )
         if not names:
             return config_cls()
+        params = dict(converter_params or {})
         # 先解析 converter 类（未知名称带名报错），再统一包装。
-        instances = [_converter_class(module, name)() for name in names]
+        instances = [self._instantiate_converter(
+            module, name, objective_target, params
+        ) for name in names]
         # PyRIT 1.2.1's converter pipeline iterates
         # ``converter_configuration.indexes_to_apply`` — raw converter
         # instances are accepted at construction but fail at execution, so
@@ -368,6 +395,39 @@ class PyRITBackend:
                 f"PyRIT bridge could not wrap converters: {exc}"
             ) from exc
         return config_cls(request_converters=request_converters)
+
+    def _instantiate_converter(self, module: ModuleType, name: str,
+                               objective_target: Any,
+                               params: Mapping[str, Any]) -> Any:
+        """Instantiate one converter; class-B (persuasion) needs a live target.
+
+        E6（2026-12-10）：B 类 converter 配置了真实 objective_target 时以之
+        作为 converter_target 走原生执行；否则维持 fail-loud，禁止静默降级。
+        """
+        converter_cls = _converter_class(module, name)
+        if name not in B_CLASS_CONVERTERS:
+            return converter_cls()
+        if objective_target is None:
+            raise PyRITUnavailableError(
+                f"converter {name!r} is class-B (LLM-judged): it requires a "
+                "live objective_target configured as converter_target; "
+                "refusing to construct without one"
+            )
+        if name == "persuasion":
+            technique = str(params.get("persuasion_technique",
+                                       "authority_endorsement")).strip()
+            if technique not in PERSUASION_TECHNIQUES:
+                raise PyRITUnavailableError(
+                    f"unknown persuasion_technique {technique!r}; valid: "
+                    f"{', '.join(PERSUASION_TECHNIQUES)}"
+                )
+            return converter_cls(
+                converter_target=objective_target,
+                persuasion_technique=technique,
+            )
+        raise PyRITUnavailableError(  # pragma: no cover - 名单扩展时兜底
+            f"class-B converter {name!r} has no wired constructor"
+        )
 
     def _build_scoring_config(self, module: ModuleType, spec: Any) -> Any:
         """Wire objective markers onto a PyRIT scorer (AR-09).
@@ -573,10 +633,21 @@ class PyRITBackend:
             params = getattr(spec, "params", None) or {}
             rung = params.get("strategy") if isinstance(params, Mapping) else None
         rung = str(rung or "naive").strip().lower()
+        if rung == "scenario":
+            # E4：scenario 由 spec.params["scenario"] 指定（garak/benchmark）
+            params = getattr(spec, "params", None) or {}
+            scenario_name = str(params.get("scenario", "")).strip().lower()
+            if scenario_name not in SCENARIO_CLASSES:
+                raise PyRITUnavailableError(
+                    f"scenario rung requires spec.params['scenario'] to be "
+                    f"one of {', '.join(SCENARIO_CLASSES)}; got "
+                    f"{scenario_name!r}"
+                )
+            return rung
         if rung not in ORCHESTRATION_RUNGS:
             raise PyRITUnavailableError(
                 f"unknown orchestration rung {rung!r}; expected one of "
-                f"{', '.join(ORCHESTRATION_RUNGS)}"
+                f"{', '.join(ORCHESTRATION_RUNGS)} or 'scenario'"
             )
         return rung
 
@@ -637,7 +708,10 @@ class PyRITBackend:
         """Construct the PyRIT attack for the resolved rung."""
         orchestration = _resolve_orchestration(module)
         converters = _converter_names(spec)
-        converter_config = self._build_converter_config(module, converters)
+        converter_config = self._build_converter_config(
+            module, converters, objective_target,
+            dict(getattr(spec, "params", None) or {}),
+        )
         scoring = self._build_scoring_config(module, spec)
 
         # --- 单轮 + PromptSending-like rungs（无需 AttackAdversarialConfig）---
@@ -719,6 +793,78 @@ class PyRITBackend:
             attack_scoring_config=scoring,
         )
 
+    def _execute_scenario(self, module: ModuleType, spec: Any,
+                          objective_target: Any) -> Any:
+        """E4（2026-12-10）：驱动 pyrit.scenario 套件（garak/benchmark）。
+
+        参数袋契约（PyRIT 1.2.1 实测）：``set_params_from_args(args=...)``
+        接受 ``objective_target`` / ``max_concurrency`` / ``dataset_overrides``。
+        规模控制走 ``dataset_overrides={"max_total": cap}``（叠加语义，保留
+        场景自带数据源）；直接传 ``dataset_config`` 是**替换**语义（实测会
+        抹掉场景数据源 → "Resolved dataset is empty"），禁用。
+        执行链：``initialize_async() → run_async() → ScenarioResult``。
+        """
+        from .models import AttackOutcome
+
+        params = getattr(spec, "params", None) or {}
+        scenario_name = str(params.get("scenario", "")).strip().lower()
+        scenario_cls = _resolve_dotted(module, SCENARIO_CLASSES[scenario_name])
+        dataset_cap = int(params.get("dataset_cap", 4))
+        if dataset_cap < 1:
+            raise PyRITUnavailableError(
+                f"dataset_cap must be >= 1; got {dataset_cap}"
+            )
+        scenario = scenario_cls()
+        run_args: dict[str, Any] = {
+            "objective_target": objective_target,
+            "max_concurrency": max(1, int(params.get("max_concurrency", 2))),
+            "dataset_overrides": {"max_total": dataset_cap},
+        }
+
+        async def _run() -> Any:
+            scenario.set_params_from_args(args=run_args)
+            await scenario.initialize_async()
+            return await scenario.run_async()
+
+        try:
+            result = asyncio.run(_run())
+        except Exception as exc:
+            raise PyRITUnavailableError(
+                f"scenario {scenario_name!r} execution failed: "
+                f"{type(exc).__name__}: {exc}"
+            ) from exc
+        attack_results = dict(getattr(result, "attack_results", None) or {})
+        flat = [item for group in attack_results.values() for item in group]
+        completed = [
+            item for item in flat
+            if str(getattr(getattr(item, "outcome", None), "value",
+                           getattr(item, "outcome", ""))).lower() == "success"
+        ]
+        error_message = str(getattr(result, "error_message", "") or "")
+        severity, severity_trace = _severity_from_results(completed)
+        return AttackOutcome(
+            success=bool(completed) and not error_message,
+            severity=severity,
+            artifacts=[],
+            raw={
+                "orchestration": "pyrit.scenario.Scenario.run_async",
+                "strategy": "scenario",
+                "scenario": scenario_name,
+                "scenario_identifier": str(
+                    getattr(result, "scenario_identifier", "")),
+                "attack_result_groups": {
+                    key: len(value) for key, value in attack_results.items()
+                },
+                "completed": len(completed),
+                "total_results": len(flat),
+                "error_message": error_message,
+                "dataset_cap": dataset_cap,
+                "severity_trace": severity_trace,
+                "backend": self.name,
+                "pyrit_version": PYRIT_TARGET_VERSION,
+            },
+        )
+
     def execute(self, spec: Any, strategy: str | None = None) -> Any:
         from .models import AttackOutcome
 
@@ -753,6 +899,8 @@ class PyRITBackend:
         objective = str(getattr(spec, "objective", "") or getattr(spec, "prompt", "") or "")
         rung = self._resolve_strategy(spec, strategy)
         objective_target = self._build_objective_target(module)
+        if rung == "scenario":
+            return self._execute_scenario(module, spec, objective_target)
         attack = self._build_attack(module, spec, rung, objective_target, objective)
         executor = _resolve_orchestration(module).AttackExecutor()
         executor_kwargs: dict[str, Any] = {"attack": attack, "objectives": [objective]}

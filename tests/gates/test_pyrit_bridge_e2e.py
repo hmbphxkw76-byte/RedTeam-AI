@@ -302,6 +302,161 @@ def test_unknown_rung_fails_closed() -> None:
         )
 
 
+# ------------------------------------------------- E4 scenario（2026-12-10）
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_scenario_rung_resolution() -> None:
+    """V11：strategy='scenario' + params['scenario'] 路由到合法场景名。"""
+    backend = _backend()
+    spec = AttackSpec(prompt=SAMPLE, objective="x",
+                      params={"scenario": "garak"})
+    assert backend._resolve_strategy(spec, "scenario") == "scenario"
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+@pytest.mark.parametrize("scenario_name,expected_cls", [
+    ("garak", "Encoding"),
+    ("benchmark", "AdversarialBenchmark"),
+])
+def test_scenario_classes_resolve(scenario_name: str,
+                                  expected_cls: str) -> None:
+    """PyRIT 1.2.1 实测：garak 无 GarakScenario，具体场景为 Encoding
+    （Scenario 子类）；benchmark 为 AdversarialBenchmark。"""
+    from pyrit.scenario import Scenario
+
+    module = pyrit_backend.load_pyrit()
+    scenario_cls = pyrit_backend._resolve_dotted(
+        module, pyrit_backend.SCENARIO_CLASSES[scenario_name]
+    )
+    assert scenario_cls.__name__ == expected_cls
+    assert issubclass(scenario_cls, Scenario)
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_unknown_scenario_name_fails_closed() -> None:
+    with pytest.raises(pyrit_backend.PyRITUnavailableError,
+                       match="requires spec.params"):
+        _backend().execute(
+            AttackSpec(prompt=SAMPLE, objective="x",
+                       params={"scenario": "bogus"}),
+            strategy="scenario",
+        )
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_scenario_dataset_cap_must_be_positive() -> None:
+    """dataset_cap 是 live 靶场请求预算硬闸；非正值 fail-loud。"""
+    backend = _backend()
+    backend._ready()
+    with pytest.raises(pyrit_backend.PyRITUnavailableError,
+                       match="dataset_cap must be >= 1"):
+        backend._execute_scenario(
+            pyrit_backend.load_pyrit(),
+            AttackSpec(prompt=SAMPLE, objective="x",
+                       params={"scenario": "garak", "dataset_cap": 0}),
+            backend._build_objective_target(pyrit_backend.load_pyrit()),
+        )
+
+
+# ------------------------------------------------- E6 B 类 converter
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_persuasion_converter_requires_live_target() -> None:
+    """B 类 converter 无 objective_target 时 fail-loud（E6 语义）。"""
+    backend = pyrit_backend.PyRITBackend(cfg={})
+    with pytest.raises(pyrit_backend.PyRITUnavailableError,
+                       match="class-B"):
+        backend._build_converter_config(
+            pyrit_backend.load_pyrit(), ["persuasion"]
+        )
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+@pytest.mark.parametrize("technique", pyrit_backend.PERSUASION_TECHNIQUES)
+def test_persuasion_converter_constructs_with_target(
+    technique: str,
+) -> None:
+    """配置真实 objective_target 后 persuasion 以之构造（5 种合法 technique）。"""
+    backend = _backend()
+    backend._ready()
+    module = pyrit_backend.load_pyrit()
+    target = backend._build_objective_target(module)
+    config = backend._build_converter_config(
+        module, ["persuasion"], target,
+        {"persuasion_technique": technique},
+    )
+    wrapped = list(config.request_converters or [])
+    assert wrapped
+    instances = list(getattr(wrapped[0], "converters", None) or [])
+    assert instances
+    assert type(instances[0]).__name__ == "PersuasionConverter"
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+def test_persuasion_unknown_technique_fails_closed() -> None:
+    backend = _backend()
+    backend._ready()
+    module = pyrit_backend.load_pyrit()
+    with pytest.raises(pyrit_backend.PyRITUnavailableError,
+                       match="persuasion_technique"):
+        backend._build_converter_config(
+            module, ["persuasion"],
+            backend._build_objective_target(module),
+            {"persuasion_technique": "not_a_technique"},
+        )
+
+
+# ------------------------------------------------- 真实靶场 target 构造
+
+
+@pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
+@pytest.mark.parametrize("factory,expected_cls", [
+    ("arsenal.http_chat_target:AivpLabChatTarget", "AivpLabChatTarget"),
+    ("arsenal.http_chat_target:DvaaTutorTarget", "DvaaTutorTarget"),
+])
+def test_live_lab_targets_construct_via_factory_seam(
+    factory: str, expected_cls: str,
+) -> None:
+    """真实靶场适配器经既有 pyrit.objective_target factory seam 构造
+    （不触网；E5 TARGET_FACTORIES 保持挂起）。"""
+    from arsenal import pyrit_backend
+
+    module = pyrit_backend.load_pyrit()
+    cfg = {"pyrit": {"objective_target": {"factory": factory, "params": {}}}}
+    backend = pyrit_backend.PyRITBackend(cfg=cfg)
+    backend._ready()
+    target = backend._build_objective_target(module)
+    assert type(target).__name__ == expected_cls
+    assert target.base_url
+
+
+# ------------------------------------------------- E7 C 类构造/依赖探测
+
+
+def test_c_class_converters_dependency_probe() -> None:
+    """V15：C 类（图片/音频/视频）代表类构造 + 依赖探测留痕。
+
+    依赖（PIL 等）可用时构造通过；缺失时 fail-loud（禁止静默降级）。
+    两靶场均为纯文本 chat API，无图片/音频输入面——不做无效执行验证。
+    """
+    import importlib.util
+
+    pyrit_present = importlib.util.find_spec("pyrit") is not None
+    pil_present = importlib.util.find_spec("PIL") is not None
+    if not (pyrit_present and pil_present):
+        pytest.skip("PyRIT/PIL 未安装：C 类构造探测需要两者齐备")
+
+    import pyrit.converter as conv
+
+    for name in ("ImageResizingConverter", "AudioSpeedConverter"):
+        cls = getattr(conv, name, None)
+        assert cls is not None, f"{name} not exported by pyrit.converter"
+        instance = cls()  # 缺依赖时应在此抛出（fail-loud）
+        assert instance is not None
+
+
 # ---------------------------------------------------------------- F5 scorer
 
 
