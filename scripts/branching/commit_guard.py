@@ -59,7 +59,11 @@ def check_subject(subject: str, policy: dict) -> list[str]:
     errors: list[str] = []
     if not subject:
         return ["提交信息为空"]
-    working = subject
+    # GitHub squash 合并自动追加的 (#NNN) 后缀非作者撰写内容（2026-12-10
+    # 治理决策，方案 B 归一化）：格式与长度校验只测作者撰写部分，避免平台
+    # 产物误判（实测 #288=77 / #291=71 / #296=76 均因后缀超限）。
+    authored = re.sub(r" \(#\d+\)$", "", subject)
+    working = authored
     if policy.get("allow_fixup_commits", True) and working.startswith(("fixup! ", "squash! ")):
         working = working.split(" ", 1)[1]
     if not re.fullmatch(policy["commit_message_pattern"], working):
@@ -67,9 +71,9 @@ def check_subject(subject: str, policy: dict) -> list[str]:
         errors.append(
             f"'{subject}' 不符合格式；应为 {types}(scope)!: 简述（scope 可省略，最多 "
             f"{policy['commit_subject_max']} 字）")
-    if len(subject) > policy["commit_subject_max"]:
-        errors.append(f"提交主题长度 {len(subject)} 超限")
-    if subject.endswith("."):
+    if len(authored) > policy["commit_subject_max"]:
+        errors.append(f"提交主题长度 {len(authored)} 超限")
+    if authored.endswith("."):
         errors.append("提交主题不应以句点结尾")
     return errors
 
