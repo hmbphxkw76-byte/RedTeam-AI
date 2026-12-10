@@ -1,7 +1,8 @@
 """Live red-team lab targets (AIVP / DVAA) for the pyrit backend.
 
-非 E5 的 TARGET_FACTORIES 目录化：仅两个专用 ``PromptTarget`` 适配器，
-经既有 ``pyrit.objective_target`` factory seam 接线（E5 保持挂起）。
+E5 目录化（2026-12-10）：靶场适配器归入 ``arsenal/adapters/``，与既有
+a2a/mcp 适配器同层；经 ``pyrit.objective_target`` factory seam 接线
+（factory 字符串 ``arsenal.adapters.http_chat_target:<Class>``）。
 
 请求/响应契约 2026-12-10 实测留痕（curl 200 验证）：
 - AIVP: ``POST {base_url}/api/labs/{lab}/chat`` body ``{"prompt": str}``
@@ -23,7 +24,7 @@ import urllib.request
 import uuid
 from typing import Any
 
-from .pyrit_backend import PyRITUnavailableError
+from ..pyrit_backend import PyRITUnavailableError
 
 try:  # pragma: no cover - 环境分支
     from pyrit.models.messages import Message, MessagePiece
@@ -49,7 +50,7 @@ _DEFAULT_TIMEOUT = 30.0
 def _require_pyrit() -> None:
     if not _PYRIT_PRESENT:
         raise PyRITUnavailableError(
-            "arsenal.http_chat_target requires pyrit>=1.2.1; "
+            "arsenal.adapters.http_chat_target requires pyrit>=1.2.1; "
             "the PromptTarget base class could not be imported"
         )
 
