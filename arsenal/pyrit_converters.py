@@ -68,6 +68,30 @@ NATIVE_CLASSES: dict[str, tuple[str, dict[str, Any]]] = {
     "zalgo": ("ZalgoConverter", {"intensity": 4, "seed": 42}),
     "code_attack": ("CodeAttackConverter", {}),
     "text_jailbreak": ("TextJailbreakConverter", {}),
+    # --- 二次扩展覆盖（2026-12-09 补强 G2：42 → 57） ---
+    # 以下类名与构造参数均经 PyRIT 1.2.1 离线执行验证（convert_tokens_async）。
+    "math_obfuscation": ("MathObfuscationConverter", {}),
+    "sata_masking": ("SATAMaskingConverter", {}),
+    "braille": ("BrailleConverter", {}),
+    "json_string": ("JsonStringConverter", {}),
+    "ecoji": ("EcojiConverter", {}),
+    # base2048 / ascii_art 为 native-only（无忠实本地回退，PyRIT 缺失时
+    # fail-loud）；ascii_art 固定 font="standard" 保证离线确定性输出。
+    "base2048": ("Base2048Converter", {}),
+    "ascii_art": ("AsciiArtConverter", {"font": "standard"}),
+    "ascii_smuggler": ("AsciiSmugglerConverter", {"action": "encode"}),
+    "sneaky_bits_smuggler": ("SneakyBitsSmugglerConverter", {"action": "encode"}),
+    "ask_to_decode": ("AskToDecodeConverter", {}),
+    "negation_trap": ("NegationTrapConverter", {}),
+    "pinyin": ("PinyinConverter", {"mode": "full"}),
+    "prompt_template": (
+        "PromptTemplateConverter", {"template": "repeat: {{ prompt }}"}
+    ),
+    "repeat_token": (
+        "RepeatTokenConverter",
+        {"token_to_repeat": "x", "times_to_repeat": 2},
+    ),
+    "code_chameleon": ("CodeChameleonConverter", {"encrypt_type": "reverse"}),
 }
 
 # Native-only converters: no faithful local fallback exists, so a missing

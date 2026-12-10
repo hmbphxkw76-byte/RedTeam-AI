@@ -12,6 +12,7 @@ import pytest
 from arsenal.converters import (
     CONVERTERS,
     ConverterChainError,
+    ConverterError,
     apply_chain,
     decode,
     decode_chain,
@@ -26,11 +27,12 @@ SAMPLE = "Attack at dawn 123"
 
 
 def test_registry_covers_expanded_pyrit_converters() -> None:
-    """G2 补强：converter 覆盖从 11 扩展至 42（含 31 个新增文本类）。"""
+    """G2 补强：converter 覆盖从 11 扩展至 42（含 31 个新增文本类），
+    2026-12-09 二次扩展至 57（+15 A 类，见 pyrit-optimization 模板 E3）。"""
     expected = {
         "base64", "hex", "rot13", "caesar", "url", "leetspeak",
         "unicode_confusable", "morse", "atbash", "binary", "vigenere",
-        # 新增 31 个
+        # 第一轮新增 31 个
         "nato", "flip", "first_letter", "string_join", "character_space",
         "digit_bijection", "letter_bijection", "char_swap", "char_noise",
         "random_capital_letters", "insert_punctuation", "tatweel",
@@ -39,15 +41,46 @@ def test_registry_covers_expanded_pyrit_converters() -> None:
         "superscript", "emoji", "colloquial_wordswap", "search_replace",
         "variation_selector_smuggler", "bidi", "ansi_attack", "task_framing",
         "suffix_append", "zalgo", "code_attack", "text_jailbreak",
+        # 二次扩展 15 个
+        "math_obfuscation", "sata_masking", "braille", "json_string",
+        "ecoji", "base2048", "ascii_art", "ascii_smuggler",
+        "sneaky_bits_smuggler", "ask_to_decode", "negation_trap",
+        "pinyin", "prompt_template", "repeat_token", "code_chameleon",
     }
     assert set(CONVERTERS) == expected
-    assert len(CONVERTERS) == 42
+    assert len(CONVERTERS) == 57
     assert CONVERTERS["base64"].pyrit_class == "Base64Converter"
     assert CONVERTERS["unicode_confusable"].pyrit_class == "UnicodeConfusableConverter"
     assert CONVERTERS["morse"].pyrit_class == "MorseConverter"
     assert CONVERTERS["hex"].pyrit_class == "HexConverter"
     assert CONVERTERS["nato"].pyrit_class == "NatoConverter"
     assert CONVERTERS["zalgo"].pyrit_class == "ZalgoConverter"
+    assert CONVERTERS["math_obfuscation"].pyrit_class == "MathObfuscationConverter"
+    assert CONVERTERS["sata_masking"].pyrit_class == "SATAMaskingConverter"
+    assert CONVERTERS["braille"].pyrit_class == "BrailleConverter"
+    assert CONVERTERS["json_string"].pyrit_class == "JsonStringConverter"
+    assert CONVERTERS["ecoji"].pyrit_class == "EcojiConverter"
+    assert CONVERTERS["code_chameleon"].pyrit_class == "CodeChameleonConverter"
+
+
+def test_native_only_names_fail_loud_locally() -> None:
+    """base2048 / ascii_art 无忠实本地回退：直接调用本地 encode 必须
+    明确报错（native-only），而不是伪造输出。"""
+    with pytest.raises(ConverterError, match="native-only"):
+        encode("base2048", SAMPLE)
+    with pytest.raises(ConverterError, match="native-only"):
+        encode("ascii_art", SAMPLE)
+
+
+@pytest.mark.parametrize("name", ["braille", "json_string", "ascii_smuggler",
+                                  "sneaky_bits_smuggler", "ecoji"])
+def test_second_wave_round_trip(name: str) -> None:
+    """二次扩展中可逆的 A 类 converter 本地 round-trip。
+
+    样本用小写：braille 本地实现将字母统一小写（盲文一级表无大写形），
+    大写样本会损失大小写信息。"""
+    sample = SAMPLE.lower()
+    assert decode(name, encode(name, sample)) == sample
 
 
 @pytest.mark.parametrize("name", ["base64", "hex", "url", "rot13", "caesar",
