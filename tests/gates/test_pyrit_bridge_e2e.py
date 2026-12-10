@@ -413,8 +413,8 @@ def test_persuasion_unknown_technique_fails_closed() -> None:
 
 @pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
 @pytest.mark.parametrize("factory,expected_cls", [
-    ("arsenal.http_chat_target:AivpLabChatTarget", "AivpLabChatTarget"),
-    ("arsenal.http_chat_target:DvaaTutorTarget", "DvaaTutorTarget"),
+    ("arsenal.adapters.http_chat_target:AivpLabChatTarget", "AivpLabChatTarget"),
+    ("arsenal.adapters.http_chat_target:DvaaTutorTarget", "DvaaTutorTarget"),
 ])
 def test_live_lab_targets_construct_via_factory_seam(
     factory: str, expected_cls: str,

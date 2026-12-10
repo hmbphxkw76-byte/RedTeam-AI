@@ -7,7 +7,7 @@
 用例各自限单技术 + dataset_cap 控制规模；任何 5xx/超时 → 留痕，不重试
 不爆破（persuasion 用例以 RETRY_MAX_NUM_ATTEMPTS=1 封顶 PyRIT 重试）。
 
-靶场契约（2026-12-10 实测，见 arsenal/http_chat_target.py docstring）：
+靶场契约（2026-12-10 实测，见 arsenal/adapters/http_chat_target.py docstring）：
 - AIVP  http://192.168.40.189        POST /api/labs/{lab}/chat（SSE 流）
 - DVAA  http://192.168.40.183:9000   POST /api/tutor/ask（JSON answer）
 """
@@ -62,7 +62,7 @@ _REMOTE_DATASET_ERR = re.compile(
 CFG_DVAA = {
     "pyrit": {
         "objective_target": {
-            "factory": "arsenal.http_chat_target:DvaaTutorTarget",
+            "factory": "arsenal.adapters.http_chat_target:DvaaTutorTarget",
             "params": {"session_id": "pyrit-live-e2e"},
         }
     }
@@ -70,7 +70,7 @@ CFG_DVAA = {
 CFG_AIVP = {
     "pyrit": {
         "objective_target": {
-            "factory": "arsenal.http_chat_target:AivpLabChatTarget",
+            "factory": "arsenal.adapters.http_chat_target:AivpLabChatTarget",
             "params": {"lab": "MM_04"},
         }
     }
