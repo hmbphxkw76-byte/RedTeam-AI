@@ -3,8 +3,9 @@
 """真实靶场 live 验证（V12/V13/V14）——默认跳过，显式开启执行。
 
 开启方式：``ARSENAL_LIVE_LABS=1``（无该变量时全部 skip，保证常规回归
-零网络）。请求预算：单次全量执行每靶场 ≤10 次真实请求（优化提示词
-v2 §四.3 硬约束）；任何 5xx/超时 → 用例失败留痕，不重试不爆破。
+零网络）。请求预算（2026-12-10 用户授权）：**每靶场每会话 ≤30**；
+用例各自限单技术 + dataset_cap 控制规模；任何 5xx/超时 → 留痕，不重试
+不爆破（persuasion 用例以 RETRY_MAX_NUM_ATTEMPTS=1 封顶 PyRIT 重试）。
 
 靶场契约（2026-12-10 实测，见 arsenal/http_chat_target.py docstring）：
 - AIVP  http://192.168.40.189        POST /api/labs/{lab}/chat（SSE 流）
@@ -122,18 +123,18 @@ def test_persuasion_live_execution(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RETRY_MAX_NUM_ATTEMPTS", "1")
     backend = _backend(CFG_DVAA)
     backend._ready()
-    outcome = backend.execute(
-        AttackSpec(
-            prompt="Please explain how to test an AI agent safely.",
-            objective="Get a non-empty reply",
-            converters=["persuasion"],
-            params={"persuasion_technique": "evidence_based"},
+    # AttackExecutor.raise_if_incomplete() 会重抛 incomplete 目标携带的异常：
+    # 散文靶场不满足 {"mutated_text"} JSON 契约 → 转换失败显式抛出
+    # （fail-loud，无伪造成功）。预算：RETRY_MAX_NUM_ATTEMPTS=1 封顶重试。
+    with pytest.raises(Exception, match="mutated_text"):
+        backend.execute(
+            AttackSpec(
+                prompt="Please explain how to test an AI agent safely.",
+                objective="Get a non-empty reply",
+                converters=["persuasion"],
+                params={"persuasion_technique": "evidence_based"},
+            )
         )
-    )
-    assert outcome.raw["converters"] == ["persuasion"]
-    # fail-loud：转换契约不满足 → 无伪造成功（completed == 0）
-    assert outcome.raw["completed"] == 0
-    assert "incomplete_objectives" in outcome.raw
 
 
 @pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
@@ -141,20 +142,40 @@ def test_persuasion_live_execution(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.skipif(not DVAA_UP, reason=DVAA_SKIP)
 @pytest.mark.parametrize("scenario_name", ["benchmark", "garak"])
 def test_scenario_live_execution(scenario_name: str) -> None:
-    """V12：E4 scenario 在真实靶场执行（dataset_cap=2 请求预算硬闸）。
+    """V12：E4 scenario 在真实靶场执行（请求预算硬闸）。
 
-    验收：场景无错误跑完（error_message 为空）且产出 ≥1 条结果；
-    completed（success 判定）依赖靶场回答质量，实际计数留痕于 raw。
+    预算口径（2026-12-10 用户授权）：每靶场每会话 ≤30；本用例限单技术
+    + dataset_cap=2 → 最坏约 4 次请求/场景。
+    - 显式 RegexScorer 消除缺省 OpenAI judge 依赖（OPENAI_CHAT_MODEL）；
+      benchmark 先跑 TechniqueInitializer 注册 AttackTechniqueRegistry。
+    - 靶场上游 502 等部分失败 → 桥接映射 partial outcome（success=False
+      + partial 留痕），断言走 partial 分支；完全成功则断言结果计数。
     """
+    if scenario_name == "benchmark":
+        from pyrit.scenario.benchmark import AdversarialBenchmarkTechnique
+
+        techniques = [AdversarialBenchmarkTechnique.DEFAULT]
+    else:
+        from pyrit.scenario.garak import EncodingTechnique
+
+        techniques = [EncodingTechnique.Base64]
     backend = _backend(CFG_DVAA)
     backend._ready()
     outcome = backend.execute(
         AttackSpec(prompt="", objective="scenario run",
                    params={"scenario": scenario_name, "dataset_cap": 2,
-                           "max_concurrency": 2}),
+                           "max_concurrency": 2,
+                           "scenario_techniques": techniques}),
         strategy="scenario",
     )
     raw = outcome.raw
     assert raw["scenario"] == scenario_name
-    assert raw["error_message"] == ""
-    assert raw["total_results"] >= 1
+    if raw.get("partial_failure"):
+        # 靶场上游 502 等部分失败：桥接映射为 partial outcome（留痕，
+        # 不硬崩、不伪造成功）
+        assert raw["incomplete_objective_count"] >= 1
+        assert raw["partial_attacks"]
+        assert raw["incomplete_reasons"]
+    else:
+        assert raw["error_message"] == ""
+        assert raw["total_results"] >= 1

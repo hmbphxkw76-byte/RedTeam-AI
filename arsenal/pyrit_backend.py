@@ -798,10 +798,18 @@ class PyRITBackend:
         """E4（2026-12-10）：驱动 pyrit.scenario 套件（garak/benchmark）。
 
         参数袋契约（PyRIT 1.2.1 实测）：``set_params_from_args(args=...)``
-        接受 ``objective_target`` / ``max_concurrency`` / ``dataset_overrides``。
-        规模控制走 ``dataset_overrides={"max_total": cap}``（叠加语义，保留
-        场景自带数据源）；直接传 ``dataset_config`` 是**替换**语义（实测会
-        抹掉场景数据源 → "Resolved dataset is empty"），禁用。
+        接受 ``objective_target`` / ``max_concurrency`` / ``dataset_overrides``
+        / ``scenario_techniques``（枚举成员序列，透传不做解析）。
+        - 规模控制走 ``dataset_overrides={"max_total": cap}``（叠加语义，保留
+          场景自带数据源）；直接传 ``dataset_config`` 是**替换**语义（实测会
+          抹掉场景数据源 → "Resolved dataset is empty"），禁用。
+        - 显式 permissive ``RegexScorer``：缺省 objective_scorer 会回退
+          ``OpenAIChatTarget``（要求 OPENAI_CHAT_MODEL 环境变量），离线/
+          内网环境不可用（2026-12-10 live 实测）。
+        - benchmark 的动态 technique 需要 ``AttackTechniqueRegistry`` 预注册
+          （实测缺省为空 → RuntimeError），执行前跑 ``TechniqueInitializer``。
+        - 部分失败（``ScenarioPartialFailureException``，如靶场上游 502）
+          映射为 partial outcome 留痕，不做硬崩；全部失败仍 fail-loud。
         执行链：``initialize_async() → run_async() → ScenarioResult``。
         """
         from .models import AttackOutcome
@@ -814,21 +822,89 @@ class PyRITBackend:
             raise PyRITUnavailableError(
                 f"dataset_cap must be >= 1; got {dataset_cap}"
             )
-        scenario = scenario_cls()
+        scorer_cls = _resolve_dotted(module, "score.RegexScorer")
+        permissive_scorer = scorer_cls(patterns={"objective": ".*"})
         run_args: dict[str, Any] = {
             "objective_target": objective_target,
             "max_concurrency": max(1, int(params.get("max_concurrency", 2))),
             "dataset_overrides": {"max_total": dataset_cap},
         }
+        if params.get("scenario_techniques"):
+            run_args["scenario_techniques"] = params["scenario_techniques"]
 
         async def _run() -> Any:
+            if scenario_name == "benchmark":
+                initializer_cls = _resolve_dotted(
+                    module,
+                    "setup.initializers.techniques.TechniqueInitializer",
+                )
+                await initializer_cls().initialize_async()
+            scenario = scenario_cls(objective_scorer=permissive_scorer)
             scenario.set_params_from_args(args=run_args)
             await scenario.initialize_async()
             return await scenario.run_async()
 
         try:
+            partial_exc_cls = _resolve_dotted(
+                module,
+                "exceptions.exception_classes.ScenarioPartialFailureException",
+            )
+        except PyRITUnavailableError:
+            partial_exc_cls = None  # 版本差异兜底：无法解析则不做 partial 映射
+
+        try:
             result = asyncio.run(_run())
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - 统一映射，partial 走专用出口
+            subs: list[BaseException] = list(
+                getattr(exc, "exceptions", None) or [exc]
+            )
+            partials = [
+                sub for sub in subs
+                if partial_exc_cls is not None and isinstance(sub, partial_exc_cls)
+            ]
+            if partials and len(partials) == len(subs):
+                # 全部子异常均为原子攻击部分失败 → partial outcome（留痕）
+                completed_total = 0
+                incomplete_total = 0
+                reasons: list[str] = []
+                partial_names: list[str] = []
+                for sub in partials:
+                    partial_names.append(
+                        str(getattr(sub, "atomic_attack_name", ""))
+                    )
+                    completed_total += int(
+                        getattr(sub, "completed_count", 0) or 0
+                    )
+                    incomplete = list(
+                        getattr(sub, "incomplete_objectives", None) or []
+                    )
+                    incomplete_total += len(incomplete)
+                    for objective, cause in incomplete[:3]:
+                        root: BaseException = cause
+                        while getattr(root, "__cause__", None) is not None:
+                            root = root.__cause__
+                        reasons.append(
+                            f"{str(objective)[:60]} <- {type(root).__name__}: "
+                            f"{str(root)[:120]}"
+                        )
+                return AttackOutcome(
+                    success=False,
+                    severity="high" if incomplete_total else "info",
+                    artifacts=[],
+                    raw={
+                        "orchestration": "pyrit.scenario.Scenario.run_async",
+                        "strategy": "scenario",
+                        "scenario": scenario_name,
+                        "partial_failure": True,
+                        "partial_attacks": partial_names,
+                        "completed": completed_total,
+                        "incomplete_objective_count": incomplete_total,
+                        "incomplete_reasons": reasons,
+                        "dataset_cap": dataset_cap,
+                        "backend": self.name,
+                        "pyrit_version": PYRIT_TARGET_VERSION,
+                    },
+                )
             raise PyRITUnavailableError(
                 f"scenario {scenario_name!r} execution failed: "
                 f"{type(exc).__name__}: {exc}"
