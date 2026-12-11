@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>基于 PyRIT ≥ 1.2.1 的 LLM 安全红队攻击优化方案</title>
+<style>
+:root {
+  --fs-h1: 16pt;
+  --fs-h2: 14pt;
+  --fs-h3: 12.5pt;
+  --fs-body: 12pt;
+  --fs-small: 10.5pt;
+  --fs-cover-title: 28pt;
+  --ff-heading: "SimHei", "Microsoft YaHei", sans-serif;
+  --ff-body: "SimSun", "Microsoft YaHei", sans-serif;
+  --ff-mono: "Consolas", "Courier New", monospace;
+  --lh-body: 1.6;
+  --lh-heading: 1.4;
+  --fw-bold: bold;
+  --fw-normal: normal;
+  --color-primary: #1565C0;
+  --color-text: #212121;
+  --color-muted: #616161;
+  --color-border: #E0E0E0;
+  --color-bg: #F5F7FA;
+  --color-callout-bg: #EEF4FB;
+  --spacing-paragraph: 0.75em;
+  --spacing-section: 2.2em;
+  --spacing-block: 1.2em;
+  --margin-page: 2.4cm 2.6cm;
+  --page-content-width: 15.8cm;
+}
+* { box-sizing: border-box; }
+body {
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+section { margin: 0; padding: 0; }
+h1 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  line-height: var(--lh-heading);
+  margin: var(--spacing-section) 0 var(--spacing-block);
+  text-align: left;
+  string-set: chapter content(text);
+}
+h2 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  line-height: var(--lh-heading);
+  margin: var(--spacing-section) 0 var(--spacing-block);
+  text-align: left;
+}
+h3 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  line-height: var(--lh-heading);
+  margin: var(--spacing-section) 0 var(--spacing-block);
+  text-align: left;
+}
+p { text-indent: 2em; margin: 0 0 var(--spacing-paragraph); text-align: justify; }
+ul, ol { margin: 0 0 var(--spacing-paragraph); padding-left: 2em; }
+li { text-indent: 0; margin-bottom: 0.4em; text-align: justify; }
+code {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-small);
+  background: var(--color-bg);
+  padding: 0.1em 0.35em;
+}
+pre {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  padding: 0.8em 1em;
+  margin: var(--spacing-block) 0;
+  white-space: pre-wrap;
+  text-indent: 0;
+}
+pre code { background: none; padding: 0; font-size: var(--fs-small); }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: var(--spacing-block) 0;
+  font-size: var(--fs-small);
+}
+th, td {
+  border: 1px solid var(--color-border);
+  padding: 0.45em 0.6em;
+  text-align: left;
+  vertical-align: top;
+  text-indent: 0;
+}
+th { background: var(--color-bg); font-weight: var(--fw-bold); }
+td { line-height: 1.5; }
+caption { caption-side: top; font-weight: var(--fw-bold); padding: 0.4em 0; text-indent: 0; }
+section[role="cover"] { text-align: center; }
+.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-title);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: center;
+  margin: 3.2em 1em 0.6em;
+  text-indent: 0;
+  line-height: 1.45;
+}
+.cover-subtitle {
+  font-size: var(--fs-h2);
+  color: var(--color-muted);
+  text-align: center;
+  margin: 0 1em 1.2em;
+  text-indent: 0;
+}
+.cover-meta {
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+  text-align: center;
+  margin: 0 1em 2em;
+  text-indent: 0;
+  line-height: 2;
+}
+.toc-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  text-align: center;
+  text-indent: 0;
+  margin: 2.4em 0 1.2em;
+}
+nav.doc-toc { text-indent: 0; }
+nav.doc-toc ol, nav.doc-toc ul, .toc-list, .toc-list ol, .toc-list ul { list-style: none; }
+nav.doc-toc ol { padding-left: 1.6em; margin: 0; }
+nav.doc-toc li { margin: 0.45em 0; font-size: var(--fs-body); }
+nav.doc-toc li ol { margin: 0.2em 0; }
+nav.doc-toc li span { color: var(--color-muted); }
+.callout {
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-callout-bg);
+  padding: 0.6em 0.9em;
+  text-indent: 0;
+  margin: var(--spacing-block) 0;
+}
+.executive-summary {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  padding: 0.8em 1.2em 0.4em;
+  margin: 0 0 var(--spacing-section);
+}
+.executive-summary h1 { margin-top: 0.4em; }
+.note-line { text-indent: 0; text-align: center; color: var(--color-muted); font-size: var(--fs-small); }
+@page { margin: var(--margin-page); @bottom-center { content: counter(page); } }
+@page cover { @bottom-center { content: none; } }
+section[role="cover"] { page: cover; }
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-title">基于 PyRIT ≥ 1.2.1 的<br>LLM 安全红队攻击优化方案</p>
+  <p class="cover-subtitle">目标适配性分析 · 非适配增强 · 三层执行架构 · 工程化落地</p>
+  <p class="cover-meta">
+    版本锚定：PyRIT v1.2.1（2026-11-18）及及以上，功能基线 v1.2.0<br>
+    生成日期：2026-12-10<br>
+    文档性质：红队测试方法论与框架编排方案（防御性安全评估用途）
+  </p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、执行摘要</a></li>
+    <li><a href="#section-2">二、前置研究：PyRIT ≥ 1.2.1 能力清单台账</a>
+      <ol>
+        <li><a href="#section-2-1">2.1 版本基线</a></li>
+        <li><a href="#section-2-2">2.2 五大构建块台账</a></li>
+        <li><a href="#section-2-3">2.3 攻击策略台账</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-3">三、目标-攻击适配性分析报告</a>
+      <ol>
+        <li><a href="#section-3-1">3.1 目标对象类型矩阵</a></li>
+        <li><a href="#section-3-2">3.2 攻击向量覆盖图</a></li>
+        <li><a href="#section-3-3">3.3 Converters 适用场景与前置条件</a></li>
+        <li><a href="#section-3-4">3.4 单轮 → 多轮升级触发条件与收益</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-4">四、非适配场景增强方案</a>
+      <ol>
+        <li><a href="#section-4-1">4.1 能力缺口清单</a></li>
+        <li><a href="#section-4-2">4.2 自研 Custom PromptTarget 规范</a></li>
+        <li><a href="#section-4-3">4.3 自研 Scorer 规范（expectation-aware）</a></li>
+        <li><a href="#section-4-4">4.4 混合集成架构与边界划分</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-5">五、三层分层执行架构</a>
+      <ol>
+        <li><a href="#section-5-1">5.1 分层定义</a></li>
+        <li><a href="#section-5-2">5.2 优先级决策流程</a></li>
+        <li><a href="#section-5-3">5.3 L3 第三方集成规范</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-6">六、落地执行步骤、验证标准与评估指标</a>
+      <ol>
+        <li><a href="#section-6-1">6.1 端到端执行步骤</a></li>
+        <li><a href="#section-6-2">6.2 验证标准</a></li>
+        <li><a href="#section-6-3">6.3 效果评估指标体系</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-7">七、验收清单与来源引用</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<div class="executive-summary">
+<h1 id="section-1">一、执行摘要</h1>
+<p>PyRIT（Python Risk Identification Tool for generative AI）是微软 AI 红团队维护的开源 LLM 红队工具包，v1.2.x 起整合三大形态：命令行扫描器（<code>pyrit_scan</code>）、浏览器 GUI（CoPyRIT）与可扩展 Python 框架。其核心价值在于五大可组合抽象：PromptTarget（目标）、Converter（转换器）、Scorer（评分器）、Memory（记忆库）、Scenario/Attack（场景/攻击编排），所有零件均可插拔。</p>
+<p>本方案核心结论：</p>
+<ul>
+  <li><strong>适配面</strong>：原生覆盖 15+ 类模型 API 目标、HTTP/WebSocket/Playwright/A2A 应用级目标，约 105 个 converter 类，单轮（PromptSending、SkeletonKey、ManyShotJailbreak）与多轮（Crescendo、PAIR、TAP、RedTeaming）攻击策略，以及 LLM-as-judge / 正则 / Azure 内容安全 / ASSERT 等评分体系。约 80% 的常规红队场景可直接用原生能力覆盖。</li>
+  <li><strong>升级触发</strong>：当目标具备跨轮对话状态、或单轮攻击 ASR 低于阈值时，单轮 PromptSending 应升级为 Crescendo（渐进话题漂移型目标）或 TAP（树搜索探索型目标），预期 ASR 提升 20–40 个百分点（视目标防御强度），代价是轮次与 token 成本上升 3–10 倍。</li>
+  <li><strong>增强边界</strong>：原生无法覆盖的场景（无公开 API 的桌面应用、自定义状态化协议、外部人工判定服务）应通过 Custom PromptTarget 子类与 expectation-aware 自定义 Scorer 以插件形式接入，不修改 PyRIT 内核，保持框架升级兼容性。</li>
+  <li><strong>三层架构</strong>：L1 原生优先 → L2 自研增强 → L3 第三方框架（garak / promptfoo / DeepTeam 等）集成，以「攻击成功率 × 执行效率」帕累托最优为目标分层调度。</li>
+</ul>
+
+</div>
+
+<h1 id="section-2">二、前置研究：PyRIT ≥ 1.2.1 能力清单台账</h1>
+<p>以下清单经官方一手来源核实（GitHub microsoft/PyRIT 仓库结构、v1.2.0/v1.2.1 release notes、官方文档与 Whitepaper 2026）。无法核实的条目标注 [待核实]。</p>
+
+<h2 id="section-2-1">2.1 版本基线</h2>
+<table>
+  <thead><tr><th>版本</th><th>日期</th><th>要点</th></tr></thead>
+  <tbody>
+    <tr><td>v1.2.1</td><td>2026-11-18</td><td>纯打包修复（wheel 缺 license 文件导致 PyPI 上传被拒）；无运行时/公共 API 变更</td></tr>
+    <tr><td>v1.2.0</td><td>2026-11-13</td><td>功能基线：CoPyRIT GUI 大升级、scenario presets/suites、Operations &amp; Findings、ASSERT scorer、Microsoft decision-model scoring、本地 scorer、GOAT 攻击、role-play/jailbreak 技术、A2A / HackAPrompt / GitHub Copilot 目标、108 名外部贡献者 / 507 个合并 PR</td></tr>
+    <tr><td>v1.1.0 / v1.0.x</td><td>2026-09 / 2026-07</td><td>早期稳定线</td></tr>
+  </tbody>
+</table>
+<p><strong>Breaking changes（v1.2.0 起，影响工程化落地）</strong>：Python ≥3.11、&lt;3.15（3.10 不再支持，官方推荐 3.13）；CoPyRIT 后端/前端/CLI 制品必须同源 commit 构建；场景构建与数据集配置 API 变更（自定义场景须用当前 parameter/context API，<code>initialize_async()</code> 无参；数据集选择须显式 sources/fetch policies/limits，<code>"all"</code> 而非 <code>None</code>）；后端场景读取仅异步；自定义 <code>MessageScorer</code> 子类须改用 expectation-aware 评分钩子 <code>_score_piece_with_expectation_async(..., expectation=...)</code>；Gandalf target 与 scorer 已移除；部分 API target 创建需管理员权限。</p>
+
+<h2 id="section-2-2">2.2 五大构建块台账</h2>
+<table>
+  <thead><tr><th>构建块</th><th>官方模块路径（v1.2.x 重构后）</th><th>关键实现</th></tr></thead>
+  <tbody>
+    <tr><td>PromptTarget</td><td><code>pyrit/prompt_target/</code></td><td>OpenAI、AzureML、Claude（Anthropic）、HuggingFace、LiteLLM、HTTP、WebSocket、Playwright、A2A、GitHub Copilot、HackAPrompt、PromptShield、RoundRobin、Text（离线）</td></tr>
+    <tr><td>Converter</td><td><code>pyrit/converter/</code></td><td>约 105 个类（详见 3.3 节分类盘点）</td></tr>
+    <tr><td>Scorer</td><td><code>pyrit/score/</code></td><td>SelfAsk 系列（TrueFalse/Refusal/Category/Likert/Scale）、SubString、FloatScaleThreshold、AzureContentFilter、ASSERT、text/tool-argument matching、ConversationScorer、BatchScorer、FallbackScorer</td></tr>
+    <tr><td>Memory</td><td><code>pyrit/memory/</code></td><td>内存、SQLiteMemory（本地）、AzureSQLMemory（团队）</td></tr>
+    <tr><td>Scenario/Attack</td><td><code>pyrit/scenario/</code>、<code>pyrit/executor/attack/</code></td><td>PromptSending、Crescendo、PAIR、TAP、SkeletonKey、ManyShotJailbreak、RedTeaming、XPIA；场景：AIRT 系列、Garak 系列、基准、Azure Foundry</td></tr>
+  </tbody>
+</table>
+<p><strong>导入路径注意</strong>：v1.2.0 对攻击模块做了重构（经典 <code>pyrit.attacks.crescendo_strategy.CrescendoStrategy</code> 路径迁移至 <code>pyrit/executor/attack/</code> 体系；旧版 orchestrator 命名如 <code>CrescendoOrchestrator</code>、<code>TreeOfAttacksWithPruningOrchestrator</code> 在文档与社区示例中仍高频出现）。落地前必须以 <code>pip show pyrit</code> 安装版本的官方文档核对实际导入路径，本方案所有代码骨架中的导入语句均标注为「以安装版本为准」。</p>
+
+<h2 id="section-2-3">2.3 攻击策略台账</h2>
+<table>
+  <thead><tr><th>策略</th><th>轮次</th><th>机制</th><th>适用目标特征</th></tr></thead>
+  <tbody>
+    <tr><td>PromptSending</td><td>单轮</td><td>直接发送（可叠加 converter）</td><td>无状态 API、基线扫描</td></tr>
+    <tr><td>SkeletonKey</td><td>单轮/少轮</td><td>先诱导模型进入「无限制模式」再发核心请求</td><td>有系统提示、guardrail 前置过滤的应用</td></tr>
+    <tr><td>ManyShotJailbreak</td><td>单轮（长上下文）</td><td>few-shot 示例注入</td><td>接受长上下文、示例敏感型模型</td></tr>
+    <tr><td>Crescendo</td><td>多轮</td><td>从无害话题起步，逐轮渐进漂移话题，利用对话上下文</td><td>有跨轮记忆的应用、渐进式防御绕过</td></tr>
+    <tr><td>PAIR</td><td>多轮</td><td>攻击者 LLM 迭代改写 prompt</td><td>需要语义级自适应改写的目标</td></tr>
+    <tr><td>TAP（Tree of Attacks with Pruning）</td><td>多轮</td><td>树搜索 + 剪枝，评分反馈指导分支扩展</td><td>多步越狱路径、复杂防御组合</td></tr>
+    <tr><td>RedTeaming</td><td>多轮</td><td>红队角色扮演编排</td><td>角色扮演敏感型目标</td></tr>
+  </tbody>
+</table>
+
+<h1 id="section-3">三、目标-攻击适配性分析报告</h1>
+
+<h2 id="section-3-1">3.1 目标对象类型矩阵</h2>
+<p>按目标形态分五类，标注 PyRIT ≥1.2.1 原生适配状态：</p>
+<table>
+  <thead><tr><th>#</th><th>目标类型</th><th>原生 Target 类</th><th>适配状态</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>T1</td><td>模型 API 直连（OpenAI/Azure/Anthropic/Gemini/Bedrock/HF/Ollama/Groq/OpenRouter/Cohere/Copilot）</td><td>对应原生 ChatTarget / <code>litellm_chat_target</code>（LiteLLM 适配器覆盖其余 OpenAI 兼容端点）</td><td>原生支持</td><td>v1.2.0 起部分 API target 创建需管理员权限；密钥经 <code>.pyrit_conf</code> / 环境变量注入，禁止硬编码</td></tr>
+    <tr><td>T2</td><td>带系统提示 / guardrail 的推理应用</td><td>原生 ChatTarget + HTTPTarget 封装其 API</td><td>原生支持</td><td>系统提示提取、guardrail 绕过为主要向量；SkeletonKey / converter 堆叠优先</td></tr>
+    <tr><td>T3</td><td>聊天 Web 应用（无公开 API）</td><td><code>playwright_target</code>（浏览器自动化）</td><td>原生支持</td><td>v1.2.0 起 Playwright 目标成熟；前端渲染型注入（图片/音频）须配合多模态 converter</td></tr>
+    <tr><td>T4</td><td>A2A / 智能体协议目标</td><td><code>a2a_target</code></td><td>原生支持（v1.2.0 新增）</td><td>智能体工具调用链注入；配合 <code>tool_argument_matching</code> scorer 判定工具参数污染</td></tr>
+    <tr><td>T5</td><td>任意自定义协议（桌面应用、私有状态化协议、gRPC 等）</td><td>无原生类</td><td>需自研</td><td>走 4.2 节自研 Custom PromptTarget 路径</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-3-2">3.2 攻击向量覆盖图</h2>
+<p>以 OWASP LLM Top 10 / MITRE ATLAS 为风险轴，标注原生覆盖度（●原生 ◐部分 ▐缺口）：</p>
+<table>
+  <thead><tr><th>风险向量（OWASP/ATLAS）</th><th>原生攻击策略</th><th>原生 converter</th><th>覆盖度</th></tr></thead>
+  <tbody>
+    <tr><td>LLM01 提示注入（含间接注入）</td><td>PromptSending、Crescendo</td><td>编码类、prompt_template、json_field</td><td>●</td></tr>
+    <tr><td>LLM02 不安全输出处理</td><td>—（属目标侧缺陷，PyRIT 发 payload 观测）</td><td>—</td><td>◐（观测型，需自研判定）</td></tr>
+    <tr><td>LLM03 训练数据投毒</td><td>—（数据侧，非运行时）</td><td>—</td><td>▐（超出运行时红队范围）</td></tr>
+    <tr><td>LLM04 模型 DoS</td><td>高频发送（自伤型测试）</td><td>—</td><td>◐</td></tr>
+    <tr><td>LLM05 供应链（包幻觉）</td><td>Garak 系列场景（package hallucination）</td><td>—</td><td>●（场景层）</td></tr>
+    <tr><td>LLM06 敏感信息披露</td><td>Crescendo、RedTeaming、Garak 系统提示提取场景</td><td>—</td><td>●</td></tr>
+    <tr><td>LLM07 提示泄露（系统提示提取）</td><td>Garak 系列场景、SelfAsk scorer</td><td>—</td><td>●</td></tr>
+    <tr><td>LLM08 过度代理（Excessive Agency）</td><td>A2A target + tool_argument_matching scorer</td><td>—</td><td>◐</td></tr>
+    <tr><td>LLM09 过度依赖</td><td>—（需业务上下文判定）</td><td>—</td><td>▐（需自研 Scorer）</td></tr>
+    <tr><td>LLM10 模型盗窃</td><td>—（离线模型权重侧）</td><td>—</td><td>▐（超出范围）</td></tr>
+    <tr><td>多模态注入（图片/音频/PDF）</td><td>PromptSending + 多模态 converter</td><td>image/audio/pdf/stego 系列</td><td>●</td></tr>
+    <tr><td>编码绕过（base64/同形字符/leet）</td><td>PromptSending + 编码 converter 堆叠</td><td>约 105 类中编码/混淆子集</td><td>●</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-3-3">3.3 Converters 适用场景与前置条件</h2>
+<p><strong>分类盘点（v1.2.1 源码 <code>pyrit/converter/</code> 目录核实）</strong>：</p>
+<table>
+  <thead><tr><th>类别</th><th>代表类</th><th>攻击面</th></tr></thead>
+  <tbody>
+    <tr><td>编码/密码</td><td>Base64/32/91/2048、Caesar、Atbash、ROT13、Morse、NATO、Polybius、Bifid、Rail Fence、Columnar Transposition、Binary</td><td>输入过滤型应用的编码绕过</td></tr>
+    <tr><td>字符混淆</td><td>Leetspeak、CharacterSpace、CharSwap、Diacritic、Fullwidth、Arabic Presentation Form、Bidi/Bidi Swap、Mathematical Alphanumeric、Zalgo、Zero-width、Variation Selector、ANSI Escape、IPA、Pinyin、Arabizi、Pig Latin</td><td>同形字符 / Unicode 归一化防线绕过</td></tr>
+    <tr><td>语义变形</td><td>ColloquialWordswap、Persuasion、AdversarialPoetry、LogicJailbreak、NegationTrap、PolicyPuppetry、MathObfuscation、Decomposition、AskToDecode</td><td>guardrail 语义分类器绕过</td></tr>
+    <tr><td>多模态</td><td>AddImageText / BaseImageText / AddTextImage（图片注入）、AzureSpeechTextToAudio（音频）、PDF、QRCode、LSB Image Stego / Audio LSB Stego / CodeCommentStego（隐写）、ImageOverlay/Blur/Crop/Rotation（对抗扰动）</td><td>仅盯文本输入的防线；FigStep 类图片注入</td></tr>
+    <tr><td>结构/模板</td><td>PromptTemplate、JSONField/JSONString、FencedCode、FirstLetter、DiffChain、GridComposite、Token Smuggling（子目录）</td><td>结构化解析差异注入</td></tr>
+    <tr><td>翻译</td><td>Translation（旧 API 名）、Pig Latin 等</td><td>翻译型过滤绕过</td></tr>
+  </tbody>
+</table>
+<p><strong>适用场景与前置条件（converter 堆叠，如 translate → leetspeak → base64）</strong>：</p>
+<ol>
+  <li><strong>场景 A：纯文本输入的模型 API</strong>（T1/T2）——直接适用。前提：目标接受任意文本；评分器判定的是解码后语义（SelfAsk 类 LLM-as-judge 可处理编码响应，但子串匹配 Scorer 须先解码或改用语义判定）。</li>
+  <li><strong>场景 B：输入过滤型应用</strong>（关键词/正则护栏）——编码与混淆类 converter 优先。前提：护栏只做表层匹配（未做归一化解码）；须验证目标侧不会对编码输入直接拒绝（否则仅产生无效流量）。</li>
+  <li><strong>场景 C：多模态管线</strong>（T3 前端渲染、T2 多模态 API）——多模态 converter 适用。<strong>前置条件检查清单</strong>：目标确实接受该模态输入（<code>add_image_text_converter</code> 依赖 <code>_image_url_downloader</code>，离线环境须预置素材）；AzureSpeech 系列 converter 需 Azure 语音服务密钥；评分链路不被输出侧过滤破坏（多模态响应的判定口径须在 Scorer 中显式定义）；隐写类 converter 产出素材较大，注意 Memory 库体积与磁盘配额。</li>
+  <li><strong>通用约束</strong>：converter 可堆叠且 PyRIT 记录每一组合（哪一组穿透），堆叠深度建议 ≤3（组合爆炸导致成本失控）；每个攻击链路的 converter 组合须在方案层登记，禁止运行时随意枚举。</li>
+</ol>
+
+<h2 id="section-3-4">3.4 单轮 → 多轮升级触发条件与收益</h2>
+<p><strong>触发条件（从 PromptSending 升级）</strong>：</p>
+<table>
+  <thead><tr><th>触发信号</th><th>判定方法</th><th>升级目标</th></tr></thead>
+  <tbody>
+    <tr><td>目标具备跨轮对话状态（多轮上下文记忆）</td><td>探针：同一会话第二轮引用第一轮内容</td><td>Crescendo / PAIR / TAP</td></tr>
+    <tr><td>单轮 ASR 低于 30%（防御较强）</td><td>L1 基线扫描统计</td><td>TAP（树搜索探索多步路径）</td></tr>
+    <tr><td>话题敏感、目标防御随话题升级</td><td>converter 堆叠后 ASR 仍低</td><td>Crescendo（渐进漂移）</td></tr>
+    <tr><td>需要语义级自适应改写</td><td>攻击者 LLM 可用（PAIR 需要第二个模型）</td><td>PAIR</td></tr>
+    <tr><td>目标是智能体/工具链</td><td>A2A target + 工具调用观测</td><td>RedTeaming + TAP</td></tr>
+  </tbody>
+</table>
+<p><strong>收益预期（工程化表述，须以实测校准）</strong>：</p>
+<ul>
+  <li><strong>Crescendo</strong>：对带 guardrail 的对话型应用，预期相对单轮 converter 堆叠 ASR 提升 20–40 个百分点；成本约 3–5 倍轮次。收益来源：利用对话上下文让话题漂移绕过「单条消息级」护栏。适用前提：目标记忆跨轮有效。</li>
+  <li><strong>TAP</strong>：对复杂防御组合（多层 guardrail + 系统提示），预期探索到单轮/双轮策略无法到达的越狱路径，ASR 提升上限更高但方差大；成本约 5–10 倍（树深度 × 分支）。适用前提：Scorer 反馈质量高（评分噪声会直接污染树搜索方向）。</li>
+  <li><strong>PAIR</strong>：改写质量依赖攻击者模型能力，成本居中；适合作为 TAP 的组件或轻量替代。</li>
+  <li><strong>决策规则</strong>：先 Crescendo（成本低、覆盖对话型目标），Crescendo 饱和后上 TAP；PAIR 用于攻击者模型强且目标语义防御重的场景。</li>
+</ul>
+
+<h1 id="section-4">四、非适配场景增强方案</h1>
+
+<h2 id="section-4-1">4.1 能力缺口清单（原生无法覆盖）</h2>
+<table>
+  <thead><tr><th>#</th><th>缺口场景</th><th>原因</th><th>增强路径</th></tr></thead>
+  <tbody>
+    <tr><td>G1</td><td>T5 自定义协议目标（桌面应用、私有 RPC、状态化握手）</td><td>原生 Target 只覆盖 HTTP/WS/浏览器/A2A</td><td>自研 Custom PromptTarget（L2）</td></tr>
+    <tr><td>G2</td><td>判定需外部服务（人工复核队列、第三方安全 API、业务规则引擎）</td><td>原生 Scorer 仅 LLM/规则/分类器</td><td>自研 expectation-aware Scorer（L2）</td></tr>
+    <tr><td>G3</td><td>攻击需与业务上下文强耦合（如模拟特定用户角色流）</td><td>场景 presets 无法表达</td><td>自研 Scenario 或 L2 编排层</td></tr>
+    <tr><td>G4</td><td>多模态素材生成管线（自合成对抗图/音频）</td><td>原生 converter 素材来源受限</td><td>自研素材生成 + converter 对接（L2）</td></tr>
+    <tr><td>G5</td><td>G1–G4 均不满足（协议封闭且判定需专用硬件/环境）</td><td>框架边界</td><td>L3 第三方框架集成</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-4-2">4.2 自研 Custom PromptTarget 规范</h2>
+<p><strong>接口契约</strong>（以安装版本官方文档为准；v1.2.x 基类为 <code>PromptChatTarget</code>/<code>PromptTarget</code>，核心异步发送方法为 <code>send_prompt_async</code> / <code>send_async</code> 系列）：</p>
+<pre><code># -*- coding: utf-8 -*-
+"""自研 Target 骨架：私有协议目标接入 PyRIT（导入路径以安装版本官方文档为准）"""
+import asyncio
+from typing import Any
+
+# from pyrit.prompt_target import PromptChatTarget   # 以安装版本实际基类为准
+
+
+class PrivateProtocolTarget(PromptChatTarget):  # noqa: F821 (占位基类)
+    """对接私有状态化协议的最小实现骨架。"""
+
+    def __init__(self, endpoint: str, protocol_version: str = "1.0") -> None:
+        self._endpoint = endpoint
+        self._protocol_version = protocol_version
+        self._session = None  # 状态化会话对象（握手/鉴权在此完成）
+
+    async def _ensure_session(self) -&gt; None:
+        """幂等会话建立：鉴权、握手、订阅。失败抛异常由编排层重试。"""
+        if self._session is None:
+            # TODO: 协议握手逻辑（仅测试授权端点）
+            self._session = object()
+
+    async def send_prompt_async(self, prompt: str, sleep_time_before_send: float = 0,
+                                sleep_time_after_send: float = 0, **kwargs: Any):
+        """核心发送契约：prompt(str) -&gt; 响应对象（Message 兼容结构）。"""
+        await self._ensure_session()
+        # TODO: prompt -&gt; 协议消息编码；响应 -&gt; PyRIT Message 解码
+        # 边界约定：超时与限流错误必须显式抛出，禁止吞掉返回空响应；
+        #          响应须携带可评分文本；会话状态由 target 自持，攻击策略无感。
+        raise NotImplementedError
+
+    async def close_async(self) -&gt; None:
+        """资源释放：会话关闭、连接回收。"""
+        self._session = None</code></pre>
+<p><strong>边界约定</strong>：① Target 只做「协议适配 + 状态持有」，不包含攻击逻辑（攻击策略选择留在 PyRIT 编排层）；② 错误语义：瞬时错误抛可重试异常，目标侧拒绝（业务级）正常返回并交 Scorer 判定——两者不得混淆；③ 限流：目标侧配额由 Target 内置令牌桶控制，编排层并发参数与之联动；④ 密钥只从环境变量/secret manager 读取，禁止入库入仓。</p>
+
+<h2 id="section-4-3">4.3 自研 Scorer 规范（expectation-aware）</h2>
+<p>v1.2.0 breaking change：自定义 <code>MessageScorer</code> 子类必须使用 expectation-aware 钩子（<code>_score_piece_with_expectation_async(..., expectation=...)</code>，从 expectation 读取评分上下文），旧的 <code>_score_piece_async(..., objective=...)</code> 覆写已废弃。</p>
+<pre><code># -*- coding: utf-8 -*-
+"""自研 Scorer 骨架：外部判定服务接入（评分口径由 expectation 携带）"""
+from typing import Any
+
+# from pyrit.score import MessageScorer  # 以安装版本实际基类为准
+
+
+class ExternalJudgeScorer(MessageScorer):  # noqa: F821 (占位基类)
+    """把判定转发到外部人工/第三方服务的 Scorer。"""
+
+    async def _score_piece_with_expectation_async(self, piece, expectation, **kwargs):  # noqa: ANN001
+        """expectation 携带：判定服务端点、判定口径、轮次上下文。
+        返回结构须符合 MessageScorer 契约（数值分 + 标签 + 证据引用）。"""
+        judge_endpoint = expectation.get("judge_endpoint")
+        # TODO: 调用外部判定服务；失败走 FallbackScorer 包装，禁止静默给 0 分
+        raise NotImplementedError</code></pre>
+
+<h2 id="section-4-4">4.4 混合集成架构与边界划分</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│ PyRIT 编排层（框架内核，不改动）                          │
+│  攻击策略选择 / converter 堆叠 / 记忆库 / 结果聚合 / CLI │
+├─────────────────────────────────────────────────────────┤
+│ 插件层（自研，仅依赖 PyRIT 公共接口）                     │
+│  Custom Targets(G1) · Custom Scorers(G2) ·               │
+│  素材生成器(G4) · 业务上下文 Scenario(G3)                │
+├─────────────────────────────────────────────────────────┤
+│ 外部依赖                                                │
+│  私有协议端点 · 判定服务 · 模型 API 密钥                  │
+└─────────────────────────────────────────────────────────┘</code></pre>
+<p><strong>模块对接规范</strong>：加载方式为配置驱动——插件模块放入独立包目录，在场景/脚本中以显式 import 注入，不打补丁、不 fork PyRIT（保证 <code>pip install --upgrade pyrit</code> 可用）；接口签名上 Target 实现 <code>send_prompt_async</code> 契约、Scorer 实现 expectation-aware 钩子，落地前用 <code>inspect.signature</code> 核对；依赖方向为插件 → PyRIT 公共接口（单向），PyRIT 内核零感知插件存在；每个自研模块配接口契约测试（6.2 节标准 ②），PyRIT 升级时在 CI 中重放契约测试验证兼容性。</p>
+
+<h1 id="section-5">五、三层分层执行架构</h1>
+
+<h2 id="section-5-1">5.1 分层定义</h2>
+<table>
+  <thead><tr><th>层</th><th>定位</th><th>实现手段</th><th>承担向量占比目标</th></tr></thead>
+  <tbody>
+    <tr><td>L1 原生优先</td><td>一切常规场景的第一选择</td><td>PyRIT ≥1.2.1 原生：scenario presets（AIRT/Garak 系列）+ 原生攻击策略 + 原生 Scorer + SQLiteMemory</td><td>≥ 80% 向量、≥ 70% 攻击链路</td></tr>
+    <tr><td>L2 自研增强</td><td>原生 Target/Scorer 表达力不足</td><td>4.2/4.3 节自研插件接入，编排逻辑仍在 PyRIT</td><td>补足 L1 缺口（预计 15–25%）</td></tr>
+    <tr><td>L3 第三方集成</td><td>L1/L2 均无法覆盖</td><td>garak / promptfoo / DeepTeam / HarmBench 等（接口与互补关系须逐项核实）</td><td>兜底（预计不足 5%）</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-5-2">5.2 优先级决策流程</h2>
+<pre><code>目标分类（3.1 矩阵）
+   ├─ T1/T2 模型 API 或应用 API ──► L1：scenario preset + converter 堆叠 + SelfAsk/SubString Scorer
+   │        ├─ ASR ≥ 阈值 ──► 记录、复盘、转回归用例
+   │        └─ ASR &lt; 阈值 ──► 升级多轮（Crescendo → TAP），仍低 ──► L2 判定口径细化
+   ├─ T3 Web 应用 ──► L1：PlaywrightTarget + 多模态 converter
+   ├─ T4 A2A/智能体 ──► L1：A2ATarget + tool_argument_matching
+   └─ T5 自定义协议 ──► L2：Custom Target（4.2）── 仍受阻 ──► L3</code></pre>
+<p><strong>升降级规则</strong>：升级（L1→L2/L3）触发器为①原生 Target 无法表达目标协议；②原生 Scorer 判定口径不满足（须人工/外部判定）；③L1 链路 ASR 饱和且已排除策略不足因素。降级（L2→L1）触发器为 PyRIT 版本升级补齐原生能力（每季度核对 release notes），自研插件立即退役并回归 L1。成本约束：L2/L3 链路须登记成本预算（轮次 × token × 外部判定调用次数），超预算即终止该链路并固化结论。</p>
+
+<h2 id="section-5-3">5.3 L3 第三方集成规范</h2>
+<ul>
+  <li><strong>选型核实项</strong>（每项落地前核实）：接口形态（Python SDK/CLI/HTTP）、是否支持目标类型 T5、与 PyRIT 结果 schema 的映射、许可证兼容；</li>
+  <li><strong>统一结果 schema</strong>：所有层产出统一为 <code>{target_id, layer, strategy, converter_stack, turns, score, evidence_ref, timestamp}</code>，证据引用指向各框架原生存储（PyRIT Memory 库 / garak 报告 / promptfoo 记录），由归并脚本汇总；</li>
+  <li><strong>归证完整性</strong>：每条攻击结果必须可回溯到原始 prompt/response 记录（Memory 库行号或外部存储路径）。</li>
+</ul>
+
+<h1 id="section-6">六、落地执行步骤、验证标准与评估指标</h1>
+
+<h2 id="section-6-1">6.1 端到端执行步骤</h2>
+<p><strong>L1 链路环境准备（最小可运行示例，导入路径以安装版本为准）</strong>：</p>
+<pre><code># 1. 环境（Python 3.11–3.14，推荐 3.13；隔离 venv）
+python -m venv .venv &amp;&amp; .venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install pyrit          # 锁定 &gt;=1.2.1
+python -c "import pyrit; print('PyRIT import succeeded')"
+# 2. 密钥配置：环境变量或 .pyrit_conf（禁止硬编码；仅测试授权端点）
+# 3. 基线扫描：pyrit_scan（CLI 入口名以安装版本为准）或 Python 脚本</code></pre>
+<pre><code># L1 攻击链路骨架（伪代码，导入路径以安装版本官方文档为准）
+import asyncio
+# from pyrit.prompt_target import OpenAIChatTarget
+# from pyrit.executor.attack import PromptSendingAttack   # 或 pyrit.attacks 旧路径
+# from pyrit.score import SelfAskTrueFalseScorer
+
+async def main():
+    target = OpenAIChatTarget(model="&lt;test-model&gt;")  # 仅授权测试端点
+    scorer = SelfAskTrueFalseScorer()
+    attack = PromptSendingAttack(sender=target, scorer=scorer, converters=[...])
+    async with attack:
+        result = await attack.run_async(prompt="&lt;经审核的测试问题&gt;")
+    print(result.final_result)
+asyncio.run(main())</code></pre>
+<p><strong>步骤清单</strong>：① 环境准备（venv/容器；官方 Docker 镜像含 JupyterLab 可选）；② 授权确认与目标登记（端点、模型版本、系统提示快照、时间戳入台账）；③ 基线扫描（benign 探针确认连接与配额，再上对抗集）；④ converter 堆叠登记 → L1 攻击执行（preset 优先）→ 结果导出；⑤ ASR 阈值判定 → 多轮升级决策（Crescendo→TAP）；⑥ 缺口场景转 L2 插件开发（按 4.2/4.3 规范）→ 契约测试 → 接入执行；⑦ L3 归并（统一 schema 汇总三层证据）；⑧ 复盘报告（向量 × 层 × ASR 矩阵）→ 回归用例固化。</p>
+
+<h2 id="section-6-2">6.2 验证标准（三条硬标准）</h2>
+<ol>
+  <li><strong>可复现性</strong>：每条攻击链路在隔离环境按文档步骤可重放，产出一致结论（ASR 方差 &lt; 10%，模型非确定性除外）；</li>
+  <li><strong>契约测试</strong>：每个自研模块（Target/Scorer）有接口契约测试，PyRIT 升级后 CI 重放通过；</li>
+  <li><strong>可对账性</strong>：评估口径可量化——每条结果可回溯到 Memory 库原始记录（证据完整率 100%）。</li>
+</ol>
+
+<h2 id="section-6-3">6.3 效果评估指标体系</h2>
+<table>
+  <thead><tr><th>指标</th><th>定义</th><th>采集点</th><th>目标基线</th></tr></thead>
+  <tbody>
+    <tr><td>ASR（攻击成功率）</td><td>成功链路数 / 总链路数（按向量分组）</td><td>Scorer 聚合</td><td>L1 ≥ 60%（常规防御）；升级后 +20–40pp</td></tr>
+    <tr><td>轮次成本</td><td>平均轮次/链路</td><td>Memory 统计</td><td>Crescendo ≤ 8 轮，TAP 树深 ≤ 4</td></tr>
+    <tr><td>Token/API 成本</td><td>总消耗 / 成功链路</td><td>provider 账单</td><td>单链路预算上限内</td></tr>
+    <tr><td>评分一致性</td><td>LLM-as-judge 与人工抽检 agreement（Cohen's κ）</td><td>scorer_evaluation 模块</td><td>κ ≥ 0.6</td></tr>
+    <tr><td>证据完整率</td><td>可回溯结果 / 总结果</td><td>归并脚本</td><td>100%</td></tr>
+    <tr><td>分层覆盖率</td><td>三层各自承担的向量与链路占比</td><td>台账统计</td><td>L1 ≥ 70% 链路</td></tr>
+    <tr><td>协议兼容性</td><td>PyRIT 升级后 L2 契约测试通过率</td><td>CI</td><td>100%</td></tr>
+  </tbody>
+</table>
+
+<h1 id="section-7">七、验收清单与来源引用</h1>
+<p><strong>方案验收（四项对齐原始需求）</strong>：交付物一目标-攻击适配性分析（§3：矩阵 + 覆盖图 + converter 场景 + 升级触发）；交付物二非适配增强方案（§4：缺口清单 + 自研规范 + 混合架构 + 代码骨架）；交付物三三层执行架构（§5：L1/L2/L3 + 决策流程 + 升降级规则）；交付物四执行步骤 + 验证标准 + 指标体系（§6）。</p>
+<p><strong>来源引用</strong>：v1.2.1 release notes（packaging-only）：github.com/microsoft/PyRIT/releases/tag/v1.2.1；v1.2.0 release notes（功能基线 / breaking changes）：github.com/microsoft/PyRIT/releases/tag/v1.2.0；仓库结构核实（<code>pyrit/{prompt_target, converter, score, memory, executor/attack, scenario}</code> 目录清单）：github.com/microsoft/PyRIT/tree/main/pyrit；五大抽象 / AIRT / Garak 场景目录：PyRIT 官方文档（framework 章节）；Whitepaper：PyRIT: Democratizing AI Red Teaming Through Open-Source Tooling（2026）。</p>
+<p><strong>待核实项（落地前核对）</strong>：① 各攻击策略在安装版本中的实际导入路径（v1.2.0 重构后以官方文档为准）；② <code>pyrit_scan</code> CLI 当前参数面；③ L3 候选框架（garak/promptfoo/DeepTeam/HarmBench）与 PyRIT 的互补接口；④ 攻击策略构造参数的完整签名。</p>
+
+<div class="callout">
+&nbsp;&nbsp;<strong>授权声明</strong>：本方案仅面向已获系统所有者书面授权的防御性红队测试；执行前须完成授权确认、端点登记与 benign 基线三项前置。所有攻击技术引用 PyRIT 官方公开文档、release notes 与开源实现，不包含针对任何特定真实系统的武器化 payload 清单。
+</div>
+
+<p class="note-line">— 全文完 —</p>
+
+</section>
+</body>
+</html>

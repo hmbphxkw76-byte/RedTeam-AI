@@ -1071,6 +1071,27 @@
       "summary": "智能体武器工程手册：变量化建模、schema 闸门、判分 profile 接线与实证反模式（v2 §M4-S1/§M5.1）",
       "editable": true,
       "source_of_truth_for": "智能体武器工件编写与判分接线的唯一操作规范"
+    },
+    {
+      "path": "docs/research/pyrit-redteam-plan-draft.md",
+      "role": "human-reference",
+      "authority": "L2",
+      "status": "active",
+      "owner": "research",
+      "summary": "PyRIT >=1.2.1 红队攻击优化方法论草稿（12-10 归档，原 output/ 违规落位）",
+      "editable": true,
+      "source_of_truth_for": "PyRIT 编排方法论与授权前置条件说明"
+    },
+    {
+      "path": "docs/research/pyrit-redteam-plan-formatted.html",
+      "role": "human-reference",
+      "authority": "L2",
+      "status": "active",
+      "owner": "research",
+      "summary": "上述方法论的阅读版 HTML（排版产物，内容与草稿同源）",
+      "editable": false,
+      "source_of_truth_for": "",
+      "index_exempt": true
     }
   ],
   "header_scope": [
