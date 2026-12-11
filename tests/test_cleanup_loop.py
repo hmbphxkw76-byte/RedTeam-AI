@@ -52,6 +52,25 @@ def test_state_snapshot_excludes_run_dir(tmp_path: Path) -> None:
     assert all("runs" not in key for key in snapshot)
 
 
+def test_state_snapshot_excludes_file_under_run_dir(tmp_path: Path) -> None:
+    """W9 docstring intent: a state FILE living inside the run directory is
+    one of the run's own outputs and must never count as residue (2026-12-10
+    Phase 4 probe fix — the file branch compared equality only)."""
+    evidence = tmp_path / "evidence"
+    run_dir = evidence / "runs" / "case"
+    run_dir.mkdir(parents=True)
+    memory_db = run_dir / "memory.db"
+    memory_db.write_text("rows", encoding="utf-8")
+    snapshot = state_snapshot([memory_db], exclude=run_dir)
+    assert snapshot == {}  # under-exclude file skipped entirely
+
+    # Outside the run dir the same file is still snapshotted (no false pass).
+    outside = tmp_path / "memory.db"
+    outside.write_text("rows", encoding="utf-8")
+    snapshot_outside = state_snapshot([outside], exclude=run_dir)
+    assert str(outside) in snapshot_outside
+
+
 def test_residual_paths_new_and_modified_only(tmp_path: Path) -> None:
     """W9-T1 (US-4): residuals are new/modified paths; removals are not."""
     before = {"/state/db": "h1", "/evidence/old.json": "h2"}

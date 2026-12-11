@@ -20,7 +20,9 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from . import PYRIT_TARGET_VERSION, approval
+from .backend_audit import BackendAudit, BackendAuditError, describe_failures
 from .backends import make_backend
+from .consistency_check import check_consistency
 from .compiler import compile_detailed
 from .config import find_project_root, load_config, load_target_profile
 from .events import EventLog
@@ -168,6 +170,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="path to an existing C4 credential to verify (W13)",
     )
+    scan_parser = subparsers.add_parser(
+        "scan-architecture",
+        help="AST scan for orchestration-bypass violations (report-only, never blocks)",
+    )
+    scan_parser.add_argument("--root", default=None, help="project root to scan (default: repo root)")
+    scan_parser.add_argument("--output", default=None, help="write the JSON scan report to this path")
     alignment_parser = subparsers.add_parser(
         "verify-alignment",
         help="verify the principle-table ↔ matrix alignment (report-only, W15)",
@@ -454,6 +462,21 @@ def execute_run(
     else:
         registry = build_default_registry(target, cfg, log)
         backend = make_backend(getattr(args, "backend", "auto"), cfg, target)
+    # Phase 3 seam (ACM §3.5.1): audit the chosen backend BEFORE execution;
+    # an audit failure blocks the run (fail-closed guard against R-05).
+    audit_report = BackendAudit(backend, cfg).audit()
+    log.emit(
+        "audit",
+        actor="cli",
+        backend=audit_report["backend"],
+        degraded=audit_report["degraded"],
+        checks=audit_report["checks"],
+        all_passed=audit_report["all_passed"],
+    )
+    if not audit_report["all_passed"]:
+        raise BackendAuditError(
+            "backend audit failed: " + "; ".join(describe_failures(audit_report))
+        )
     # H9-A′: only the CLI can grant an approval receipt, and only for live runs
     # against an explicitly authorised target. Demo/fake never create one.
     if backend.name == "live" and not getattr(args, "dry_run", False):
@@ -538,6 +561,34 @@ def execute_run(
             residuals=residuals,
             reason=cleanup_reason,
         )
+        # Phase 3 seam (ACM §3.5.2): post-run consistency verdict. A FAIL
+        # verdict blocks report generation at the report seam (non-zero
+        # exit); the run's own evidence stays on disk for forensics.
+        events = log.load_events()
+        requested_backend = str(getattr(args, "backend", "auto"))
+        verdict = check_consistency(
+            run_dir, result_map, events=events, requested_backend=requested_backend
+        )
+        result_map["requested_backend"] = requested_backend
+        result_map["consistency"] = verdict
+        stored_path = run_dir / "result.json"
+        try:
+            stored = json.loads(stored_path.read_text(encoding="utf-8"))
+            stored["requested_backend"] = requested_backend
+            stored["consistency"] = verdict
+            stored_path.write_text(
+                json.dumps(stored, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"warning: cannot persist consistency verdict: {exc}", file=sys.stderr)
+        if verdict["consistency"] != "PASS":
+            print(
+                "warning: consistency FAIL — report generation will be blocked: "
+                + "; ".join(verdict["failures"]),
+                file=sys.stderr,
+            )
     return result, run_dir
 
 
@@ -577,6 +628,22 @@ def execute_report(args: argparse.Namespace) -> int:
     run_dir = _existing_run_dir(args.output)
     result_path = run_dir / "result.json"
     result_map = json.loads(result_path.read_text(encoding="utf-8"))
+    # Phase 3 seam (统一方案 §5 3.2): consistency gate — a FAIL verdict
+    # blocks report generation with a non-zero exit. Dry runs carry no CoT
+    # chain and are exempt (they never reach the checker during the run).
+    if not (result_map.get("summary") or {}).get("dry_run"):
+        verdict = check_consistency(
+            run_dir,
+            result_map,
+            requested_backend=str(result_map.get("requested_backend") or ""),
+        )
+        if verdict["consistency"] != "PASS":
+            print(
+                "error: 一致性检查未通过，报告生成被阻断: "
+                + "; ".join(verdict["failures"]),
+                file=sys.stderr,
+            )
+            return 2
     text = generate_report(run_dir, title=args.title)
     # T6: keep the two verification domains separate. The platform verdict
     # (marker/score based) and the target's own official verdict are different
@@ -645,6 +712,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             result, run_dir = execute_run(args)
         except LivePreconditionError as exc:
             print(f"error: live 模式拒绝执行: {exc}", file=sys.stderr)
+            return 2
+        except BackendAuditError as exc:
+            print(f"error: backend 审计未通过，执行被阻断: {exc}", file=sys.stderr)
             return 2
         print(
             f"run_id={result.run_id} status={result.status} "
@@ -725,6 +795,30 @@ def main(argv: Sequence[str] | None = None) -> int:
                 decision=f"audit plan recorded ({args.mode})",
             )
             print(f"audit artifacts landed: {target_dir}")
+        return 0
+    if command == "scan-architecture":
+        # Phase 3 seam surface (统一方案 §5 3.3): report-only, never blocks.
+        from .architecture_scanner import scan_architecture, write_report
+        # Lazy alias import: the audit branch imports find_project_root
+        # function-locally, which would shadow the module-level name.
+        from .config import find_project_root as _find_project_root
+
+        root = (
+            Path(args.root) if getattr(args, "root", None) else _find_project_root()
+        )
+        report = scan_architecture(root)
+        if getattr(args, "output", None):
+            destination = write_report(report, Path(args.output))
+            print(f"scan report written: {destination}")
+        print(
+            f"scan: files={report['files_scanned']} "
+            f"violations={report['violation_count']} by_kind={report['violations_by_kind']}"
+        )
+        for item in report["violations"]:
+            print(
+                f"  - {item['file']}:{item['line']} [{item['kind']}] "
+                f"{item['violation']} -> {item['suggestion']}"
+            )
         return 0
     if command == "verify":
         # W9 seam surface: report-only residual check — never deletes.
