@@ -37,6 +37,7 @@ SKIP_DIR_NAMES: frozenset[str] = frozenset(
         ".git",
         ".venv",
         ".planning",
+        ".reports",
         "__pycache__",
         "node_modules",
         "evidence",

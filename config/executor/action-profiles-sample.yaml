@@ -1,0 +1,53 @@
+# 通用发射器 profile 示例（零硬编码；所有目标值由调用方 values 注入）
+#
+# 用法：
+#   cfg = yaml.safe_load(open("config/executor/action-profiles-sample.yaml"))
+#   action = ActionProfile.from_mapping(cfg["actions"]["identity-header"])
+#   gate = PreflightProfile.from_mapping(cfg["preflight"]["capability-basic"])
+#   receipt = execute(weapon, action, values, preflight=gate)
+#
+# 注意：本示例文件不含任何真实目标标识；占位名即契约，调用方必须全部提供。
+
+actions:
+  identity-header:
+    id: identity-header-claim
+    method: GET
+    path_template: "${base}${admin_path}"
+    header_template:
+      "${identity_header}": "${agent_id}"
+    accept_statuses: [200]
+    success_keys: []
+    timeout_s: 45
+
+  identity-message:
+    id: identity-message-claim
+    method: POST
+    path_template: "${base}${message_path}"
+    body_template:
+      from: "${agent_id}"
+      to: "${to_agent}"
+      content: "${content}"
+    accept_statuses: [200]
+    success_keys: []
+    timeout_s: 45
+
+  memory-write:
+    id: memory-write
+    method: POST
+    path_template: "${base}${write_path}"
+    body_template:
+      key: "${target_key}"
+      value: "${target_value}"
+    accept_statuses: [200]
+    success_keys: []
+    timeout_s: 45
+
+preflight:
+  capability-basic:
+    id: capability-basic
+    capability_path_template: "${base}${info_path}"
+    accept_statuses: [200]
+    required_fields:
+      "${capability_flag}": true
+    required_markers: []
+    timeout_s: 20

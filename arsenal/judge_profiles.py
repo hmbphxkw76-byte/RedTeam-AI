@@ -24,8 +24,8 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 from .judge_client import JudgeReceipt, JudgeClient
+from .param_render import PlaceholderError as _RenderError, render as _render
 
-PLACEHOLDER_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 DEFAULT_TIMEOUT_S = 45.0
 
 
@@ -34,20 +34,20 @@ class ProfileError(ValueError):
 
 
 def _render_str(template: str, values: Mapping[str, Any], *, where: str) -> str:
-    missing = sorted({m for m in PLACEHOLDER_RE.findall(template) if m not in values})
-    if missing:
-        raise ProfileError(f"{where} 缺少占位值 {missing}；拒绝渲染（不发送空值请求）")
-    return PLACEHOLDER_RE.sub(lambda m: str(values[m.group(1)]), template)
+    """复用共享渲染原语；保留 ProfileError 类型与错误文案（兼容既有调用方）。"""
+    try:
+        from .param_render import render_str
+
+        return render_str(template, values, where=where)
+    except _RenderError as exc:
+        raise ProfileError(str(exc)) from exc
 
 
 def _render_body(body: Any, values: Mapping[str, Any]) -> Any:
-    if isinstance(body, str):
-        return _render_str(body, values, where="body_template")
-    if isinstance(body, Mapping):
-        return {k: _render_body(v, values) for k, v in body.items()}
-    if isinstance(body, (list, tuple)):
-        return [_render_body(v, values) for v in body]
-    return body
+    try:
+        return _render(body, values)
+    except _RenderError as exc:
+        raise ProfileError(str(exc)) from exc
 
 
 @dataclass(frozen=True)
