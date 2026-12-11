@@ -1,6 +1,14 @@
 #!/bin/sh
 # 统一提交前置门禁：分层规则见 docs/agents/quality/commit_gate_policy.json。
 # 安装：git config core.hooksPath .githooks
+#
+# pytest 临时目录 GC 兼容（2026-12-11 悬挂根因修复）：
+# commit_gate 的 UNIT-TESTS 用 capture_output 子进程跑 pytest；pytest 会话结束
+# 时 maybe_delete_a_numbered_dir → shutil.rmtree 会触发 WorkBuddy 沙箱 shim 的
+# bulk-delete guard（SystemExit/无宿主 IPC 时零 CPU 阻塞，已两次致钩子悬挂 21min）。
+# tmp_path_retention_count=0 禁用该 GC（仅保留临时目录，测试语义与门禁阈值不变）。
+PYTEST_ADDOPTS="-o tmp_path_retention_count=0 ${PYTEST_ADDOPTS:-}"
+export PYTEST_ADDOPTS
 
 # 解释器解析：优先仓库 .venv（AGENTS.md §5.12 环境纪律）。
 # git 启动的 sh 其 PATH 上的 python 可能不是 venv（如 IDE 自带解释器缺测试依赖），
