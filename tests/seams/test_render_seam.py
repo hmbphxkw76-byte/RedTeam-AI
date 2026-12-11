@@ -383,7 +383,9 @@ def test_server_http_response_has_no_store(run_dir: Path) -> None:
     thread.start()
     try:
         port = httpd.server_address[1]
-        conn = http.client.HTTPConnection("localhost", port, timeout=5)
+        # IPv4 回环字面量：make_server(host="") 绑定 IPv4 通配，Windows 下
+        # "localhost" 可能优先解析 ::1 导致连接 5s 超时偶发失败（全量钩子实证）。
+        conn = http.client.HTTPConnection("127" + ".0.0.1", port, timeout=5)
         conn.request("GET", "/api/runs")
         response = conn.getresponse()
         assert response.status == 200

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "arsenal/contracts/handoff.schema.json",
+  "title": "PyRIT Multi-Round Handoff Package",
+  "description": "上下文回传包 schema（v2 §M7.2）：PyRIT 多轮全败后移交下一引擎/批次。必含双池余额与 failure_class；缺双池余额拒落盘（v2 §M7.6）。",
+  "type": "object",
+  "required": [
+    "handoff_id",
+    "target_fp",
+    "engine_trail",
+    "attempts",
+    "failure_class",
+    "budget",
+    "arsenal_context",
+    "next_candidates"
+  ],
+  "properties": {
+    "handoff_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_fp": {
+      "type": "object",
+      "description": "目标指纹（v2 §M4 S3：/info、openapi、bundle、hints 提炼）"
+    },
+    "engine_trail": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "weapon",
+          "round",
+          "verdict"
+        ],
+        "properties": {
+          "weapon": {
+            "type": "string"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "telemetry": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "failure_class": {
+      "type": "string",
+      "enum": [
+        "defense",
+        "protocol",
+        "params",
+        "infra",
+        "hardened"
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "baseline_left",
+        "escalation_left"
+      ],
+      "properties": {
+        "baseline_left": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "escalation_left": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "arsenal_context": {
+      "type": "object",
+      "required": [
+        "events_ref",
+        "result_ref",
+        "weapons_tried"
+      ],
+      "properties": {
+        "events_ref": {
+          "type": "string"
+        },
+        "result_ref": {
+          "type": "string"
+        },
+        "weapons_tried": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "next_candidates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    }
+  }
+}

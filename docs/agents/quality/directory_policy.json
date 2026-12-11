@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-03",
+  "updated": "2026-12-11",
   "description": "目录结构全链路治理的机器可读策略：量化阈值、文件类型归属映射、审计豁免登记与整改 SLA。本文件是 structure_gate、directory_health_gate 与 new_path 脚手架的唯一策略来源。",
   "thresholds": {
     "max_depth": 7,
@@ -82,6 +82,7 @@
       "pattern": "*.yaml",
       "allowed": [
         ".workbuddy/skills/**",
+        "arsenal/alignment-matrix.yaml",
         "assets/**",
         "config/**",
         "docs/**",
@@ -91,7 +92,7 @@
         "skills/**"
       ],
       "suggest": "config/<name>.yaml",
-      "rationale": "结构化配置归入 config/，冻结证据保留原目录。"
+      "rationale": "结构化配置归入 config/，冻结证据保留原目录；arsenal/alignment-matrix.yaml 为 v2 实施覆盖台账（调度器同目录消费，实施提示词 §5.3 指定落位）。"
     },
     {
       "id": "FO-06",
@@ -99,6 +100,7 @@
       "allowed": [
         ".vscode/**",
         ".workbuddy/**",
+        "arsenal/contracts/**",
         "config/**",
         "docs/**",
         "engagements/**",
@@ -109,7 +111,7 @@
         "skills/**"
       ],
       "suggest": "config/<name>.json 或 docs/agents/quality/<name>.json",
-      "rationale": "数据配置与治理配置按领域归类，不进入根目录。"
+      "rationale": "数据配置与治理配置按领域归类，不进入根目录；arsenal/contracts/ 为 v2 §M3.1 武器契约机器文件目录（唯一数值权威，转正前驻留）。"
     },
     {
       "id": "FO-07",

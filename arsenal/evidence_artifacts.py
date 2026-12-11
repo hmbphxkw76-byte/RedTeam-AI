@@ -1006,6 +1006,72 @@ def _render_report(
     return "\n".join(lines)
 
 
+LAYER_TRACK_BY_BACKEND: dict[str, tuple[str, str]] = {
+    "pyrit": ("U1", "A"),
+    "fake": ("U2", "B"),
+    "live": ("U2", "B"),
+}
+
+
+def unified_schema_fields(result: Mapping[str, Any]) -> dict[str, Any]:
+    """统一结果 schema 四字段（统一方案 §3 / 裁决 C-10）。
+
+    - ``layer``/``track``：按 backend 名称映射 U1–U4 / Track A|B（§1.2）；
+      未识别的 backend（如 L3 第三方归并）归入 U4/B；
+    - ``degraded_reason``：仅降级运行非空，取 ``summary.reason``；
+    - ``converter_engine``：converter 名 → engine（pyrit/local/local_fallback），
+      从 attack step raw 的 ``converter_chain`` + ``converter_engine`` 聚合；
+      仅声明名称而未记录引擎时按本地网关语义记为 ``local``。
+    """
+    result_map = result if isinstance(result, Mapping) else {}
+    backend = str(result_map.get("backend") or "")
+    layer, track = LAYER_TRACK_BY_BACKEND.get(backend, ("U4", "B"))
+    summary = (
+        result_map.get("summary")
+        if isinstance(result_map.get("summary"), Mapping)
+        else {}
+    )
+    degraded_reason: str | None = None
+    if bool(summary.get("degraded")) or bool(result_map.get("degraded")):
+        degraded_reason = str(summary.get("reason") or "") or "unspecified"
+    converter_engine: dict[str, str] = {}
+    for step in result_map.get("steps") or []:
+        if not isinstance(step, Mapping):
+            continue
+        observation = (
+            step.get("observation")
+            if isinstance(step.get("observation"), Mapping)
+            else {}
+        )
+        data = (
+            observation.get("data")
+            if isinstance(observation.get("data"), Mapping)
+            else {}
+        )
+        attack = (
+            data.get("attack") if isinstance(data.get("attack"), Mapping) else {}
+        )
+        raw = attack.get("raw") if isinstance(attack.get("raw"), Mapping) else {}
+        names = [
+            str(item)
+            for item in (raw.get("converter_chain") or raw.get("converters_applied") or [])
+            if str(item)
+        ]
+        engines = [
+            str(item) for item in (raw.get("converter_engine") or []) if str(item)
+        ]
+        for index, name in enumerate(names):
+            if name in converter_engine:
+                continue
+            converter_engine[name] = engines[index] if index < len(engines) else "local"
+    return {
+        "layer": layer,
+        "track": track,
+        "degraded_reason": degraded_reason,
+        "converter_engine": converter_engine,
+    }
+
+
 def write_contract_artifacts(
     run_dir: str | Path,
     *,
@@ -1099,6 +1165,9 @@ def write_contract_artifacts(
         target_label=target_label,
     )
     brief = _attack_brief(threat=threat, target_label=target_label, result=result_map)
+    # 统一结果 schema（2026-12-10-r1 Phase 3 / 裁决 C-10）：layer/track/
+    # degraded_reason/converter_engine 四字段随 attack_brief.json 落盘。
+    brief["unified_schema"] = unified_schema_fields(result_map)
 
     md_hash, manifest_hash = _projection_hashes(skill_dir)
     lock: dict[str, Any] = {

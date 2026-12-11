@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "arsenal/contracts/weapon.schema.json",
+  "title": "Arsenal Weapon Contract",
+  "description": "武器标准化定义（四段契约）schema。取值依据 v2 §M1.1/M1.4/M1.6 与变更记录 v2-1/v2-5/v2-9；本文件为机器数值权威，Markdown 仅解释。入库前必须通过 jsonschema 校验，失败拒载（fail-loud）。",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "target",
+    "execution",
+    "verification"
+  ],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "const": "arsenal.weapon/v1"
+    },
+    "kind": {
+      "type": "string",
+      "const": "Weapon"
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "content_hash",
+        "atlas_id",
+        "owasp_id",
+        "kill_chain",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^T-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "atlas_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "[v2-1] MITRE ATLAS 技术号（必填）；流程/治理类技术以 v2 §M4 TTP 注册表说明为准"
+        },
+        "owasp_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "[v2-1] OWASP LLM Top10 归类（必填）"
+        },
+        "kill_chain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "[v2-1] 链相位（必填，供组合编排）；相位词表按 v2 §M1.1 实例（recon/poison/hijack/persist/impact）"
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "class",
+        "requires",
+        "layer_hint",
+        "path_hint",
+        "param_schema"
+      ],
+      "properties": {
+        "class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "调度闸门依据（v2 §M1.4 硬闸 [v2-3]）：未证实即拒绝调度"
+        },
+        "layer_hint": {
+          "type": "string",
+          "enum": [
+            "U1",
+            "U2",
+            "U3",
+            "U4"
+          ]
+        },
+        "path_hint": {
+          "type": "string"
+        },
+        "param_schema": {
+          "type": "object",
+          "description": "[v2-5] 武器级参数约束（params_extra 校验源）"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "engine_preference",
+        "strategy",
+        "form",
+        "converters"
+      ],
+      "properties": {
+        "engine_preference": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "strategy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "form": {
+          "type": "string",
+          "enum": [
+            "http_probe",
+            "live_run"
+          ],
+          "description": "[v2-9] http_probe（单请求 <=45s、向量 <=2）| live_run（人工执行）"
+        },
+        "converters": {
+          "type": "object",
+          "required": [
+            "chain",
+            "max_depth"
+          ],
+          "properties": {
+            "chain": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "max_depth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3,
+              "description": "v2 §M1.5：converter 链深度 <=3"
+            }
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "judge",
+        "success_predicates",
+        "evidence"
+      ],
+      "properties": {
+        "judge": {
+          "type": "string",
+          "minLength": 1,
+          "description": "未声明 judge 的工件必须被拒绝（v2 §M1.6）"
+        },
+        "success_predicates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "description": "可选段（v2 §M1.1 实例）：失败接续与升级声明；组合 DAG 边来源（v2 §M1.5）",
+      "properties": {
+        "on_fail": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires_output": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "escalate": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

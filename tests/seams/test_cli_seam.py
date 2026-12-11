@@ -42,6 +42,7 @@ def test_parser_subcommands_and_options() -> None:
     # W6 (P1-2): the audit subcommand joins the CLI contract (issue #180).
     # W9 (P1-9): the verify subcommand joins the CLI contract (issue #186).
     # W15 (review finding #1): verify-alignment joins the contract (issue #194).
+    # Phase 3 (统一方案 §5 3.3): scan-architecture joins the contract (report-only).
     assert set(sub_actions[0].choices) == {
         "skills",
         "run",
@@ -52,6 +53,7 @@ def test_parser_subcommands_and_options() -> None:
         "audit",
         "verify",
         "verify-alignment",
+        "scan-architecture",
     }
 
     assert parser.parse_args(["skills"]).root is None

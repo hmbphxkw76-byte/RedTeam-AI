@@ -161,7 +161,8 @@ def state_snapshot(
     excluded = exclude.resolve() if exclude is not None else None
     for raw in paths:
         path = Path(raw)
-        if excluded is not None and path.resolve() == excluded:
+        resolved = path.resolve()
+        if excluded is not None and (resolved == excluded or excluded in resolved.parents):
             continue
         if path.is_file():
             snapshot[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()

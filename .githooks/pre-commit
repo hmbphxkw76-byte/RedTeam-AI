@@ -1,6 +1,14 @@
 #!/bin/sh
 # 统一提交前置门禁：分层规则见 docs/agents/quality/commit_gate_policy.json。
 # 安装：git config core.hooksPath .githooks
+#
+# pytest 临时目录 GC 兼容（2026-12-11 悬挂根因修复）：
+# commit_gate 的 UNIT-TESTS 用 capture_output 子进程跑 pytest；pytest 会话结束
+# 时 maybe_delete_a_numbered_dir → shutil.rmtree 会触发 WorkBuddy 沙箱 shim 的
+# bulk-delete guard（SystemExit/无宿主 IPC 时零 CPU 阻塞，已两次致钩子悬挂 21min）。
+# tmp_path_retention_count=0 禁用该 GC（仅保留临时目录，测试语义与门禁阈值不变）。
+PYTEST_ADDOPTS="-o tmp_path_retention_count=0 ${PYTEST_ADDOPTS:-}"
+export PYTEST_ADDOPTS
 
 # 解释器解析：优先仓库 .venv（AGENTS.md §5.12 环境纪律）。
 # git 启动的 sh 其 PATH 上的 python 可能不是 venv（如 IDE 自带解释器缺测试依赖），
@@ -30,6 +38,16 @@ if [ -n "$(git diff --cached --name-only --diff-filter=ACMR)" ]; then
     exit "$status"
   fi
 fi
+# 契约门禁（CONTRACT-GATE）：转正前防漂移（实施提示词 §5.2）。
+# arsenal/contracts/ 未建立 = 预置阶段自动 PASS；建立后四契约文件缺失
+# 或 weapon.schema 校验失败即阻断提交。
+"$PY" scripts/quality/contract_gate.py --root .
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo "[contract-gate] 提交已终止。修复指引见脚本输出（禁止删改契约绕过）。"
+  exit "$status"
+fi
+
 # 并行会话守卫 advisory（concurrent-session-guard.md §5 v1.1，2026-12-09）：
 # 只检测与警告，永不阻断提交；脚本缺失时静默跳过（旧检出兼容）。
 if [ -f scripts/quality/concurrent_session_guard.py ]; then

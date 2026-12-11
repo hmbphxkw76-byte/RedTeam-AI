@@ -449,6 +449,12 @@
       "purpose": "exam 唯一归集守卫（四条路径规则只读判定）"
     },
     {
+      "path": "scripts/quality/contract_gate.py",
+      "kind": "python",
+      "owner": "V2",
+      "purpose": "契约门禁（转正前防漂移：四契约文件存在 + weapon.schema 元校验 + 示例武器校验）"
+    },
+    {
       "path": "scripts/env/setup.py",
       "kind": "python",
       "owner": "T01",

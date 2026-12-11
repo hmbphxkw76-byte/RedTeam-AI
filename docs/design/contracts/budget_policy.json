@@ -1,0 +1,6 @@
+{
+  "baseline_pool": 0.6,
+  "escalation_pool": 0.4,
+  "per_target_cap": null,
+  "reserve_note": "不得挪用"
+}
