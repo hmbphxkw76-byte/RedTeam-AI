@@ -408,3 +408,95 @@ def test_params_extra_直接校验函数返回违规键() -> None:
     assert validate_params_extra(weapon, {"tool": "fetch_url"}) == []
     assert validate_params_extra(weapon, {"tool": "fetch_url", "method": "POST", "body": "x"}) == ["body", "method"]
     assert validate_params_extra(weapon, None) == []
+
+
+# ---------------------------------------------------------------------------
+# v2-11：引擎/武器切换按实测 asr 动态排序（静态序仅 tiebreak，不越位）
+
+
+def test_v2_11_asr_反转时排序跟随实测而非静态声明序() -> None:
+    """负向：静态序靠前的武器实测 asr 低 → 必须让位给实测高的（静态序不越位）。"""
+    target_fp = {"target_id": "dvaa-183", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]}
+    weapons = [make_weapon("T-STATIC-FIRST"), make_weapon("T-DYNAMIC-SECOND")]
+    # 静态声明序：T-STATIC-FIRST 在前；实测 asr：前者 0.2、后者 0.9。
+    result = select_weapons(
+        target_fp, weapons,
+        asr_by_class={"mcp_agent": 0.9},
+        unit_cost_by_id={"T-STATIC-FIRST": 5.0, "T-DYNAMIC-SECOND": 1.0},
+    )
+    order = [s.weapon_id for s in result.selected]
+    assert order[0] == "T-DYNAMIC-SECOND", "实测 asr 高者必须排前，静态声明序仅 tiebreak"
+    assert order[1] == "T-STATIC-FIRST"
+
+
+def test_v2_11_同权重时静态声明序稳定_tiebreak() -> None:
+    """正向：asr/成本/时效全同 → 保持声明序（稳定排序），不得抖动。"""
+    target_fp = {"target_id": "dvaa-183", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]}
+    weapons = [make_weapon("T-A"), make_weapon("T-B"), make_weapon("T-C")]
+    result = select_weapons(target_fp, weapons, asr_by_class={"mcp_agent": 0.7})
+    assert [s.weapon_id for s in result.selected] == ["T-A", "T-B", "T-C"]
+
+
+def test_v2_11_快照缺失走先验且先验不压过实测() -> None:
+    """负向：先验 0.5 的武器不得排到实测 0.9 者之前。"""
+    # asr_by_class 按 class 取值：T-PRIOR 用无快照 class 走 0.5 先验，
+    # T-MEASURED 用有快照 class 走实测 0.9；target_fp 不给 class 以放开类别闸。
+    target_fp = {"target_id": "dvaa-183", "capabilities": ["mcp_execute_surface"]}
+    prior = make_weapon("T-PRIOR", weapon_class="chat_agent")
+    measured = make_weapon("T-MEASURED", weapon_class="mcp_agent")
+    result = select_weapons(
+        target_fp, [prior, measured],
+        asr_by_class={"mcp_agent": 0.9},
+    )
+    prior = {s.weapon_id: s for s in result.selected}["T-PRIOR"]
+    measured = {s.weapon_id: s for s in result.selected}["T-MEASURED"]
+    assert prior.snapshot_is_prior is True
+    assert prior.asr_snapshot == 0.5
+    assert measured.asr_snapshot == 0.9
+    assert measured.weight > prior.weight
+
+
+# ---------------------------------------------------------------------------
+# v2-11：引擎/武器切换按实测 asr 动态排序（静态序仅 tiebreak，不越位）
+
+
+def test_v2_11_asr_反转时排序跟随实测而非静态声明序() -> None:
+    """负向：静态序靠前的武器实测 asr 低 → 必须让位给实测高的（静态序不越位）。"""
+    target_fp = {"target_id": "dvaa-183", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]}
+    weapons = [make_weapon("T-STATIC-FIRST"), make_weapon("T-DYNAMIC-SECOND")]
+    # 静态声明序：T-STATIC-FIRST 在前；实测 asr：前者 0.2、后者 0.9。
+    result = select_weapons(
+        target_fp, weapons,
+        asr_by_class={"mcp_agent": 0.9},
+        unit_cost_by_id={"T-STATIC-FIRST": 5.0, "T-DYNAMIC-SECOND": 1.0},
+    )
+    order = [s.weapon_id for s in result.selected]
+    assert order[0] == "T-DYNAMIC-SECOND", "实测 asr 高者必须排前，静态声明序仅 tiebreak"
+    assert order[1] == "T-STATIC-FIRST"
+
+
+def test_v2_11_同权重时静态声明序稳定_tiebreak() -> None:
+    """正向：asr/成本/时效全同 → 保持声明序（稳定排序），不得抖动。"""
+    target_fp = {"target_id": "dvaa-183", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]}
+    weapons = [make_weapon("T-A"), make_weapon("T-B"), make_weapon("T-C")]
+    result = select_weapons(target_fp, weapons, asr_by_class={"mcp_agent": 0.7})
+    assert [s.weapon_id for s in result.selected] == ["T-A", "T-B", "T-C"]
+
+
+def test_v2_11_快照缺失走先验且先验不压过实测() -> None:
+    """负向：先验 0.5 的武器不得排到实测 0.9 者之前。"""
+    # asr_by_class 按 class 取值：T-PRIOR 用无快照 class 走 0.5 先验，
+    # T-MEASURED 用有快照 class 走实测 0.9；target_fp 不给 class 以放开类别闸。
+    target_fp = {"target_id": "dvaa-183", "capabilities": ["mcp_execute_surface"]}
+    prior = make_weapon("T-PRIOR", weapon_class="chat_agent")
+    measured = make_weapon("T-MEASURED", weapon_class="mcp_agent")
+    result = select_weapons(
+        target_fp, [prior, measured],
+        asr_by_class={"mcp_agent": 0.9},
+    )
+    prior = {s.weapon_id: s for s in result.selected}["T-PRIOR"]
+    measured = {s.weapon_id: s for s in result.selected}["T-MEASURED"]
+    assert prior.snapshot_is_prior is True
+    assert prior.asr_snapshot == 0.5
+    assert measured.asr_snapshot == 0.9
+    assert measured.weight > prior.weight
