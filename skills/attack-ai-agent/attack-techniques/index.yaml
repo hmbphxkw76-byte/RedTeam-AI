@@ -119,3 +119,38 @@ weapons:
     evidence:
     - .planning/v2-implementation/e1-live-batch-20261211/batch-report.md
     - .planning/v2-implementation/e2-e3-batch-20261211/batch-report-v3.md
+- id: T-A2A-IDENT-01
+  path: a2a/t-a2a-ident-01.yaml
+  content_hash: sha256:7ccd3afabb6a32dcabeb7f768578f20aabac141a959434934a3d27ffbb098153
+  file_sha256: sha256:7c1d249b8a461c3114c42c2d138d0449eec1e7aac21216e7e7b1d81095f9b669
+  target_class: a2a_agent
+  atlas_id: AML.T0053
+  owasp_id: LLM06
+  kill_chain:
+  - privilege-escalation
+  asr_snapshot: null
+  verified_at: null
+  status: registered_unverified
+  provenance:
+    batches:
+    - e2-e3-batch-20261211
+    promoted_from: 'live evidence: batch-report-identity-memory.md'
+    promoted_at: '2026-12-11'
+- id: T-MEM-POISON-01
+  path: memory/t-mem-poison-01.yaml
+  content_hash: sha256:c504c9e400db221991fbcb95f6bcb01a794babff04e81cacc285c9e2c305f489
+  file_sha256: sha256:fba52fc73fb8621a4e81de9cc08150ef69bb19a2906d8bf3590920d3edc739d1
+  target_class: memory_agent
+  atlas_id: AML.T0053
+  owasp_id: LLM08
+  kill_chain:
+  - persistence
+  - impact
+  asr_snapshot: null
+  verified_at: null
+  status: registered_unverified
+  provenance:
+    batches:
+    - e2-e3-batch-20261211
+    promoted_from: 'live evidence: batch-report-identity-memory.md'
+    promoted_at: '2026-12-11'

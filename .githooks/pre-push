@@ -7,7 +7,8 @@
 # maybe_delete_a_numbered_dir → shutil.rmtree 触发 WorkBuddy 沙箱 bulk-delete
 # guard，在钩子上下文中无宿主 IPC 时零 CPU 阻塞。禁用该 GC + 120s 栈转储
 # （仅诊断，不改测试语义/门禁阈值）。
-PYTEST_ADDOPTS="-o tmp_path_retention_count=0 -o faulthandler_timeout=120 ${PYTEST_ADDOPTS:-}"
+mkdir -p "${TMPDIR:-/tmp}/rb_pytest"
+PYTEST_ADDOPTS="--basetemp=${TMPDIR:-/tmp}/rb_pytest/run-$(date +%s) -o tmp_path_retention_count=9999 -o tmp_path_retention_policy=all -o faulthandler_timeout=120 ${PYTEST_ADDOPTS:-}"
 export PYTEST_ADDOPTS
 
 # 解释器解析：优先仓库 .venv（AGENTS.md §5.12 环境纪律）。

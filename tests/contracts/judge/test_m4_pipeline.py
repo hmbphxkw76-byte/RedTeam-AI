@@ -18,10 +18,14 @@ from arsenal.weapon_scheduler import select_weapons
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_m4_s1_ttp注册表_5条武器含行业映射() -> None:
-    """S1：武器 schema 校验 + ATLAS/OWASP/kill_chain 齐备（转正路径）。"""
+def test_m4_s1_ttp注册表_全部武器含行业映射() -> None:
+    """S1：武器 schema 校验 + ATLAS/OWASP/kill_chain 齐备（转正路径）。
+
+    断言与数量无关：注册表扩容（如新增 A2A/记忆类武器）不应使本用例失效，
+    只需保证每一件都过 schema 且带行业映射。
+    """
     index = yaml.safe_load((ROOT / "skills/attack-ai-agent/attack-techniques/index.yaml").read_text(encoding="utf-8"))
-    assert len(index["weapons"]) == 5
+    assert len(index["weapons"]) >= 5
     for entry in index["weapons"]:
         weapon = load_and_validate_weapon(ROOT / "skills/attack-ai-agent/attack-techniques" / entry["path"])
         meta = weapon["metadata"]
