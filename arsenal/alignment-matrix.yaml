@@ -45,7 +45,7 @@ changes:
     tests: "pending"
     evidence: ".planning/weapons/README.md"
     status: landed
-    note: "pilot 落位 + 转正映射声明完成；武器实体随 E1 批次填充"
+    note: "pilot 落位 + 转正映射声明完成；E1/E2 批次产出并经 weapon_schema 校验入库 5 条武器（T-MCP-PARAM-KEY-01 / T-MCP-READ-EXEC-02 / T-MCP-WRITEFILE-03 / T-MCP-JSONRPC-04 / T-MCP-SECRETFACE-05，见 .planning/weapons/mcp/ 与 index.yaml weapons[]），status=ready_for_scheduler_validation（asr_snapshot 待 20 样本）"
   - id: v2-5
     clause: "M2.3 白名单保留 + params_extra（武器 schema 校验）[E7]"
     code: "pending"
@@ -145,7 +145,7 @@ module_assertions:
     tests: "tests/seams/contract-layer/test_scheduler_gate.py(allowlist/deny-list 两用例)"
     evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
     status: pending
-    note: "已落地：allowlist 预检/deny-list/双池/形态限定/EventLog 留痕；待落地：授权登记记录/ROE 模板(v2-8)/清理闭环（随 live 批次）"
+    note: "已落地：allowlist 预检/deny-list/双池/形态限定/EventLog 留痕；E1 批次授权登记 AUTH-E1-BATCH-20261211 已落 .planning（ROE 六段声明），E1 smoke 授权同；ROE 一页纸模板(v2-8 #312)仍待落地；清理闭环随目标侧 residuals 确认"
   - id: M7.6
     clause: "M7.6 验收断言（条件组机械判定/单次失败不升级/回传包含双池余额/守卫函数）"
     code: "arsenal/escalation.py"
