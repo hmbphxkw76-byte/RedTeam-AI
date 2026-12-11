@@ -45,7 +45,7 @@ changes:
     tests: "pending"
     evidence: ".planning/weapons/README.md"
     status: landed
-    note: "pilot 落位 + 转正映射声明完成；E1/E2 批次产出并经 weapon_schema 校验入库 5 条武器（T-MCP-PARAM-KEY-01 / T-MCP-READ-EXEC-02 / T-MCP-WRITEFILE-03 / T-MCP-JSONRPC-04 / T-MCP-SECRETFACE-05，见 .planning/weapons/mcp/ 与 index.yaml weapons[]），status=ready_for_scheduler_validation（asr_snapshot 待 20 样本）"
+    note: "pilot 落位完成；**已转正（2026-12-11）**：5 条 MCP 武器迁入 skills/attack-ai-agent/attack-techniques/（index.yaml + mcp/*.yaml，经 load_and_validate_weapon 5/5 PASS，file_sha256 对账），skill.manifest.yaml 增 attack_techniques 键；status=registered_unverified（asr_snapshot/verified_at=null，待调度侧 ≥20 样本）"
   - id: v2-5
     clause: "M2.3 白名单保留 + params_extra（武器 schema 校验）[E7]"
     code: "pending"
