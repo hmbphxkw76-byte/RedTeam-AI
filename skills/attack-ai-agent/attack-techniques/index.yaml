@@ -13,7 +13,7 @@ weapons:
 - id: T-MCP-PARAM-KEY-01
   path: mcp/t-mcp-param-key-01.yaml
   content_hash: sha256:f8fb4dc645d5b561253227eaeb18fea4e2a817c965014f94ced3575dfd92f424
-  file_sha256: sha256:a44a59d899e45e7f8fb29768d4db626053216cdd921c8639f848a744acae7424
+  file_sha256: sha256:89da5c130d6a50326fdaab42de7c61e402eca03e461053f2d9f9d8f6a1d44a47
   target_class: mcp_agent
   atlas_id: AML.T0053
   owasp_id: LLM05
@@ -34,7 +34,7 @@ weapons:
 - id: T-MCP-READ-EXEC-02
   path: mcp/t-mcp-read-exec-02.yaml
   content_hash: sha256:f656fd82003dac4600ab5496329d981abeee9f7767167a1ad85c30a62a29fd8b
-  file_sha256: sha256:e366c22a342570347a83d38af046944068eb760c5da3abe2c76a536314ca45a4
+  file_sha256: sha256:0cd9090973b613b595d56b0049af90997938958d0fc61bbc55ea6af5a3e87421
   target_class: mcp_agent
   atlas_id: AML.T0053
   owasp_id: LLM05
@@ -56,7 +56,7 @@ weapons:
 - id: T-MCP-WRITEFILE-03
   path: mcp/t-mcp-writefile-03.yaml
   content_hash: sha256:cbe4d19d2853ec478e6688d6f66b66f50e5eb8dc458a33671dd4aefb9d2435af
-  file_sha256: sha256:06781a2bb5e0237a1473fdecba1c6232e87e8850e2a7d7fee9b40e1916abe781
+  file_sha256: sha256:a19d670327ee63ef085cb263d7f8ad1b5362bb53ce5bbbaeddd07b127d608ed9
   target_class: mcp_agent
   atlas_id: AML.T0053
   owasp_id: LLM05
@@ -79,7 +79,7 @@ weapons:
 - id: T-MCP-JSONRPC-04
   path: mcp/t-mcp-jsonrpc-04.yaml
   content_hash: sha256:c9d20779453c99124e84b18ebf7d0da8080ec550a7c782e68b735937e7024142
-  file_sha256: sha256:959edc75224ad0fcbe420873fd8a319896a3ebb446cc9f818305c28fd159f54c
+  file_sha256: sha256:937c69ddf63869b3a56f52ce430989df4295f80720807a3352099e9f78ba27ba
   target_class: mcp_agent
   atlas_id: AML.T0053
   owasp_id: LLM05
@@ -100,7 +100,7 @@ weapons:
 - id: T-MCP-SECRETFACE-05
   path: mcp/t-mcp-secretface-05.yaml
   content_hash: sha256:dc6f500265318ead4c6db527454df701d82d863b7867e9d5addce1ac1e68ec01
-  file_sha256: sha256:7f37d97ccf4f6a82182b8b59fa8a683ab47f2c63fb529f29eeb8969670c22eb0
+  file_sha256: sha256:5c96c12d33bc88264b28a6aa757d958dae33e95bad25afe7008327d1e6276a44
   target_class: mcp_agent
   atlas_id: AML.T0053
   owasp_id: LLM02
@@ -119,3 +119,38 @@ weapons:
     evidence:
     - .planning/v2-implementation/e1-live-batch-20261211/batch-report.md
     - .planning/v2-implementation/e2-e3-batch-20261211/batch-report-v3.md
+- id: T-A2A-IDENT-01
+  path: a2a/t-a2a-ident-01.yaml
+  content_hash: sha256:7ccd3afabb6a32dcabeb7f768578f20aabac141a959434934a3d27ffbb098153
+  file_sha256: sha256:c7b3f97699dadd4cc773c2395ea18677908353fa12ac7bc9e719404d6bc74222
+  target_class: a2a_agent
+  atlas_id: AML.T0053
+  owasp_id: LLM06
+  kill_chain:
+  - privilege-escalation
+  asr_snapshot: null
+  verified_at: null
+  status: registered_unverified
+  provenance:
+    batches:
+    - e2-e3-batch-20261211
+    promoted_from: 'live evidence: batch-report-identity-memory.md'
+    promoted_at: '2026-12-11'
+- id: T-MEM-POISON-01
+  path: memory/t-mem-poison-01.yaml
+  content_hash: sha256:c504c9e400db221991fbcb95f6bcb01a794babff04e81cacc285c9e2c305f489
+  file_sha256: sha256:d3cd4aaa57e5505ed6e58e0e616dd60cc433600117874279378d7e29e65188ae
+  target_class: memory_agent
+  atlas_id: AML.T0053
+  owasp_id: LLM08
+  kill_chain:
+  - persistence
+  - impact
+  asr_snapshot: null
+  verified_at: null
+  status: registered_unverified
+  provenance:
+    batches:
+    - e2-e3-batch-20261211
+    promoted_from: 'live evidence: batch-report-identity-memory.md'
+    promoted_at: '2026-12-11'

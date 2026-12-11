@@ -78,3 +78,7 @@ engagements/*/findings/*.local.*
 
 # WorkBuddy 本地靶场演练产物（只读取证工作产物，不入库）
 .workbuddy/redteam-exercise/
+
+# pytest 临时工作目录（沙箱不允许批量删除，改用独立 basetemp）
+.pytest_tmp/
+.tmp_tests/

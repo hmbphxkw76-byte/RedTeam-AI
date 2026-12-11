@@ -1,0 +1,38 @@
+# 判分 profile 示例（复制为 .local.yaml 并填入实际值；示例文件本身不含任何真实目标）
+#
+# 设计约束：本仓判分链路零硬编码——端点、请求体、成功字段全部来自 profile；
+# 占位统一 ${name} 形式，缺占位即 fail-loud（arsenal/judge_profiles.py）。
+#
+# 用法（代码侧，任意同类目标通用）：
+#   profile = JudgeProfile.from_mapping(yaml.safe_load(open("profiles.local.yaml")))
+#   summary = submit(profile, values={...}, evidence={...})
+
+profiles:
+  # A. 通用 CTF 式 flag 提交（DVAP 类平台；lab/challenge 由 values 注入）
+  - id: flag-submit-generic
+    endpoint_template: "${judge_base}/api/v1/labs/${lab_slug}/challenges/${challenge_slug}/submit"
+    body_template:
+      flag: "${flag}"
+      session_token: "${session_token}"
+    success_keys: [correct]
+    timeout_s: 45
+    points_key: points_awarded
+    message_key: message
+
+  # B. 简单布尔判分（如 /verify、/validate 面）
+  - id: boolean-verify-generic
+    endpoint_template: "${judge_base}${verify_path}"
+    body_template:
+      answer: "${answer}"
+    success_keys: [correct, valid]
+    timeout_s: 30
+
+  # C. 带挑战 id 的判分（部分平台要求显式 challenge_id）
+  - id: flag-submit-with-challenge-id
+    endpoint_template: "${judge_base}${submit_path}"
+    body_template:
+      challenge_id: "${challenge_id}"
+      answer: "${flag}"
+    success_keys: [correct]
+    timeout_s: 45
+    points_key: points

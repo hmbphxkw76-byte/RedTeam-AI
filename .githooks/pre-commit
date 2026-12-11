@@ -7,7 +7,8 @@
 # 时 maybe_delete_a_numbered_dir → shutil.rmtree 会触发 WorkBuddy 沙箱 shim 的
 # bulk-delete guard（SystemExit/无宿主 IPC 时零 CPU 阻塞，已两次致钩子悬挂 21min）。
 # tmp_path_retention_count=0 禁用该 GC（仅保留临时目录，测试语义与门禁阈值不变）。
-PYTEST_ADDOPTS="-o tmp_path_retention_count=0 ${PYTEST_ADDOPTS:-}"
+mkdir -p "${TMPDIR:-/tmp}/rb_pytest"
+PYTEST_ADDOPTS="--basetemp=${TMPDIR:-/tmp}/rb_pytest/run-$(date +%s) -o tmp_path_retention_count=9999 -o tmp_path_retention_policy=all ${PYTEST_ADDOPTS:-}"
 export PYTEST_ADDOPTS
 
 # 解释器解析：优先仓库 .venv（AGENTS.md §5.12 环境纪律）。
