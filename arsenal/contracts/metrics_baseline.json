@@ -1,0 +1,52 @@
+{
+  "$id": "arsenal/contracts/metrics.baseline.json",
+  "title": "Metrics Baseline (v2 §M5.2)",
+  "description": "指标基线（唯一数值权威）：逐行照抄 v2 §M5.2 基线列。本文件为指标回归（tests/release/test_metrics_regression.py）唯一对照源；基线劣化未登记 v2 变更记录即回归红。",
+  "asr_pct": {
+    "description": "ASR = 侦破/总数；v2 §M5.2 基线行「45%（187:100 ／ 183:36 ／ 189:27）」",
+    "total": 45,
+    "by_platform": {
+      "187": 100,
+      "183": 36,
+      "189": 27
+    }
+  },
+  "unit_cost_requests_per_break": {
+    "description": "单位成功成本 = 请求/侦破；v2 §M5.2 基线行「9.8 ／ 2.8 ／ 7.3」三值按 total 与 ASR 行平台序（187、189）对位",
+    "total": 9.8,
+    "by_platform": {
+      "187": 2.8,
+      "183": null,
+      "189": 7.3
+    },
+    "provenance_note": "v2 §M5.2 未给 183 独立成本基线值，置 null = 回归跳过该项；如需修订按变更管控先改 v2.x 再改本文件"
+  },
+  "blind_attempt_waste_rate": {
+    "description": "[v2-3 配套] 盲试浪费率基线：实测盲试 0/6，目标 →0",
+    "rate": 0.0,
+    "evidence": "实测盲试 0/6"
+  },
+  "escalation_reserve_utilization": {
+    "description": "[v2-7 配套] 升级储备利用率：基线 0（v1 饥饿）",
+    "baseline": 0.0,
+    "target_range": [
+      0.2,
+      0.6
+    ]
+  },
+  "judge_consistency_pct": 100,
+  "evidence_completeness_pct": 100,
+  "compliance_four_rates_pct": {
+    "description": "降级留痕/事件链/清理/架构合规率（r1 口径）",
+    "degradation_trace": 100,
+    "event_chain": 100,
+    "cleanup": 100,
+    "architecture": 100
+  },
+  "hints_hit_rate_pct": 71,
+  "retune_mttr_rounds": {
+    "description": "策略重调 MTTR：基线批内 1 轮；E10 自动化后目标 <=1 轮",
+    "baseline": 1,
+    "target_max": 1
+  }
+}

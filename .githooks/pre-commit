@@ -30,6 +30,16 @@ if [ -n "$(git diff --cached --name-only --diff-filter=ACMR)" ]; then
     exit "$status"
   fi
 fi
+# 契约门禁（CONTRACT-GATE）：转正前防漂移（实施提示词 §5.2）。
+# arsenal/contracts/ 未建立 = 预置阶段自动 PASS；建立后四契约文件缺失
+# 或 weapon.schema 校验失败即阻断提交。
+"$PY" scripts/quality/contract_gate.py --root .
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo "[contract-gate] 提交已终止。修复指引见脚本输出（禁止删改契约绕过）。"
+  exit "$status"
+fi
+
 # 并行会话守卫 advisory（concurrent-session-guard.md §5 v1.1，2026-12-09）：
 # 只检测与警告，永不阻断提交；脚本缺失时静默跳过（旧检出兼容）。
 if [ -f scripts/quality/concurrent_session_guard.py ]; then
