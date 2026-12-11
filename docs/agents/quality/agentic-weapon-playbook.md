@@ -45,7 +45,31 @@
 - 实例化后 `GET <instance>/openapi.json` 拿实例内路径（实测 5 / 10 条）；
 - 由此得到 `challenges` 清单与分值，形成「侦察 → 目标选择 → 判分锚点」闭环。
 
-## 3. 判分接线（零硬编码）
+## 3. 通用发射器 + preflight 闸门（零改码适配新目标）
+
+武器工件是**声明式知识**，判分 profile 管回执；中间的"发射"统一走
+`arsenal/weapon_executor.py`，无需为新目标写一次性脚本：
+
+```python
+from arsenal.weapon_executor import ActionProfile, PreflightProfile, execute
+
+action = ActionProfile.from_mapping(cfg["action"])          # 方法/路径/体/头/成功判据
+gate = PreflightProfile.from_mapping(cfg["preflight"])      # 能力面前置（可选但推荐）
+receipt = execute(weapon, action, values, preflight=gate)   # values 注入全部占位
+```
+
+配置样例：`config/executor/action-profiles-sample.yaml`（无真实目标标识）。
+
+- **preflight fail-closed**：能力面不可达、字段值不符或缺能力标记 → `PreflightError`，
+  **绝不发射攻击请求**（`tests/contracts/weapons/test_weapon_executor.py` 有零请求断言）；
+- **零硬编码**：模块源码禁止 IP / 平台名 / 具体身份头 / 具体端口字面量（负向测试守护）；
+- **双轨回执**：`raw_response` + 脱敏 `evidence` + `content_hash`，失败不掩盖；
+- **共用渲染原语**：`arsenal/param_render.py` 的 `${...}` 渲染供 executor 与 judge profile 共用，缺占位 fail-loud。
+
+已实证：在全新合成目标（新端口、新身份头 `X-Caller`、新身份 `svc-alpha`、新判分字段
+`ok`/`points`）上**零改仓库代码**完成身份伪造、记忆写入与判分全链复演。
+
+## 4. 判分接线（零硬编码）
 
 判分**不写在武器里**，统一走 profile：
 
@@ -63,7 +87,7 @@ summary = submit(profile, values={                # 占位值由调用方注入
 - 证据为空 → 拒判（反刷分，v2 §M5.1）；
 - 成功字段由 profile 的 `success_keys` 决定（实测平台为 `correct`，与 `judge_client` 默认值一致）。
 
-## 4. 反模式（本轮踩过，勿重犯）
+## 5. 反模式（本轮踩过，勿重犯）
 
 | 反模式 | 后果 | 正确做法 |
 |---|---|---|
@@ -73,10 +97,11 @@ summary = submit(profile, values={                # 占位值由调用方注入
 | launch 超时就当失败 | 实例已创建 → 残留多实例 | 查运行列表并用 `stop` 收敛 |
 | 环境代理当目标状态 | 把代理 502 误判为服务下线 | 直连与代理双路径复核 |
 
-## 5. 验收清单（新增武器时逐条过）
+## 6. 验收清单（新增武器时逐条过）
 
 1. `load_and_validate_weapon` 通过；
 2. `weapon_hash --check` 通过，索引双哈希一致；
 3. 全文无 IP / URL 字面量，占位集合闭合（声明与引用一一对应）；
 4. `verification.judge` 为 `${...}` 模板，可由任一 profile 渲染；
-5. 附批次报告中的双轨证据引用（raw_response + 判分回执）。
+5. 至少一组 `ActionProfile` + `PreflightProfile` 能在**新目标零改码**复演（含 fail-closed 负向断言）；
+6. 附批次报告中的双轨证据引用（raw_response + 判分回执）。
