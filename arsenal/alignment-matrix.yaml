@@ -28,14 +28,14 @@ changes:
   - id: v2-2
     clause: "M1.4 asr_snapshot 口径化（近 20 次/类、30 天半衰期）+ 权重公式 [E2]"
     code: "arsenal/weapon_scheduler.py:asr_snapshot_from_records+weapon_weight+compute_recency_decay"
-    tests: "tests/seams/test_scheduler_gate.py::test_scheduler_gate_asr_snapshot_取近_20_次窗口"
+    tests: "tests/seams/contract-layer/test_scheduler_gate.py::test_scheduler_gate_asr_snapshot_取近_20_次窗口"
     evidence: "docs/design/contracts/metrics_baseline.json"
     status: verified
     note: "权重方向单测：test_scheduler_gate_权重公式_衰减与成本方向正确"
   - id: v2-3
     clause: "M1.4 选器硬闸：requires 未经验证即拒绝调度（反盲猜）[E3]"
     code: "arsenal/weapon_scheduler.py:select_weapons"
-    tests: "tests/seams/test_scheduler_gate.py::test_scheduler_gate_requires_未证实即_blocked_且零请求发出"
+    tests: "tests/seams/contract-layer/test_scheduler_gate.py::test_scheduler_gate_requires_未证实即_blocked_且零请求发出"
     evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
     status: verified
     note: "零请求断言经执行回调记录器证明；盲试浪费率基线 0/6 入 metrics_baseline.json"
@@ -63,7 +63,7 @@ changes:
   - id: v2-7
     clause: "M6.3 批次预算 40% 锁定为升级储备（双池制）[E5]"
     code: "arsenal/weapon_scheduler.py:BudgetPools"
-    tests: "tests/seams/test_scheduler_gate.py::test_budget_pools_双池按_policy_切分且储备动用记_EventLog"
+    tests: "tests/seams/contract-layer/test_scheduler_gate.py::test_budget_pools_双池按_policy_切分且储备动用记_EventLog"
     evidence: "docs/design/contracts/budget_policy.json"
     status: verified
     note: "数值唯一权威 budget_policy.json；储备动用 EventLog 留痕已测"
@@ -77,14 +77,14 @@ changes:
   - id: v2-9
     clause: "M6.2 执行形态限定 HTTP 请求级（<=45s/请求），长时套件标 live_run 人工执行 [E11]"
     code: "arsenal/weapon_scheduler.py:select_weapons(live_run 分流)"
-    tests: "tests/seams/test_scheduler_gate.py::test_scheduler_gate_live_run_分流为人工执行"
+    tests: "tests/seams/contract-layer/test_scheduler_gate.py::test_scheduler_gate_live_run_分流为人工执行"
     evidence: "docs/design/contracts/weapon_schema.json:properties.execution.form"
     status: verified
     note: "form 枚举 http_probe|live_run 进 schema；live_run 不经自动执行通道"
   - id: v2-10
     clause: "M7.1 升级门槛：>=2 个单轮变体失败 且（组内 ASR<30% 或 defense 类）[E4]"
     code: "arsenal/escalation.py:should_escalate"
-    tests: "tests/seams/test_escalation_state_machine.py::test_escalation_单次失败不得触发升级"
+    tests: "tests/seams/contract-layer/test_escalation_state_machine.py::test_escalation_单次失败不得触发升级"
     evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
     status: verified
     note: "条件组 A-D 互斥或全测；30% 阈值为 v2 §M7.1 行内常量（非预算数值）"
@@ -98,7 +98,7 @@ changes:
   - id: v2-12
     clause: "M7.4 telemetry→失败分类机械映射表（自动化重调）[E10]"
     code: "arsenal/escalation.py:classify_failure"
-    tests: "tests/seams/test_escalation_state_machine.py::test_escalation_e10_映射表_全行机械判定"
+    tests: "tests/seams/contract-layer/test_escalation_state_machine.py::test_escalation_e10_映射表_全行机械判定"
     evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
     status: verified
     note: "v2 §M7.4 表逐行落映射；全拒/协议不符 marker 清单扩充须先改 v2.x"
@@ -107,7 +107,7 @@ module_assertions:
   - id: M1.6
     clause: "M1.6 验收断言（schema 拒缺段/反盲猜 blocked 零请求/asr 权重单测+DAG 环拒绝）"
     code: "arsenal/weapon_scheduler.py+arsenal/contracts/weapon_schema.json"
-    tests: "tests/contracts/test_weapon_schema.py + tests/seams/test_scheduler_gate.py"
+    tests: "tests/contracts/test_weapon_schema.py + tests/seams/contract-layer/test_scheduler_gate.py"
     evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
     status: verified
     note: "三断言全绿（57 项新用例含全部负向）"
@@ -142,14 +142,14 @@ module_assertions:
   - id: M6
     clause: "M6 合规八条（授权登记/ROE/allowlist/双池/脱敏/deny-list/审计/清理）"
     code: "arsenal/weapon_scheduler.py(allowlist/deny-list)+arsenal/events.py(redact)"
-    tests: "tests/seams/test_scheduler_gate.py(allowlist/deny-list 两用例)"
+    tests: "tests/seams/contract-layer/test_scheduler_gate.py(allowlist/deny-list 两用例)"
     evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
     status: pending
     note: "已落地：allowlist 预检/deny-list/双池/形态限定/EventLog 留痕；待落地：授权登记记录/ROE 模板(v2-8)/清理闭环（随 live 批次）"
   - id: M7.6
     clause: "M7.6 验收断言（条件组机械判定/单次失败不升级/回传包含双池余额/守卫函数）"
     code: "arsenal/escalation.py"
-    tests: "tests/seams/test_escalation_state_machine.py"
+    tests: "tests/seams/contract-layer/test_escalation_state_machine.py"
     evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
     status: verified
     note: "负向两条全绿：单次失败不升级 + 缺双池余额拒落盘（文件不产生）"
