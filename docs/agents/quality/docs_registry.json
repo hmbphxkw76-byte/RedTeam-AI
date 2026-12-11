@@ -1051,6 +1051,16 @@
       "summary": "指标基线机读策略（v2 §M5.2 基线行照抄；劣化未登记即红；运行镜像 arsenal/contracts/）",
       "editable": true,
       "source_of_truth_for": "指标回归唯一对照源"
+    },
+    {
+      "path": "docs/agents/quality/roe-one-pager-template.md",
+      "role": "human-reference",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "ROE 一页纸模板（v2 §M6.3-2 [v2-8]：九项必填 + 开工自检 + 既有批次回填样例；模板不构成授权）",
+      "editable": true,
+      "source_of_truth_for": "批次 ROE 授权记录填写格式"
     }
   ],
   "header_scope": [

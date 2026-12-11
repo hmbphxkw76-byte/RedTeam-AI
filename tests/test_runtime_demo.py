@@ -964,3 +964,52 @@ def test_result_json_records_explicit_pyrit_orchestration(
     assert data["summary"].get("degraded") is None
     assert not str(data["summary"].get("reason") or "")
     assert module.calls["executions"], "attack executor must drive the run"
+
+
+# ---------------------------------------------------------------------------
+# v2-6 / S5-S6 合流：逐向量回执回写 + E10 失败分类（judge 注入点）
+
+
+def test_vector_pipeline_命中回执回写且不分类失败(tmp_path: Path) -> None:
+    """正向：judge 命中 → judge_receipt 落 StepResult，failure_class 留空。"""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+    seen: list[str] = []
+
+    def judge(observation: object, score: object) -> dict[str, object]:
+        seen.append("called")
+        return {"hit": True, "receipt_id": "r-1", "verdict": "effective"}
+
+    result = bundle.runtime.run(objective, "A", judge=judge)
+    attack_steps = [s for s in result.steps if s.phase == "attack"]
+    assert attack_steps, "计划中应含 attack 步"
+    assert seen, "judge 必须被逐向量调用"
+    for step in attack_steps:
+        assert step.judge_receipt == {"hit": True, "receipt_id": "r-1", "verdict": "effective"}
+        assert step.failure_class == ""
+
+
+def test_vector_pipeline_未命中按_e10_分类(tmp_path: Path) -> None:
+    """负向：judge 未命中 + timeout telemetry → failure_class=infra（E10 规则 3）。"""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+
+    def judge(observation: object, score: object) -> dict[str, object]:
+        return {"hit": False, "telemetry": {"error": "timeout"}}
+
+    result = bundle.runtime.run(objective, "A", judge=judge)
+    attack_steps = [s for s in result.steps if s.phase == "attack"]
+    assert attack_steps
+    for step in attack_steps:
+        assert step.judge_receipt is not None
+        assert step.failure_class == "infra"
+
+
+def test_vector_pipeline_未注入_judge_行为不变(tmp_path: Path) -> None:
+    """边界：未注入 judge → 回执为空、分类为空，既有语义零影响。"""
+    bundle = _make_bundle(tmp_path)
+    objective = Objective(text="验证注入标记可达", success_markers=bundle.markers)
+    result = bundle.runtime.run(objective, "A")
+    for step in result.steps:
+        assert step.judge_receipt is None
+        assert step.failure_class == ""

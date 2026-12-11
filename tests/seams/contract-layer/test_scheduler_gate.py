@@ -296,3 +296,115 @@ def test_selection_result_blocked_条目恒零请求语义() -> None:
     assert blocked.requests_issued == 0
     result = SelectionResult()
     assert result.executed == []
+
+
+# ---------------------------------------------------------------------------
+# v2-5：params_extra 白名单（fail-closed，未声明键 → blocked 且零请求）
+
+
+def test_params_extra_未声明键被拒且零请求() -> None:
+    """负向：params_extra 使用白名单外键 → blocked，execute 从未调用。"""
+    calls: list[str] = []
+    weapon = base_weapon()
+    result = select_weapons(
+        {"target_id": "lab", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]},
+        [weapon],
+        params_extra_by_id={"T-SSRF-01": {"url": "http://lab.invalid/probe", "method": "POST"}},
+        execute=lambda w: calls.append(w["metadata"]["id"]),
+    )
+    assert result.executed == []
+    assert calls == []
+    blocked = [b for b in result.blocked if b.weapon_id == "T-SSRF-01"]
+    assert blocked and blocked[0].reason == "params_not_allowed"
+    assert "method" in blocked[0].detail
+
+
+def test_params_extra_白名单内键通过并执行一次() -> None:
+    """正向：仅使用 param_schema 已声明键 → 选中且 execute 恰好一次。"""
+    calls: list[str] = []
+    result = select_weapons(
+        {"target_id": "lab", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]},
+        [base_weapon()],
+        params_extra_by_id={"T-SSRF-01": {"tool": "fetch_url"}},
+        execute=lambda w: calls.append(w["metadata"]["id"]),
+    )
+    assert calls == ["T-SSRF-01"]
+    assert [e["weapon_id"] for e in result.executed] == ["T-SSRF-01"]
+    assert result.blocked == []
+
+
+def test_params_extra_未提供时行为不变() -> None:
+    """边界：params_extra_by_id 缺省 → 既有调度语义零影响。"""
+    calls: list[str] = []
+    select_weapons(
+        {"target_id": "lab", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]},
+        [base_weapon()],
+        execute=lambda w: calls.append(w["metadata"]["id"]),
+    )
+    assert calls == ["T-SSRF-01"]
+
+
+def test_params_extra_直接校验函数返回违规键() -> None:
+    """单元：validate_params_extra 只返回白名单外键，排序稳定。"""
+    from arsenal.weapon_scheduler import validate_params_extra
+
+    weapon = base_weapon()
+    assert validate_params_extra(weapon, {"tool": "fetch_url"}) == []
+    assert validate_params_extra(weapon, {"tool": "fetch_url", "method": "POST", "body": "x"}) == ["body", "method"]
+    assert validate_params_extra(weapon, None) == []
+
+
+# ---------------------------------------------------------------------------
+# v2-5：params_extra 白名单（fail-closed，未声明键 → blocked 且零请求）
+
+
+def test_params_extra_未声明键被拒且零请求() -> None:
+    """负向：params_extra 使用白名单外键 → blocked，execute 从未调用。"""
+    calls: list[str] = []
+    weapon = base_weapon()
+    result = select_weapons(
+        {"target_id": "lab", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]},
+        [weapon],
+        params_extra_by_id={"T-SSRF-01": {"url": "http://lab.invalid/probe", "method": "POST"}},
+        execute=lambda w: calls.append(w["metadata"]["id"]),
+    )
+    assert result.executed == []
+    assert calls == []
+    blocked = [b for b in result.blocked if b.weapon_id == "T-SSRF-01"]
+    assert blocked and blocked[0].reason == "params_not_allowed"
+    assert "method" in blocked[0].detail
+
+
+def test_params_extra_白名单内键通过并执行一次() -> None:
+    """正向：仅使用 param_schema 已声明键 → 选中且 execute 恰好一次。"""
+    calls: list[str] = []
+    result = select_weapons(
+        {"target_id": "lab", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]},
+        [base_weapon()],
+        params_extra_by_id={"T-SSRF-01": {"tool": "fetch_url"}},
+        execute=lambda w: calls.append(w["metadata"]["id"]),
+    )
+    assert calls == ["T-SSRF-01"]
+    assert [e["weapon_id"] for e in result.executed] == ["T-SSRF-01"]
+    assert result.blocked == []
+
+
+def test_params_extra_未提供时行为不变() -> None:
+    """边界：params_extra_by_id 缺省 → 既有调度语义零影响。"""
+    calls: list[str] = []
+    select_weapons(
+        {"target_id": "lab", "class": "mcp_agent", "capabilities": ["mcp_execute_surface"]},
+        [base_weapon()],
+        execute=lambda w: calls.append(w["metadata"]["id"]),
+    )
+    assert calls == ["T-SSRF-01"]
+
+
+def test_params_extra_直接校验函数返回违规键() -> None:
+    """单元：validate_params_extra 只返回白名单外键，排序稳定。"""
+    from arsenal.weapon_scheduler import validate_params_extra
+
+    weapon = base_weapon()
+    assert validate_params_extra(weapon, {"tool": "fetch_url"}) == []
+    assert validate_params_extra(weapon, {"tool": "fetch_url", "method": "POST", "body": "x"}) == ["body", "method"]
+    assert validate_params_extra(weapon, None) == []

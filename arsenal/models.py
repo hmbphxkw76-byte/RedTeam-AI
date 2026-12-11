@@ -138,6 +138,10 @@ class StepResult(_Model):
     thought: str = ""
     decision: str = ""
     action: dict[str, Any] | None = None
+    # v2-6（S5/S6 合流）：逐向量回执回写；命中即移出队列（不再重试），
+    # 未命中按 E10 机械映射登记 failure_class（defense|params|infra|protocol）。
+    judge_receipt: dict[str, Any] | None = None
+    failure_class: str = ""
 
 
 @dataclass(init=False)

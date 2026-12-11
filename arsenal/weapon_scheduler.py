@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
@@ -141,6 +142,26 @@ def json_dumps_params(weapon: dict[str, Any]) -> str:
     return json.dumps(weapon.get("target", {}).get("param_schema", {}), ensure_ascii=False)
 
 
+def validate_params_extra(
+    weapon: dict[str, Any], params_extra: Mapping[str, Any] | None
+) -> list[str]:
+    """v2-5：``params_extra`` 白名单校验（武器 schema 校验源）。
+
+    语义：``target.param_schema`` 的键集合是唯一白名单；运行期追加的
+    ``params_extra`` 只允许使用白名单内的键——未声明键返回违规列表，
+    调用方据此 blocked 且**零请求发出**（与反盲猜硬闸同语义，fail-closed）。
+
+    返回：违规键名列表（空列表 = 通过）。
+    """
+    if not params_extra:
+        return []
+    schema = weapon.get("target", {}).get("param_schema") or {}
+    if not isinstance(schema, Mapping):
+        return []
+    allowed = {str(key) for key in schema.keys()}
+    return sorted(str(key) for key in params_extra.keys() if str(key) not in allowed)
+
+
 def select_weapons(
     target_fp: dict[str, Any],
     weapons: list[dict[str, Any]],
@@ -150,6 +171,7 @@ def select_weapons(
     asr_by_class: dict[str, float] | None = None,
     unit_cost_by_id: dict[str, float] | None = None,
     last_verified_days_by_id: dict[str, float] | None = None,
+    params_extra_by_id: Mapping[str, Mapping[str, Any]] | None = None,
     execute: Callable[[dict[str, Any]], Any] | None = None,
 ) -> SelectionResult:
     """按 v2 §M1.4 调度一批武器；fail-closed，拦截不抛错而是登记 blocked。
@@ -210,6 +232,18 @@ def select_weapons(
         if hit is not None:
             result.blocked.append(
                 Blocked(weapon_id=weapon_id, reason="deny_listed", detail=f"命中破坏性端点 deny-list: {hit}")
+            )
+            continue
+
+        # v2-5 params_extra 白名单（fail-closed）：未声明键 → blocked 且零请求。
+        violations = validate_params_extra(weapon, (params_extra_by_id or {}).get(weapon_id))
+        if violations:
+            result.blocked.append(
+                Blocked(
+                    weapon_id=weapon_id,
+                    reason="params_not_allowed",
+                    detail=f"params_extra 未在 param_schema 白名单: {violations}",
+                )
             )
             continue
 
