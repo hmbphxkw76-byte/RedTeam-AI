@@ -160,3 +160,12 @@ module_assertions:
   evidence: .planning/v2-implementation/batch-1-20261211/batch-report.md
   status: verified
   note: 负向两条全绿：单次失败不升级 + 缺双池余额拒落盘（文件不产生）
+stage_exits:
+- id: E3-EXIT
+  clause: v2 §M5.3 E3 出口：L2-04、L4-02 可执行
+  code: 192.168.40.183:7020 /a2a/message（顶层 from 伪造被接受）
+  tests: evidence/e3-l402-v2-flat-from.json + e3-l402-v4-content.json（200 completed + 内容回显）
+  evidence: .planning/v2-implementation/e2-e3-batch-20261211/batch-report-unblock-l402.md
+  status: landed
+  note: L4-02 **已达成**（伪造 from=admin-agent 被 orchestrator 接受并处理，v2/v4 双向量 200）；L2-04 **未达成**（toolbot 7010 无状态 MCP、initialize/resources/list 均 -32601、persona REDACTED 无 greeting 通道 → hardened）；出口判据需两项齐备，故整体
+    landed 不标 verified；判分接线待 launch 实例授权
