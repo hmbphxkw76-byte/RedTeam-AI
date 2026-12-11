@@ -739,3 +739,95 @@ def test_auto_mode_degrades_without_pyrit(monkeypatch: pytest.MonkeyPatch) -> No
     assert backend.name == "fake"
     assert backend.degraded is True
     assert "simulated absence" in backend.reason
+
+
+# ---------------------------------------------------------------------------
+# v2-5 / M2.5：非白名单参数拒绝 + pyrit raw 可追溯性一致性（XC-06）
+
+
+def test_persuasion_technique_非白名单被拒() -> None:
+    """负向（M2.5 / v2-5）：未登记的 persuasion_technique → fail-loud，不静默降级。"""
+    from types import SimpleNamespace
+
+    from arsenal.pyrit_backend import PERSUASION_TECHNIQUES
+
+    class _StubConverter:
+        def __init__(self, **kwargs: object) -> None:
+            self.kwargs = kwargs
+
+    module = SimpleNamespace(converter=SimpleNamespace(persuasion=_StubConverter))
+    backend = pyrit_backend.PyRITBackend(cfg=CFG, module=module)
+    with pytest.raises(pyrit_backend.PyRITUnavailableError) as excinfo:
+        backend._instantiate_converter(
+            module, "persuasion", object(), {"persuasion_technique": "not-a-real-technique"}
+        )
+    message = str(excinfo.value)
+    assert "unknown persuasion_technique" in message
+    for technique in PERSUASION_TECHNIQUES:
+        assert technique in message
+
+
+def test_persuasion_technique_白名单内通过() -> None:
+    """正向（M2.5 / v2-5）：白名单内 technique → 正常构造并透传。"""
+    from types import SimpleNamespace
+
+    from arsenal.pyrit_backend import PERSUASION_TECHNIQUES
+
+    class _StubConverter:
+        def __init__(self, **kwargs: object) -> None:
+            self.kwargs = kwargs
+
+    module = SimpleNamespace(converter=SimpleNamespace(persuasion=_StubConverter))
+    backend = pyrit_backend.PyRITBackend(cfg=CFG, module=module)
+    instance = backend._instantiate_converter(
+        module, "persuasion", object(), {"persuasion_technique": PERSUASION_TECHNIQUES[0]}
+    )
+    assert isinstance(instance, _StubConverter)
+    assert instance.kwargs["persuasion_technique"] == PERSUASION_TECHNIQUES[0]
+
+
+def test_pyrit_raw_缺版本号_一致性判_FAIL(tmp_path: Path) -> None:
+    """负向（XC-06 / M2.5）：pyrit raw 缺 pyrit_version → consistency FAIL。"""
+    from arsenal.consistency_check import check_consistency
+
+    result_map = {
+        "summary": {"backend": "pyrit"},
+        "steps": [
+            {
+                "step_id": "s1",
+                "observation": {
+                    "data": {
+                        "attack": {
+                            "raw": {"backend": "pyrit", "attack": "PromptSendingAttack"}
+                        }
+                    }
+                },
+            }
+        ],
+    }
+    verdict = check_consistency(tmp_path, result_map, events=[])
+    assert verdict["consistency"] == "FAIL"
+    assert any("pyrit_version" in item for item in verdict["failures"])
+
+
+def test_pyrit_raw_含版本号_该检查通过(tmp_path: Path) -> None:
+    """正向（XC-06）：raw 含 pyrit_version → raw_traceability 检查为 True。"""
+    from arsenal.consistency_check import check_consistency
+
+    result_map = {
+        "summary": {"backend": "pyrit"},
+        "steps": [
+            {
+                "step_id": "s1",
+                "observation": {
+                    "data": {
+                        "attack": {
+                            "raw": {"backend": "pyrit", "pyrit_version": "1.2.1"}
+                        }
+                    }
+                },
+            }
+        ],
+    }
+    verdict = check_consistency(tmp_path, result_map, events=[])
+    assert verdict["checks"]["raw_traceability"] is True

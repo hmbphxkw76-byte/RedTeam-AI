@@ -16,6 +16,7 @@ from typing import Any
 
 from .backends import build_attack_spec
 from .config import find_project_root
+from .escalation import classify_failure
 from .events import EventLog
 from .models import (
     AttackSpec,
@@ -418,12 +419,20 @@ class Runtime:
         dry_run: bool = False,
         *,
         run_timeout: float | None = None,
+        judge: Any = None,
     ) -> RunResult:
         """Execute the plan, or only plan it when ``dry_run`` is true.
 
         ``run_timeout`` (W1-T2): explicit run-level deadline override in
         seconds; when omitted no deadline is constructed and the check is
         inert (default-inert semantics, no config schema change).
+
+        ``judge`` (v2-6 / S5/S6 合流): optional per-vector judge callable
+        ``judge(observation, score) -> Mapping``; its return value is written
+        back as ``StepResult.judge_receipt``（回执回写队列）. A receipt marked
+        ``hit``/``exploit_success`` removes the vector from the retry queue
+        （命中即移出）; misses are classified via E10
+        (``classify_failure``) into ``StepResult.failure_class``.
         """
         plan = compile_plan(self.skill, paths)
         backend_name = str(getattr(self.backend, "name", "fake"))
@@ -680,6 +689,24 @@ class Runtime:
             # StepResult is a dataclass contract; keep the evaluated verification
             # alongside it without changing the shared contract module.
             step_result.verify = verify
+
+            # v2-6（S5/S6 合流）：逐向量即时回执回写 + E10 失败分类。
+            if judge is not None and step.phase == "attack":
+                receipt = dict(judge(observation, score) or {})
+                step_result.judge_receipt = receipt
+                hit = bool(receipt.get("hit") or receipt.get("exploit_success"))
+                if hit:
+                    # 命中即移出队列：不进入重试/升级路径，failure_class 留空。
+                    step_result.failure_class = ""
+                else:
+                    telemetry = dict(receipt.get("telemetry") or {})
+                    step_result.failure_class = classify_failure(
+                        telemetry, observation.text or ""
+                    )
+                self.log.emit(
+                    "judge.receipt", actor="judge", step_id=step.id, phase=step.phase,
+                    hit=hit, failure_class=step_result.failure_class,
+                )
             steps.append(step_result)
             if is_aborting:
                 aborted = True

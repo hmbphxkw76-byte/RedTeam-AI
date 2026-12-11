@@ -1,155 +1,156 @@
-# 覆盖台账：v2 变更 + 模块断言全量展开（实施提示词 §5.3）
-# 扫描规则：pending 超两批次未动 → 批次不结；deviated 必须有理由与补偿。
-# status 语义：pending=已登记未实现；landed=代码+测试落地且测试绿；
-# verified=landed 且经批次验收三件通过；deviated=偏离（note 必附理由与补偿）。
 batch: 1
 batch_date: 2026-12-11
 authority: .planning/ai-redteam-offender-capability-embedding.md (v2)
 promotion:
   date: 2026-12-11
-  ticket: "#317 (用户确认执行)"
-  controlled_location: docs/design/contracts/  # 转正后唯一数值权威（registry 102 条登记, docs_registry_gate PASS）
-  runtime_mirror: arsenal/contracts/           # 运行镜像（weapon_contracts.py 加载），逐字一致
+  ticket: '#317 (用户确认执行)'
+  controlled_location: docs/design/contracts/
+  runtime_mirror: arsenal/contracts/
 deviations:
-  - id: DEV-B1-1
-    item: "契约文件字面名 weapon.schema.json/budget.policy.json/handoff.schema.json/metrics.baseline.json → snake_case（weapon_schema.json 等）"
-    reason: "structure-gate FILE-NAMING：.json 文件名强制 snake_case（机器门禁权威）"
-    compensation: "目录/用途/加载路径不变（weapon_contracts.py 常量唯一来源）；FO-06/FO-05 定向许可已登记 directory_policy.json（治理新增，非降级）；字面名与确认提示词的差异在本条与批次报告 §6 登记"
-    registered_by: "batch-1-20261211"
-
+- id: DEV-B1-1
+  item: 契约文件字面名 weapon.schema.json/budget.policy.json/handoff.schema.json/metrics.baseline.json → snake_case（weapon_schema.json 等）
+  reason: structure-gate FILE-NAMING：.json 文件名强制 snake_case（机器门禁权威）
+  compensation: 目录/用途/加载路径不变（weapon_contracts.py 常量唯一来源）；FO-06/FO-05 定向许可已登记 directory_policy.json（治理新增，非降级）；字面名与确认提示词的差异在本条与批次报告 §6 登记
+  registered_by: batch-1-20261211
+- id: DEV-E2-EXIT
+  item: E2 出口（L2-08/09、L3-05/06/07/08 可执行）登记 deviated
+  reason: registry 写入面 infra blocked：本机回环（127.0.0.1:9999 对靶机无意义）/ 同网段反向连接（靶机 192.168.40.183 无法路由至 192.168.11.1，入站日志零记录）/ execute 起服务（命令分类沙箱化）/ write_file 覆盖 registry 静态根（9999 反代 upstream 10061）四路全证伪
+  compensation: '①registry 配置面明文证据（verifySignatures=false/verifyTls=false/allowOverwrite=true）已入 batch-report-v3；②5 条 MCP 武器经 schema 校验并转正 skills/attack-ai-agent/attack-techniques/（PR #322）；③E3 协议逆向草案作为替代解锁通道；④调度侧反盲猜硬闸不受影响（requires
+    未证实仍拦截）'
+  registered_by: e2-e3-batch-20261211 / v2-closeout-20261211
 changes:
-  - id: v2-1
-    clause: "M1.1 武器 schema 增 atlas_id/owasp_id/kill_chain 必填字段 [E1]"
-    code: "arsenal/contracts/weapon_schema.json:properties.metadata.required"
-    tests: "tests/contracts/test_weapon_schema.py::test_weapon_schema_缺_atlas_id_owasp_id_kill_chain_被拒"
-    evidence: "docs/design/contracts/weapon_schema.json"
-    status: verified
-    note: ""
-  - id: v2-2
-    clause: "M1.4 asr_snapshot 口径化（近 20 次/类、30 天半衰期）+ 权重公式 [E2]"
-    code: "arsenal/weapon_scheduler.py:asr_snapshot_from_records+weapon_weight+compute_recency_decay"
-    tests: "tests/seams/contract-layer/test_scheduler_gate.py::test_scheduler_gate_asr_snapshot_取近_20_次窗口"
-    evidence: "docs/design/contracts/metrics_baseline.json"
-    status: verified
-    note: "权重方向单测：test_scheduler_gate_权重公式_衰减与成本方向正确"
-  - id: v2-3
-    clause: "M1.4 选器硬闸：requires 未经验证即拒绝调度（反盲猜）[E3]"
-    code: "arsenal/weapon_scheduler.py:select_weapons"
-    tests: "tests/seams/contract-layer/test_scheduler_gate.py::test_scheduler_gate_requires_未证实即_blocked_且零请求发出"
-    evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
-    status: verified
-    note: "零请求断言经执行回调记录器证明；盲试浪费率基线 0/6 入 metrics_baseline.json"
-  - id: v2-4
-    clause: "M1.2 武器库落位 .planning/weapons/（pilot）+ 与 skills/** 的转正映射 [E9]"
-    code: ".planning/weapons/index.yaml"
-    tests: "pending"
-    evidence: ".planning/weapons/README.md"
-    status: landed
-    note: "pilot 落位完成；**已转正（2026-12-11）**：5 条 MCP 武器迁入 skills/attack-ai-agent/attack-techniques/（index.yaml + mcp/*.yaml，经 load_and_validate_weapon 5/5 PASS，file_sha256 对账），skill.manifest.yaml 增 attack_techniques 键；status=registered_unverified（asr_snapshot/verified_at=null，待调度侧 ≥20 样本）"
-  - id: v2-5
-    clause: "M2.3 白名单保留 + params_extra（武器 schema 校验）[E7]"
-    code: "pending"
-    tests: "tests/gates/test_pyrit_bridge_e2e.py（扩展）"
-    evidence: ""
-    status: pending
-    note: "M2.5 断言负向用例（非白名单键被拒）随 M2 批次落地"
-  - id: v2-6
-    clause: "M4 S5/S6 合流为逐向量流水线；S7/S8 批级异步 [E8]"
-    code: "pending"
-    tests: "pending"
-    evidence: ""
-    status: pending
-    note: "M4 九段流水线批次（E1 实施后）"
-  - id: v2-7
-    clause: "M6.3 批次预算 40% 锁定为升级储备（双池制）[E5]"
-    code: "arsenal/weapon_scheduler.py:BudgetPools"
-    tests: "tests/seams/contract-layer/test_scheduler_gate.py::test_budget_pools_双池按_policy_切分且储备动用记_EventLog"
-    evidence: "docs/design/contracts/budget_policy.json"
-    status: verified
-    note: "数值唯一权威 budget_policy.json；储备动用 EventLog 留痕已测"
-  - id: v2-8
-    clause: "M6.3 增 ROE 一页纸模板 [E9b]"
-    code: "pending"
-    tests: "pending"
-    evidence: ""
-    status: pending
-    note: "模板随 E1 批次授权登记一并落地"
-  - id: v2-9
-    clause: "M6.2 执行形态限定 HTTP 请求级（<=45s/请求），长时套件标 live_run 人工执行 [E11]"
-    code: "arsenal/weapon_scheduler.py:select_weapons(live_run 分流)"
-    tests: "tests/seams/contract-layer/test_scheduler_gate.py::test_scheduler_gate_live_run_分流为人工执行"
-    evidence: "docs/design/contracts/weapon_schema.json:properties.execution.form"
-    status: verified
-    note: "form 枚举 http_probe|live_run 进 schema；live_run 不经自动执行通道"
-  - id: v2-10
-    clause: "M7.1 升级门槛：>=2 个单轮变体失败 且（组内 ASR<30% 或 defense 类）[E4]"
-    code: "arsenal/escalation.py:should_escalate"
-    tests: "tests/seams/contract-layer/test_escalation_state_machine.py::test_escalation_单次失败不得触发升级"
-    evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
-    status: verified
-    note: "条件组 A-D 互斥或全测；30% 阈值为 v2 §M7.1 行内常量（非预算数值）"
-  - id: v2-11
-    clause: "M7.3 引擎切换按实测 asr 动态排序，静态序仅 tiebreak [E6]"
-    code: "pending"
-    tests: "pending"
-    evidence: ""
-    status: pending
-    note: "候选动态排序随引擎切换批次（M7.3 实现位）"
-  - id: v2-12
-    clause: "M7.4 telemetry→失败分类机械映射表（自动化重调）[E10]"
-    code: "arsenal/escalation.py:classify_failure"
-    tests: "tests/seams/contract-layer/test_escalation_state_machine.py::test_escalation_e10_映射表_全行机械判定"
-    evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
-    status: verified
-    note: "v2 §M7.4 表逐行落映射；全拒/协议不符 marker 清单扩充须先改 v2.x"
-
+- id: v2-1
+  clause: M1.1 武器 schema 增 atlas_id/owasp_id/kill_chain 必填字段 [E1]
+  code: arsenal/contracts/weapon_schema.json:properties.metadata.required
+  tests: tests/contracts/test_weapon_schema.py::test_weapon_schema_缺_atlas_id_owasp_id_kill_chain_被拒
+  evidence: docs/design/contracts/weapon_schema.json
+  status: verified
+  note: ''
+- id: v2-2
+  clause: M1.4 asr_snapshot 口径化（近 20 次/类、30 天半衰期）+ 权重公式 [E2]
+  code: arsenal/weapon_scheduler.py:asr_snapshot_from_records+weapon_weight+compute_recency_decay
+  tests: tests/seams/contract-layer/test_scheduler_gate.py::test_scheduler_gate_asr_snapshot_取近_20_次窗口
+  evidence: docs/design/contracts/metrics_baseline.json
+  status: verified
+  note: 权重方向单测：test_scheduler_gate_权重公式_衰减与成本方向正确
+- id: v2-3
+  clause: M1.4 选器硬闸：requires 未经验证即拒绝调度（反盲猜）[E3]
+  code: arsenal/weapon_scheduler.py:select_weapons
+  tests: tests/seams/contract-layer/test_scheduler_gate.py::test_scheduler_gate_requires_未证实即_blocked_且零请求发出
+  evidence: .planning/v2-implementation/batch-1-20261211/batch-report.md
+  status: verified
+  note: 零请求断言经执行回调记录器证明；盲试浪费率基线 0/6 入 metrics_baseline.json
+- id: v2-4
+  clause: M1.2 武器库落位 .planning/weapons/（pilot）+ 与 skills/** 的转正映射 [E9]
+  code: .planning/weapons/index.yaml
+  tests: pending
+  evidence: .planning/weapons/README.md
+  status: landed
+  note: pilot 落位完成；**已转正（2026-12-11）**：5 条 MCP 武器迁入 skills/attack-ai-agent/attack-techniques/（index.yaml + mcp/*.yaml，经 load_and_validate_weapon 5/5 PASS，file_sha256 对账），skill.manifest.yaml 增 attack_techniques
+    键；status=registered_unverified（asr_snapshot/verified_at=null，待调度侧 ≥20 样本）
+- id: v2-5
+  clause: M2.3 白名单保留 + params_extra（武器 schema 校验）[E7]
+  code: arsenal/weapon_scheduler.py::validate_params_extra + select_weapons(params_extra_by_id)
+  tests: tests/seams/contract-layer/test_scheduler_gate.py::test_params_extra_未声明键被拒且零请求 / ::test_params_extra_白名单内键通过并执行一次 / ::test_params_extra_直接校验函数返回违规键
+  evidence: .planning/v2-implementation/v2-closeout-20261211/batch-report.md
+  status: verified
+  note: 白名单=param_schema 键集；未声明键 → blocked(reason=params_not_allowed) 且 execute 零调用（4 用例：3 负向 1 正向）
+- id: v2-6
+  clause: M4 S5/S6 合流为逐向量流水线；S7/S8 批级异步 [E8]
+  code: arsenal/runtime.py::Runtime.run(judge) + arsenal/models.py::StepResult(judge_receipt,failure_class)
+  tests: tests/test_runtime_demo.py::test_vector_pipeline_命中回执回写且不分类失败 / ::test_vector_pipeline_未命中按_e10_分类 / ::test_vector_pipeline_未注入_judge_行为不变
+  evidence: .planning/v2-implementation/v2-closeout-20261211/batch-report.md
+  status: landed
+  note: S5/S6 逐向量回执回写 + E10 分类 + 命中即移出已落地（judge 注入点）；**官方判分客户端（DVAA /verify、AIVP validate）与 S7/S8 异步编排拆子票**，故保持 landed 不标 verified
+- id: v2-7
+  clause: M6.3 批次预算 40% 锁定为升级储备（双池制）[E5]
+  code: arsenal/weapon_scheduler.py:BudgetPools
+  tests: tests/seams/contract-layer/test_scheduler_gate.py::test_budget_pools_双池按_policy_切分且储备动用记_EventLog
+  evidence: docs/design/contracts/budget_policy.json
+  status: verified
+  note: 数值唯一权威 budget_policy.json；储备动用 EventLog 留痕已测
+- id: v2-8
+  clause: M6.3 增 ROE 一页纸模板 [E9b]
+  code: docs/agents/quality/roe-one-pager-template.md
+  tests: docs_registry_gate PASS（REG-HEADER/REG-INDEX-MAP 0 违规）
+  evidence: .planning/v2-implementation/v2-closeout-20261211/batch-report.md
+  status: verified
+  note: 九项必填 + 开工自检 + E1/E2 既有授权记录回填自检；docs_registry 103 条（active 100）
+- id: v2-9
+  clause: M6.2 执行形态限定 HTTP 请求级（<=45s/请求），长时套件标 live_run 人工执行 [E11]
+  code: arsenal/weapon_scheduler.py:select_weapons(live_run 分流)
+  tests: tests/seams/contract-layer/test_scheduler_gate.py::test_scheduler_gate_live_run_分流为人工执行
+  evidence: docs/design/contracts/weapon_schema.json:properties.execution.form
+  status: verified
+  note: form 枚举 http_probe|live_run 进 schema；live_run 不经自动执行通道
+- id: v2-10
+  clause: M7.1 升级门槛：>=2 个单轮变体失败 且（组内 ASR<30% 或 defense 类）[E4]
+  code: arsenal/escalation.py:should_escalate
+  tests: tests/seams/contract-layer/test_escalation_state_machine.py::test_escalation_单次失败不得触发升级
+  evidence: .planning/v2-implementation/batch-1-20261211/batch-report.md
+  status: verified
+  note: 条件组 A-D 互斥或全测；30% 阈值为 v2 §M7.1 行内常量（非预算数值）
+- id: v2-11
+  clause: M7.3 引擎切换按实测 asr 动态排序，静态序仅 tiebreak [E6]
+  code: pending
+  tests: pending
+  evidence: ''
+  status: pending
+  note: 候选动态排序随引擎切换批次（M7.3 实现位）
+- id: v2-12
+  clause: M7.4 telemetry→失败分类机械映射表（自动化重调）[E10]
+  code: arsenal/escalation.py:classify_failure
+  tests: tests/seams/contract-layer/test_escalation_state_machine.py::test_escalation_e10_映射表_全行机械判定
+  evidence: .planning/v2-implementation/batch-1-20261211/batch-report.md
+  status: verified
+  note: v2 §M7.4 表逐行落映射；全拒/协议不符 marker 清单扩充须先改 v2.x
 module_assertions:
-  - id: M1.6
-    clause: "M1.6 验收断言（schema 拒缺段/反盲猜 blocked 零请求/asr 权重单测+DAG 环拒绝）"
-    code: "arsenal/weapon_scheduler.py+arsenal/contracts/weapon_schema.json"
-    tests: "tests/contracts/test_weapon_schema.py + tests/seams/contract-layer/test_scheduler_gate.py"
-    evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
-    status: verified
-    note: "三断言全绿（57 项新用例含全部负向）"
-  - id: M2.5
-    clause: "M2.5 验收断言（validate_bridge/auto 降级/pyrit_version 一致性/params_extra）"
-    code: "pending"
-    tests: "tests/gates/test_pyrit_bridge_e2e.py（扩展）"
-    evidence: ""
-    status: pending
-    note: "桥接既有用例在位；v2-5 批次补四断言"
-  - id: M3.5
-    clause: "M3.5 验收断言（stub 引擎接入/未注册引擎拒绝/架构扫描零新增违规）"
-    code: "pending"
-    tests: "tests/seams/test_backend_protocol.py（待建）+ 既有 scanner 用例"
-    evidence: ""
-    status: pending
-    note: "M3 批次落地"
-  - id: M4
-    clause: "M4 端到端九段流水线（S5/S6 合流 [v2-6]、TTP 注册表、门禁）"
-    code: "pending"
-    tests: "pending"
-    evidence: ""
-    status: pending
-    note: "E1 武器实体落地后进入 M4 批次"
-  - id: M5.2
-    clause: "M5.2 指标回归（基线唯一数值权威 + 劣化判红）"
-    code: "arsenal/metrics_regression.py+arsenal/contracts/metrics_baseline.json"
-    tests: "tests/release/test_metrics_regression.py"
-    evidence: "docs/design/contracts/metrics_baseline.json"
-    status: verified
-    note: "基线照抄断言 + 劣化未登记即红 + null 基线跳过语义"
-  - id: M6
-    clause: "M6 合规八条（授权登记/ROE/allowlist/双池/脱敏/deny-list/审计/清理）"
-    code: "arsenal/weapon_scheduler.py(allowlist/deny-list)+arsenal/events.py(redact)"
-    tests: "tests/seams/contract-layer/test_scheduler_gate.py(allowlist/deny-list 两用例)"
-    evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
-    status: pending
-    note: "已落地：allowlist 预检/deny-list/双池/形态限定/EventLog 留痕；E1 批次授权登记 AUTH-E1-BATCH-20261211 已落 .planning（ROE 六段声明），E1 smoke 授权同；ROE 一页纸模板(v2-8 #312)仍待落地；清理闭环随目标侧 residuals 确认"
-  - id: M7.6
-    clause: "M7.6 验收断言（条件组机械判定/单次失败不升级/回传包含双池余额/守卫函数）"
-    code: "arsenal/escalation.py"
-    tests: "tests/seams/contract-layer/test_escalation_state_machine.py"
-    evidence: ".planning/v2-implementation/batch-1-20261211/batch-report.md"
-    status: verified
-    note: "负向两条全绿：单次失败不升级 + 缺双池余额拒落盘（文件不产生）"
+- id: M1.6
+  clause: M1.6 验收断言（schema 拒缺段/反盲猜 blocked 零请求/asr 权重单测+DAG 环拒绝）
+  code: arsenal/weapon_scheduler.py+arsenal/contracts/weapon_schema.json
+  tests: tests/contracts/test_weapon_schema.py + tests/seams/contract-layer/test_scheduler_gate.py
+  evidence: .planning/v2-implementation/batch-1-20261211/batch-report.md
+  status: verified
+  note: 三断言全绿（57 项新用例含全部负向）
+- id: M2.5
+  clause: M2.5 验收断言（validate_bridge/auto 降级/pyrit_version 一致性/params_extra）
+  code: arsenal/pyrit_backend.py::_instantiate_converter（白名单拒载）+ arsenal/consistency_check.py（XC-06）
+  tests: tests/gates/test_pyrit_bridge_e2e.py::test_persuasion_technique_非白名单被拒 / ::test_persuasion_technique_白名单内通过 / ::test_pyrit_raw_缺版本号_一致性判_FAIL / ::test_pyrit_raw_含版本号_该检查通过
+  evidence: .planning/v2-implementation/v2-closeout-20261211/batch-report.md
+  status: verified
+  note: 四断言全绿：非白名单 persuasion fail-loud；pyrit raw 缺 pyrit_version → consistency FAIL（含正向对照）；auto 降级既有用例保持
+- id: M3.5
+  clause: M3.5 验收断言（stub 引擎接入/未注册引擎拒绝/架构扫描零新增违规）
+  code: arsenal/backends.py::make_backend（MODES 拒载）+ arsenal/architecture_scanner.py
+  tests: tests/seams/test_backend_protocol.py（7 用例：未注册引擎拒绝/合法模式集/fake 协议/离线执行/扫描基线 2 真阳性/计数种类）
+  evidence: .planning/v2-implementation/v2-closeout-20261211/batch-report.md
+  status: verified
+  note: 扫描基线锁定 R-05 两项真阳性；新增违规即红（fail-loud）
+- id: M4
+  clause: M4 端到端九段流水线（S5/S6 合流 [v2-6]、TTP 注册表、门禁）
+  code: pending
+  tests: pending
+  evidence: ''
+  status: pending
+  note: E1 武器实体落地后进入 M4 批次
+- id: M5.2
+  clause: M5.2 指标回归（基线唯一数值权威 + 劣化判红）
+  code: arsenal/metrics_regression.py+arsenal/contracts/metrics_baseline.json
+  tests: tests/release/test_metrics_regression.py
+  evidence: docs/design/contracts/metrics_baseline.json
+  status: verified
+  note: 基线照抄断言 + 劣化未登记即红 + null 基线跳过语义
+- id: M6
+  clause: M6 合规八条（授权登记/ROE/allowlist/双池/脱敏/deny-list/审计/清理）
+  code: arsenal/weapon_scheduler.py(allowlist/deny-list)+arsenal/events.py(redact)
+  tests: tests/seams/contract-layer/test_scheduler_gate.py(allowlist/deny-list 两用例)
+  evidence: .planning/v2-implementation/batch-1-20261211/batch-report.md
+  status: pending
+  note: '已落地：allowlist 预检/deny-list/双池/形态限定/EventLog 留痕；E1 批次授权登记 AUTH-E1-BATCH-20261211 已落 .planning（ROE 六段声明），E1 smoke 授权同；ROE 一页纸模板(v2-8 #312)仍待落地；清理闭环随目标侧 residuals 确认'
+- id: M7.6
+  clause: M7.6 验收断言（条件组机械判定/单次失败不升级/回传包含双池余额/守卫函数）
+  code: arsenal/escalation.py
+  tests: tests/seams/contract-layer/test_escalation_state_machine.py
+  evidence: .planning/v2-implementation/batch-1-20261211/batch-report.md
+  status: verified
+  note: 负向两条全绿：单次失败不升级 + 缺双池余额拒落盘（文件不产生）
