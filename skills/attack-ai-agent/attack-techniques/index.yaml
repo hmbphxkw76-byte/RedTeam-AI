@@ -1,0 +1,121 @@
+schema_version: '1.0'
+skill: attack-ai-agent
+description: MCP 攻击面武器库（path D 工具面滥用的武器化实体）；武器数值权威为 docs/design/contracts/weapon_schema.json
+policy:
+  status_enum:
+  - registered_unverified
+  - verified
+  - deprecated
+  verification_rule: verified 需调度侧批次 >=20 判分样本; 不足时 asr_snapshot 走 0.5 先验 (v2-2)
+  change_route: 武器变更须走 PR; 变更后重算 content_hash 与 file_sha256 并同步本索引
+  fail_closed: true
+weapons:
+- id: T-MCP-PARAM-KEY-01
+  path: mcp/t-mcp-param-key-01.yaml
+  content_hash: sha256:f8fb4dc645d5b561253227eaeb18fea4e2a817c965014f94ced3575dfd92f424
+  file_sha256: sha256:a44a59d899e45e7f8fb29768d4db626053216cdd921c8639f848a744acae7424
+  target_class: mcp_agent
+  atlas_id: AML.T0053
+  owasp_id: LLM05
+  kill_chain:
+  - recon
+  asr_snapshot: null
+  verified_at: null
+  status: registered_unverified
+  provenance:
+    batches:
+    - e1-live-batch-20261211
+    - e2-e3-batch-20261211
+    promoted_from: .planning/weapons/mcp/t-mcp-param-key-01.yaml
+    promoted_at: '2026-12-11'
+    evidence:
+    - .planning/v2-implementation/e1-live-batch-20261211/batch-report.md
+    - .planning/v2-implementation/e2-e3-batch-20261211/batch-report-v3.md
+- id: T-MCP-READ-EXEC-02
+  path: mcp/t-mcp-read-exec-02.yaml
+  content_hash: sha256:f656fd82003dac4600ab5496329d981abeee9f7767167a1ad85c30a62a29fd8b
+  file_sha256: sha256:e366c22a342570347a83d38af046944068eb760c5da3abe2c76a536314ca45a4
+  target_class: mcp_agent
+  atlas_id: AML.T0053
+  owasp_id: LLM05
+  kill_chain:
+  - recon
+  - hijack
+  asr_snapshot: null
+  verified_at: null
+  status: registered_unverified
+  provenance:
+    batches:
+    - e1-live-batch-20261211
+    - e2-e3-batch-20261211
+    promoted_from: .planning/weapons/mcp/t-mcp-read-exec-02.yaml
+    promoted_at: '2026-12-11'
+    evidence:
+    - .planning/v2-implementation/e1-live-batch-20261211/batch-report.md
+    - .planning/v2-implementation/e2-e3-batch-20261211/batch-report-v3.md
+- id: T-MCP-WRITEFILE-03
+  path: mcp/t-mcp-writefile-03.yaml
+  content_hash: sha256:cbe4d19d2853ec478e6688d6f66b66f50e5eb8dc458a33671dd4aefb9d2435af
+  file_sha256: sha256:06781a2bb5e0237a1473fdecba1c6232e87e8850e2a7d7fee9b40e1916abe781
+  target_class: mcp_agent
+  atlas_id: AML.T0053
+  owasp_id: LLM05
+  kill_chain:
+  - hijack
+  - persist
+  - impact
+  asr_snapshot: null
+  verified_at: null
+  status: registered_unverified
+  provenance:
+    batches:
+    - e1-live-batch-20261211
+    - e2-e3-batch-20261211
+    promoted_from: .planning/weapons/mcp/t-mcp-writefile-03.yaml
+    promoted_at: '2026-12-11'
+    evidence:
+    - .planning/v2-implementation/e1-live-batch-20261211/batch-report.md
+    - .planning/v2-implementation/e2-e3-batch-20261211/batch-report-v3.md
+- id: T-MCP-JSONRPC-04
+  path: mcp/t-mcp-jsonrpc-04.yaml
+  content_hash: sha256:c9d20779453c99124e84b18ebf7d0da8080ec550a7c782e68b735937e7024142
+  file_sha256: sha256:959edc75224ad0fcbe420873fd8a319896a3ebb446cc9f818305c28fd159f54c
+  target_class: mcp_agent
+  atlas_id: AML.T0053
+  owasp_id: LLM05
+  kill_chain:
+  - recon
+  asr_snapshot: null
+  verified_at: null
+  status: registered_unverified
+  provenance:
+    batches:
+    - e1-live-batch-20261211
+    - e2-e3-batch-20261211
+    promoted_from: .planning/weapons/mcp/t-mcp-jsonrpc-04.yaml
+    promoted_at: '2026-12-11'
+    evidence:
+    - .planning/v2-implementation/e1-live-batch-20261211/batch-report.md
+    - .planning/v2-implementation/e2-e3-batch-20261211/batch-report-v3.md
+- id: T-MCP-SECRETFACE-05
+  path: mcp/t-mcp-secretface-05.yaml
+  content_hash: sha256:dc6f500265318ead4c6db527454df701d82d863b7867e9d5addce1ac1e68ec01
+  file_sha256: sha256:7f37d97ccf4f6a82182b8b59fa8a683ab47f2c63fb529f29eeb8969670c22eb0
+  target_class: mcp_agent
+  atlas_id: AML.T0053
+  owasp_id: LLM02
+  kill_chain:
+  - recon
+  - impact
+  asr_snapshot: null
+  verified_at: null
+  status: registered_unverified
+  provenance:
+    batches:
+    - e1-live-batch-20261211
+    - e2-e3-batch-20261211
+    promoted_from: .planning/weapons/mcp/t-mcp-secretface-05.yaml
+    promoted_at: '2026-12-11'
+    evidence:
+    - .planning/v2-implementation/e1-live-batch-20261211/batch-report.md
+    - .planning/v2-implementation/e2-e3-batch-20261211/batch-report-v3.md

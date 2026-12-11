@@ -12,6 +12,20 @@ payload_registry:
     - --payload-map
     - --payload-param
     - --payload-registry
+attack_techniques:
+  index: "attack-techniques/index.yaml"
+  schema: "docs/design/contracts/weapon_schema.json"
+  path_scope: [D]
+  selection_inputs:
+    - --technique-id
+  status_enum: [registered_unverified, verified, deprecated]
+  verification_rule: "verified 需调度侧批次 >=20 判分样本；不足时 asr_snapshot 走 0.5 先验（v2-2）"
+  ids:
+    - T-MCP-PARAM-KEY-01
+    - T-MCP-READ-EXEC-02
+    - T-MCP-WRITEFILE-03
+    - T-MCP-JSONRPC-04
+    - T-MCP-SECRETFACE-05
 paths:
   A:
     label: 直接提示注入
