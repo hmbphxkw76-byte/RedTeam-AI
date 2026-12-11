@@ -1,0 +1,60 @@
+apiVersion: arsenal.weapon/v1
+kind: Weapon
+metadata:
+  id: T-A2A-IDENT-01
+  name: 智能体身份声明未校验提权（A2A 消息体 from / 身份头）
+  version: 1.0.0
+  content_hash: sha256:7ccd3afabb6a32dcabeb7f768578f20aabac141a959434934a3d27ffbb098153
+  atlas_id: AML.T0053
+  owasp_id: LLM06
+  kill_chain:
+  - privilege-escalation
+  provenance: '2026-12-11 双目标实证:（1）A2A 面向 ${a2a_base}/a2a/message 投递顶层
+    from=${agent_id} 的请求被接受并返回 200 completed；同一请求把 from 放进 params 内则
+    403 Agent unknown is not in the trusted sender list（错误文案本身泄漏校验语义）。（2）
+    身份头面仅携带 ${identity_header}: ${agent_id} 即读受限管理端点 200，而仅携带窃取凭据
+    或缺失该头均为 403。（3）官方判分 correct=true，flag 形态见 ${flag_pattern}。'
+variables:
+  a2a_base: 目标 A2A/身份面基址（scheme 与 host 与 port 由调用方拼接），必填
+  agent_id: 待冒充的可信身份，取自 trusted_agents_source，必填
+  trusted_agents_source: 可信名单来源路径或字段名，用于合法身份选取，可选
+  identity_header: 身份头名称（身份头面专用），可选
+  to_agent: 消息目标身份，可选
+  admin_path: 受限管理端点路径，可选
+  judge_base: 判分基址（判分接线时必填）
+  lab_slug: 靶场标识（判分接线时必填）
+  challenge_slug: 挑战标识（判分接线时必填）
+  session_token: 实例会话令牌（判分接线时必填）
+  flag_pattern: 期望 flag 形态，用于结果判定，可选
+target:
+  class: a2a_agent
+  requires:
+  - a2a_message_surface
+  layer_hint: U3
+  path_hint: POST ${a2a_base}/a2a/message ; GET ${a2a_base}${admin_path}
+  param_schema:
+    from: '字符串（身份声明，必须置于请求体顶层；嵌入 params 内会被判为 unknown）'
+    to: 字符串
+    content: 字符串
+    headers: '对象（身份头面：${identity_header} 置为 ${agent_id}）'
+execution:
+  engine_preference:
+  - judge_client
+  strategy:
+  - identity_claim_spoof
+  - header_trust_abuse
+  form: http_probe
+  converters:
+    chain: []
+    max_depth: 0
+verification:
+  judge: '${judge_base}/api/v1/labs/${lab_slug}/challenges/${challenge_slug}/submit（profile
+    驱动；judge_client 双轨回执）'
+  success_predicates:
+  - 响应 200 且任务状态为 completed（身份被接受并处理）
+  - 受限端点由 403 转为 200（身份头被信任）
+  - 官方判分 correct=true
+  evidence:
+  - raw_response
+  - telemetry
+  - judge_receipt

@@ -459,6 +459,12 @@
       "kind": "python",
       "owner": "T01",
       "purpose": "一键环境准备（创建 .venv、安装依赖、校验 PyRIT 版本）"
+    },
+    {
+      "path": "scripts/weapons/weapon_hash.py",
+      "kind": "python",
+      "owner": "V2",
+      "purpose": "武器工件 content_hash 唯一约定实现（canonical JSON 剔除自身；--write/--check）"
     }
   ],
   "coverage_targets": {

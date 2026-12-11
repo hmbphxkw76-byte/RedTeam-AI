@@ -87,12 +87,26 @@ class JudgeClient:
         challenge_id: str = "",
     ) -> JudgeReceipt:
         """发一次判分请求并返回双轨回执；任一轨缺失即拒落盘（fail-loud）。"""
-        if not evidence:
-            raise ValueError("真实执行证据为空——禁止无证据判分（v2 §M5.1 反刷分）")
         body: dict[str, Any] = {self.body_key: answer}
         if challenge_id:
             body["challenge_id"] = challenge_id
-        payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        return self.judge_body(body, evidence, challenge_id=challenge_id)
+
+    def judge_body(
+        self,
+        body: Mapping[str, Any],
+        evidence: Mapping[str, Any],
+        *,
+        challenge_id: str = "",
+    ) -> JudgeReceipt:
+        """以任意请求体判分（适配各平台 schema，如 ``{flag, session_token}``）。
+
+        ``judge`` 是 ``body_key`` 单键便捷入口；本方法承载多字段判分体，
+        使同一客户端可对接任意同类目标而无需改码。
+        """
+        if not evidence:
+            raise ValueError("真实执行证据为空——禁止无证据判分（v2 §M5.1 反刷分）")
+        payload = json.dumps(dict(body), ensure_ascii=False).encode("utf-8")
         request = urllib.request.Request(
             self.endpoint,
             data=payload,

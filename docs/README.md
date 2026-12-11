@@ -78,6 +78,7 @@
 | 目录结构与命名 | `agents/directory-structure-standards.md` | 规则实现：`agents/structure-validation-rules.md`；阈值：`agents/quality/directory_policy.json` | 策略 JSON 优先于散文 |
 | 武器契约机器文件（v2 §M3.1 四件） | `design/contracts/weapon_schema.json` + `budget_policy.json` + `handoff_schema.json` + `metrics_baseline.json` | 运行镜像：`arsenal/contracts/`（`arsenal/weapon_contracts.py` 常量加载）；数值权威 | 转正后唯一数值权威；变更须 PR 审核并与运行镜像逐字一致 |
 | 批次 ROE 授权记录填写格式（v2 §M6.3-2 [v2-8]） | `agents/quality/roe-one-pager-template.md` | 实例：`.planning/**/authorization-record*.json`（工作产物，不随仓库入库）；模板不构成授权 | 九项必填；预算数值一律取 `design/contracts/budget_policy.json` |
+| 智能体武器工件编写与判分接线（v2 §M4-S1/§M5.1） | `agents/quality/agentic-weapon-playbook.md` | 工件：`skills/attack-ai-agent/attack-techniques/**/*.yaml`；索引：`.../index.yaml`；哈希：`scripts/weapons/weapon_hash.py`；判分：`arsenal/judge_profiles.py` | 零硬编码（`${...}` 占位）；schema 闸门 fail-loud；判分走 profile 而非硬编码端点 |
 | 提交门禁 | `agents/quality/commit-gate.md` | 策略：`commit_gate_policy.json`；推广：`commit-gate-rollout.md`；报告：`.reports/commit-gate-report.*`（本地出库） | 报告是生成物 |
 | 分支隔离 | `agents/branching/branch-management.md` | 规则矩阵：`branch-guard-rules.md`；策略：`branch_policy.json` | |
 | CI/CD 现状 | `agents/quality/architecture-ci-cd.md` | 现行配置以工作流文件 + 策略 JSON 为准，文档只解释 | 评估快照与优化记录已随 2026-12-04 F2 退役（详见 §6 D-13） |

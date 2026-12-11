@@ -1061,6 +1061,16 @@
       "summary": "ROE 一页纸模板（v2 §M6.3-2 [v2-8]：九项必填 + 开工自检 + 既有批次回填样例；模板不构成授权）",
       "editable": true,
       "source_of_truth_for": "批次 ROE 授权记录填写格式"
+    },
+    {
+      "path": "docs/agents/quality/agentic-weapon-playbook.md",
+      "role": "human-reference",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "智能体武器工程手册：变量化建模、schema 闸门、判分 profile 接线与实证反模式（v2 §M4-S1/§M5.1）",
+      "editable": true,
+      "source_of_truth_for": "智能体武器工件编写与判分接线的唯一操作规范"
     }
   ],
   "header_scope": [
