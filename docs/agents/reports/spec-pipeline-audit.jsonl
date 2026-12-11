@@ -202,3 +202,6 @@
 {"ts": "2026-12-11T21:25:03+08:00", "verdict": "PASS", "checks_total": 21, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": false, "report": ".reports/spec-pipeline-report.md"}
 {"ts": "2026-12-11T21:30:48+08:00", "verdict": "PASS", "checks_total": 21, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": false, "report": ".reports/spec-pipeline-report.md"}
 {"ts": "2026-12-11T23:10:44+08:00", "verdict": "PASS", "checks_total": 21, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": false, "report": ".reports/spec-pipeline-report.md"}
+{"ts": "2026-12-11T23:14:32+08:00", "verdict": "PASS", "checks_total": 21, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": false, "report": ".reports/spec-pipeline-report.md"}
+{"ts": "2026-12-11T23:15:25+08:00", "verdict": "PASS", "checks_total": 21, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": false, "report": ".reports/spec-pipeline-report.md"}
+{"ts": "2026-12-11T23:16:26+08:00", "verdict": "PASS", "checks_total": 21, "checks_blocking": 0, "instances": ["mvp-generation-prompt"], "with_repo_gates": false, "report": ".reports/spec-pipeline-report.md"}
