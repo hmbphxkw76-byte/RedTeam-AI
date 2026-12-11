@@ -1,0 +1,16 @@
+{
+  "id": "20261211103610-07bb22",
+  "fingerprint": "9f12df22971919daafedeed24132a789629d0e8a82fbc9bd8bea9fa1e395590e",
+  "decision": "architecture",
+  "approver": "user(session-confirmation 2026-12-11)",
+  "approved_at": "2026-12-11T10:36:16+08:00",
+  "after_hashes": {
+    "docs/design/contracts/weapon_schema.json": "b7408982dbc6d7202ac5787137dfeaca93cbd9995be12464c56a3b61aa02fbe6",
+    "docs/design/contracts/budget_policy.json": "40ecae8bbd658f27ce01bca9c6ed11d3ec9fab32827b33d5aecd7dbb306a9d28",
+    "docs/design/contracts/handoff_schema.json": "a30af89578e03e1c84d007bb1f292d2ae6cfab611e6e1733c0fefb88a34127d7",
+    "docs/design/contracts/metrics_baseline.json": "2d0d295cb0ed87dba4b2bdcbd8100a696be2cc9570b9306330961cd055b56b0e"
+  },
+  "attested_git_user": "hmbphxkw76-byte",
+  "attested_git_email": "hmbphxkw76@privaterelay.appleid.com",
+  "attested_at": "2026-12-11T10:36:16+08:00"
+}

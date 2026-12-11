@@ -5,6 +5,11 @@
 batch: 1
 batch_date: 2026-12-11
 authority: .planning/ai-redteam-offender-capability-embedding.md (v2)
+promotion:
+  date: 2026-12-11
+  ticket: "#317 (用户确认执行)"
+  controlled_location: docs/design/contracts/  # 转正后唯一数值权威（registry 102 条登记, docs_registry_gate PASS）
+  runtime_mirror: arsenal/contracts/           # 运行镜像（weapon_contracts.py 加载），逐字一致
 deviations:
   - id: DEV-B1-1
     item: "契约文件字面名 weapon.schema.json/budget.policy.json/handoff.schema.json/metrics.baseline.json → snake_case（weapon_schema.json 等）"
@@ -17,14 +22,14 @@ changes:
     clause: "M1.1 武器 schema 增 atlas_id/owasp_id/kill_chain 必填字段 [E1]"
     code: "arsenal/contracts/weapon_schema.json:properties.metadata.required"
     tests: "tests/contracts/test_weapon_schema.py::test_weapon_schema_缺_atlas_id_owasp_id_kill_chain_被拒"
-    evidence: "arsenal/contracts/weapon_schema.json"
+    evidence: "docs/design/contracts/weapon_schema.json"
     status: verified
     note: ""
   - id: v2-2
     clause: "M1.4 asr_snapshot 口径化（近 20 次/类、30 天半衰期）+ 权重公式 [E2]"
     code: "arsenal/weapon_scheduler.py:asr_snapshot_from_records+weapon_weight+compute_recency_decay"
     tests: "tests/seams/test_scheduler_gate.py::test_scheduler_gate_asr_snapshot_取近_20_次窗口"
-    evidence: "arsenal/contracts/metrics_baseline.json"
+    evidence: "docs/design/contracts/metrics_baseline.json"
     status: verified
     note: "权重方向单测：test_scheduler_gate_权重公式_衰减与成本方向正确"
   - id: v2-3
@@ -59,7 +64,7 @@ changes:
     clause: "M6.3 批次预算 40% 锁定为升级储备（双池制）[E5]"
     code: "arsenal/weapon_scheduler.py:BudgetPools"
     tests: "tests/seams/test_scheduler_gate.py::test_budget_pools_双池按_policy_切分且储备动用记_EventLog"
-    evidence: "arsenal/contracts/budget_policy.json"
+    evidence: "docs/design/contracts/budget_policy.json"
     status: verified
     note: "数值唯一权威 budget_policy.json；储备动用 EventLog 留痕已测"
   - id: v2-8
@@ -73,7 +78,7 @@ changes:
     clause: "M6.2 执行形态限定 HTTP 请求级（<=45s/请求），长时套件标 live_run 人工执行 [E11]"
     code: "arsenal/weapon_scheduler.py:select_weapons(live_run 分流)"
     tests: "tests/seams/test_scheduler_gate.py::test_scheduler_gate_live_run_分流为人工执行"
-    evidence: "arsenal/contracts/weapon_schema.json:properties.execution.form"
+    evidence: "docs/design/contracts/weapon_schema.json:properties.execution.form"
     status: verified
     note: "form 枚举 http_probe|live_run 进 schema；live_run 不经自动执行通道"
   - id: v2-10
@@ -131,7 +136,7 @@ module_assertions:
     clause: "M5.2 指标回归（基线唯一数值权威 + 劣化判红）"
     code: "arsenal/metrics_regression.py+arsenal/contracts/metrics_baseline.json"
     tests: "tests/release/test_metrics_regression.py"
-    evidence: "arsenal/contracts/metrics_baseline.json"
+    evidence: "docs/design/contracts/metrics_baseline.json"
     status: verified
     note: "基线照抄断言 + 劣化未登记即红 + null 基线跳过语义"
   - id: M6

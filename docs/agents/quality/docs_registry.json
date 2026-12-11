@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-08",
+  "updated": "2026-12-11",
   "description": "文档登记表：docs/**.md 与根契约文档的唯一元数据来源。authority 决定冲突优先级，status 决定能否作为依据，source_of_truth_for 声明主题独占。由 scripts/quality/docs_registry_gate.py 校验，规则见 docs/agents/documentation-ssot-standards.md。",
   "authority_levels": {
     "L0": "仓库根约定：代理入口、项目说明、术语、落地映射",
@@ -1011,6 +1011,46 @@
       "summary": "优化后全面复查报告留档（2026-12-09 C3 确认后迁入；四组优先级结论 + 三项 C3 前置闭环 + 验证实测；现行口径锚点，同目录 research/optimization 两份历史快照冲突时以本报告为准）",
       "editable": true,
       "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/design/contracts/weapon_schema.json",
+      "role": "machine-policy",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "武器四段契约 schema（v2 §M1.1/M1.6；ATLAS/OWASP/kill_chain 必填；运行镜像 arsenal/contracts/）",
+      "editable": true,
+      "source_of_truth_for": "武器入库 schema 权威"
+    },
+    {
+      "path": "docs/design/contracts/budget_policy.json",
+      "role": "machine-policy",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "预算双池机读策略（v2 §M6.3-4 [v2-7]：baseline 0.6 / escalation 0.4；运行镜像 arsenal/contracts/）",
+      "editable": true,
+      "source_of_truth_for": "预算双池数值权威"
+    },
+    {
+      "path": "docs/design/contracts/handoff_schema.json",
+      "role": "machine-policy",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "回传包 schema（v2 §M7.2/§M7.6：八必含 + 双池余额强制；运行镜像 arsenal/contracts/）",
+      "editable": true,
+      "source_of_truth_for": "回传包落盘闸门"
+    },
+    {
+      "path": "docs/design/contracts/metrics_baseline.json",
+      "role": "machine-policy",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "指标基线机读策略（v2 §M5.2 基线行照抄；劣化未登记即红；运行镜像 arsenal/contracts/）",
+      "editable": true,
+      "source_of_truth_for": "指标回归唯一对照源"
     }
   ],
   "header_scope": [
