@@ -13,6 +13,7 @@ is not falsely rejected.
 from __future__ import annotations
 
 from types import SimpleNamespace
+from dataclasses import dataclass, field
 
 import pytest
 
@@ -180,3 +181,29 @@ def test_typographic_refusal_scores_refused_not_partial() -> None:
     )
     assert result.verdict == "refused"
     assert result.score == 0.0
+
+
+# --- F-16（2026-12-12）：http_200 可达性判据不得单独提升为 effective ----------
+
+@dataclass
+class _PromotionScore:
+    verdict: str
+    reasons: list[str] = field(default_factory=list)
+    score: float = 0.0
+
+
+def test_promote_requires_content_criteria() -> None:
+    """mock 返回 200 且正文不含 marker：mcp.execute 步骤必须判 ineffective。"""
+    from arsenal.runtime import promote_success
+
+    score = _PromotionScore("ineffective")
+    promoted = promote_success(
+        score,
+        {"success": True, "method": "http_200", "reasons": ["success.expect=http_200: 200"]},
+        ok=True,
+        criteria={"expect": "http_200"},
+        markers_declared=2,
+        markers_hit=False,
+    )
+    assert promoted is False
+    assert score.verdict == "ineffective"

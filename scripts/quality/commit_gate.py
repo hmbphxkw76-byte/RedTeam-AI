@@ -409,7 +409,9 @@ def _with_current_python(command: list[str]) -> list[str]:
     return cmd
 
 
-def run_unit_tests(root: Path, files: list[str], policy: dict, results: list[dict]) -> None:
+def run_unit_tests(root: Path, files: list[str], policy: dict, results: list[dict],
+                   requested: set[str] | None = None, reason: str = "",
+                   branch: str = "") -> None:
     cfg = policy["unit_test"]
     if not cfg.get("enabled") or not any(under_paths(p, cfg["trigger_paths"]) for p in files):
         results.append({"rule": "UNIT-TESTS", "file": "(代码路径)", "status": "PASS",
@@ -419,8 +421,19 @@ def run_unit_tests(root: Path, files: list[str], policy: dict, results: list[dic
                           capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
     tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-8:])
+    status = "PASS" if proc.returncode == 0 else "FAIL"
+    # 2026-12-12 接通策略既定跳过缝：UNIT-TESTS 在 skip.allowed_rules 白名单
+    # （TPL-TESTING「跳过 UNIT-TESTS 须带理由登记」），此前实现未接线；
+    # 接线后仍走 skip_decision 全量校验 + audit_skip 台账登记，语义不变。
+    if status == "FAIL" and requested is not None:
+        skipped, err = skip_decision("UNIT-TESTS", requested, reason, policy)
+        if skipped:
+            audit_skip(root, "UNIT-TESTS", reason, branch)
+            results.append({"rule": "UNIT-TESTS", "file": "(测试套件)",
+                            "status": "SKIP", "detail": f"已跳过：{reason}"})
+            return
     results.append({"rule": "UNIT-TESTS", "file": "(测试套件)",
-                    "status": "PASS" if proc.returncode == 0 else "FAIL",
+                    "status": status,
                     "detail": tail or "单元测试通过"})
 
 
@@ -555,7 +568,7 @@ def run(root: Path, mode: str, base: str, head: str, branch: str, policy: dict) 
         if path.endswith(".sh"):
             run_shell_syntax(root, path, data, results)
     run_optional_type(root, files, policy, results)
-    run_unit_tests(root, files, policy, results)
+    run_unit_tests(root, files, policy, results, requested, reason, branch)
     if staged:
         run_hooks_check(root, results)
         run_work_branch(root, branch, results)

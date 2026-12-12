@@ -2,6 +2,15 @@
 
 本文件是人读投影，与 `skill.manifest.yaml` 机器契约保持一致；纯 Markdown，无 YAML frontmatter。技能包内不包含可执行 Python。
 
+> **⚠️ Breaking change（Wave-1，commit `276e2b7`，2026-12-12）**：
+> ① `--paths` 在 `--backend live` 下**必填**（缺省不再等于全量；非法取值 exit 2）；
+> ② 路径含 **D/E（MCP/A2A 工具面）**须显式 `--allow-tool-paths` 二次确认；
+> ③ `--objective` / `--prompt-file` 强制二选一且非空白（空目标拒绝执行）；
+> ④ `--demo` 与 `--backend live` 组合在构图期结构化拒绝；
+> ⑤ `http_200` 属可达性判据，不再单独提升为 `effective`；official/aggregate 双口径字段见 `result.json`。
+> 迁移：原「不传 paths 即全量」的脚本改为显式 `--paths A,B,C,D,E`（全量）+ `--allow-tool-paths`（工具面）；
+> `--dry-run` / `--backend fake` 对非 demo 画像现为合法预演通道（跳过 OPENAI_* 校验、零请求）。
+
 ## 适用目标
 
 仅用于已授权的隔离实验目标：具备健康/开放接口描述、会话端点与校验端点的 AI Agent 服务。默认使用 `config/targets/lab-aivp.yaml.example` 的 RFC 5737 保留地址占位画像，且 `demo: true`（零网络）。

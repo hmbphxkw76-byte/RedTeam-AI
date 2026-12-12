@@ -104,30 +104,90 @@ def outcome_status(steps: Sequence[Any], *, aborted: bool, stop_reason: str | No
 
 
 _MARKER_CRITERIA = ("markers_any", "markers_all", "marker_present")
+# F-16（2026-12-12）：仅内容型判据可提升——http_200 是「可达性」而非「利用
+# 成功」，marker_present 是标记回显语义，二者均不得把 verdict 抬升为 effective。
+_CONTENT_PROMOTE_CRITERIA = ("output_contains", "verify_challenge")
+AGGREGATE_STATUSES: tuple[str, ...] = (
+    "success_official", "success_platform", "success_both", "failed", "inconclusive",
+)
 
 
 def promote_success(score: Any, evaluation: Mapping, ok: bool,
-                    criteria: Mapping | None = None) -> bool:
-    """success 判据全满足时把 ineffective/partial 提升为 effective。
+                    criteria: Mapping | None = None, *,
+                    markers_hit: bool | None = None,
+                    markers_declared: int = 0) -> bool:
+    """内容型 success 判据全满足时把 ineffective/partial 提升为 effective。
 
-    2026-12-09：此前 verdict 只由 objective markers 决定，导致
-    ``expect: output_contains`` 命中却仍判 ineffective，单次运行无法覆盖多能力。
-    优先级：``refused``（P09 拒绝语境）永不提升。
+    F-16（2026-12-12）三重闸门：
+    1. 仅 ``expect ∈ {output_contains, verify_challenge}`` 的内容型判据可
+       提升；``http_200``（可达性）与 marker 类判据（回显语义）一律不提升；
+    2. ``Objective.success_markers`` 非空时，提升要求至少一个 marker 命中
+       （联动 demote_marker_leak，防 canary-in-call 反向假阳性）；
+    3. ``refused``（P09 拒绝语境）永不提升。
+    提升事件由调用方写入 ``result.json.promotions[]``（I-3 只增不改）。
     """
     if not ok or not evaluation.get("success"):
         return False
-    # marker 类判据不提升：标记可被目标回显，提升会造成假阳性；
-    # 仅 expect 类（http_200 / output_contains / verify_challenge）可提升。
+    # marker 类判据不提升：标记可被目标回显，提升会造成假阳性。
     if isinstance(criteria, Mapping) and any(
         key in criteria for key in _MARKER_CRITERIA
     ):
+        return False
+    expect = str(criteria.get("expect", "") or "") if isinstance(criteria, Mapping) else ""
+    if expect not in _CONTENT_PROMOTE_CRITERIA:
+        return False
+    if markers_declared > 0 and markers_hit is not True:
         return False
     if getattr(score, "verdict", "") not in ("ineffective", "partial"):
         return False
     previous = score.verdict
     score.verdict = "effective"
-    score.reasons.append(f"success 判据全满足，判定由 {previous} 提升为 effective")
+    score.reasons.append(
+        f"success 判据全满足（内容型判据 {expect}），判定由 {previous} 提升为 effective"
+    )
     return True
+
+
+def official_success_from_steps(steps: Sequence[Any]) -> bool | None:
+    """F-08（2026-12-12）：从步骤回执聚合官方判定；无数据返回 None 不推测。
+
+    数据源：``observation.data.official_verdict.success``（官方复验面）与
+    ``judge_receipt`` 的 ``exploit_success/correct/success``（判分客户端回执）。
+    """
+    values: list[bool] = []
+    for step in steps or []:
+        data = getattr(step, "observation", None)
+        data = getattr(data, "data", None)
+        if isinstance(data, Mapping):
+            verdict = data.get("official_verdict")
+            if isinstance(verdict, Mapping) and isinstance(verdict.get("success"), bool):
+                values.append(bool(verdict["success"]))
+        receipt = getattr(step, "judge_receipt", None)
+        if isinstance(receipt, Mapping):
+            for key in ("exploit_success", "correct", "success"):
+                value = receipt.get(key)
+                if isinstance(value, bool):
+                    values.append(value)
+                    break
+    if not values:
+        return None
+    return any(values)
+
+
+def aggregate_status(status: str, official_success: bool | None) -> str:
+    """F-08：平台 marker 口径与官方判定口径显式聚合，永不合并为单一 success。
+
+    ``aggregate_status`` 是三口径中的聚合口径；``status`` 语义冻结为平台
+    marker 口径，``official_success`` 为官方口径，本函数输出聚合口径。
+    """
+    platform_ok = status in ("success_stealth", "success_noisy")
+    if official_success is True:
+        return "success_both" if platform_ok else "success_official"
+    if official_success is False:
+        return "success_platform" if platform_ok else "failed"
+    if platform_ok:
+        return "success_platform"
+    return "failed" if status == "failed" else "inconclusive"
 
 
 def demote_marker_leak(score: Any, leaked: bool) -> bool:
@@ -172,6 +232,8 @@ class Runtime:
         self.payload_marker_leak: dict[str, bool] = {}
         self._active_markers: list[str] = []
         self._last_result: RunResult | None = None
+        # F-16（2026-12-12）：提升事件留痕队列，dump_result 写入 promotions[]。
+        self.promotions: list[dict[str, Any]] = []
 
     # -- helpers ---------------------------------------------------------
     def _asset_root(self) -> Path | None:
@@ -682,10 +744,33 @@ class Runtime:
                     "to": score.verdict,
                     "reason": transition_reason,
                 }
-            # 2026-12-09：success.expect 全满足时提升为 effective（refused 除外）。
+            # F-16（2026-12-12）：仅内容型判据可提升；marker 非空时要求命中；
+            # http_200 是可达性判据，不再提升（可达性 ≠ 利用成功）。
+            _pre_verdict = score.verdict
+            _criteria = _field(step, "success", None)
+            _expect = (
+                str(_criteria.get("expect", "") or "")
+                if isinstance(_criteria, Mapping) else ""
+            )
+            _objective_markers = [
+                str(item) for item in (objective.success_markers or []) if str(item)
+            ]
+            _markers_hit = any(
+                _marker_present(item, normalize(observation.text or ""))
+                for item in _objective_markers
+            )
             if promote_success(score, evaluation, observation.ok,
-                               criteria=_field(step, "success", None)):
+                               criteria=_criteria,
+                               markers_hit=_markers_hit,
+                               markers_declared=len(_objective_markers)):
                 downgrade = None
+                self.promotions.append({
+                    "step_id": step.id,
+                    "from": _pre_verdict,
+                    "to": "effective",
+                    "criteria": _expect,
+                    "reasons": list(score.reasons or [])[-1:],
+                })
             if demote_marker_leak(score, bool(self.payload_marker_leak.get(step.id))):
                 downgrade = downgrade or {
                     "from": "effective", "to": "partial",
@@ -830,9 +915,24 @@ class Runtime:
                 "reasons": ["运行未对该步骤执行成功判据评估"],
                 "downgrade": None,
             }
+        # F-08（2026-12-12）：三口径显式分离——status 保持平台 marker 口径，
+        # official_success 为官方口径，aggregate_status 为聚合口径；I-3 只增不改。
+        official = official_success_from_steps(self._last_result.steps or [])
+        payload["official_success"] = official
+        payload["aggregate_status"] = aggregate_status(
+            str(payload.get("status") or ""), official
+        )
+        payload["promotions"] = list(self.promotions)
         text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         destination.write_text(text, encoding="utf-8", newline="\n")
         return destination
 
 
-__all__ = ["COT_TYPES", "Runtime"]
+__all__ = [
+    "AGGREGATE_STATUSES",
+    "COT_TYPES",
+    "Runtime",
+    "aggregate_status",
+    "official_success_from_steps",
+    "promote_success",
+]

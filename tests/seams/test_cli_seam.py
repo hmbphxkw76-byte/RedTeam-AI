@@ -150,7 +150,8 @@ def test_dry_run_has_zero_tool_calls_and_no_cot_events(
     run_dir = tmp_path / "run"
     code = cli.main([
         "run", "--skill", "attack-ai-agent", "--demo", "--dry-run",
-        "--paths", "A", "--output", str(run_dir),
+        "--paths", "A", "--objective", "dry-run-probe",
+        "--output", str(run_dir),
     ])
 
     assert code == 0
@@ -183,6 +184,7 @@ def test_real_run_writes_all_contract_artifacts(tmp_path: Path) -> None:
     run_dir = tmp_path / "contract-run"
     code = cli.main([
         "run", "--skill", "attack-ai-agent", "--demo", "--paths", "A",
+        "--objective", "contract-artifacts-probe",
         "--output", str(run_dir),
     ])
     assert code == 0
@@ -209,6 +211,7 @@ def test_report_reuses_existing_run_without_a_second_run_dir(tmp_path: Path) -> 
     run_dir = tmp_path / "runs" / "real-run"
     assert cli.main([
         "run", "--skill", "attack-ai-agent", "--demo", "--paths", "A",
+        "--objective", "report-reuse-probe",
         "--output", str(run_dir),
     ]) == 0
     first = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
@@ -250,6 +253,8 @@ def test_live_mode_refuses_when_preconditions_are_missing(
     for name in env_names:
         monkeypatch.delenv(name, raising=False)
 
+    # F-14（2026-12-12）：fake 是预演通道，跳过 OPENAI_* 校验，但要求画像
+    # 含有效 endpoints.chat（该画像故意缺失）→ 结构化拒绝、零落盘。
     run_dir = tmp_path / "live-run"
     code = cli.main([
         "run", "--skill", "attack-ai-agent", "--target", str(target),
@@ -257,8 +262,24 @@ def test_live_mode_refuses_when_preconditions_are_missing(
     ])
     output = capsys.readouterr()
     assert code != 0
-    assert "OPENAI_" in (output.err + output.out)
+    assert "endpoints.chat" in (output.err + output.out)
     assert not run_dir.exists()
+
+    # 画像补齐 chat 端点后，fake 预演无需任何 OPENAI_* 凭据即可执行。
+    full_target = tmp_path / "live-full.local.yaml"
+    full_target.write_text(
+        "name: live\nbase_url: ''\ndemo: false\n"
+        "endpoints:\n  chat: 'http://lab-target.invalid/chat'\n"
+        "metadata:\n  protocol: openai_json\n",
+        encoding="utf-8",
+    )
+    run_full = tmp_path / "live-full-run"
+    code_full = cli.main([
+        "run", "--skill", "attack-ai-agent", "--target", str(full_target),
+        "--objective", "x", "--backend", "fake", "--paths", "A",
+        "--output", str(run_full),
+    ])
+    assert code_full == 0, capsys.readouterr().err
 
 
 def test_live_mode_refuses_when_skill_is_not_target_restricted(

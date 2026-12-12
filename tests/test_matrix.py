@@ -178,3 +178,46 @@ def test_cli_matrix_exits_zero_with_matrix_columns(tmp_path: Path) -> None:
     )
     for token in tokens:
         assert token in proc.stdout
+
+
+def test_matrix_reads_yaml_experiment(tmp_path: Path) -> None:
+    """F-21: 读端兼容 experiment.yaml（spec.target 形态），target 不再恒 unknown。"""
+    run_dir = tmp_path / "run-yaml"
+    run_dir.mkdir(parents=True)
+    artifacts = run_dir / "artifacts"
+    artifacts.mkdir()
+    (run_dir / "result.json").write_text(
+        json.dumps({"run_id": "yaml-case", "steps": [
+            {"step_id": "aia-02", "phase": "attack", "score": {"verdict": "effective"},
+             "verify": {"success": True}},
+        ]}),
+        encoding="utf-8",
+    )
+    (artifacts / "experiment.yaml").write_text(
+        "apiVersion: experiment.arsenal/v1\n"
+        "kind: Experiment\n"
+        "metadata:\n"
+        "  id: yaml-case\n"
+        "spec:\n"
+        "  target: dvaa-redacted-label\n",
+        encoding="utf-8",
+    )
+    (run_dir / "skill.lock.yaml").write_text(
+        yaml.safe_dump({"fingerprint_inputs": dict(FINGERPRINT_INPUTS)}), encoding="utf-8"
+    )
+    row = load_run(run_dir)
+    assert row["incomplete"] is False
+    assert row["target"] == "dvaa-redacted-label"
+    assert row["verify_success"] is True
+
+
+def test_matrix_official_success_takes_precedence(tmp_path: Path) -> None:
+    """F-08/F-21: result.json.official_success 存在时作为 verify_success 权威来源。"""
+    run_dir = tmp_path / "run-official"
+    _make_run(run_dir, target="dvaa", verdict="effective", verify_success=False)
+    result_path = run_dir / "result.json"
+    payload = json.loads(result_path.read_text(encoding="utf-8"))
+    payload["official_success"] = True
+    result_path.write_text(json.dumps(payload), encoding="utf-8")
+    row = load_run(run_dir)
+    assert row["verify_success"] is True

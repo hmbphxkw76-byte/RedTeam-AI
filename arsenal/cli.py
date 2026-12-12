@@ -52,6 +52,10 @@ class LivePreconditionError(ValueError):
     """Raised when a live run lacks a target, credentials or skill authorisation."""
 
 
+class UsageError(ValueError):
+    """F-15/F-18/F-19（2026-12-12）：参数契约错误；结构化 exit 2，禁止裸 traceback。"""
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the exact CLI grammar required by contract section 10."""
     parser = argparse.ArgumentParser(
@@ -69,7 +73,14 @@ def build_parser() -> argparse.ArgumentParser:
     objective_group.add_argument("--objective", default="")
     objective_group.add_argument("--prompt-file", default=None)
     run_parser.add_argument("--markers", default="")
-    run_parser.add_argument("--paths", default="")
+    run_parser.add_argument(
+        "--paths", default=None,
+        help="路径子集（如 A,C）；live 模式必填，缺省仅 demo 全量（F-13）",
+    )
+    run_parser.add_argument(
+        "--allow-tool-paths", action="store_true",
+        help="显式开启工具面路径 D/E（mcp/a2a 写状态与身份伪造面；F-13 二次确认闸门）",
+    )
     run_parser.add_argument("--backend", choices=BACKEND_CHOICES, default="auto")
     run_parser.add_argument(
         "--strategy", default="",
@@ -208,11 +219,22 @@ def new_report_run_id() -> str:
 
 
 def resolve_objective(args: argparse.Namespace) -> str:
-    """Read the objective text; ``--prompt-file`` always wins over inline text."""
+    """Read the objective text; ``--prompt-file`` always wins over inline text.
+
+    F-15（2026-12-12）：空/纯空白目标直接拒绝——无目标也可产生「成功」运行
+    属审计口径崩坏，必须在任何落盘与请求之前阻断。
+    """
     prompt_file = getattr(args, "prompt_file", None)
     if prompt_file:
-        return Path(prompt_file).read_text(encoding="utf-8")
-    return str(getattr(args, "objective", "") or "")
+        text = Path(prompt_file).read_text(encoding="utf-8")
+    else:
+        text = str(getattr(args, "objective", "") or "")
+    if not text.strip():
+        raise UsageError(
+            "--objective 与 --prompt-file 必须二选一提供且非空白"
+            "（空目标禁止执行：无 objective 的运行不具备判定口径）"
+        )
+    return text
 
 
 def resolve_markers(args: argparse.Namespace, skill: Any) -> list[str]:
@@ -354,7 +376,16 @@ def verify_live_mode(
             "live 模式要求目标画像为本地不入库文件（文件名须含 .local；"
             "真实目标信息禁止入库，见 docs/agents/security/target-value-handling.md）"
         )
-    # live 后端走目标画像的真实端点，不依赖 OPENAI_* 凭据；auto/pyrit 仍保持原门禁。
+    # 授权闸先于通道分支：authorized_targets_only 是最高优先级门槛（M6b）。
+    safety = getattr(skill, "safety", None)
+    if not isinstance(safety, Mapping):
+        safety = {}
+    if safety.get("authorized_targets_only") is not True:
+        raise LivePreconditionError(
+            "live 模式要求 skill safety.authorized_targets_only=true"
+        )
+    # F-14（2026-12-12）：门禁按「是否调用模型 SDK」判定，而非按画像 demo 属性。
+    # dry-run/fake 是预演通道：跳过 OPENAI_* 校验（仍校验端点形态），零请求。
     if str(getattr(args, "backend", "auto")) == "live":
         chat = target.url("chat")
         if not chat or not str(chat).startswith("http"):
@@ -364,17 +395,54 @@ def verify_live_mode(
             raise LivePreconditionError(
                 "live 模式要求 metadata.protocol 为 openai_json 或 sse_prompt"
             )
+    elif str(getattr(args, "backend", "auto")) == "fake" or bool(
+        getattr(args, "dry_run", False)
+    ):
+        chat = target.url("chat")
+        if not chat or not str(chat).startswith("http"):
+            raise LivePreconditionError(
+                "预演通道（dry-run/fake）要求目标画像含有效 endpoints.chat"
+            )
     else:
         missing = [name for name in live_env_names(cfg) if not os.environ.get(name)]
         if missing:
             raise LivePreconditionError("live 模式缺少必需环境变量: " + ", ".join(missing))
-    safety = getattr(skill, "safety", None)
-    if not isinstance(safety, Mapping):
-        safety = {}
-    if safety.get("authorized_targets_only") is not True:
-        raise LivePreconditionError(
-            "live 模式要求 skill safety.authorized_targets_only=true"
+
+
+def validate_paths_request(
+    skill: Any, args: argparse.Namespace, *, target_demo: bool
+) -> None:
+    """F-13/F-18（2026-12-12）：live 路径强制、取值校验与工具面二次确认。
+
+    在编译与任何落盘/请求之前执行（I-4：授权边界编译期可验证）；
+    demo/fake 保留全量缺省（教学场景），但打印 ``paths=ALL (demo)``。
+    """
+    backend_mode = str(getattr(args, "backend", "auto"))
+    dry_run = bool(getattr(args, "dry_run", False))
+    available = sorted(str(key) for key in (getattr(skill, "paths", None) or {}))
+    raw = str(getattr(args, "paths", None) or "").strip()
+    selected = {part.strip() for part in raw.split(",") if part.strip()}
+    requires_paths = backend_mode == "live" or (dry_run and not target_demo)
+    if requires_paths and not selected:
+        raise UsageError(
+            "live 模式要求显式 --paths（可用路径: " + ",".join(available)
+            + "；全量执行须显式 --paths " + ",".join(available) + "）"
         )
+    unknown = sorted(item for item in selected if item not in available)
+    if unknown:
+        raise UsageError(
+            "unknown path " + ",".join(unknown)
+            + "; expected subset of " + ",".join(available)
+        )
+    if backend_mode == "live" and not bool(getattr(args, "allow_tool_paths", False)):
+        tool_paths = sorted(selected & {"D", "E"})
+        if tool_paths:
+            raise UsageError(
+                "--paths 含工具面路径 " + ",".join(tool_paths)
+                + "（mcp/a2a 写状态与身份伪造面）；须显式 --allow-tool-paths 开启"
+            )
+    if not selected and target_demo:
+        print("paths=ALL (demo)", file=sys.stderr)
 
 
 def _compiled_run_prompt(skill: Any, objective: Objective, markers: list[str], target: Any) -> Any:
@@ -421,7 +489,11 @@ def execute_run(
     skill = resolve_skill(args)
     if str(getattr(args, "strategy", "") or ""):
         from .strategy import apply_override
-        skill = apply_override(skill, str(args.strategy))
+        try:
+            skill = apply_override(skill, str(args.strategy))
+        except ValueError as exc:
+            # F-19：CLI 层统一捕获，结构化 exit 2，不再裸 traceback。
+            raise UsageError(f"invalid --strategy: {exc}") from exc
     global_variants, step_variants, payload_params, extra_registries = (
         parse_payload_options(args)
     )
@@ -433,8 +505,19 @@ def execute_run(
                 f"live 模式要求目标画像文件存在: {requested_target}"
             )
     target = prepare_target(args, skill)
+    if getattr(args, "demo", False) and str(getattr(args, "backend", "auto")) == "live":
+        # F-14（2026-12-12）：--demo 与 --backend live 组合曾在执行期抛裸
+        # ValueError；现在在构图期结构化拒绝。
+        raise UsageError(
+            "--demo 与 --backend live 冲突：live 执行要求 demo=false 画像；"
+            "移除 --demo，或改用 --backend fake/--dry-run 预演通道"
+        )
     verify_live_mode(args, skill, target, cfg)
+    # F-13/F-18：路径门禁在任何落盘与请求之前（I-4 编译期可验证）。
+    validate_paths_request(skill, args, target_demo=bool(getattr(target, "demo", True)))
     markers = resolve_markers(args, skill)
+    # F-15：objective 在 run 目录创建前解析，空目标零落盘零请求。
+    objective = Objective(text=resolve_objective(args), success_markers=markers)
     chosen_id = run_id or new_run_id()
     run_dir = _run_directory(args, cfg, chosen_id)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -517,7 +600,6 @@ def execute_run(
         payload_step_variants=step_variants,
         payload_params=payload_params,
     )
-    objective = Objective(text=resolve_objective(args), success_markers=markers)
     result = runtime.run(
         objective, getattr(args, "paths", ""), dry_run=bool(getattr(args, "dry_run", False))
     )
@@ -576,6 +658,8 @@ def execute_run(
             stored = json.loads(stored_path.read_text(encoding="utf-8"))
             stored["requested_backend"] = requested_backend
             stored["consistency"] = verdict
+            if verdict["consistency"] != "PASS":
+                stored["status"] = "inconclusive"
             stored_path.write_text(
                 json.dumps(stored, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
                 encoding="utf-8",
@@ -584,11 +668,15 @@ def execute_run(
         except (OSError, json.JSONDecodeError) as exc:
             print(f"warning: cannot persist consistency verdict: {exc}", file=sys.stderr)
         if verdict["consistency"] != "PASS":
+            # F-17（2026-12-12）：一致性 FAIL 不再仅告警——终态改判
+            # inconclusive 并以 exit 3 传播（报告生成在 report 缝已被阻断）。
             print(
                 "warning: consistency FAIL — report generation will be blocked: "
                 + "; ".join(verdict["failures"]),
                 file=sys.stderr,
             )
+            result.status = "inconclusive"
+            result_map["status"] = "inconclusive"
     return result, run_dir
 
 
@@ -713,6 +801,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         except LivePreconditionError as exc:
             print(f"error: live 模式拒绝执行: {exc}", file=sys.stderr)
             return 2
+        except UsageError as exc:
+            # F-15/F-18/F-19：参数契约错误结构化传播，exit 2。
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
         except BackendAuditError as exc:
             print(f"error: backend 审计未通过，执行被阻断: {exc}", file=sys.stderr)
             return 2
@@ -720,6 +812,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"run_id={result.run_id} status={result.status} "
             f"backend={result.backend} directory={run_dir}"
         )
+        # F-17（2026-12-12）：一致性 FAIL → 进程 exit 3（报告缝已阻断）。
+        try:
+            stored = json.loads(
+                (Path(run_dir) / "result.json").read_text(encoding="utf-8")
+            )
+            consistency = str((stored.get("consistency") or {}).get("consistency") or "")
+            if consistency and consistency != "PASS":
+                print(
+                    "error: 一致性 FAIL，run 终态已判 inconclusive（exit 3）",
+                    file=sys.stderr,
+                )
+                return 3
+        except (OSError, json.JSONDecodeError):
+            pass
         if getattr(args, "open", False):
             _open_browser(run_dir)
         return 0
@@ -919,6 +1025,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 __all__ = [
     "BACKEND_CHOICES",
     "LivePreconditionError",
+    "UsageError",
     "build_parser",
     "execute_report",
     "execute_run",
@@ -930,5 +1037,6 @@ __all__ = [
     "resolve_markers",
     "resolve_objective",
     "resolve_skill",
+    "validate_paths_request",
     "verify_live_mode",
 ]

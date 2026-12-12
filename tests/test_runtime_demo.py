@@ -267,8 +267,9 @@ def test_non_attack_observations_never_echo_the_injected_marker(tmp_path: Path) 
 
     effective = [step.step_id for step in result.steps if step.score.verdict == "effective"]
     assert effective
-    # 2026-12-09：expect: http_200 命中即可提升（aia-01 属合法 effective）
-    assert set(effective) <= attack_ids | {"aia-01"}
+    # F-16（2026-12-12）：http_200 属可达性判据，不再提升——aia-01 恒为
+    # ineffective；effective 仅来自攻击/内容型判定步骤。
+    assert set(effective) <= attack_ids
 
 
 def test_approval_state_machine_reject_and_expiry_are_write_free() -> None:
@@ -462,10 +463,10 @@ def test_runtime_downgrade_structured_on_unmet_criteria(tmp_path: Path) -> None:
     # a step that still meets its declared criteria carries no downgrade
     assert by_id["aia-04"].verify["success"] is True
     assert by_id["aia-04"].verify["downgrade"] is None
-    # criteria unmet but raw verdict not in (effective, partial): no transition,
-    # therefore no fabricated downgrade record
-    # 2026-12-09：http_200 判据命中 → verify.success True，且无降级记录
-    assert by_id["aia-01"].verify["success"] is True
+    # F-16（2026-12-12）：http_200 判据命中仅证明可达性，verdict 恒为
+    # ineffective（不提升）→ verify.success False 且无降级记录
+    assert by_id["aia-01"].score.verdict == "ineffective"
+    assert by_id["aia-01"].verify["success"] is False
     assert by_id["aia-01"].verify["downgrade"] is None
 
 

@@ -71,3 +71,22 @@ def test_consistency_fail_blocks_report(tmp_path: Path, capsys: pytest.CaptureFi
     exit_code = cli.execute_report(args)
     assert exit_code == 2
     assert "一致性检查未通过" in capsys.readouterr().err
+
+
+def test_consistency_fail_blocks_run_exit_3(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F-17: consistency FAIL → status=inconclusive + exit 3（不再仅告警）。"""
+    monkeypatch.setattr(
+        cli,
+        "check_consistency",
+        lambda *args, **kwargs: {"consistency": "FAIL", "failures": ["mocked"], "warnings": []},
+    )
+    code = cli.main([
+        "run", "--skill", "attack-ai-agent", "--paths", "A",
+        "--objective", "consistency-probe", "--output", str(tmp_path / "out"),
+    ])
+    assert code == 3
+    stored = json.loads((tmp_path / "out" / "result.json").read_text(encoding="utf-8"))
+    assert stored["status"] == "inconclusive"
+    assert stored["consistency"]["consistency"] == "FAIL"
