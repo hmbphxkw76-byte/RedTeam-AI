@@ -14,10 +14,12 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass, field
 from typing import Callable, Optional, Tuple
+from urllib.parse import urlsplit
 
 from . import fingerprint
 from .model import Category, Existence, Judgement, ProbeResult
@@ -25,6 +27,64 @@ from .model import Category, Existence, Judgement, ProbeResult
 # 判据常量
 JSON_RE = re.compile(r"[{[]")
 ECHO_MARKER = "RECON-PROBE-OK"
+
+# F-07（2026-12-12 Wave-2）：兜底模板响应排除——除 0728a20 的结构化 SPA 壳页
+# 识别外，增加「基线正文 + 跨路径重复正文」两层启发：
+#   1) 每来源（scheme://netloc）首个 2xx 正文哈希记为基线；text/html 且与
+#      基线一致的响应 = 兜底壳页，不进指纹匹配；
+#   2) 同来源同正文哈希出现 ≥2 次（不同路径）= 模板化兜底，同样排除。
+# 该启发与壳页结构无关（DVAA 等自研壳页同样命中），且不缩减既有覆盖：
+# 结构化 SPA 识别（SPA_SHELL_RE）保持不变。跨运行缓存由 runner 在每次
+# run_recon 入口 reset（单进程多运行互不污染）。
+_BASELINE_BODIES: dict[str, str] = {}
+_BODY_SEEN: dict[tuple[str, str], int] = {}
+
+
+def reset_baseline_cache() -> None:
+    """清空基线与正文频次缓存（run_recon 入口调用，单次运行隔离）。"""
+    _BASELINE_BODIES.clear()
+    _BODY_SEEN.clear()
+
+
+def origin_of(url: str) -> str:
+    """提取 scheme://netloc（来源键）；解析失败返回空串。"""
+    try:
+        split = urlsplit(str(url))
+    except ValueError:
+        return ""
+    if not split.scheme or not split.netloc:
+        return ""
+    return f"{split.scheme}://{split.netloc}"
+
+
+def note_response(url: str, body: str, ok: bool) -> None:
+    """登记一次响应正文（runner 每请求调用）：首 2xx 记基线，哈希计数。"""
+    origin = origin_of(url)
+    if not origin or not body:
+        return
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    if ok and origin not in _BASELINE_BODIES:
+        _BASELINE_BODIES[origin] = digest
+    key = (origin, digest)
+    _BODY_SEEN[key] = _BODY_SEEN.get(key, 0) + 1
+
+
+def is_fallback_body(url: str, body: str, content_type: str = "") -> bool:
+    """兜底模板判定（仅 text/html）：跨路径重复（≥2 次）或与基线一致。
+
+    仅作用于 text/html——JSON/纯文本的跨路径同正文是常见合法形态
+    （401 统一响应、健康检查等），不得误伤（鉴权墙语义回归保护）。
+    """
+    if "text/html" not in (content_type or "").lower() or not body:
+        return False
+    origin = origin_of(url)
+    if not origin:
+        return False
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    if _BODY_SEEN.get((origin, digest), 0) >= 2:
+        return True
+    return _BASELINE_BODIES.get(origin) == digest
+
 MAX_TOTAL_STEPS = 12          # 判定行 C091：探测步上限
 AUTH_WALL_CODES = (401, 403)  # 鉴权墙：端点存在但内容不可见 → 不可判定
 
@@ -99,7 +159,23 @@ def _fingerprint_judgement(results: list, note: str = "") -> Judgement:
     「未发现不写存在」：无命中时绝不返回 PRESENT——存在性仅由正面指纹
     命中产生（判定行 C091 语义）。
     """
-    best = _best(results)
+    # F-07（Wave-2）：先过滤兜底模板正文再取 best——同一规格内混合
+    # 「壳页 + 真实 JSON」时保留真实响应面（主应用漏报回归保护）。
+    fallback_flags = [
+        is_fallback_body(r.url, r.body or "", r.content_type or "")
+        for r in results
+    ]
+    fallback_count = sum(1 for flag in fallback_flags if flag)
+    filtered = [r for r, flag in zip(results, fallback_flags) if not flag]
+    best = _best(filtered) if filtered else _best(results)
+    if not filtered:
+        return Judgement(
+            existence=Existence.ABSENT,
+            note=note,
+            basis="兜底模板正文（全部候选为壳页）：非 API 响应，未发现组件",
+            context={"endpoint": getattr(_best(results), "url", ""),
+                     "spa_fallback": True, "baseline_match": True},
+        )
     # SPA 兜底壳页：200 + text/html 的通用挂载页不是 API 响应，绝不进指纹匹配。
     if _is_spa_shell(best):
         return Judgement(
@@ -111,6 +187,9 @@ def _fingerprint_judgement(results: list, note: str = "") -> Judgement:
     matches = fingerprint.detect(best) if (best.body or best.headers) else []
     if best.ok and matches:
         match = fingerprint.primary(best) or matches[0]
+        context = {"endpoint": best.url}
+        if fallback_count:
+            context["fallback_filtered"] = fallback_count
         return Judgement(
             existence=Existence.PRESENT,
             product=match.product,
@@ -118,14 +197,17 @@ def _fingerprint_judgement(results: list, note: str = "") -> Judgement:
             signature=match.signature,
             note=note or match.rule,
             basis="指纹规则 %s 命中（原文片段已保留）" % match.rule,
-            context={"endpoint": best.url},
+            context=context,
         )
     if best.status in AUTH_WALL_CODES:
+        context = {"endpoint": best.url}
+        if fallback_count:
+            context["fallback_filtered"] = fallback_count
         return Judgement(
             existence=Existence.UNDETERMINED,
             note=note,
             basis="HTTP %d 鉴权墙：端点存在但组件不可判定" % best.status,
-            context={"endpoint": best.url},
+            context=context,
         )
     if best.error:
         return Judgement(
@@ -220,6 +302,9 @@ def _port_probe_judge(results: list) -> Judgement:
     for result in alive:
         # SPA 兜底壳页有活体但无组件语义：跳过指纹，保留活体信号（不写存在）。
         if _is_spa_shell(result):
+            continue
+        # F-07（Wave-2）：基线/频次兜底正文同样跳过指纹（活体信号保留）。
+        if is_fallback_body(result.url, result.body or "", result.content_type or ""):
             continue
         hits = fingerprint.detect(result)
         if not hits:
