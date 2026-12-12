@@ -43,6 +43,7 @@ def test_parser_subcommands_and_options() -> None:
     # W9 (P1-9): the verify subcommand joins the CLI contract (issue #186).
     # W15 (review finding #1): verify-alignment joins the contract (issue #194).
     # Phase 3 (统一方案 §5 3.3): scan-architecture joins the contract (report-only).
+    # F-09 (2026-12-12, Wave-2): recon joins the contract (mirrors arsenal.recon.cli).
     assert set(sub_actions[0].choices) == {
         "skills",
         "run",
@@ -54,6 +55,7 @@ def test_parser_subcommands_and_options() -> None:
         "verify",
         "verify-alignment",
         "scan-architecture",
+        "recon",
     }
 
     assert parser.parse_args(["skills"]).root is None

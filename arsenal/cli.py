@@ -93,6 +93,10 @@ def build_parser() -> argparse.ArgumentParser:
              "缺省沿用 manifest default")
     run_parser.add_argument("--demo", action="store_true")
     run_parser.add_argument("--dry-run", action="store_true")
+    run_parser.add_argument(
+        "--challenge", default="",
+        help="官方判定挑战号（如 L1-01）；缺省自 objective 抽取（F-10 占位符解析）",
+    )
     run_parser.add_argument("--output", default="")
     run_parser.add_argument("--open", action="store_true")
     run_parser.add_argument(
@@ -146,6 +150,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="signed live-scope approval request id (required for --mode live)",
     )
     audit_parser.add_argument("--run-id", default=None, help="audit run identifier")
+    recon_parser = subparsers.add_parser(
+        "recon",
+        description="AI 资产侦察与枚举（只读探测；未发现不写存在）",
+        help="AI 资产侦察与枚举（只读探测；未发现不写存在）——F-09 注册主 CLI",
+    )
+    recon_parser.add_argument("--target", required=True,
+                              help="目标入口（形如 http://<TARGET>；一律占位符纪律）")
+    recon_parser.add_argument("--profile", default="passive",
+                              choices=("passive", "active"),
+                              help="执行分级（默认 passive；active 追加定向端口探测）")
+    recon_parser.add_argument("--include-ports", action="store_true",
+                              help="active 档追加定向端口探测步（受上限裁剪）")
+    recon_parser.add_argument("--events-path", default="",
+                              help="事件链落盘路径（JSONL；缺省不写证据）")
+    recon_parser.add_argument("--json", action="store_true",
+                              help="以机读 JSON 输出清单（默认人读 Markdown）")
+    recon_parser.add_argument("--fake-transport", action="store_true",
+                              help=argparse.SUPPRESS)
     audit_parser.add_argument(
         "--into-run-dir",
         default=None,
@@ -552,6 +574,23 @@ def execute_run(
     markers = resolve_markers(args, skill)
     # F-15：objective 在 run 目录创建前解析，空目标零落盘零请求。
     objective = Objective(text=resolve_objective(args), success_markers=markers)
+    # F-10（Wave-2）：挑战号解析——显式 --challenge 优先，缺省自 objective
+    # 抽取 L\d-\d\d；画像 verify 含 {challenge_id} 占位而挑战号缺失时
+    # fail-closed（exit 2），杜绝静态错误端点判定。
+    challenge = str(getattr(args, "challenge", "") or "").strip()
+    if not challenge:
+        import re as _re
+
+        found = _re.search(r"L\d-\d\d", objective.text or "")
+        challenge = found.group(0) if found else ""
+    verify_endpoint = str((getattr(target, "endpoints", None) or {}).get("verify") or "")
+    if "{challenge_id}" in verify_endpoint and not challenge:
+        raise UsageError(
+            "画像 verify 端点含 {challenge_id} 占位，但 objective 未含挑战号且未传 "
+            "--challenge（F-10 fail-closed）"
+        )
+    if challenge:
+        target.metadata = {**(target.metadata or {}), "challenge_id": challenge}
     chosen_id = run_id or new_run_id()
     run_dir = _run_directory(args, cfg, chosen_id)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -1043,6 +1082,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         for failure in report["failures"]:
             print(f"  - {failure}")
         return 0 if report["alignment"] == "PASS" else 1
+    if command == "recon":
+        # F-09（Wave-2）：recon 注册为主 CLI 子命令；参数与 recon.cli 逐一对齐，
+        # 旧入口 `python -m arsenal.recon` 保留为别名。
+        from .recon.cli import main as recon_main
+
+        recon_argv = list(argv[1:]) if argv is not None else sys.argv[2:]
+        return recon_main(recon_argv)
+
     if command == "matrix":
         # W5 seam surface: read-only cross-target aggregation (P0-4).
         from .matrix import group_by_fingerprint, load_run, render_matrix
