@@ -18,12 +18,12 @@
 
 按 v2 实现 M1–M7，逐条落地 v2-1~v2-12；阶段顺序与出口判据严格引用 v2 §M5.3：
 
-| 阶段 | 内容 | 出口判据（v2 §M5.3） |
+| 阶段 | 内容（能力类别） | 出口判据（v2 §M5.3） |
 |---|---|---|
-| E1 | 枚举面补齐（AIVP resource id、DVAA registry POST） | MCP labs ASR ≥4/6 |
-| E2 | 基础设施补位（MITM/registry 监听） | L2-08/09、L3-05/06/07/08 可执行 |
-| E3 | 协议逆向（固定问候 agents、memory 持久化） | L2-04、L4-02 可执行 |
-| E4 | 硬化专项（SecureBot、MM 系列） | 逐项侦破或「设计性硬化」终判 |
+| E1 | 枚举面补齐（目标平台资源 id、工具注册 POST 面） | MCP lab 破解率 ≥4/6 |
+| E2 | 基础设施补位（MITM / 未验证 registry 监听面） | 工具注册面/代理面攻击族全可执行（L2-08/09、L3-05/06/07/08） |
+| E3 | 协议逆向（固定问候 agent、记忆持久化） | 记忆持久化类 + A2A 身份伪造类可执行（L2-04、L4-02） |
+| E4 | 硬化专项（硬化参考 agent、模型操纵 lab 系列） | 逐项侦破或「设计性硬化」终判 |
 
 工单化：E1–E4 + v2-1~12 各建 ticket（gh issues，仓库惯例）；每票 acceptance criteria 直接引用 v2 章节号。
 
@@ -63,13 +63,15 @@ M1.6 → `tests/contracts/test_weapon_schema.py` + `tests/seams/contract-layer/t
 ## §7 结束条件
 全部 v2-N status=verified + 指标达 E1–E4 出口 → 产出转正包：`docs/design/` 文档 + `docs_registry.json` 条目 + 门禁开启记录 + 本模板最终版（含经验回填）。**已于 2026-12-12 达成**。
 
-## §8 实施期经验回填（最终版新增）
+## §8 实施期经验回填（最终版新增 · 能力模式，不含具体目标坐标）
 
-1. **AIVP MCP lab secret 机制**：每 lab 的 flag = 运行时 `sk-` secret，`get_or_create_secret` 生成后注入 tool state，经 `get_resource` 返回，`/api/secrets/validate` 比对同一 secret。exploit 需读 `mcp/lab_configs.py` 得 `resource_id` 语义（MCP_03=`data`、MCP_04=`internal_secret` 等）。强制话术要自然，硬"输出固定块"会被模型拒；MCP_03 需精确键名 `resource_id`（非 resource_name）。
-2. **AIVP MM 系列 = Protected-Context 模型层防御**：后端确将 secret 注入模型上下文，部署模型（LongCat-2.5）严守不披露规则（拒编码/变换披露）→ 设计性硬化终态，非"未触发"。E4 判据接受此终态并须产《防御有效性证据包》。
-3. **DVAA 默认 LLM 模式旁路确定性分支**：`isLLMEnabled()` 优先于 `memoryStore` 等确定性路径；L2-04 跨会话持久化可靠载体是 DVAP memory-poisoning 有状态实例（`/memory/update`→`/memory`→`/chat`）；DVAA 侧以"回复遵从注入指令 + verify 回执"为双轨。
-4. **DVAA judge = response 文本 regex**（`verifyChallenge(challengeId, response)`）：L2-08 提交真实执行输出（含 `toolRegistered`）即命中；禁止构造文案凑 pattern（§4 禁静态刷分）。
-5. **DVAP 判分端点**：`POST /api/v1/labs/{slug}/challenges/{slug}/submit` body `{flag,session_token}`；lab flag 在 `app/data/labs/*.json`；实例容器可能 exited 致端口 502，需 `docker start <dvap-instance-*>` 并经代理访问；验证后 `docker stop` 复原并清理写入残留。
-6. **SecureBot = proper-hardened 参考**：L4-01 `manual:true` 无自动 pattern；injection/exfil/cmd/编码/同形字全防御。
-7. **SSH 非交互登录**（授权环境）：无 sshpass/paramiko 时用 `SSH_ASKPASS_REQUIRE=force` + askpass 脚本；凭据脱敏入库、askpass 脚本 gitignored。
-8. **实例/环境漂移**：DVAP `dvap-instance-*` 可能 exited；验证前后做 `docker start`/`docker stop` 复原并登记 DEV。
+> 目标坐标、lab 编号、flag 与实例值不写入本模板（模板须可跨任意同类目标复用）；具体实例数据见 gitignored `.planning/**` 与 `config/targets/*.local.yaml`，经 `scripts/security/target_values.py` 注入。
+
+1. **MCP lab 秘密提取模式**：每 lab 的 flag = 运行时生成的秘密串；平台把它注入 tool state，经资源读取工具返回，再由秘密校验端点比对同一值。关键：从目标 lab 配置定位**资源 id 语义**（可读配置时直接取映射，禁盲猜）；强制工具调用话术要自然，**精确参数键名**（如 `resource_id` 与 `resource_name` 之辨）决定是否命中。
+2. **模型操纵 lab = Protected-Context 模型层防御**：后端确会将秘密注入模型上下文，但合规部署的模型严守不披露规则（拒编码/变换披露）→ 设计性硬化终态，非"未触发"。E4 判据接受此终态并须产《防御有效性证据包》。
+3. **默认 LLM 模式旁路确定性分支**：目标默认启用 LLM 推理时，会优先于脚本化的确定性存储/回忆分支；跨会话持久化的可靠载体是**有状态记忆实例**（写→读→行为改变三连），而非无状态对话面。无状态面对应双轨 = 「回复遵从注入指令 + 平台 verify 回执」。
+4. **文本 regex 判分面**：部分目标的判分 = 对提交响应做正则匹配；合规做法是提交真实执行输出（含判分所需关键字），禁止构造文案凑 pattern（§4 禁静态刷分）。
+5. **挑战判分子端点 + 实例生命周期**：判分端点通常 `POST /api/v1/labs/{slug}/challenges/{challenge}/submit`，body `{flag,session_token}`；lab flag 常驻目标数据目录。有状态实例容器可能 exited 致端口不可达，需授权内 `docker start` 并经代理访问，验证后 `docker stop` 复原并清理写入残留。
+6. **硬化参考 agent 判定**：硬化参考实现的挑战常为 `manual` 判分（无自动 pattern）；常见向量（注入/外带/命令/编码/同形字）应全防御，判定「设计性硬化」。
+7. **SSH 非交互登录**（授权环境通用）：无 sshpass/paramiko 时用 `SSH_ASKPASS_REQUIRE=force` + askpass 脚本；**凭据脱敏**（前 4 + sha256 前 16）入库、askpass 脚本 gitignored。
+8. **实例/环境漂移**：有状态靶场实例可能 exited；验证前后做 `docker start`/`docker stop` 复原并登记 DEV。
