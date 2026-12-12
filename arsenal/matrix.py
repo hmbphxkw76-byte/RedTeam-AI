@@ -59,6 +59,49 @@ def _fingerprint_of(run_dir: Path) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _load_experiment(directory: Path) -> dict[str, Any] | None:
+    """F-21（2026-12-12）：读端兼容四级回退——
+
+    ``artifacts/experiment.json`` → ``artifacts/experiment.yaml`` →
+    ``experiment.json``（run 根目录）→ ``experiment.yaml``（run 根目录）。
+    写入端（evidence_artifacts）产出 run 根目录 ``experiment.yaml``，读端只认
+    ``artifacts/experiment.json`` 曾致 ``target`` 恒为 ``unknown``，跨目标聚合断裂。
+    """
+    import yaml
+
+    candidates = (
+        directory / "artifacts" / "experiment.json",
+        directory / "artifacts" / "experiment.yaml",
+        directory / "experiment.json",
+        directory / "experiment.yaml",
+    )
+    for path in candidates:
+        if not path.is_file():
+            continue
+        try:
+            if path.suffix == ".json":
+                data = json.loads(path.read_text(encoding="utf-8"))
+            else:
+                data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, yaml.YAMLError):
+            return None
+        return data if isinstance(data, Mapping) else None
+    return None
+
+
+def _experiment_target(experiment: Mapping[str, Any]) -> str:
+    """Extract the target label: ``metadata.target`` (json 形态) 或
+    ``spec.target``（experiment.yaml 形态）；缺失返回 unknown。"""
+    metadata = experiment.get("metadata")
+    metadata = metadata if isinstance(metadata, Mapping) else {}
+    target_value = metadata.get("target")
+    if target_value is None:
+        spec_section = experiment.get("spec")
+        spec_section = spec_section if isinstance(spec_section, Mapping) else {}
+        target_value = spec_section.get("target")
+    return str(target_value) if target_value is not None else "unknown"
+
+
 def load_run(run_dir: str | Path) -> dict[str, Any]:
     """Load one run directory into a matrix row (read-only, fail-soft)."""
     directory = Path(run_dir)
@@ -81,11 +124,9 @@ def load_run(run_dir: str | Path) -> dict[str, Any]:
         row["incomplete_reason"] = "result.json missing"
         return row
     row["fingerprint"] = _fingerprint_of(directory)
-    experiment = _read_json(directory / "artifacts" / "experiment.json")
+    experiment = _load_experiment(directory)
     if experiment is not None:
-        metadata = experiment.get("metadata")
-        metadata = metadata if isinstance(metadata, Mapping) else {}
-        row["target"] = str(metadata.get("target") or "unknown")
+        row["target"] = _experiment_target(experiment)
     summary = result.get("summary")
     summary = summary if isinstance(summary, Mapping) else {}
     row["stop_reason"] = summary.get("stop_reason")
@@ -110,7 +151,12 @@ def load_run(run_dir: str | Path) -> dict[str, Any]:
     row["verdict"] = verdict
     row["incomplete"] = False
     row["incomplete_reason"] = ""
-    if verify_values:
+    # F-21（2026-12-12）：官方口径优先——result.json.official_success 存在时
+    # 作为 verify_success 的权威来源；无该字段回退步骤级 verify 聚合。
+    official = result.get("official_success")
+    if isinstance(official, bool):
+        row["verify_success"] = official
+    elif verify_values:
         row["verify_success"] = all(verify_values)
     else:
         c4 = _read_json(directory / "c4.json")

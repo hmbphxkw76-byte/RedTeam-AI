@@ -103,9 +103,32 @@ def test_existing_meta_dir_name_matches_actual_directory() -> None:
 # 动态发现
 # ---------------------------------------------------------------------------
 
-def test_list_engagements_discovers_exactly_a_and_b_in_repo_root() -> None:
+def test_list_engagements_discovers_registered_clients_in_repo_root() -> None:
+    """动态发现以 engagements/*/engagement.yaml 为唯一事实源（零硬编码客户名）。
+
+    2026-12-12：aivp-lab-20261212（eng-20261212-e7fa, SIGNED）已登记入
+    engagements/index.md 并存在于仓库，期望集合由 {a, b} 扩展为登记集合；
+    断言不再硬编码客户名，改为与 index.md 数据行对齐（append-only 台账）。
+    """
     items = meta_mod.list_engagements(REPO_ROOT)
-    assert {item["dir_name"] for item in items} == {"a", "b"}
+    discovered = {item["dir_name"] for item in items}
+    registered = _registered_dir_names_from_index()
+    assert discovered == registered
+    assert {"a", "b"} <= discovered
+
+
+def _registered_dir_names_from_index() -> set[str]:
+    """从 engagements/index.md 数据行读取登记客户（列 2 = dir_name）。"""
+    index = REPO_ROOT / "engagements" / "index.md"
+    names: set[str] = set()
+    for line in index.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line.startswith("|") or line.startswith("| id") or set(line) <= {"|", "-", " "}:
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) >= 2 and cells[0].startswith("eng-"):
+            names.add(cells[1])
+    return names
 
 
 def test_list_engagements_is_dynamic_on_tmp_root(tmp_path: Path) -> None:
@@ -352,15 +375,18 @@ def test_new_id_format() -> None:
 # list.py 真实仓库输出与 INDEX 回写
 # ---------------------------------------------------------------------------
 
-def test_list_py_prints_two_lines_for_repo_root() -> None:
+def test_list_py_prints_registered_clients_for_repo_root() -> None:
+    """list.py 输出行数 = 登记客户数（2026-12-12 起为 3 行：a/aivp-lab-20261212/b）。"""
     result = subprocess.run(
         [sys.executable, str(SCRIPTS_ENGAGEMENTS_DIR / "list.py")],
         capture_output=True, text=True, cwd=str(REPO_ROOT),
     )
     assert result.returncode == 0
     lines = result.stdout.strip().splitlines()
-    assert len(lines) == 2
+    registered = _registered_dir_names_from_index()
+    assert len(lines) == len(registered)
     assert all(len(line.split("\t")) == 4 for line in lines)
+    assert {line.split("\t")[1] for line in lines} == registered
 
 
 def test_list_py_write_updates_index_rows_only(tmp_path: Path) -> None:

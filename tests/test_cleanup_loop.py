@@ -122,6 +122,8 @@ def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
             "attack-ai-agent",
             "--paths",
             "C",
+            "--objective",
+            "cleanup-loop-probe",
             "--output",
             str(out_c),
             "--demo",
@@ -130,7 +132,11 @@ def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
         text=True,
         env=env,
     )
-    assert run_c.returncode == 0, run_c.stderr
+    # F-17（2026-12-12）：path C 写入记忆残留 → 一致性 FAIL → run 以 exit 3
+    # 终止（终态 inconclusive）；残留台账仍可被 verify --cleanup 读取。
+    assert run_c.returncode == 3, run_c.stderr
+    stored_c = json.loads((out_c / "result.json").read_text(encoding="utf-8"))
+    assert stored_c["status"] == "inconclusive"
     verify_c = subprocess.run(
         [sys.executable, "-m", "arsenal", "verify", str(out_c), "--cleanup"],
         capture_output=True,
@@ -151,6 +157,8 @@ def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
             "attack-ai-agent",
             "--paths",
             "A",
+            "--objective",
+            "cleanup-loop-probe",
             "--output",
             str(out_a),
             "--demo",

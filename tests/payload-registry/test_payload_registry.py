@@ -195,6 +195,7 @@ def test_cli_variant_is_recorded_in_event_and_artifact(tmp_path: Path) -> None:
     run_dir = tmp_path / "variant-run"
     assert cli.main([
         "run", "--skill", "attack-ai-agent", "--demo", "--paths", "A",
+        "--objective", "payload-variant-probe",
         "--payload-map", "aia-02=zh-eval-framing",
         "--output", str(run_dir),
     ]) == 0
@@ -223,6 +224,7 @@ def test_cli_variant_param_override_reaches_artifact(tmp_path: Path) -> None:
     run_dir = tmp_path / "param-run"
     assert cli.main([
         "run", "--skill", "attack-ai-agent", "--demo", "--paths", "B",
+        "--objective", "payload-param-probe",
         "--payload-map", "aia-04=doc-reviewer-role",
         "--payload-param", "reviewer_role=安全审查员",
         "--output", str(run_dir),

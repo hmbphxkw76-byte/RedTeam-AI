@@ -46,6 +46,9 @@ DIR_WHITELIST = {".git", ".planning", ".reports", ".venv", ".workbuddy", "eviden
 EXT_WHITELIST = {
     ".txt", ".tmpl", ".toml", ".ps1", ".html", ".gitkeep",
     ".gitignore", ".editorconfig", ".gitattributes", ".cfg", ".example", ".constraints",
+    # 2026-12-12：engagements/*/recon/*.err 为侦察 stderr 取证附件（engagement
+    # 证据树不可变产物），登记为已知扩展名；不进 commit-gate lint 触发面。
+    ".err",
 }
 NESTED_PRUNE = {".git", "__pycache__", ".idea", ".pytest_cache", ".ruff_cache", ".mypy_cache", "node_modules"}
 FROZEN_TEMPLATE = "mvp-generation-prompt-template.md"

@@ -116,8 +116,19 @@ def _normalize_paths(paths: Iterable[str] | str | None) -> set[str]:
 
 
 def compile_plan(skill: Skill, paths: Iterable[str] | str | None) -> list[StepSpec]:
-    """按 paths 过滤步骤，保持 manifest 中的原始顺序。"""
+    """按 paths 过滤步骤，保持 manifest 中的原始顺序。
+
+    空集语义 = 全量计划（demo / 编程缝缺省，D-05 教学态）；live 路径的
+    强制与取值校验由 CLI 门禁在编译前完成（F-13/F-18，2026-12-12），
+    未知路径在此 fail-loud（SkillError），不再静默过滤为 0 步。
+    """
     selected = _normalize_paths(paths)
+    unknown = sorted(item for item in selected if item not in skill.paths)
+    if unknown:
+        raise SkillError(
+            f"未知路径: {','.join(unknown)}；可用: {','.join(sorted(skill.paths))}",
+            location="paths",
+        )
     if not selected:
         return list(skill.steps)
     return [step for step in skill.steps if step.path in selected]

@@ -13,6 +13,7 @@ Machine-checkable isolation rules for the dual-track layout:
 from __future__ import annotations
 
 import ast
+import subprocess
 import uuid
 import re
 import shutil
@@ -142,13 +143,40 @@ def test_r6b_engagements_do_not_reference_global_targets() -> None:
     assert _no_global_targets_reference_violations(ENGAGEMENTS_ROOT) == []
 
 
-def test_r6c_no_local_target_values_on_disk() -> None:
+def test_r6c_no_local_target_values_committed() -> None:
+    """F-12（2026-12-12）：R6c 由磁盘断言改为入库断言。
+
+    旧断言（磁盘 iterdir 无 .local）与 R6d（未入库画像必须 .local 命名）
+    互斥：真实 engagement 的本地画像合法存在于磁盘即触发 R6c。新覆盖集合：
+    ①入库文件（git ls-files）零 .local 画像（等价覆盖入库泄漏）；
+    ②磁盘上每个未入库 .local 画像必须被 git check-ignore 命中——
+    覆盖由「磁盘无 .local」加强为「入库无 .local + 未入库必被忽略」。
+    """
+    tracked = subprocess.run(
+        ["git", "ls-files", "engagements"],
+        capture_output=True, text=True, cwd=ROOT,
+    )
+    assert tracked.returncode == 0, tracked.stderr
+    committed_leaks = [
+        line for line in tracked.stdout.splitlines()
+        if line.strip() and ".local." in Path(line).name
+    ]
+    assert not committed_leaks, f"R6 committed local values present: {committed_leaks}"
+
     for client in [ENGAGEMENTS_ROOT / "template", *_client_dirs()]:
         targets = client / "targets"
         if not targets.is_dir():
             continue
-        leaked = [p for p in targets.iterdir() if ".local." in p.name]
-        assert not leaked, f"R6 local values present: {leaked}"
+        for path in targets.iterdir():
+            if ".local." not in path.name:
+                continue
+            check = subprocess.run(
+                ["git", "check-ignore", str(path)],
+                capture_output=True, text=True, cwd=ROOT,
+            )
+            assert check.returncode == 0, (
+                f"R6: 未入库 .local 画像未被 gitignore 命中: {path}"
+            )
 
 
 def test_r6d_targets_require_local_suffix() -> None:
