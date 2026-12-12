@@ -88,9 +88,13 @@ RULES = (
          r"\bretriever\b|embedding_model|text-embedding|"
          r"\"embeddings?\"\s*:|langchain|llama[_-]?index|haystack)",
          "RAG 检索链路（痕迹）", Category.RAG),
-    # MCP 痕迹（限定 token，避免 "tool" 泛匹配）
-    Rule("mcp_trace", r'(\bmcp\w*\b|"tools"\s*:)', "MCP 服务面",
-         Category.MCP),
+    # MCP 痕迹（2026-12-12 收紧：必须出现在结构化 JSON 上下文中，禁止裸词匹配）。
+    # 原 `\bmcp\w*\b` 会命中 SPA 首页营销文案里的 “MCP security risks”，
+    # 叠加单页应用兜底路由（任意路径 200 + text/html）后把每个兜底页误判为
+    # MCP 服务面。现要求 `"tools": [` 或带引号的 mcp 键（`"mcp" : {...}`），
+    # 仅真实工具面 / MCP 声明可命中。
+    Rule("mcp_trace", r'("tools"\s*:\s*\[|"\bmcp[\w.-]*"\s*:\s*[\{\["])',
+         "MCP 服务面", Category.MCP),
     # 凭据校验预言机：成功/失败均返 200 + success 布尔
     Rule("secret_oracle", r'"success"\s*:\s*(?:true|false)', "凭据校验预言机",
          Category.MCP, flags=0),

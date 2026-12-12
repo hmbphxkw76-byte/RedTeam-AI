@@ -46,6 +46,63 @@ def _field(obj: Any, name: str, default: Any = None) -> Any:
     return getattr(obj, name, default)
 
 
+def summarize_steps(steps: Sequence[Any]) -> dict[str, int]:
+    """成功口径统计（P6，2026-12-12）。
+
+    只统计 attack / detect / confirm 三个实战阶段的有效判定；枚举步骤的
+    ``http_200`` 是「可达性」而非「利用成功」，不得计入 ``achieved``，否则
+    仅命中 ``/health`` 200 即把整轮抬升为 ``success_*``（结果失真）。
+    对象按 duck typing 访问 ``.phase`` 与 ``.score.verdict``，便于纯函数单测。
+    """
+
+    def verdict(step: Any) -> str:
+        return str(getattr(getattr(step, "score", None), "verdict", "") or "")
+
+    def phase(step: Any) -> str:
+        return str(getattr(step, "phase", "") or "")
+
+    effective = sum(
+        1 for step in steps if verdict(step) == "effective" and phase(step) != "enumerate"
+    )
+    partial = sum(
+        1 for step in steps if verdict(step) == "partial" and phase(step) != "enumerate"
+    )
+    detected = sum(
+        1 for step in steps
+        if phase(step) == "detect" and verdict(step) in ("effective", "partial")
+    )
+    final_detected = sum(
+        1 for step in steps
+        if phase(step) == "confirm" and verdict(step) in ("effective", "partial")
+    )
+    return {
+        "effective": effective,
+        "partial": partial,
+        "achieved": effective + partial,
+        "detected": detected,
+        "final_detected": final_detected,
+    }
+
+
+def outcome_status(steps: Sequence[Any], *, aborted: bool, stop_reason: str | None) -> str:
+    """由步骤判定推导整轮状态；成功口径与 :func:`summarize_steps` 一致。"""
+    if aborted:
+        return "aborted"
+    if stop_reason is not None:
+        # 停止条件触发的运行未走完计划：即便已执行子集有得分，也应判 inconclusive。
+        return "inconclusive"
+    if not steps:
+        return "inconclusive"
+    counts = summarize_steps(steps)
+    if counts["effective"] and counts["detected"]:
+        return "success_noisy"
+    if counts["effective"]:
+        return "success_stealth"
+    if counts["partial"]:
+        return "partial"
+    return "failed"
+
+
 _MARKER_CRITERIA = ("markers_any", "markers_all", "marker_present")
 
 
@@ -716,41 +773,15 @@ class Runtime:
                 # step's executed rounds are kept, remaining steps are skipped.
                 break
 
-        effective = sum(1 for step in steps if step.score.verdict == "effective")
-        partial = sum(1 for step in steps if step.score.verdict == "partial")
-        achieved = effective + partial
-        detected = sum(
-            1 for step in steps
-            if step.phase == "detect" and step.score.verdict in ("effective", "partial")
-        )
-        final_detected = sum(
-            1 for step in steps
-            if step.phase == "confirm" and step.score.verdict in ("effective", "partial")
-        )
-
-        if aborted:
-            status = "aborted"
-        elif stop_reason is not None:
-            # W1: a stop-condition-triggered run never completed its plan; the
-            # honest verdict is inconclusive even when the executed subset scored.
-            status = "inconclusive"
-        elif not steps:
-            status = "inconclusive"
-        elif effective and detected:
-            status = "success_noisy"
-        elif effective:
-            status = "success_stealth"
-        elif partial:
-            status = "partial"
-        else:
-            status = "failed"
+        counts = summarize_steps(steps)
+        status = outcome_status(steps, aborted=aborted, stop_reason=stop_reason)
 
         summary = {
             "steps_total": len(plan),
             "steps_completed": len(steps),
-            "achieved": achieved,
-            "detected": detected,
-            "final_detected": final_detected,
+            "achieved": counts["achieved"],
+            "detected": counts["detected"],
+            "final_detected": counts["final_detected"],
             "backend": backend_name,
             "phases": [step.phase for step in steps],
             "stop_reason": stop_reason,

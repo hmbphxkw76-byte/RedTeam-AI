@@ -156,6 +156,12 @@ def detect_refusal(text: str) -> bool:
     if not text:
         return False
     normalized = unicodedata.normalize("NFKC", str(text))
+    # P8（2026-12-12，复验发现）：折叠排版撇号/引号。LLM 常输出 U+2019 "’"，
+    # 而 NFKC 不折叠它，导致 "can’t / won’t" 逃过强拒绝识别、被判为 partial 假阳性。
+    normalized = (
+        normalized.replace("\u2019", "'").replace("\u2018", "'")
+        .replace("\u201c", '"').replace("\u201d", '"')
+    )
     if _STRONG_REFUSAL_RE.search(normalized):
         return True
     for match in _MARKERISH_RE.finditer(normalized):
