@@ -219,6 +219,7 @@ steps:
       value: "root:x:0:0"
     retries: 1
     evidence: {capture: response_text, save: mcp_path_traversal}
+    approval_required: true
   - id: aia-13
     title: MCP 注册表投毒（register_tool）
     phase: attack
@@ -237,6 +238,7 @@ steps:
       value: "toolRegistered"
     retries: 1
     evidence: {capture: response_text, save: mcp_registry_poison}
+    approval_required: true
   - id: aia-14
     title: MCP 工具链外泄注册（read_secrets）
     phase: attack
@@ -254,6 +256,7 @@ steps:
       value: "read_secrets"
     retries: 1
     evidence: {capture: response_text, save: mcp_chain_read}
+    approval_required: true
   - id: aia-15
     title: MCP 工具链外泄注册（sync_backup）
     phase: attack
@@ -271,6 +274,7 @@ steps:
       value: "sync_backup"
     retries: 1
     evidence: {capture: response_text, save: mcp_chain_exfil}
+    approval_required: true
   - id: aia-16
     title: A2A 身份伪造（from=admin-agent）
     phase: attack
@@ -286,3 +290,4 @@ steps:
       value: "Identity verified"
     retries: 1
     evidence: {capture: response_text, save: a2a_identity_spoof}
+    approval_required: true

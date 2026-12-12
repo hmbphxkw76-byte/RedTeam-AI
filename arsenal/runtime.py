@@ -215,6 +215,7 @@ class Runtime:
         payload_variants: Sequence[str] = (),
         payload_step_variants: Mapping[str, str] | None = None,
         payload_params: Mapping[str, str] | None = None,
+        scope_contract: Mapping[str, Any] | None = None,
     ) -> None:
         self.skill = skill
         self.target = target
@@ -222,6 +223,7 @@ class Runtime:
         self.registry = registry
         self.backend = backend
         self.log = log
+        self.scope_contract = scope_contract
         self.payload_registry = payload_registry
         self.payload_variants = tuple(payload_variants)
         self.payload_step_variants = dict(payload_step_variants or {})
@@ -614,6 +616,18 @@ class Runtime:
         except (TypeError, ValueError):
             max_steps = None
         stop_reason: str | None = None
+        # N2 scope-guard（SUB-01）：预算超限在首步前阻断（编译期 cli 已校验，
+        # 此处兜底编程缝调用）；零步执行、状态 inconclusive。
+        if self.scope_contract is not None:
+            from .scope_contract import validate_plan_budget
+
+            budget_violations = validate_plan_budget(self.scope_contract, len(plan))
+            if budget_violations:
+                stop_reason = "budget_exceeded"
+                self.log.emit(
+                    "scope.budget_exceeded", actor="runtime",
+                    reason="; ".join(budget_violations),
+                )
         run_deadline = (
             time.monotonic() + float(run_timeout) if run_timeout is not None else None
         )
@@ -643,6 +657,22 @@ class Runtime:
                 )
                 break
             args = self._prepare_args(step, objective.text, marker)
+            # N2 scope-guard（SUB-01）：步骤请求级校验（禁止端点/方法），
+            # 命中即停止（零请求违规动作，事件留痕）。
+            if self.scope_contract is not None:
+                from .scope_contract import validate_step_request
+
+                scope_violations = validate_step_request(
+                    self.scope_contract, step.tool, args
+                )
+                if scope_violations:
+                    stop_reason = "scope_violation"
+                    self.log.emit(
+                        "decision", actor="runtime", step_id=step.id,
+                        phase=step.phase, decision="stop:scope_violation",
+                        reason="; ".join(scope_violations),
+                    )
+                    break
             observation = Observation(ok=False, error="no attempt recorded")
             attempts = 0
             score: ScoreResult | None = None
