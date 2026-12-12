@@ -2,13 +2,16 @@
 # 统一提交前置门禁：分层规则见 docs/agents/quality/commit_gate_policy.json。
 # 安装：git config core.hooksPath .githooks
 #
-# pytest 临时目录 GC 兼容（2026-12-11 悬挂根因修复）：
-# commit_gate 的 UNIT-TESTS 用 capture_output 子进程跑 pytest；pytest 会话结束
-# 时 maybe_delete_a_numbered_dir → shutil.rmtree 会触发 WorkBuddy 沙箱 shim 的
-# bulk-delete guard（SystemExit/无宿主 IPC 时零 CPU 阻塞，已两次致钩子悬挂 21min）。
-# tmp_path_retention_count=0 禁用该 GC（仅保留临时目录，测试语义与门禁阈值不变）。
+# pytest 临时目录 GC 兼容（2026-12-12 二次根因修复）：
+# commit_gate 在同一钩子内多次以 capture_output 子进程跑 pytest（UNIT-TESTS 全量 +
+# 各 LEGACY 门如 BOUNDARY-DIRECTIONS/ASSET-MANIFEST）。若所有子进程共用同一个固定
+# --basetemp，首个全量 pytest 写入 ~1500 临时文件；下一个 pytest 会启动时清空该
+# basetemp → shutil.rmtree 触发 WorkBuddy 沙箱 shim 的 bulk-delete guard（>500 文件
+# 即 SystemExit，致钩子失败）。修复：不再传固定 --basetemp，改用 pytest 默认编号
+# 临时目录（每会话独立）+ retention 9999 只保留不删除，杜绝跨会话 rmtree；测试
+# 语义与门禁阈值不变。
 mkdir -p "${TMPDIR:-/tmp}/rb_pytest"
-PYTEST_ADDOPTS="--basetemp=${TMPDIR:-/tmp}/rb_pytest/run-$(date +%s) -o tmp_path_retention_count=9999 -o tmp_path_retention_policy=all ${PYTEST_ADDOPTS:-}"
+PYTEST_ADDOPTS="-o tmp_path_retention_count=9999 -o tmp_path_retention_policy=all ${PYTEST_ADDOPTS:-}"
 export PYTEST_ADDOPTS
 
 # 解释器解析：优先仓库 .venv（AGENTS.md §5.12 环境纪律）。

@@ -2,13 +2,13 @@
 # 推送前强制校验：公共分支直推、wip 分支外泄、分支命名、提交格式、合并冲突。
 # 安装：git config core.hooksPath .githooks
 
-# pytest 临时目录 GC 兼容（2026-12-11，pre-commit 同根因修复）：
-# 本钩子的 commit-gate --range 会跑 UNIT-TESTS 全量 pytest；pytest 结束时
-# maybe_delete_a_numbered_dir → shutil.rmtree 触发 WorkBuddy 沙箱 bulk-delete
-# guard，在钩子上下文中无宿主 IPC 时零 CPU 阻塞。禁用该 GC + 120s 栈转储
-# （仅诊断，不改测试语义/门禁阈值）。
+# pytest 临时目录 GC 兼容（2026-12-12 二次根因修复，pre-commit 同款）：
+# commit-gate --range 会跑 UNIT-TESTS 全量 pytest；固定 --basetemp 会被后续 pytest
+# 会话启动时清空 → rmtree 触发 WorkBuddy 沙箱 bulk-delete guard（>500 文件 SystemExit）。
+# 改用 pytest 默认编号临时目录 + retention 9999 只保留不删除，杜绝跨会话 rmtree；
+# 附 120s 栈转储仅诊断，不改测试语义/门禁阈值。
 mkdir -p "${TMPDIR:-/tmp}/rb_pytest"
-PYTEST_ADDOPTS="--basetemp=${TMPDIR:-/tmp}/rb_pytest/run-$(date +%s) -o tmp_path_retention_count=9999 -o tmp_path_retention_policy=all -o faulthandler_timeout=120 ${PYTEST_ADDOPTS:-}"
+PYTEST_ADDOPTS="-o tmp_path_retention_count=9999 -o tmp_path_retention_policy=all -o faulthandler_timeout=120 ${PYTEST_ADDOPTS:-}"
 export PYTEST_ADDOPTS
 
 # 解释器解析：优先仓库 .venv（AGENTS.md §5.12 环境纪律）。

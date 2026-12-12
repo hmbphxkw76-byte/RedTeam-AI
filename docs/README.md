@@ -79,6 +79,8 @@
 | 武器契约机器文件（v2 §M3.1 四件） | `design/contracts/weapon_schema.json` + `budget_policy.json` + `handoff_schema.json` + `metrics_baseline.json` | 运行镜像：`arsenal/contracts/`（`arsenal/weapon_contracts.py` 常量加载）；数值权威 | 转正后唯一数值权威；变更须 PR 审核并与运行镜像逐字一致 |
 | 批次 ROE 授权记录填写格式（v2 §M6.3-2 [v2-8]） | `agents/quality/roe-one-pager-template.md` | 实例：`.planning/**/authorization-record*.json`（工作产物，不随仓库入库）；模板不构成授权 | 九项必填；预算数值一律取 `design/contracts/budget_policy.json` |
 | 智能体武器工件编写与判分接线（v2 §M4-S1/§M5.1） | `agents/quality/agentic-weapon-playbook.md` | 工件：`skills/attack-ai-agent/attack-techniques/**/*.yaml`；索引：`.../index.yaml`；哈希：`scripts/weapons/weapon_hash.py`；判分：`arsenal/judge_profiles.py`；发射：`arsenal/weapon_executor.py` | 零硬编码（`${...}` 占位）；schema 闸门 fail-loud；判分走 profile 而非硬编码端点 |
+| AI 红队 offender 能力体系实施（v2 转正） | `design/ai-redteam-offender-capability-v2.md` | 方案原稿：`.planning/ai-redteam-offender-capability-embedding.md`（工作产物）；台账：`arsenal/alignment-matrix.yaml`；契约：`design/contracts/*.json`；阶段报告：`.planning/v2-implementation/**`（工作产物） | E1–E4 均 verified；数值以 `design/contracts/*.json` 为唯一权威 |
+| v2 实施提示词模板最终版（含经验回填） | `agents/prompts/ai-redteam-v2-implementation-final.md` | 原模板：`.planning/ai-redteam-v2-implementation-prompt.md`（工作产物）；回填经验 §8 | 跨 IDE 可粘贴；经验条款变更须同步本行与实现正文 |
 | PyRIT 红队攻击优化方法论（12-10 归档） | `research/pyrit-redteam-plan-draft.md` | 阅读版：`research/pyrit-redteam-plan-formatted.html`（非权威源）；原 `output/` 落位违反 FO-03，原件已备份仓库外 | 方法论与编排层交付物；执行前须完成授权确认、端点登记、benign 基线三项前置 |
 | 提交门禁 | `agents/quality/commit-gate.md` | 策略：`commit_gate_policy.json`；推广：`commit-gate-rollout.md`；报告：`.reports/commit-gate-report.*`（本地出库） | 报告是生成物 |
 | 分支隔离 | `agents/branching/branch-management.md` | 规则矩阵：`branch-guard-rules.md`；策略：`branch_policy.json` | |
