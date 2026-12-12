@@ -1122,6 +1122,36 @@
       "summary": "v2 转正门禁开启记录（派生证据，非规范）",
       "editable": false,
       "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/agents/closed-loop-problem-solving.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "问题解决完整闭环规范：常设规则、正文 SHA 锚定、输入契约、G0–G7 对齐验证流程与变更控制",
+      "editable": true,
+      "source_of_truth_for": "问题解决闭环规则与对齐验证流程"
+    },
+    {
+      "path": "docs/agents/prompts/wake-words/bixie-closed-loop.md",
+      "role": "prompt-library",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "必解唤醒词可复制提示词全文（模板 v1.0 正文逐字收录 + 专用执行契约）",
+      "editable": true,
+      "source_of_truth_for": "必解唤醒词可复制提示词全文"
+    },
+    {
+      "path": "docs/agents/closed-loop-coverage-ledger.md",
+      "role": "coverage-ledger",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "闭环对齐校验的阶段—模板条款—装置夹具覆盖台账（G0–G7）",
+      "editable": true,
+      "source_of_truth_for": "闭环对齐校验覆盖台账"
     }
   ],
   "header_scope": [

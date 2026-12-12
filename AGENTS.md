@@ -2,7 +2,7 @@
 
 > 文档类型：仓库级多代理协作契约（repository-level, cross-IDE）
 > 生效范围：本仓库全部会话、全部 IDE 与模型平台
-> 版本标识：v3.0 ｜ 结构基线：2026-12-08（治理框架 v3 落地批次）｜ 最后审核：2026-12-08（change-control §2 验收清单全项通过，批次记录见该文 §6）
+> 版本标识：v3.1 ｜ 结构基线：2026-12-12（必解闭环唤醒词落地批次）｜ 最后审核：2026-12-12（change-control §2 验收清单全项通过，批次记录见该文 §6）
 > 定期校准：每季度首周执行 `docs/agents/agents-md-change-control.md` §2 验收清单全项复核并登记结果；外置文档发生结构性变更（章节重排、路径更名）时即时复核指针。
 > 标识保护声明：受保护字面值的权威清单与基线计数外置于 `docs/agents/agents-md-change-control.md`；本文件任何变更前必须先载入该文档并执行其验收清单（原附录 B 全量字面值在该文档逐字保留）。
 > 渐进式披露声明：本文件为 L0 判定核心（§2–§4）+ L1 路由索引（§1.3、§5）+ L2 指针区（§6）；细则与附录按场景路由外置。2026-12-05 重构决策：`docs/adr/adr-009-agents-md-progressive-disclosure.md`。
@@ -31,7 +31,7 @@
 | 术语 | 定义 |
 | --- | --- |
 | 优化提示词 | 指令型输入经完整意图解析后产出、等待 `确认` 的交付物；其本身不含原任务执行结果 |
-| 唤醒词 | 命中即直接触发对应流水线的固定指令词（主词双字，别名与全文见 §3）；共七个 |
+| 唤醒词 | 命中即直接触发对应流水线的固定指令词（主词双字，别名与全文见 §3）；共八个 |
 | SSOT | Single Source of Truth，唯一权威来源；同一主题只允许一个权威文档 |
 | 工作产物 | 价值随会话或决策耗尽的过程性文件，仅存于 `.planning/` |
 | 工程产物 | 需要长期维护、版本控制与门禁校验的规范性文件或交付物，存于受控位置并注册 |
@@ -52,8 +52,9 @@
 | R6 | 行为对齐（判定示例参照） | 交付前按需加载 | `docs/agents/interaction-protocol-examples.md` |
 | R7 | 变更本契约文档 | 变更前必载，逐项验收 | `docs/agents/agents-md-change-control.md` |
 | R8 | 攻击线检验（A1 技能准入 / A3 成功率度量 / A4 归证完整性） | 出证或提交前加载对应模板 | `docs/agents/quality/inspection-templates.md` |
+| R9 | 针对问题的解决方案输出（修复 / 缺陷 / 偏差 / 故障排查） | 按闭环四段结构组织交付；`必解` 命中即取全文直接执行 | `docs/agents/closed-loop-problem-solving.md`（内联）→ 可复制正文 + 校验器 |
 
-> 路由规则：R1/R2 为每轮必经；R3–R8 按需加载；任何落点 ≤ 2 跳可达，指针失效视为门禁失败。
+> 路由规则：R1/R2 为每轮必经；R3–R9 按需加载；任何落点 ≤ 2 跳可达，指针失效视为门禁失败。
 
 ---
 
@@ -118,9 +119,10 @@
 
 ## 3. Wake-word registry (cross-IDE)
 
-七个双字唤醒词共用同一语法：`必研`（研究门禁 G1–G5）、`必设`（研究→设计对齐 S0–S7 + design_guard）、`必落`（spec-pipeline G0–G9；别名 `规范落地` / `/规范落地` / `/spec-pipeline`）、`同清`（repo sync-clean；别名 `仓库同清` / `仓库同步清理` / `repo-sync-clean`）、`全跑`（end-to-end F0–F7 chain）、`必审`（prompt audit Steps 0–7；别名 `提示词审计` / `/prompt-audit` / `prompt audit`）、`必治`（deviation→governance loop）。命中唤醒词即直接执行流水线；疑问句与 `/` 指令见 §2 豁免条款。
+八个双字唤醒词共用同一语法：`必研`（研究门禁 G1–G5）、`必设`（研究→设计对齐 S0–S7 + design_guard）、`必落`（spec-pipeline G0–G9；别名 `规范落地` / `/规范落地` / `/spec-pipeline`）、`同清`（repo sync-clean；别名 `仓库同清` / `仓库同步清理` / `repo-sync-clean`）、`全跑`（end-to-end F0–F7 chain）、`必审`（prompt audit Steps 0–7；别名 `提示词审计` / `/prompt-audit` / `prompt audit`）、`必治`（deviation→governance loop）、`必解`（problem-solving closed loop：方案→实施→验证对齐→闭环确认 + G0–G7 校验）。命中唤醒词即直接执行流水线；疑问句与 `/` 指令见 §2 豁免条款。
 
-- 可复制完整提示词（自包含、与 IDE/模型无关）：`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`。路径展开说明：花括号组按 bash 展开读取；`repo-sync-clean.md` 位于 `docs/agents/prompts/` 根目录，其余六份位于 `docs/agents/prompts/wake-words/`。
+- 可复制完整提示词（自包含、与 IDE/模型无关）：`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`。路径展开说明：花括号组按 bash 展开读取；`repo-sync-clean.md` 位于 `docs/agents/prompts/` 根目录，该组中六份位于 `docs/agents/prompts/wake-words/`。
+- `必解` 独立入口（不并入既有花括号字面值）：可复制全文 `docs/agents/prompts/wake-words/bixie-closed-loop.md`；规范 `docs/agents/closed-loop-problem-solving.md`；覆盖台账 `docs/agents/closed-loop-coverage-ledger.md`；校验器 `scripts/quality/closed_loop_gate.py`；薄封装 `.workbuddy/skills/bixie/SKILL.md`。
 - 编排定义与交接凭证：`docs/agents/full-chain-pipeline.md`（F0–F7、C1–C3、HF-01–HF-06）；WorkBuddy 专用薄封装 `.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md` 仅指针，跨 IDE 使用从不依赖它们。
 - 调用规范：①命中即取对应全文，从第一步机械执行，不重新推导流程；②遇到所属流水线声明的内嵌确认点时暂停并等待人工确认，入口 `确认` 不构成豁免——已知映射：`必落` → G2 seam、G3 ticket graph，`必设` → design_guard approve，其余流水线以其全文声明为准；③跨 IDE 使用时以完整提示词全文为准，不依赖 `.workbuddy/` 薄封装。
 
@@ -174,6 +176,7 @@
 | 攻击技能准入 | `docs/agents/quality/inspection-templates.md` TPL-A1（架构模板四强制、manifest 五阶段、standards+atlas 必填、载荷冻结哈希、executable/capability-doc 分层）；门禁：`LEGACY-SKILL-ALIGNMENT` + `LEGACY-ASSET-MANIFEST` | 未由模板生成技能包；变体改变步骤判定语义 |
 | 攻击效果度量 | `docs/agents/quality/inspection-templates.md` TPL-A3（verdict 五级语义、judge 单向降级、复现性三跑一致、live 三重门、DI-4 离线口径）；门禁：`EXAM-PATH-GUARD` + `arsenal verify --cleanup` | 无标记推测判定；人工改判 verdict |
 | 归证完整性 | `docs/agents/quality/inspection-templates.md` TPL-A4（七件套齐全、replay 逐字节、preflight 三不边界、sha256 封存、清理闭环）；门禁：preflight + 封存 verify + cleanup 残留阻断 | 手工修改证据文件；残留未清出报告 |
+| Problem-solving closed loop | `docs/agents/closed-loop-problem-solving.md`（常设规则、正文 SHA 锚定、G0–G7 对齐验证流程）；可复制全文 `docs/agents/prompts/wake-words/bixie-closed-loop.md`；覆盖台账 `docs/agents/closed-loop-coverage-ledger.md`；流水线内校验器 `scripts/quality/closed_loop_gate.py`（退出码 1 不得交付为闭环成立） | 以摘要或 diff 替代四段闭环；D2 场景宣布整体完成；正文哈希漂移未走变更控制 |
 
 ---
 

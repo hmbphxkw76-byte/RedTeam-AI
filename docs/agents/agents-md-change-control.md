@@ -41,6 +41,7 @@
 - **脚本与命令**：`python -m venv .venv`、`python -m pip install -e ".[test]"`、`python -m pip install -e ".[pyrit]"`、`pyrit>=1.2.1`、`apply --plan ... --apply`、`python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`、`--apply`、`scripts/quality/document_retirement.py`、`scripts/scaffold/new_spec_instance.py`、`scripts/quality/skill-alignment/skill_alignment_gate.py`、`scripts/quality/architecture_consistency_gate.py`、`scripts/quality/docs_registry_gate.py`、`scripts/quality/directory/health_gate.py`。
 - **注册字段与状态标记**：`path`/`role`/`authority`/`status`/`source_of_truth_for`、`> STATUS: migration pending`、`auto`、`fake`、`gh`、`hmbphxkw76-byte/RedTeam-AI`、`scan`。
 - **章节引用**：`§2 exemptions`、`docs/README.md` §4、`docs/README.md` §8。
+- **必解闭环（2026-12-12 新增）**：`必解`、`docs/agents/prompts/wake-words/bixie-closed-loop.md`、`docs/agents/closed-loop-problem-solving.md`、`docs/agents/closed-loop-coverage-ledger.md`、`scripts/quality/closed_loop_gate.py`。
 
 ## 4. 字面值基线计数（2026-12-05 重构前 `AGENTS.md`，411 行）
 
@@ -128,6 +129,11 @@
 | 76 | `hmbphxkw76-byte/RedTeam-AI` | 3 |
 | 77 | `scan` | 6 |
 | 78 | `§2 exemptions` | 1 |
+| 79 | `必解` | 10 |
+| 80 | `docs/agents/prompts/wake-words/bixie-closed-loop.md` | 5 |
+| 81 | `docs/agents/closed-loop-problem-solving.md` | 6 |
+| 82 | `docs/agents/closed-loop-coverage-ledger.md` | 5 |
+| 83 | `scripts/quality/closed_loop_gate.py` | 5 |
 
 ## 5. 引用重映射表（2026-12-05 渐进式披露重构）
 
@@ -151,3 +157,4 @@
 | 批次 | 日期 | 变更摘要 | 字面值登记 | §2 验收 |
 | --- | --- | --- | --- | --- |
 | B-2026-12-08 | 2026-12-08 | AGENTS.md v2.1 → v3.0（治理框架 v3 落地批次）：①§1.3 新增 R8 攻击线检验路由（落点 `docs/agents/quality/inspection-templates.md`）；②§5 新增三行能力域（攻击技能准入 / 攻击效果度量 / 归证完整性，同落点）；③§5 Spec pipeline 行 workflow 引用随 GE-01 合并批次更新；④头行版本标识与最后审核日期更新。§2–§4 判定核心与协议语义零改动（三载体无需同步）。 | `.github/workflows/spec-pipeline-gate.yml` → `.github/workflows/governance-reports.yml`（受保护字面值有意替换：GE-01 删除三个手动 workflow 文件并入单一参数化 workflow，命令能力 1:1 保留；§3 与 §4 同批同步，并集计数保持 3） | 全项通过（机器门 `agents_md_change_control_gate.py` + `docs_registry_gate.py` + `protocol_sync_check.py` + structure 门随提交校验；登记批次见 `.planning/verification-report.md` 与 PR 描述） |
+| B-2026-12-12 | 2026-12-12 | AGENTS.md v3.0 → v3.1（必解闭环唤醒词落地批次）：①§1.2 唤醒词计数七→八；②§1.3 新增 R9 问题解决方案闭环路由；③§3 新增第八唤醒词 `必解` 及独立入口（既有花括号字面值零改写）；④§5 新增 Problem-solving closed loop 能力域；⑤头行版本与审核日期更新。§2 协议正文零改动（三载体无需协议同步）。 | 新增 5 项字面值：`必解`、`docs/agents/prompts/wake-words/bixie-closed-loop.md`、`docs/agents/closed-loop-problem-solving.md`、`docs/agents/closed-loop-coverage-ledger.md`、`scripts/quality/closed_loop_gate.py`；§3 与 §4 同批同步（序号 79–83），计数按五文件并集实测登记。 | 全项通过（`agents_md_change_control_gate.py` + `docs_registry_gate.py` + `protocol_sync_check.py` + `governance_drift_check.py` + `closed_loop_gate.py` 装置测试；见 `.reports/closed-loop/` 报告） |
