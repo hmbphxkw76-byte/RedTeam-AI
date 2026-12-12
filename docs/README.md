@@ -64,14 +64,17 @@
 | MVP 生成规范（D/F/M/BC/B 条款） | `mvp-generation-prompt-template.md`（仓库根，2026-12-04 F1 迁根） | 冻结：`design/verbatim/` 同名副本；台账：`agents/quality/mvp-template-coverage-ledger.md` | 条款变更须走独立 spec-change 并重冻结 |
 | 文档 → 代码落地流水线（G0–G9） | `agents/spec-implementation-pipeline.md` | 运行手册：`agents/quality/spec-pipeline-implementation-manual.md`；提示词：`agents/prompts/spec-pipeline-master.md` 等；校验：`…-verification-checklist.md`；门禁配置：`agents/quality/spec_pipeline_policy.json` | 运行手册是同一流水线的操作视图，编号 S0–S11，不得与 G 编号并用 |
 | 研究 → 设计对齐与变更分流 | `agents/research-design-alignment.md` | 规则：`design/alignment/validation-rules.md`；配置：`design/alignment/{routing_rules,policy,owners}.json`；变更分类报告：`design/alignment/reports/change-classification.*` | 原同步工作流存根已并入本文 §8（2026-12-04 F2 删除） |
-| 研发全链路串联流水线（F0–F7） | `agents/full-chain-pipeline.md` | 入口：`requirement-intake.md` §2；凭证：C1/C2/C3 见本文 §3；提示词：`agents/prompts/wake-words/quanpao-full-chain.md` | 编排层，不新增门禁；G0–G9 权威不变 |
 | 唤醒词：必研（研究 G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 封装：`.workbuddy/skills/biyan/SKILL.md`；技能：`.workbuddy/skills/research/SKILL.md` | 全文粘贴到会话首位即可跨 IDE 使用 |
 | 唤醒词：必设（设计对齐 S0–S7） | `agents/prompts/wake-words/bishe-design-pipeline.md` | 封装：`.workbuddy/skills/bishe/SKILL.md`；流程：`agents/research-design-alignment.md` | 架构变更须 design_guard 凭证 |
 | 唤醒词：必落（spec-pipeline G0–G9） | `agents/prompts/wake-words/biluo-spec-pipeline.md` | 封装：`.workbuddy/skills/biluo/SKILL.md`；权威：`agents/spec-implementation-pipeline.md` | 「规范落地」为别名 |
 | 唤醒词：同清（仓库同步清理） | `agents/prompts/repo-sync-clean.md` | 封装：`.workbuddy/skills/tongqing/SKILL.md`；A–G 细则见该文 | 旧词「仓库同清」保留为别名，文件名不变 |
-| 唤醒词：全跑（端到端主链） | `agents/prompts/wake-words/quanpao-full-chain.md` | 封装：`.workbuddy/skills/quanpao/SKILL.md`；编排：`agents/full-chain-pipeline.md` | 必研→必设→必落→同清 |
 | 唤醒词：必审（提示词审计 Step 0–7） | `agents/prompts/wake-words/bishen-prompt-audit.md` | 封装：`.workbuddy/skills/bishen/SKILL.md`；规范：`agents/prompt-audit-standard.md`（§7 跨 IDE 分支） | 只出报告与建议 diff，不自动应用；2026-12-12 精简：跨 IDE 分支零机器门，台账更新项列为仓库侧待办 |
 | 唤醒词：必治（治理回路） | `agents/prompts/wake-words/bizhi-governance-loop.md` | 封装：`.workbuddy/skills/bizhi/SKILL.md`；偏差回路：`agents/requirement-intake.md` §4 | 门禁覆盖集合 diff 必须为空 |
+| 唤醒词：必解（问题解决完整闭环） | `agents/prompts/wake-words/bixie-closed-loop.md` | 封装：`.workbuddy/skills/bixie/SKILL.md`；规范：`agents/closed-loop-problem-solving.md`；校验器：`scripts/quality/closed_loop_gate.py` | 命中即执行 A→B→C→D 闭环，退出码 1 不得交付为闭环成立 |
+| 问题解决闭环规则与对齐验证流程 | `agents/closed-loop-problem-solving.md` | 可复制正文：`agents/prompts/wake-words/bixie-closed-loop.md`；覆盖台账：`agents/closed-loop-coverage-ledger.md` | 正文 SHA-256 锚定；所有问题解决方案输出均须对齐 |
+| 闭环对齐校验覆盖台账 | `agents/closed-loop-coverage-ledger.md` | 规范：`agents/closed-loop-problem-solving.md` §5；装置：`tests/gates/test_closed_loop_gate.py` | G0–G7 阶段—条款—夹具映射；负向夹具检出率 100% |
+| 唤醒词：必退（文档退役流水线） | `agents/prompts/wake-words/bitui-retirement-pipeline.md` | 封装：`.workbuddy/skills/bitui/SKILL.md`；规范：`agents/document-retirement-policy.md` | S0–S6 退役流水线，命中即执行 |
+| 文档退役流水线覆盖台账 | `agents/retirement-coverage-ledger.md` | 规范：`agents/document-retirement-policy.md`；装置：`tests/gates/test_retirement_wakeword.py` | S0–S6 阶段—策略条款—检查点覆盖台账 |
 | 交互协议全文（跨 IDE 可复制） | `agents/prompts/wake-words/prompt-polishing-protocol.md` | 协议正文：`AGENTS.md` §1–4；全文逐字收录，L2-P 不构成新规范源 | 任一侧修改须同步另一侧与用户级记忆 |
 | 研究治理门（G1–G5） | `.workbuddy/skills/research/SKILL.md` | 报告：`research/reports/gate-report.*`；运行包：`research/runs/**` | 门禁由脚本实现，文档只解释 |
 | 设计文档治理（SSOT、审批、告警闭环） | `agents/architecture-document-governance.md` | 校验标准：`agents/quality/architecture-validation-standards.md`；CI：`agents/quality/architecture-ci-cd.md`；契约：`agents/quality/architecture_contracts.json` | 审批系统说明见 `design/approval/README.md` |
@@ -108,6 +111,8 @@
 | spec-pipeline 过程证据契约 | `agents/quality/spec-pipeline-evidence-contract.md` | 门禁配置：`agents/quality/spec_pipeline_policy.json`（`evidence_contract` 开关） | E-1~E-7 七类证据分类；MVP 证据七件套是其唯一已登记实例形态 |
 | 标准化检验模板清单（提交/出证前检验口径） | `agents/quality/inspection-templates.md` | 自动化规则索引：`agents/quality/automation_rules.json`（2026-12-08 受控化）；蓝图留档：`general/` 4 份 L4 记录 | AGENTS.md §1.3 R8 与 §5 三行路由至此；GE-01 批次后 workflow 共 10 个 |
 | 并行会话守卫规范 | `agents/concurrent-session-guard.md` | 机器执行面：`scripts/quality/concurrent_session_guard.py`；自动触发：`.githooks/pre-commit` + `pre-push` | advisory 恒不阻断；F0 第七项并发信号仅登记不阻断 |
+
+> **退役注记（2026-12-12）**：「研发全链路串联流水线」与「唤醒词：全跑」两条主题已 mark-deprecated 并移出本表（historical 文档不进 §4 主题映射，见 docs_registry_gate 的 REG-INDEX-MAP）。追溯走 registry 的 status/superseded_by 与归档审计日志；继任为必研、必设、必落、同清四段独立流水线，各段 SSOT 仍在本表。90 天宽限期内不归档、不删除。
 
 ## 5. 高频困惑
 

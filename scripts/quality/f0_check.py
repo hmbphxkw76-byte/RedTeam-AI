@@ -2,8 +2,10 @@
 # -*- coding: utf-8 -*-
 """F0 环境自检一键采集器（GE-03，治理框架 v3 阶段 1 工作单 T1）。
 
-将 full-chain-pipeline.md §4 的七项 F0 自检（分支状态 / 钩子安装 / 脚本可达 /
-配置存在 / 远端可达 / 门禁冒烟 / 并发信号）从手工拼装改为一条命令采集；产物
+将原 full-chain-pipeline.md §4（该文 2026-12-12 mark-deprecated、historical，仅供历史回放）
+的七项 F0 自检（分支状态 / 钩子安装 / 脚本可达 /
+配置存在 / 远端可达 / 门禁冒烟 / 并发信号）从手工拼装改为一条命令采集；采集器保留为独立
+环境自检工具，不依赖编排层；产物
 ``f0-check.json`` 字段与现行口径逐字等价，判定标准不变：任一 BLOCK 不进 F1。
 并发项（concurrent-session-guard §5 v1.1）：WARN 信号仅登记不阻断；
 检测器缺失/崩溃/超时即 BLOCK（fail-closed，与 gate_smoke 同构）。

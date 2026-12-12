@@ -27,7 +27,7 @@
 | 执行职责 | 输入来源 | 格式与前置条件 | 校验方式 |
 | --- | --- | --- | --- |
 | 交互协议执行器 | 用户原始输入；最近一次优化提示词 | 指令型命令；确认触发时须存在待确认提示词 | §2.1 六项要求逐项核对 |
-| 唤醒词流水线执行器 | 唤醒词及别名；完整提示词全文；流水线定义 | 命中 `必研`/`必设`/`必落`/`同清`/`全跑`/`必审`/`必治` 之一 | 全文存在性与别名覆盖检查 |
+| 唤醒词流水线执行器 | 唤醒词及别名；完整提示词全文；流水线定义 | 命中 `必研`/`必设`/`必落`/`同清`/`全跑`/`必审`/`必治` 之一（`全跑` 全文与编排层已于 2026-12-12 mark-deprecated、现为 historical，继任为四段独立流水线；字面值保留以维持变更控制基线） | 全文存在性与别名覆盖检查 |
 | 需求受理分流器 | 新需求描述 | 可判定四通道之一 | 四通道决策树逐条比对 |
 | Issue / Triage 管理员 | issue 与 spec 文本 | `hmbphxkw76-byte/RedTeam-AI`；五个 canonical triage roles | `gh` CLI 读取回验 |
 | 规划产物管理员 | 工作纸、中间产物、用户确认 | 先入 `.planning/documents/` | 三项分类测试一致性 |
@@ -43,7 +43,7 @@
 | 执行职责 | 产物 | 路径或落点 | 必含字段 |
 | --- | --- | --- | --- |
 | 交互协议执行器 | 优化后提示词；确认后的原任务结果 | 会话输出 | 任务目标、分解、实施标准、验收标准、确认门控 |
-| 唤醒词流水线执行器 | 流水线结果；交接凭证 C1–C3、HF-01–HF-06 | `docs/agents/full-chain-pipeline.md` 定义 | 阶段编号、凭证引用、确认点状态 |
+| 唤醒词流水线执行器 | 流水线结果；交接凭证 C1–C3、HF-01–HF-06 | `docs/agents/full-chain-pipeline.md` 定义（historical，2026-12-12 退役；C1–C3 现行权威见 `biyan`/`bishe`/`biluo` 各段 SSOT 与 `research-design-alignment.md` §8、`spec-implementation-pipeline.md` G9） | 阶段编号、凭证引用、确认点状态 |
 | 需求受理分流器 | 分流结论与治理链入口 | `docs/agents/requirement-intake.md` 定义 | 通道、偏差项、回流目标 |
 | Issue / Triage 管理员 | GitHub issue 与标签映射 | `hmbphxkw76-byte/RedTeam-AI` | issue 标识、canonical 标签 |
 | 规划产物管理员 | 工作产物；确认后入库产物 | `.planning/documents/` → 受控位置 | 分类结论、注册记录或迁移计划 |

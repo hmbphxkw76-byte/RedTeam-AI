@@ -282,11 +282,12 @@
       "path": "docs/agents/full-chain-pipeline.md",
       "role": "engineering-pipeline",
       "authority": "L1",
-      "status": "active",
+      "status": "historical",
       "owner": "architecture",
       "summary": "F0–F7 研发全链路串联编排：受理分流、三张交接凭证、硬失败规则与完成判据",
       "editable": true,
-      "source_of_truth_for": "研发全链路串联流水线"
+      "source_of_truth_for": "研发全链路串联流水线",
+      "superseded_by": "必研/必设/必落/同清 四段独立流水线（各段 SSOT 保留，编排层退役）"
     },
     {
       "path": "docs/agents/prompts/wake-words/biyan-research-pipeline.md",
@@ -322,11 +323,12 @@
       "path": "docs/agents/prompts/wake-words/quanpao-full-chain.md",
       "role": "prompt-template",
       "authority": "L2-P",
-      "status": "active",
+      "status": "historical",
       "owner": "architecture",
       "summary": "全跑：必研→必设→必落→同清端到端的可复制跨 IDE 提示词全文",
       "editable": true,
-      "source_of_truth_for": "全跑流水线提示词"
+      "source_of_truth_for": "全跑流水线提示词",
+      "superseded_by": "必研/必设/必落/同清 四份独立唤醒词全文（各段 SSOT 保留，端到端编排全文退役）"
     },
     {
       "path": "docs/agents/prompts/wake-words/bishen-prompt-audit.md",
@@ -1122,6 +1124,56 @@
       "summary": "v2 转正门禁开启记录（派生证据，非规范）",
       "editable": false,
       "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/agents/closed-loop-problem-solving.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "问题解决完整闭环规范：常设规则、正文 SHA 锚定、输入契约、G0–G7 对齐验证流程与变更控制",
+      "editable": true,
+      "source_of_truth_for": "问题解决闭环规则与对齐验证流程"
+    },
+    {
+      "path": "docs/agents/prompts/wake-words/bixie-closed-loop.md",
+      "role": "prompt-library",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "必解唤醒词可复制提示词全文（模板 v1.0 正文逐字收录 + 专用执行契约）",
+      "editable": true,
+      "source_of_truth_for": "必解唤醒词可复制提示词全文"
+    },
+    {
+      "path": "docs/agents/closed-loop-coverage-ledger.md",
+      "role": "coverage-ledger",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "闭环对齐校验的阶段—模板条款—装置夹具覆盖台账（G0–G7）",
+      "editable": true,
+      "source_of_truth_for": "闭环对齐校验覆盖台账"
+    },
+    {
+      "path": "docs/agents/prompts/wake-words/bitui-retirement-pipeline.md",
+      "role": "prompt-library",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "必退唤醒词可复制提示词全文（S0–S6 文档退役流水线 + 专用执行契约）",
+      "editable": true,
+      "source_of_truth_for": "必退唤醒词可复制提示词全文"
+    },
+    {
+      "path": "docs/agents/retirement-coverage-ledger.md",
+      "role": "coverage-ledger",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "文档退役流水线的阶段—策略条款—检查点覆盖台账（S0–S6）",
+      "editable": true,
+      "source_of_truth_for": "文档退役流水线覆盖台账"
     }
   ],
   "header_scope": [

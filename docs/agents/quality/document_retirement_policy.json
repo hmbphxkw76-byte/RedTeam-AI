@@ -69,11 +69,12 @@
     "line_number_referenced_docs": "被 file.md:144 类行号引用的报告在引用方清理前一律不可处置（ADR-005）"
   },
   "grace_periods_days": {
-    "deprecate_to_archive": 90,
-    "archive_to_delete": 90,
+    "deprecate_to_archive": 14,
+    "archive_to_delete": 14,
     "generated_report_archive_to_delete": 180,
     "redirect_stub_retention": 90,
-    "note": "redirect 存根保留期 90 天对齐 documentation-ssot-standards.md §6.2 第 5 步"
+    "pre_archive_notice_days": 3,
+    "note": "redirect 存根保留期 90 天对齐 documentation-ssot-standards.md §6.2 第 5 步；deprecate_to_archive / archive_to_delete 两档 90→14 经 PR 审核（2026-12-12 必退批次）；pre_archive_notice_days 为 archive/delete 裁定前置观察期，与宽限期叠加"
   },
   "dispositions": {
     "deprecate": {
@@ -178,7 +179,7 @@
     {
       "id": "T2",
       "name": "治理规范/标准/手册",
-      "match": ["docs/agents/**/*.md"],
+      "match": ["docs/agents/*.md", "docs/agents/**/*.md"],
       "retire_when": {
         "all": [
           {"dimension": "superseded", "condition": "registry_status == historical"},

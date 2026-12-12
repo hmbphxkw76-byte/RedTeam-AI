@@ -247,7 +247,7 @@
       "status": "existing",
       "landed": "2026-12-08",
       "when": [
-        "全跑 F0 入口"
+        "F0 环境自检（原全跑入口；编排层 2026-12-12 historical，采集器保留为独立工具）"
       ],
       "command": [
         "python",
@@ -257,7 +257,7 @@
         "--root",
         "."
       ],
-      "template": "docs/agents/full-chain-pipeline.md §4（产物与判定不变）",
+      "template": "docs/agents/full-chain-pipeline.md §4（historical，2026-12-12 退役，仅供历史回放；产物与判定口径不变）",
       "mount": [
         "scripts/quality/f0_check.py（GE-03 落地）"
       ],
