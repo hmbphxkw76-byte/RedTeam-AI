@@ -60,16 +60,17 @@
 4. 入口判定本身不产生对外写操作；未获授权的外部写入（issue、PR、CI 配置）一律按 spec-pipeline
    不可变约束 5 处理。
 
-### 3.4 全链路流转卡与交接凭证
+### 3.4 流转卡与交接凭证
 
-「全跑」入口按本文 §2 判定通道后建立流转卡，落 `.planning/flow-cards/<YYYYMMDD>-<slug>.md`（本地、gitignore）。
+> **退役注记（2026-12-12）**：编排层「全跑」及其全文已 mark-deprecated（historical）；本节描述的流转卡与 C1/C2/C3 机制作为**历史回放与轻量路径登记**保留，不再由端到端编排器驱动。通道判定（§2）与四段独立流水线各自 SSOT 继续有效。
+
+按本文 §2 判定通道后建立流转卡，落 `.planning/flow-cards/<YYYYMMDD>-<slug>.md`（本地、gitignore）。
 卡片只登记结论与凭证指针：需求 ID、原始描述、通道判定与命中证据、F0–F7 状态、C1/C2/C3 凭证指针、偏差登记与结论。
 
 - 通道 A/D 也持卡，可极简为「判定 + 凭证 + 结论」三栏；不因走轻量路径而免登记。
 - F0 出口指针：`.planning/flow-cards/<id>/f0-check.json` 记录 7 项自检（分支/钩子/脚本/配置/远端/门禁冒烟/并发信号）的 PASS/BLOCK 与证据；一键采集 `python scripts/quality/f0_check.py --flow-card-id <id>`（GE-03 封装，2026-12-08 落地，判定不变；并发项仅登记不阻断）；无报告即 F0 未完成；F7 关闭时把结论追加到 `.planning/documents/flow-card-summary.md`（append-only、gitignored）。二者均为本地证据，不新增门禁。
 - 卡片只追加不覆写，状态单调前进；同一需求只有一张在途卡，回退必须登记原因。
-- C1/C2/C3 的凭证构成、判定与按通道适用矩阵详见唯一权威 `full-chain-pipeline.md` §3（含 §3.1）；
-  研究侧特有约束见 `research-design-alignment.md` §8.10（指针）。
+- C1/C2/C3 的凭证构成、判定与按通道适用矩阵原唯一权威 `full-chain-pipeline.md` §3（含 §3.1）已 historical（2026-12-12 退役），仅供历史回放；现行凭证判据见 `biyan`（C1：research gate PASS）、`bishe` + `research-design-alignment.md` §8（C2：verify PASS + 设计 §锚点）、`biluo` + `spec-implementation-pipeline.md` G9（C3：五联对账）。研究侧特有约束见 `research-design-alignment.md` §8.10（指针）。
 - 本卡片不替代任何 SSOT，不复制条款正文，也不新增门禁；判定仍以既有门禁机器终判为准。
 
 ## 4. 偏差 → 治理演进回路

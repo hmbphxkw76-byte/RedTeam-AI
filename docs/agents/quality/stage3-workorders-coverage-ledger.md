@@ -2,7 +2,7 @@
 
 > **状态**：active（L2-P，流水线台账）｜**主题**：阶段 3 工作单批次覆盖对账（必落 G4–G9，通道 D）
 > **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
-> **源锚点哈希（SHA-256 前 16 位）**：`attack-line-optimization-plan.md` ca5137ffda9dc443 ｜ `full-chain-pipeline.md` 30c20e2ecd18a870 ｜ `stage3-batch-spec.md` b513f1e851c47191（`.planning/`，工作底稿）
+> **源锚点哈希（SHA-256 前 16 位）**：`attack-line-optimization-plan.md` ca5137ffda9dc443 ｜ `full-chain-pipeline.md` 30c20e2ecd18a870（历史锚点，该文 2026-12-12 mark-deprecated，哈希不改写以维持回放链） ｜ `stage3-batch-spec.md` b513f1e851c47191（`.planning/`，工作底稿）
 > **五联对账等式**：源条款 7 = spec 条目 7 = ticket 7 = 测试覆盖 7 = 证据覆盖 7 ｜ `未覆盖` = 0 ｜ `NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING` = 0
 
 | 条款 ID | 源文档定位 | spec 条目 | ticket | 实现/测试落点 | 证据产物 | Gate | 状态 |

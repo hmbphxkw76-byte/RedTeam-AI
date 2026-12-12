@@ -1,6 +1,6 @@
 # 研发全链路串联流水线（F0–F7）
 
-> **状态**：active（L1，现行）｜**主题**：研发全链路串联流水线｜**索引**：[`docs/README.md`](../README.md) §4
+> **状态**：historical（已退役，不作依据）｜**主题**：研发全链路串联流水线｜**索引**：[`docs/README.md`](../README.md) §4
 > **编号声明**：F0–F7 仅用于本编排流水线；spec-pipeline 的 G0–G9 是唯一规范定义，研究门 G1–G5 与研究→设计对齐 S0–S7 各属独立命名空间，不并轨、不替代。
 > **来源**：2026-12-04 会话确认的 `.planning/documents/full-chain-pipeline.md` 与 `.planning/documents/wake-word-prompts.md`；规划稿不迁入正式体系。
 

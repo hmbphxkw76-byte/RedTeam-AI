@@ -316,8 +316,8 @@ python .workbuddy/skills/research/scripts/alignment/apply_design_sync.py \
 
 ### 8.10 研究 → 落地凭证链（C1–C3）
 
-> **权威落点**：C1–C3 的凭证构成、判定与按通道适用矩阵的唯一权威为 `full-chain-pipeline.md` §3（含 §3.1）。本节自 2026-12-06 起不再重复凭证表，仅保留研究侧特有约束（P2 #13 去重裁定）。
+> **权威落点**：C1–C3 的凭证构成、判定与按通道适用矩阵原唯一权威为 `full-chain-pipeline.md` §3（含 §3.1），该文已于 2026-12-12 mark-deprecated（historical），仅供历史回放；现行凭证判据以本流水线 §8（C2）+ `biyan`（C1）+ `spec-implementation-pipeline.md` G9（C3）为准。本节自 2026-12-06 起不再重复凭证表，仅保留研究侧特有约束（P2 #13 去重裁定）。
 
 - **研究侧特有约束**：C1 必须是**本轮** research gate 终判 PASS，`gate-report.md` 运行包表含本轮 `run_id` 且 `manifest.outputs` 登记（S0 手续已有）；历史 PASS / `retired-registered` / `exempt` / 归档运行包不构成 C1。
 - **登记格式**：凭证只登记路径、凭证 ID 与哈希，不复制条款正文；判定以各既有门禁的机器终判为准。
-- 通道适用性（何时 N/A、何时阻断）见 `full-chain-pipeline.md` §3.1；本节与该矩阵冲突时以矩阵为准。
+- 通道适用性（何时 N/A、何时阻断）原见 `full-chain-pipeline.md` §3.1（historical，2026-12-12 退役，供历史回放）；现行以各段独立流水线 SSOT 与本流水线 §8 分流为准；本节与该历史矩阵冲突时以现行 SSOT 为准。

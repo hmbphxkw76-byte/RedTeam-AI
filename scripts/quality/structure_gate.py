@@ -64,7 +64,7 @@ GENERATED_DIRS = ("docs/design/alignment/reports/", "docs/research/reports/",
                   "docs/design/approval/receipts/", "docs/design/approval/notifications/")
 # GitHub 要求 workflow 文件平铺在 .github/workflows/ 根目录；策略/门禁配置目录天然平铺。
 # 2026-12-04 F2：docs/agents/prompts/modules/ 随 MVP 编排退役删除，豁免条目同步移除。
-FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/")
+FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/", "docs/agents/prompts/wake-words/")
 VENDOR_PREFIXES = (".workbuddy/skills/",)
 # 审计豁免：冻结模板 §3.1 逐个字要求 evidence/pyrit_memory/ 目录名（SQLite 记忆库）。
 FROZEN_DIR_ALLOW = {"evidence/pyrit_memory"}
@@ -158,11 +158,19 @@ def check_path(root: Path, rel: str) -> list[dict]:
                 problems.append(issue("FILE-NAMING", rel,
                                       f"生成报告文件名 '{name}' 不符合 kebab/snake 约定",
                                       "使用小写 kebab-case 或 snake_case"))
-        elif ext in (".py", ".sh", ".bat", ".json", ".jsonl"):
+        elif ext in (".py", ".sh", ".bat", ".json"):
             if not SNAKE.match(stem):
                 problems.append(issue("FILE-NAMING", rel,
                                       f"文件名 '{name}' 不符合 snake_case 约定",
                                       "代码与配置使用 snake_case，如 structure_gate.py"))
+        elif ext == ".jsonl":
+            # JSONL 数据台账（append-only 审计日志）惯例为 kebab-case：
+            # 既有 4 份台账（commit-gate-skip 等）均为 kebab；退役策略 JSON 的
+            # audit_log.path 亦强制 kebab 路径。与 .md 同口径接受 kebab/snake。
+            if not (KEBAB.match(stem) or SNAKE.match(stem)):
+                problems.append(issue("FILE-NAMING", rel,
+                                      f"文件名 '{name}' 不符合 kebab/snake 约定",
+                                      "JSONL 台账使用小写 kebab-case，如 retirement-audit.jsonl"))
         elif ext in (".md", ".yml", ".yaml"):
             if not KEBAB.match(stem):
                 problems.append(issue("FILE-NAMING", rel,

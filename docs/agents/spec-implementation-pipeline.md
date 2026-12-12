@@ -57,7 +57,7 @@ G0 前置配置 → G1 输入冻结 → G2 规格合成 → G3 工单图 → G4 
 
 **GE-04 一键冻结封装（2026-12-08 落地）**：`python scripts/quality/freeze_source.py --source <源文档路径> [--expect NAME=N]` 机械执行 cmp + SHA-256 + 条款抽取；产物与 Gate G1 判定不变，终判复用 spec_pipeline_gate（登记见 `docs/agents/quality/automation_rules.json` TPL-G1-FREEZE）。
 
-**全链路前置注记（不增加 G1 判定）**：由「全跑」编排进入时，G1 冻结源须附 `full-chain-pipeline.md` §3 的 C2 凭证——设计章节 §锚点（或等价规范文档路径）+ design_alignment verify PASS；架构类变更还须 design_guard 凭证 ID。凭证缺失则由编排层阻断在 F4，不得启动 G1；G1 本身的 cmp/哈希/计数规则不变。
+**编排入口前置注记（不增加 G1 判定；2026-12-12 更新）**：原「全跑」端到端编排及其 `full-chain-pipeline.md` 已 mark-deprecated（historical，仅供历史回放）。G1 冻结源仍须附 C2 凭证——设计章节 §锚点（或等价规范文档路径）+ design_alignment verify PASS；架构类变更还须 design_guard 凭证 ID——其现行权威为本流水线 §2 G1 与 `research-design-alignment.md` §8，不再由编排层在 F4 阻断；G1 本身的 cmp/哈希/计数规则不变。
 
 ### G2 规格合成
 

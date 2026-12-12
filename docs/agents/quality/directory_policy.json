@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "description": "目录结构全链路治理的机器可读策略：量化阈值、文件类型归属映射、审计豁免登记与整改 SLA。本文件是 structure_gate、directory_health_gate 与 new_path 脚手架的唯一策略来源。",
   "thresholds": {
     "max_depth": 7,
