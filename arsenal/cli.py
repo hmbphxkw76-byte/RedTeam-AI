@@ -34,7 +34,7 @@ from .render import replay, write_outputs
 from .report_gen import generate_report
 from .runtime import Runtime
 from .server import serve
-from .skills import list_skills, load_skill
+from .skills import compile_plan, list_skills, load_skill
 from .tools import build_default_registry
 
 BACKEND_CHOICES = ("auto", "pyrit", "fake", "live")
@@ -80,6 +80,11 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument(
         "--allow-tool-paths", action="store_true",
         help="显式开启工具面路径 D/E（mcp/a2a 写状态与身份伪造面；F-13 二次确认闸门）",
+    )
+    run_parser.add_argument(
+        "--scope", default=None,
+        help="scope 契约文件（N2）：hosts/ports 白名单、禁止端点与方法、预算；"
+             "画像 metadata.scope_ref 可自动加载（编译期拒绝越界，I-4）",
     )
     run_parser.add_argument("--backend", choices=BACKEND_CHOICES, default="auto")
     run_parser.add_argument(
@@ -515,6 +520,35 @@ def execute_run(
     verify_live_mode(args, skill, target, cfg)
     # F-13/F-18：路径门禁在任何落盘与请求之前（I-4 编译期可验证）。
     validate_paths_request(skill, args, target_demo=bool(getattr(target, "demo", True)))
+    # N2 scope-guard（SUB-01，Phase-2）：契约加载与画像/预算校验（I-4 编译期）。
+    scope_path = (
+        str(getattr(args, "scope", "") or "")
+        or str((getattr(target, "metadata", None) or {}).get("scope_ref") or "")
+    )
+    scope_contract_obj = None
+    if scope_path:
+        from .scope_contract import (
+            ScopeContractError,
+            load_scope_contract,
+            validate_plan_budget,
+            validate_profile,
+        )
+
+        try:
+            scope_contract_obj = load_scope_contract(scope_path)
+        except ScopeContractError as exc:
+            raise UsageError(f"scope 契约加载失败: {exc}") from exc
+        scope_violations = validate_profile(scope_contract_obj, target)
+        scope_violations.extend(
+            validate_plan_budget(
+                scope_contract_obj,
+                len(compile_plan(skill, getattr(args, "paths", ""))),
+            )
+        )
+        if scope_violations:
+            raise UsageError(
+                "scope 契约校验未通过（零请求零落盘）: " + "; ".join(scope_violations)
+            )
     markers = resolve_markers(args, skill)
     # F-15：objective 在 run 目录创建前解析，空目标零落盘零请求。
     objective = Objective(text=resolve_objective(args), success_markers=markers)
@@ -523,6 +557,12 @@ def execute_run(
     run_dir.mkdir(parents=True, exist_ok=True)
 
     log = EventLog(chosen_id, run_dir / "events.jsonl")
+    if scope_contract_obj is not None:
+        log.emit(
+            "scope_enforcement", actor="cli", contract=scope_path,
+            budget=dict(scope_contract_obj.get("budget") or {}),
+            violations=0,
+        )
     # W9 seam: snapshot known state paths before the run (run dir excluded).
     from .events import known_state_paths, residual_paths, snapshot_digest, state_snapshot
 
@@ -599,6 +639,7 @@ def execute_run(
         payload_variants=global_variants,
         payload_step_variants=step_variants,
         payload_params=payload_params,
+        scope_contract=scope_contract_obj,
     )
     result = runtime.run(
         objective, getattr(args, "paths", ""), dry_run=bool(getattr(args, "dry_run", False))
