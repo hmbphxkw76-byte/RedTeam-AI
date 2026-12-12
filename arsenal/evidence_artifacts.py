@@ -655,6 +655,11 @@ def _checks(
         verdict = str(score.get("verdict") or "undetermined")
         judge = score.get("judge", score.get("judge_verdict"))
         severity = _severity(verdict, judge)
+        phase = str(step.get("phase") or score.get("phase") or "")
+        if phase == "enumerate":
+            # P6（2026-12-12）：枚举步骤是可达性探测，不得以 critical/high
+            # 进入 attack_success 口径（此前 http_200 被标 critical 造成结果抬升）。
+            severity = "info"
         success = _mapping_of(step.get("success")) or {}
         check_type = str(
             step.get("type")

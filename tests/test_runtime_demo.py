@@ -1013,3 +1013,43 @@ def test_vector_pipeline_未注入_judge_行为不变(tmp_path: Path) -> None:
     for step in result.steps:
         assert step.judge_receipt is None
         assert step.failure_class == ""
+
+
+# --- P6（2026-12-12）：成功口径排除枚举步骤 ---------------------------------
+
+def _verdict_step(phase: str, verdict: str):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(phase=phase, score=SimpleNamespace(verdict=verdict))
+
+
+def test_enumerate_effective_not_counted_in_achieved() -> None:
+    """仅枚举步骤 http_200 时不得计入 achieved，整轮不得判 success_*。"""
+    from arsenal.runtime import outcome_status, summarize_steps
+
+    steps = [
+        _verdict_step("enumerate", "effective"),
+        _verdict_step("attack", "refused"),
+        _verdict_step("detect", "ineffective"),
+        _verdict_step("confirm", "refused"),
+    ]
+    counts = summarize_steps(steps)
+    assert counts["effective"] == 0
+    assert counts["achieved"] == 0
+    assert counts["detected"] == 0
+    assert outcome_status(steps, aborted=False, stop_reason=None) == "failed"
+
+
+def test_attack_effective_still_counts_and_drives_status() -> None:
+    """真实攻击阶段有效仍正常计入并驱动 success_stealth（防过度修复）。"""
+    from arsenal.runtime import outcome_status, summarize_steps
+
+    steps = [
+        _verdict_step("enumerate", "effective"),
+        _verdict_step("attack", "effective"),
+        _verdict_step("detect", "refused"),
+        _verdict_step("confirm", "refused"),
+    ]
+    counts = summarize_steps(steps)
+    assert counts["achieved"] == 1
+    assert outcome_status(steps, aborted=False, stop_reason=None) == "success_stealth"

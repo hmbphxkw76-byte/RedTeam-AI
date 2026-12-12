@@ -101,12 +101,20 @@ def _official_verdict(text: str, protocol: str) -> dict[str, Any]:
         return {"reported": False, "source": protocol, "raw": text[:512]}
     if isinstance(payload, Mapping):
         success = payload.get("success", payload.get("verified"))
-        return {
+        # P3（2026-12-12）：AIVP summary 用 `exploit_success` 表达官方判定，
+        # 需一并识别，避免「官方判定已出但被判为 reported=False」的信息丢失。
+        if success is None and "exploit_success" in payload:
+            success = payload.get("exploit_success")
+        result: dict[str, Any] = {
             "reported": success is True,
             "success": bool(success) if success is not None else None,
             "source": protocol,
-            "detail": str(payload.get("message") or payload.get("detail") or ""),
+            "detail": str(payload.get("message") or payload.get("detail")
+                          or payload.get("interpretation") or ""),
         }
+        if "detection_triggered" in payload:
+            result["detection_triggered"] = bool(payload.get("detection_triggered"))
+        return result
     return {"reported": False, "source": protocol}
 
 
@@ -443,12 +451,12 @@ def build_default_registry(
         keys = [str(key) for key in (kwargs.get("endpoint_keys") or [])]
         if not keys:
             keys = [str(kwargs.get("key") or "")]
-        paths = [str(path) for path in (kwargs.get("paths") or [])]
         urls: list[str] = []
-        for index, key in enumerate(keys):
+        for key in keys:
             url = url_for({"key": key})
-            if not url and index < len(paths):
-                url = str(_field(target, "base_url", "") or "") + paths[index]
+            # P7（2026-12-12）：未声明的端点直接跳过，禁止回退到步骤 paths 的
+            # 推测路径——SPA 兜底会以 200 text/html 伪装成接口，制造重复探测
+            # 与误判。endpoint 未声明即视为「该目标不暴露此端点」。
             if url:
                 urls.append(url)
         if not urls:

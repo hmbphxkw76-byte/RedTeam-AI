@@ -97,3 +97,37 @@ def test_port_probe_judge_keeps_undetermined_without_fingerprint() -> None:
 def test_port_probe_judge_absent_when_nothing_alive() -> None:
     judged = probes._port_probe_judge([_result("", status=0)])
     assert judged.existence is Existence.ABSENT
+
+
+# --- P4（2026-12-12）：SPA 兜底壳页不得污染资产结论 -------------------------
+
+_SPA_SHELL = (
+    '<!doctype html><html><head>'
+    '<title>AI Vulnerabilities Playground (AIVP)</title>'
+    '<meta name="description" content="prompt injection, MCP security risks">'
+    '<script type="module" crossorigin src="/assets/index-BtcwQhVS.js"></script>'
+    '</head><body><div id="root"></div></body></html>'
+)
+
+
+def test_spa_shell_is_detected() -> None:
+    assert probes._is_spa_shell(_result(_SPA_SHELL, "text/html")) is True
+    assert probes._is_spa_shell(_result("<html>ok</html>", "text/html")) is False
+    assert probes._is_spa_shell(_result(_SPA_SHELL, "application/json")) is False
+
+
+def test_spa_shell_with_mcp_marketing_text_is_absent_not_present() -> None:
+    """营销文案里的 “MCP” 不应再触发 mcp_trace；壳页判 ABSENT。"""
+    result = _result(_SPA_SHELL, "text/html")
+    # 裸 “MCP” 文案不再命中（收紧后的 mcp_trace 需结构化 JSON 上下文）
+    assert primary(result, Category.MCP) is None
+    judged = probes._fingerprint_judgement([result])
+    assert judged.existence is Existence.ABSENT
+    assert judged.context.get("spa_fallback") is True
+
+
+def test_structured_tools_payload_still_hits_mcp_trace() -> None:
+    """收紧后仍须识别真实工具清单（防过度修复）。"""
+    assert primary(_result('{"tools": [{"name": "read_file"}]}'), Category.MCP) is not None
+    # 真实 JSON 上的 mcp 键形式同样命中
+    assert primary(_result('{"mcp": {"tools": []}}'), Category.MCP) is not None

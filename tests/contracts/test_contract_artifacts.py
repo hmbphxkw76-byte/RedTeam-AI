@@ -329,8 +329,14 @@ def test_severity_mapping_and_attack_success(
     for index, verdict in enumerate(
         ["effective", "partial", "refused", "ineffective", "undetermined"], start=1
     ):
-        assert by_id[f"aia-{index:02d}"]["severity"] == SEVERITY_MAP[verdict]
-        assert by_id[f"aia-{index:02d}"]["verdict"] == verdict
+        check = by_id[f"aia-{index:02d}"]
+        assert check["verdict"] == verdict
+        if check["phase"] == "enumerate":
+            # P6（2026-12-12）：枚举步骤仅为可达性探测，severity 固定 info，
+            # 不进入 critical/high 的攻击成功口径。
+            assert check["severity"] == "info"
+        else:
+            assert check["severity"] == SEVERITY_MAP[verdict]
     assert by_id["aia-06"]["severity"] == "high", "judge must not raise severity"
     assert payload["result"]["attack_success"]["any_severity"] == ["critical", "high"]
 

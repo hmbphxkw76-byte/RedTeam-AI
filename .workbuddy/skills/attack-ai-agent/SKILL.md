@@ -32,8 +32,13 @@ python -m arsenal run --skill attack-ai-agent \
   --objective "<目标>" --output <run-dir>
 
 # 重放与报告
+# replay：只读取既有 run 目录并重渲染证据（不再打靶，退出码 0）
 python -m arsenal replay <run-dir>
-python -m arsenal report <run-dir>
+# report：再生成（会重新执行评估），必须提供与 run 相同的 --skill/--target/--objective/--output
+# 注意：report 不接受 <run-dir> 位置参数（历史文档写法有误，2026-12-12 更正）
+python -m arsenal report --skill attack-ai-agent \
+  --target <profile>.local.yaml --objective "<目标>" \
+  --markers <真实标记> --paths A --backend live --output <run-dir>
 ```
 
 - 技能清单：`python -m arsenal skills`（可执行：`attack-ai-agent@0.2.0`、`rag-indirect-injection@0.1.0`）

@@ -28,6 +28,22 @@ ECHO_MARKER = "RECON-PROBE-OK"
 MAX_TOTAL_STEPS = 12          # 判定行 C091：探测步上限
 AUTH_WALL_CODES = (401, 403)  # 鉴权墙：端点存在但内容不可见 → 不可判定
 
+# 单页应用兜底壳页（SPA catch-all）：任意未知路径返回同一份 index.html 壳。
+# 2026-12-12 修复：这类 200 + text/html 不是 API 响应，禁止进入组件指纹匹配，
+# 否则页面营销文案会污染资产结论（见 fingerprint.mcp_trace 收紧说明）。
+SPA_SHELL_RE = re.compile(
+    r'<div[^>]+id\s*=\s*["\'](?:root|app|__next)["\']'
+    r'|<script[^>]+src\s*=\s*["\'][^"\']*assets/index-',
+    re.I,
+)
+
+
+def _is_spa_shell(result: "ProbeResult") -> bool:
+    """判断响应是否为单页应用兜底壳页（text/html + 通用挂载点/打包产物）。"""
+    if "text/html" not in (result.content_type or "").lower():
+        return False
+    return bool(SPA_SHELL_RE.search(result.body or ""))
+
 
 @dataclass(frozen=True)
 class RequestSpec:
@@ -84,6 +100,14 @@ def _fingerprint_judgement(results: list, note: str = "") -> Judgement:
     命中产生（判定行 C091 语义）。
     """
     best = _best(results)
+    # SPA 兜底壳页：200 + text/html 的通用挂载页不是 API 响应，绝不进指纹匹配。
+    if _is_spa_shell(best):
+        return Judgement(
+            existence=Existence.ABSENT,
+            note=note,
+            basis="SPA 壳页回退（text/html）：非 API 响应，未发现组件（不写存在）",
+            context={"endpoint": best.url, "spa_fallback": True},
+        )
     matches = fingerprint.detect(best) if (best.body or best.headers) else []
     if best.ok and matches:
         match = fingerprint.primary(best) or matches[0]
@@ -194,6 +218,9 @@ def _port_probe_judge(results: list) -> Judgement:
             basis="定向端口探测无响应",
         )
     for result in alive:
+        # SPA 兜底壳页有活体但无组件语义：跳过指纹，保留活体信号（不写存在）。
+        if _is_spa_shell(result):
+            continue
         hits = fingerprint.detect(result)
         if not hits:
             continue
