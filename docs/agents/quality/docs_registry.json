@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "description": "文档登记表：docs/**.md 与根契约文档的唯一元数据来源。authority 决定冲突优先级，status 决定能否作为依据，source_of_truth_for 声明主题独占。由 scripts/quality/docs_registry_gate.py 校验，规则见 docs/agents/documentation-ssot-standards.md。",
   "authority_levels": {
     "L0": "仓库根约定：代理入口、项目说明、术语、落地映射",
@@ -1092,6 +1092,36 @@
       "editable": false,
       "source_of_truth_for": "",
       "index_exempt": true
+    },
+    {
+      "path": "docs/design/ai-redteam-offender-capability-v2.md",
+      "role": "architecture-ssot",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "AI 红队 offender 能力体系 v2 实施转正正文（M1–M7 落点 + E1–E4 出口结果 + 经验回填）；原方案 .planning/ 工作产物转正",
+      "editable": true,
+      "source_of_truth_for": "AI 红队 offender 能力实施口径"
+    },
+    {
+      "path": "docs/agents/prompts/ai-redteam-v2-implementation-final.md",
+      "role": "prompt-library",
+      "authority": "L2-P",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "v2 实施提示词模板最终版（含实施期经验回填 §8）；跨 IDE 可粘贴",
+      "editable": true,
+      "source_of_truth_for": "v2 实施提示词模板最终版"
+    },
+    {
+      "path": "docs/design/ai-redteam-v2-gate-opening-record.md",
+      "role": "derived-record",
+      "authority": "L3",
+      "status": "generated",
+      "owner": "architecture",
+      "summary": "v2 转正门禁开启记录（派生证据，非规范）",
+      "editable": false,
+      "source_of_truth_for": ""
     }
   ],
   "header_scope": [

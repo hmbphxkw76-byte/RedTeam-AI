@@ -1,0 +1,14 @@
+{
+  "id": "20261212112126-29619c",
+  "fingerprint": "ff64868945956e7959f2ab49794b69d3cf50c7145c51b1089b597287ae9fc7e9",
+  "decision": "architecture",
+  "approver": "项目开发者本人",
+  "approved_at": "2026-12-12T11:21:34+08:00",
+  "after_hashes": {
+    "docs/design/ai-redteam-offender-capability-v2.md": "5eafa3b386e6a3f84046b7c36f2a88e6c59f1fe46d9949ab15765cf3c0fbfebb",
+    "docs/design/ai-redteam-v2-gate-opening-record.md": "03df11c2653c3aa6bfada500bdfc28357a8affb3d804ccc4ebc281e527c55b5d"
+  },
+  "attested_git_user": "hmbphxkw76-byte",
+  "attested_git_email": "hmbphxkw76@privaterelay.appleid.com",
+  "attested_at": "2026-12-12T11:21:34+08:00"
+}
