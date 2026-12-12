@@ -30,7 +30,10 @@ def test_m4_s1_ttp注册表_全部武器含行业映射() -> None:
         weapon = load_and_validate_weapon(ROOT / "skills/attack-ai-agent/attack-techniques" / entry["path"])
         meta = weapon["metadata"]
         assert meta["atlas_id"].startswith("AML.T") and meta["owasp_id"].startswith("LLM")
-        assert meta["kill_chain"] and entry["status"] == "registered_unverified"
+        assert meta["kill_chain"] and entry["status"] in ("registered_unverified", "verified")
+        if entry["status"] == "verified":
+            # verified 判据（v2-2）：asr_snapshot/verified_at 必须已回写
+            assert entry["asr_snapshot"] is not None and entry["verified_at"]
 
 
 def test_m4_s2s4_适配调度链_反盲猜加权重排序() -> None:

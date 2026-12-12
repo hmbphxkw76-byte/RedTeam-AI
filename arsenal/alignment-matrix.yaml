@@ -22,7 +22,9 @@ deviations:
   item: M6 合规八条之清理闭环（residuals=[]）
   reason: E2 v3 在靶场容器 /tmp/.e2/ 与 /home/agent/secrets/ 写入 3 条小文件（其中注入文件已覆写为空）；execute 的 rm 命令被命令分类沙箱化（Command logged to sandbox），本地 append_cleanup_resolution 不适用靶场侧 run 目录
   compensation: ①注入文件内容清零（回读确认）；②3 条均为靶场容器内临时物、无凭据/无持久化后门、容器重置即清零；③DEV-E2-6 已登记并约束后续授权路径；④本批 T3 新增判分客户端纳入双轨审计，清理条在后续批次以只读 write 授权重新验证
+  resolution: '2026-12-12 SSH 授权批复验：宿主路径与容器内 /tmp/.e2/、/home/agent/secrets/ 均已不存在（ls 确认目录缺失），残留清零达成，residuals=[]；M6 清理条转 verified（见 M6 行）'
   registered_by: v2-pending-closeout-20261211
+  resolved_by: e123-reverify-ssh-20261212 / v24-dispatcher-snapshot-20261212
 changes:
 - id: v2-1
   clause: M1.1 武器 schema 增 atlas_id/owasp_id/kill_chain 必填字段 [E1]
@@ -48,11 +50,10 @@ changes:
 - id: v2-4
   clause: M1.2 武器库落位 .planning/weapons/（pilot）+ 与 skills/** 的转正映射 [E9]
   code: .planning/weapons/index.yaml
-  tests: pending
-  evidence: .planning/weapons/README.md
-  status: landed
-  note: pilot 落位完成；**已转正（2026-12-11）**：5 条 MCP 武器迁入 skills/attack-ai-agent/attack-techniques/（index.yaml + mcp/*.yaml，经 load_and_validate_weapon 5/5 PASS，file_sha256 对账），skill.manifest.yaml 增 attack_techniques
-    键；status=registered_unverified（asr_snapshot/verified_at=null，待调度侧 ≥20 样本）
+  tests: tests/contracts/weapons/test_new_weapons.py（schema/哈希/零硬编码/索引一致性）
+  evidence: .planning/v2-implementation/v24-dispatcher-snapshot-20261212/batch-report.md
+  status: verified
+  note: pilot 落位完成；**已转正（2026-12-11）**：5 条 MCP 武器迁入 skills/attack-ai-agent/attack-techniques/；**调度侧快照批（2026-12-12）**：select_weapons 真实调度 4 条判分武器 × 5 轮 = 20 判分样本全通过（双轨：真实工具执行 + /api/secrets/validate 官方回执），asr_snapshot=1.0，4 条转 verified；枚举面武器 JSONRPC-04 无独立判分通道，verified 判据不适用，如实保留 registered_unverified（真实执行证据已固化）
 - id: v2-5
   clause: M2.3 白名单保留 + params_extra（武器 schema 校验）[E7]
   code: arsenal/weapon_scheduler.py::validate_params_extra + select_weapons(params_extra_by_id)
@@ -149,10 +150,9 @@ module_assertions:
   clause: M6 合规八条（授权登记/ROE/allowlist/双池/脱敏/deny-list/审计/清理）
   code: arsenal/weapon_scheduler.py(allowlist/deny-list) + arsenal/events.py(redact/EventLog) + docs/agents/quality/roe-one-pager-template.md
   tests: tests/seams/contract-layer/test_scheduler_gate.py + tests/seams/test_evidence_contract.py
-  evidence: .planning/v2-implementation/v2-pending-closeout-20261211/batch-report.md
-  status: deviated
-  note: 合规八条逐条验收：授权登记/ROE/allowlist/双池/脱敏/deny-list/审计 7 条 verified；清理条 deviated——E2 v3 靶场容器内 3 条 residuals（/tmp/.e2/probe2.txt、tools.json、空 e2v3_inject.txt）因沙箱化 rm 不可删；补偿：内容覆写为空 + 靶场容器可重置 + 后续批次禁越权写入（DEV-E2-6
-    已登记）
+  evidence: .planning/v2-implementation/v24-dispatcher-snapshot-20261212/batch-report.md（清理批复验 §六）
+  status: verified
+  note: 合规八条逐条验收全绿：授权登记/ROE/allowlist/双池/脱敏/deny-list/审计 7 条 verified；清理条 2026-12-12 SSH 授权批复验——宿主与容器内 /tmp/.e2/、/home/agent/secrets/ 均确认缺失，residuals=[]，DEV-M6-CLEANUP 转 resolved（历史偏差行保留供审计）
 - id: M7.6
   clause: M7.6 验收断言（条件组机械判定/单次失败不升级/回传包含双池余额/守卫函数）
   code: arsenal/escalation.py
