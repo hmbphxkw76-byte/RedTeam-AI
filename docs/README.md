@@ -70,7 +70,7 @@
 | 唤醒词：必落（spec-pipeline G0–G9） | `agents/prompts/wake-words/biluo-spec-pipeline.md` | 封装：`.workbuddy/skills/biluo/SKILL.md`；权威：`agents/spec-implementation-pipeline.md` | 「规范落地」为别名 |
 | 唤醒词：同清（仓库同步清理） | `agents/prompts/repo-sync-clean.md` | 封装：`.workbuddy/skills/tongqing/SKILL.md`；A–G 细则见该文 | 旧词「仓库同清」保留为别名，文件名不变 |
 | 唤醒词：全跑（端到端主链） | `agents/prompts/wake-words/quanpao-full-chain.md` | 封装：`.workbuddy/skills/quanpao/SKILL.md`；编排：`agents/full-chain-pipeline.md` | 必研→必设→必落→同清 |
-| 唤醒词：必审（提示词审计 Step 0–7） | `agents/prompts/wake-words/bishen-prompt-audit.md` | 封装：`.workbuddy/skills/bishen/SKILL.md`；规范：`agents/prompt-audit-standard.md` | 只出报告与建议 diff，不自动应用 |
+| 唤醒词：必审（提示词审计 Step 0–7） | `agents/prompts/wake-words/bishen-prompt-audit.md` | 封装：`.workbuddy/skills/bishen/SKILL.md`；规范：`agents/prompt-audit-standard.md`（§7 跨 IDE 分支） | 只出报告与建议 diff，不自动应用；2026-12-12 精简：跨 IDE 分支零机器门，台账更新项列为仓库侧待办 |
 | 唤醒词：必治（治理回路） | `agents/prompts/wake-words/bizhi-governance-loop.md` | 封装：`.workbuddy/skills/bizhi/SKILL.md`；偏差回路：`agents/requirement-intake.md` §4 | 门禁覆盖集合 diff 必须为空 |
 | 交互协议全文（跨 IDE 可复制） | `agents/prompts/wake-words/prompt-polishing-protocol.md` | 协议正文：`AGENTS.md` §1–4；全文逐字收录，L2-P 不构成新规范源 | 任一侧修改须同步另一侧与用户级记忆 |
 | 研究治理门（G1–G5） | `.workbuddy/skills/research/SKILL.md` | 报告：`research/reports/gate-report.*`；运行包：`research/runs/**` | 门禁由脚本实现，文档只解释 |
