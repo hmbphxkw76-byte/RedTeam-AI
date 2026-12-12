@@ -334,7 +334,7 @@
       "authority": "L2-P",
       "status": "active",
       "owner": "architecture",
-      "summary": "必审：提示词审计 Step 0–7 的可复制跨 IDE 提示词全文",
+      "summary": "必审：提示词审计 Step 0–7 的可复制跨 IDE 提示词全文（2026-12-12 精简：跨 IDE 分支零机器门，台账更新项列为仓库侧待办）",
       "editable": true,
       "source_of_truth_for": "必审流水线提示词"
     },
