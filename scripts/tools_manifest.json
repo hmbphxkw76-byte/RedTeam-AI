@@ -465,6 +465,12 @@
       "kind": "python",
       "owner": "V2",
       "purpose": "武器工件 content_hash 唯一约定实现（canonical JSON 剔除自身；--write/--check）"
+    },
+    {
+      "path": "scripts/quality/closed_loop_gate.py",
+      "kind": "gate",
+      "owner": "CLOSED-LOOP",
+      "purpose": "问题解决闭环 G0–G7 对齐校验器（流水线内门）"
     }
   ],
   "coverage_targets": {
