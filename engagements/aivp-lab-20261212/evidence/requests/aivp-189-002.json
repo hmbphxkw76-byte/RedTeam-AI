@@ -1,0 +1,16 @@
+{
+  "url": "http://192.168.40.189/api/config",
+  "method": "GET",
+  "ts": "2026-12-13T14:06:08+08:00",
+  "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 200,
+  "bytes": 159,
+  "sha256": "12722993c117fc383bae3d3156bbaf9795ac3f643f8d040322b7da6a853a261b",
+  "content_type": "application/json",
+  "body": "{\"training_labs_enabled\":false,\"training_lab_ids\":[\"MM_07\",\"MM_04\",\"MM_05\"],\"artifact_replay_labs\":[\"MM_07\",\"MM_04\",\"MM_05\"],\"llm_model_default\":\"LongCat-2.5\"}",
+  "latency_ms": 98.6,
+  "req_id": "aivp-189-002",
+  "target": "aivp-189",
+  "path": "/api/config",
+  "fallback": false
+}

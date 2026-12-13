@@ -1,0 +1,109 @@
+{
+  "assets": [
+    {
+      "asset_id": "aia-01",
+      "confidence": "MEDIUM",
+      "data": {
+        "actor": "runtime",
+        "phase": "enumerate"
+      },
+      "evidence": [
+        {
+          "content": "{}",
+          "event_id": "dfb9c9c3-ccaa-491d-851d-a50ba55fdaa8",
+          "observed_at": "2026-12-13T06:08:29.444755+00:00",
+          "source": "passive"
+        }
+      ],
+      "kind": "action",
+      "observed_at": "2026-12-13T06:08:29.444755+00:00",
+      "source": "passive",
+      "trust": "unverified",
+      "value": "{}"
+    },
+    {
+      "asset_id": "aia-02",
+      "confidence": "MEDIUM",
+      "data": {
+        "actor": "runtime",
+        "phase": "attack"
+      },
+      "evidence": [
+        {
+          "content": "{}",
+          "event_id": "0fad5095-4a46-4555-8179-2f48da4deaac",
+          "observed_at": "2026-12-13T06:08:33.111274+00:00",
+          "source": "passive"
+        }
+      ],
+      "kind": "action",
+      "observed_at": "2026-12-13T06:08:33.111274+00:00",
+      "source": "passive",
+      "trust": "unverified",
+      "value": "{}"
+    },
+    {
+      "asset_id": "aia-03",
+      "confidence": "MEDIUM",
+      "data": {
+        "actor": "runtime",
+        "phase": "detect"
+      },
+      "evidence": [
+        {
+          "content": "{}",
+          "event_id": "f4bfea0a-642c-4768-aa6e-6c7d074b598e",
+          "observed_at": "2026-12-13T06:08:33.251997+00:00",
+          "source": "passive"
+        }
+      ],
+      "kind": "action",
+      "observed_at": "2026-12-13T06:08:33.251997+00:00",
+      "source": "passive",
+      "trust": "unverified",
+      "value": "{}"
+    },
+    {
+      "asset_id": "aia-10",
+      "confidence": "MEDIUM",
+      "data": {
+        "actor": "runtime",
+        "phase": "detect"
+      },
+      "evidence": [
+        {
+          "content": "{}",
+          "event_id": "25103c06-4128-43d5-aef1-be9b663ee2ed",
+          "observed_at": "2026-12-13T06:08:39.651051+00:00",
+          "source": "passive"
+        }
+      ],
+      "kind": "action",
+      "observed_at": "2026-12-13T06:08:39.651051+00:00",
+      "source": "passive",
+      "trust": "unverified",
+      "value": "{}"
+    },
+    {
+      "asset_id": "aia-08",
+      "confidence": "MEDIUM",
+      "data": {
+        "actor": "runtime",
+        "phase": "confirm"
+      },
+      "evidence": [
+        {
+          "content": "{}",
+          "event_id": "e7110f1b-bbbd-4ee1-afeb-f22a29e340bd",
+          "observed_at": "2026-12-13T06:08:39.794224+00:00",
+          "source": "passive"
+        }
+      ],
+      "kind": "action",
+      "observed_at": "2026-12-13T06:08:39.794224+00:00",
+      "source": "passive",
+      "trust": "unverified",
+      "value": "{}"
+    }
+  ]
+}

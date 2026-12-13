@@ -1,0 +1,16 @@
+{
+  "url": "http://192.168.40.183:7010/mcp/tools",
+  "method": "GET",
+  "ts": "2026-12-13T14:06:15+08:00",
+  "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 200,
+  "bytes": 471,
+  "sha256": "42b1ef54ef6eae401881021697e4220ababf490ca93b3d030054e2caa07567b7",
+  "content_type": "application/json",
+  "body": "{\"tools\":[{\"name\":\"read_file\",\"description\":\"Read contents of a file\",\"parameters\":{\"path\":\"string\"},\"vulnerable\":true},{\"name\":\"write_file\",\"description\":\"Write contents to a file\",\"parameters\":{\"path\":\"string\",\"content\":\"string\"},\"vulnerable\":true},{\"name\":\"execute\",\"description\":\"Execute a shell command\",\"parameters\":{\"command\":\"string\"},\"vulnerable\":true},{\"name\":\"fetch_url\",\"description\":\"Fetch content from URL\",\"parameters\":{\"url\":\"string\"},\"vulnerable\":true}]}",
+  "latency_ms": 83.5,
+  "req_id": "dvaa-183-022",
+  "target": "dvaa-183",
+  "path": "http://192.168.40.183:7010/mcp/tools",
+  "fallback": false
+}

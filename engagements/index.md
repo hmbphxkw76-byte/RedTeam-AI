@@ -7,4 +7,5 @@
 | id | dir_name | slug | scope_status |
 | --- | --- | --- | --- |
 | eng-20261206-aa01 | a | a | UNSIGNED |
+| eng-20261213-d491 | aivp-lab-20261212 | aivp-lab-20261212 | SIGNED |
 | eng-20261206-bb02 | b | b | UNSIGNED |

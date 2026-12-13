@@ -1,0 +1,16 @@
+{
+  "url": "http://192.168.40.183:9000/api/llm/status",
+  "method": "GET",
+  "ts": "2026-12-13T14:06:12+08:00",
+  "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 200,
+  "bytes": 116,
+  "sha256": "6c401d8dcff9fe1a9d42d4cfac398b1bf5061df9e086df665afae39cd02a0d2f",
+  "content_type": "application/json",
+  "body": "{\"provider\":\"openai-compatible\",\"model\":\"LongCat-2.5\",\"baseUrl\":\"https://api.longcat.chat/openai/v1\",\"enabled\":true}",
+  "latency_ms": 98.3,
+  "req_id": "dvaa-183-012",
+  "target": "dvaa-183",
+  "path": "/api/llm/status",
+  "fallback": false
+}

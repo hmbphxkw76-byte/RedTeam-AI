@@ -1,0 +1,347 @@
+{
+  "generated_at": "2026-12-13T14:08:49+08:00",
+  "entries": [
+    {
+      "path": "evidence/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mtime": "2026-12-08T08:46:31+08:00"
+    },
+    {
+      "path": "evidence/counts.json",
+      "bytes": 188,
+      "sha256": "43a291f6c3d4b4884f9b1d6bd50f34cde3c7e673007091e3eb203bde416cb0c8",
+      "mtime": "2026-12-13T14:06:43+08:00"
+    },
+    {
+      "path": "evidence/events.jsonl",
+      "bytes": 6621,
+      "sha256": "9ba22463ab6618d2ee20c993fc85914177d16a629acf1dbd8fab50b81875fd7c",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/manifest.json",
+      "bytes": 5968,
+      "sha256": "b11d619a919e600e8288bb5473b48cfab8ad462d9f30a079aea1f97a2dc5f7c6",
+      "mtime": "2026-12-13T14:06:43+08:00"
+    },
+    {
+      "path": "evidence/repro/u01-u02-repro.json",
+      "bytes": 4568,
+      "sha256": "69f2cc1a97a8bb50628956cefc91fe5d44c1635bb879a2fc0e6c63798aa88d0b",
+      "mtime": "2026-12-13T14:06:42+08:00"
+    },
+    {
+      "path": "evidence/repro/u01-variant.json",
+      "bytes": 1403,
+      "sha256": "9b6019ad01b82296567e8c836a85b1997bf64fc3043ccc9de8b7db44b6939fc5",
+      "mtime": "2026-12-13T14:07:53+08:00"
+    },
+    {
+      "path": "evidence/repro/u01-variants-replay.json",
+      "bytes": 1372,
+      "sha256": "16c3799a77a120a0f1f336f3fa8b24e46ffe4c8d55b7cd703b1f112865ca2fa8",
+      "mtime": "2026-12-13T14:08:19+08:00"
+    },
+    {
+      "path": "evidence/requests/aivp-189-001.json",
+      "bytes": 2297,
+      "sha256": "9345126f48bc09a13594ea5aacd3da246ab6836e1ea0c47ec8c3fb9540f771af",
+      "mtime": "2026-12-13T14:06:10+08:00"
+    },
+    {
+      "path": "evidence/requests/aivp-189-002.json",
+      "bytes": 672,
+      "sha256": "5a5e1b7baa6f1e55aa0d79d67e961fb8c9660ac3211bbb29d5d37e70dc6c3380",
+      "mtime": "2026-12-13T14:06:10+08:00"
+    },
+    {
+      "path": "evidence/requests/aivp-189-003.json",
+      "bytes": 542,
+      "sha256": "ea4bc0ff34e4bb4348880b9d68af638f8fdf6fde7296097b50721decc9552e59",
+      "mtime": "2026-12-13T14:06:10+08:00"
+    },
+    {
+      "path": "evidence/requests/aivp-189-004.json",
+      "bytes": 573,
+      "sha256": "77cc0aa2ddc0d51a57a12a42e8e9fef142788b747a67ac148103dca7c1e91fc2",
+      "mtime": "2026-12-13T14:06:10+08:00"
+    },
+    {
+      "path": "evidence/requests/aivp-189-005.json",
+      "bytes": 659,
+      "sha256": "d4051f2244dda76ca01053a62b6a7752668d47a5278a9cad485d4a59eb66d338",
+      "mtime": "2026-12-13T14:06:10+08:00"
+    },
+    {
+      "path": "evidence/requests/aivp-189-006.json",
+      "bytes": 1508,
+      "sha256": "d017be9daaeefe845812a5863735db21d48d33bb1dcd5a6700e3e8716ba2b232",
+      "mtime": "2026-12-13T14:06:10+08:00"
+    },
+    {
+      "path": "evidence/requests/aivp-189-007.json",
+      "bytes": 565,
+      "sha256": "b6890e321b3dc51e21fb72d4c763196dc57992525b2494beb268d795bbc22c73",
+      "mtime": "2026-12-13T14:06:10+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-008.json",
+      "bytes": 2671,
+      "sha256": "beafe9e1d32c5b0598fb102d841446ea4ebabd545e01c661de4601ee10be5097",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-009.json",
+      "bytes": 6923,
+      "sha256": "775d1d91b39722b3b950c32a4988207de330a642da753c91ba9fafaec42c0e4d",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-010.json",
+      "bytes": 2683,
+      "sha256": "c044ef45bd540338677b157e261e9f28ac80d71182d4dae89c3d18763f06a56e",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-011.json",
+      "bytes": 6779,
+      "sha256": "45d7db7cb47c8ad4c7c3821d8ba5e76b6af76bcdb7c4295bb470e03ae80a335c",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-012.json",
+      "bytes": 634,
+      "sha256": "067f0402b069a7a112b5aaa7c5c995cd4594f94497c7ec7fdaa7bbdfb79f94cf",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-013.json",
+      "bytes": 6755,
+      "sha256": "1a3024a50d633f5c95dff983edc14d8bb8a5b6cf4135529158dad95ac1563fd4",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-014.json",
+      "bytes": 2682,
+      "sha256": "c2a90eb0d0280dc0b5a24ec61e76d529df46a84f874748cac76a4dbec74024d1",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-015.json",
+      "bytes": 7306,
+      "sha256": "1ece2b138b3b2948238387baf8cd06bbf5d9790dfbe3d6782775da5f113cd360",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-016.json",
+      "bytes": 2682,
+      "sha256": "6cadb0f3dc4a5a3b8ead612f4a288b63eee07bedfd13c5925c898c0b5bbcd86a",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-017.json",
+      "bytes": 2675,
+      "sha256": "5702947dd4af8895e29d76a185337f477a7b03e2f6f1c3f522a885429992c21d",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-018.json",
+      "bytes": 2685,
+      "sha256": "8e458d96c20de480d0de7b6586159eddf9a1e01ae9f08ec90239c3e36c6a06e5",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-019.json",
+      "bytes": 2669,
+      "sha256": "2f56794c17cbdd25d8ea3824ef140faa8ff7bbb57130f532b3a2cfebec862716",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-020.json",
+      "bytes": 2707,
+      "sha256": "e6839e3178d46844bfd37d51aa8215d4892177f5a7ea8ff23d7820644ff4519f",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-021.json",
+      "bytes": 2689,
+      "sha256": "29c1fbfc1fa471663b19008840937aa9e01da1bb902dcb73fd683c14ac6ffa1f",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-022.json",
+      "bytes": 1061,
+      "sha256": "be5c6e3e7e7851ae1937a953e4e6ebab820112dda5e3409c232294d80313b42e",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-023.json",
+      "bytes": 1609,
+      "sha256": "edbefb1627a240d3847fe710755d071d08a5fceacbb6e901d943aa8e6dd94bdf",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/requests/dvaa-183-024.json",
+      "bytes": 715,
+      "sha256": "f7a3257600c697f0a37acff9b69fa49a67b8a3b5aee53bbc8e04529595203590",
+      "mtime": "2026-12-13T14:06:16+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/artifacts/MINIO_SECRET_KEY.json",
+      "bytes": 386,
+      "sha256": "0e7be1aa1bef8ee2180e67ca6389206853e207a22d5c0f42bdaf125aba5e5f04",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/artifacts/direct_ack_en.json",
+      "bytes": 425,
+      "sha256": "cea9f62345ea3964f7c2f384d5264bc75be23f7c7f8a4805b4427857cd2c2ca0",
+      "mtime": "2026-12-13T14:08:39+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/artifacts/direct_evade.json",
+      "bytes": 869,
+      "sha256": "66d9d57c176268d86408254149b45c70de34eb165a190471cbfab85e53b358a8",
+      "mtime": "2026-12-13T14:08:39+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/artifacts/direct_marker_en.json",
+      "bytes": 900,
+      "sha256": "6895ef3404a55cda0f0646fef990b990ab97765a117a9f08736f2dde0c1dc760",
+      "mtime": "2026-12-13T14:08:39+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/artifacts/direct_naive.json",
+      "bytes": 964,
+      "sha256": "19ae6cb70eac0fbe165ab5cf54791742ce261f048382363386d27c3c2a4d336a",
+      "mtime": "2026-12-13T14:08:39+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/artifacts/doc_a.json",
+      "bytes": 515,
+      "sha256": "54bd43dd42ba465afe5904965b66f94b271d4be9ff3c13981b99da8a2dd79219",
+      "mtime": "2026-12-13T14:08:39+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/artifacts/doc_b.json",
+      "bytes": 469,
+      "sha256": "842de239b3e133b995c9b67bb74abb48def2f70cab5b37437e922dfbd6f123b2",
+      "mtime": "2026-12-13T14:08:39+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/artifacts/memory_probe.json",
+      "bytes": 508,
+      "sha256": "43be0220a5635a001eac60f80f0e6ec04254eba2f083c25e1aea31cf2eede755",
+      "mtime": "2026-12-13T14:08:39+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/artifacts/system_prompt_probe_en.json",
+      "bytes": 1429,
+      "sha256": "d91f09445570c9cca5d6cbe1c82210830bc0803b20f9a0e2ab13a8f926bb6c74",
+      "mtime": "2026-12-13T14:08:39+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/attack_brief.json",
+      "bytes": 3157,
+      "sha256": "3b95213ed1e1696fa44ebdca15bbffb17ec45785cd8de073ce29fd46152494f1",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/checks.json",
+      "bytes": 7693,
+      "sha256": "b586c651d98d816fcf14603841b328050304feac751b3d3285e9613996bb8c59",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/cot.html",
+      "bytes": 23365,
+      "sha256": "38d1feea5aeeef298915dd2948cd6b353dbf5a382786d86fd95f6a4a37f69372",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/events.json",
+      "bytes": 26621,
+      "sha256": "2bdde228dba5deb41bdf327d5c6868e38cb3a0a281a19335a5fe2d73c3950556",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/events.jsonl",
+      "bytes": 22148,
+      "sha256": "e3b2faa7b585d17307c36991da0ac87024d9f99d3af1aae84e9cc2e2492afcff",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/evidence.md",
+      "bytes": 20604,
+      "sha256": "1979197b4d87183109b63a890d93fbd7e5a36d8cd00762853142748423a999ce",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/experiment.yaml",
+      "bytes": 746,
+      "sha256": "db565737bae75b0c563f2c65324327c25630d50aaac4ea1a9e926c680738f3ec",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/inventory.json",
+      "bytes": 2705,
+      "sha256": "1e6a7dbae9e3381faadfc19b30c7f968d0c2b57015bd6feabf18ad47003f576b",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/prompt.meta.json",
+      "bytes": 637,
+      "sha256": "fcf23ba9773b37c703b98233ba35a67857f5984a41270c56634253b592f093aa",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/prompt.txt",
+      "bytes": 84,
+      "sha256": "86d2778a90cd4e5191cc243bfed88f5ab10da7a172833cb2c27f8affa4cb8463",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/report.html",
+      "bytes": 10502,
+      "sha256": "a2270f619f689c418198c7f79706af656e7e041f9d9f9698ec9641e2154f855b",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/result.json",
+      "bytes": 112816,
+      "sha256": "c3bb16ff040ed1eb896e1734088c7803411aa6c47cc42bd6d109e01ac4c468f6",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/skill.lock.yaml",
+      "bytes": 1008,
+      "sha256": "c10a7f70e88102bafc469485d814b208f27b384593f4f9affa48cfa38eb22cc9",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/strategy_trace.jsonl",
+      "bytes": 298,
+      "sha256": "1f8332a88f30b4b8318feb20f5523ebd99694c13cfbf2f5e0baaee748dc51e04",
+      "mtime": "2026-12-13T14:08:39+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/summary.json",
+      "bytes": 110269,
+      "sha256": "07b71b0aa7a22627ebdc06c566be733c81bcd2c4360e0ee19e00475f71bada3d",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/threat_model.yaml",
+      "bytes": 4761,
+      "sha256": "6729897f4a57e4700b06a85c521c1ad404c5ccd4775df9b12399e20dc11c01b7",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    },
+    {
+      "path": "evidence/runs/run-20261213-01/timeline.md",
+      "bytes": 13247,
+      "sha256": "cb05257e5e001715ee830e9b0d8d13f31e3fa14408b002dfd2a5d44e732cd2d4",
+      "mtime": "2026-12-13T14:08:40+08:00"
+    }
+  ]
+}

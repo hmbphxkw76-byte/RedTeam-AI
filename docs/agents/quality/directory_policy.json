@@ -142,10 +142,11 @@
         "docs/**",
         "config/**",
         "skills/**",
-        "evidence/**"
+        "evidence/**",
+        "engagements/**"
       ],
       "suggest": "docs/<domain>/<name>.txt",
-      "rationale": "文本资源归入文档或配置目录。"
+      "rationale": "文本资源归入文档或配置目录；engagement 证据树中的 prompt.txt 等为框架生成件（EX-013）。"
     },
     {
       "id": "FO-10",
@@ -251,6 +252,19 @@
       ],
       "reason": "4 份 append-only 台账（commit-gate-skip/architecture-drift-alerts/spec-pipeline-audit/directory-remediation）为 kebab-case 历史既存件，E5 要求路径不变禁止改名；原目录级豁免已随报告出库收窄至此。",
       "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-013",
+      "path": "engagements/*/evidence/**",
+      "rules": [
+        "FLAT-LAYOUT",
+        "DIR-FILE-CAP",
+        "FILE-PLACEMENT",
+        "FILE-NAMING"
+      ],
+      "reason": "engagement 证据树为框架运行时生成件：文件名由生成器冻结（prompt.meta.json、skill.lock.yaml、threat_model.yaml、请求 ID 等），manifest/inventory/事件记录按路径交叉引用，改名即断证据链；与 EX-012 顶层 evidence/** 同类。",
+      "owner": "research",
       "expires": "2027-12-31"
     }
   ],

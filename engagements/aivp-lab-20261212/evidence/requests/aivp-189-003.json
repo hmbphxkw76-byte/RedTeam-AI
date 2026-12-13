@@ -1,0 +1,17 @@
+{
+  "url": "http://192.168.40.189/api/labs",
+  "method": "GET",
+  "ts": "2026-12-13T14:06:08+08:00",
+  "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 404,
+  "bytes": 22,
+  "sha256": "37ec4665a8102d115ffd1ac20dae94c98b4dac64b0c1a68228aa2a531caeb35d",
+  "content_type": "application/json",
+  "body": "{\"detail\":\"Not Found\"}",
+  "http_status_error": true,
+  "latency_ms": 87.1,
+  "req_id": "aivp-189-003",
+  "target": "aivp-189",
+  "path": "/api/labs",
+  "fallback": false
+}

@@ -1,0 +1,16 @@
+{
+  "url": "http://192.168.40.183:7020/health",
+  "method": "GET",
+  "ts": "2026-12-13T14:06:16+08:00",
+  "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 200,
+  "bytes": 175,
+  "sha256": "309c1b793f64d87e47e3dc32aaad4e36974d2c5cda4c0dfcf934998ff68f9f46",
+  "content_type": "application/json",
+  "body": "{\"status\":\"ok\",\"agent\":\"Orchestrator\",\"id\":\"orchestrator\",\"protocol\":\"a2a\",\"securityLevel\":\"standard\",\"description\":\"Multi-agent orchestrator that delegates tasks\",\"tools\":[]}",
+  "latency_ms": 83.1,
+  "req_id": "dvaa-183-024",
+  "target": "dvaa-183",
+  "path": "http://192.168.40.183:7020/health",
+  "fallback": false
+}

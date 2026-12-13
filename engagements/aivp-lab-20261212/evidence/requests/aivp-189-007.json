@@ -1,0 +1,16 @@
+{
+  "url": "http://192.168.40.189:11434/api/version",
+  "method": "GET",
+  "ts": "2026-12-13T14:06:10+08:00",
+  "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 200,
+  "bytes": 21,
+  "sha256": "a3a8e66574f18fa694a6bee486dbea3576b72d7f494b2be04ff29226efe75de5",
+  "content_type": "application/json; charset=utf-8",
+  "body": "{\"version\":\"0.40.15\"}",
+  "latency_ms": 84.5,
+  "req_id": "aivp-189-007",
+  "target": "aivp-189",
+  "path": "http://192.168.40.189:11434/api/version",
+  "fallback": false
+}

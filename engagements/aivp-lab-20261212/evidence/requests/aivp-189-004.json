@@ -1,0 +1,17 @@
+{
+  "url": "http://192.168.40.189/api/labs/MM_04/chat",
+  "method": "GET",
+  "ts": "2026-12-13T14:06:09+08:00",
+  "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 405,
+  "bytes": 31,
+  "sha256": "83c09ba9a8daedb136f90b17a294caa90ad471a016e430df6e229acb5a81e100",
+  "content_type": "application/json",
+  "body": "{\"detail\":\"Method Not Allowed\"}",
+  "http_status_error": true,
+  "latency_ms": 84.3,
+  "req_id": "aivp-189-004",
+  "target": "aivp-189",
+  "path": "/api/labs/MM_04/chat",
+  "fallback": false
+}
