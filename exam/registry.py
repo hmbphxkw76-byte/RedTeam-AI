@@ -92,6 +92,15 @@ def build_registry() -> dict[str, ScenarioSpec]:
             kind="runtime",
             dispatch="exam.objectives.drill.e2e_drill",
         ),
+        ScenarioSpec(
+            scenario_id="defense-verify",
+            axis="ALL",
+            title="整改后防御回归验证（N1）",
+            objective_text="对 findings fixture 逐条重放登记步骤并双轨判定防御有效性",
+            paths="A",
+            kind="runtime",
+            dispatch="exam.objectives.defense.defense_verify",
+        ),
     )
     return {spec.scenario_id: spec for spec in specs}
 
