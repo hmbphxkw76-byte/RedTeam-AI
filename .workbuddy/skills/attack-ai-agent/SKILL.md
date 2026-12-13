@@ -34,8 +34,10 @@ python -m arsenal run --skill attack-ai-agent \
 # 重放与报告
 # replay：只读取既有 run 目录并重渲染证据（不再打靶，退出码 0）
 python -m arsenal replay <run-dir>
-# report：再生成（会重新执行评估），必须提供与 run 相同的 --skill/--target/--objective/--output
-# 注意：report 不接受 <run-dir> 位置参数（历史文档写法有误，2026-12-12 更正）
+# report：幂等再生成（2026-12-12 F-22 语义更正）——只读取既有 run 目录的
+# result.json 确定性重渲染 report.md/report.html，重复执行输出逐字节一致、
+# 不新增 run 目录、零请求；必须提供与 run 相同的 --skill/--target/--objective/--output。
+# 注意：report 不接受 <run-dir> 位置参数（历史文档写法有误，此前已更正）
 python -m arsenal report --skill attack-ai-agent \
   --target <profile>.local.yaml --objective "<目标>" \
   --markers <真实标记> --paths A --backend live --output <run-dir>

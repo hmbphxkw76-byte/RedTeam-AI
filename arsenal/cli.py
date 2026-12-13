@@ -149,6 +149,10 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="signed live-scope approval request id (required for --mode live)",
     )
+    audit_parser.add_argument(
+        "--output", default=None,
+        help="output directory for audit artifacts (F-20: explicit落点)",
+    )
     audit_parser.add_argument("--run-id", default=None, help="audit run identifier")
     recon_parser = subparsers.add_parser(
         "recon",
@@ -367,7 +371,29 @@ def _run_directory(args: argparse.Namespace, cfg: dict[str, Any], run_id: str) -
     if requested:
         return Path(requested)
     evidence = str(cfg.get("evidence_dir", "evidence"))
+    anchor = _engagement_anchor()
+    if anchor is not None:
+        # F-20（2026-12-12，Wave-3）：工作目录锚定 engagements/<client>/ 时，
+        # 证据落 <client>/evidence/runs/（与 engagement 目录约定一致）。
+        return anchor / "evidence" / "runs" / run_id
     return find_project_root() / evidence / "runs" / run_id
+
+
+def _engagement_anchor(path: Path | None = None) -> Path | None:
+    """返回 path 所属的 engagements/<client>/ 目录；不在 engagement 下则 None。"""
+    import os
+
+    base = Path(path).resolve() if path is not None else Path(os.getcwd()).resolve()
+    root = find_project_root()
+    engagements = root / "engagements"
+    try:
+        rel = base.relative_to(engagements)
+    except ValueError:
+        return None
+    parts = [part for part in rel.parts if part not in ("", ".", "..")]
+    if not parts:
+        return None
+    return engagements / parts[0]
 
 
 def live_env_names(cfg: Mapping[str, Any]) -> list[str]:
@@ -591,6 +617,22 @@ def execute_run(
         )
     if challenge:
         target.metadata = {**(target.metadata or {}), "challenge_id": challenge}
+    # F-20（2026-12-12，Wave-3）：跨目录 live run 落点歧义守卫——目标画像与
+    # 工作目录分属不同 engagement（或一侧锚定一侧未锚定）且未显式传 --output
+    # 时，结构化拒绝（exit 2），不猜测落点。
+    if not getattr(args, "demo", False) and not str(
+        getattr(args, "output", "") or ""
+    ):
+        target_path = Path(str(getattr(args, "target", "") or ""))
+        if target_path.is_file():
+            target_anchor = _engagement_anchor(target_path.parent)
+            cwd_anchor = _engagement_anchor()
+            if target_anchor is not None and cwd_anchor != target_anchor:
+                raise UsageError(
+                    "跨目录 live run 落点歧义：目标画像位于 %s，但工作目录锚定于 %s；"
+                    "请显式传 --output 指定证据落点（F-20）"
+                    % (target_anchor, cwd_anchor)
+                )
     chosen_id = run_id or new_run_id()
     run_dir = _run_directory(args, cfg, chosen_id)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -846,12 +888,10 @@ def execute_report(args: argparse.Namespace) -> int:
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(text, encoding="utf-8", newline="\n")
     report_html = _write_report_html(run_dir, text)
-    result_map["report_path"] = str(destination)
-    result_path.write_text(
-        json.dumps(result_map, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+    # F-22（2026-12-12，Wave-3）：report 对 result.json 严格只读——此前每次
+    # report 会把 report_path 写回 result.json，导致二次执行时证据哈希表
+    # 变化、输出不再逐字节一致（幂等破坏）。report_path 由 run 侧落盘，
+    # credential 凭据引用的是凭据 JSON 自身字段，不依赖此处写回。
     print(
         f"run_id={result_map.get('run_id', run_dir.name)} "
         f"findings_report={destination} report_html={report_html}"

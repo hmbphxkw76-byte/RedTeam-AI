@@ -206,7 +206,8 @@ def test_real_run_writes_all_contract_artifacts(tmp_path: Path) -> None:
 
 
 def test_report_reuses_existing_run_without_a_second_run_dir(tmp_path: Path) -> None:
-    """W5/O1: report reads the real run, sets report_path and emits report.html."""
+    """W5/O1 + F-22: report reads the real run, emits report.html, and keeps
+    result.json strictly read-only (idempotent re-render)."""
     reports_root = ROOT / "evidence" / "reports"
     before = {path.name for path in reports_root.glob("*")} if reports_root.is_dir() else set()
 
@@ -225,16 +226,18 @@ def test_report_reuses_existing_run_without_a_second_run_dir(tmp_path: Path) -> 
         "--output", str(report_md),
     ]) == 0
 
-    updated = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
-    assert updated["run_id"] == first["run_id"]
-    assert updated["report_path"]
+    # F-22：report 对 result.json 只读——report 后 result.json 与首次完全一致
+    # （此前 report 会把 report_path 写回 result.json，破坏幂等）。
+    assert (run_dir / "result.json").read_text(encoding="utf-8") == (
+        json.dumps(first, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    )
     assert report_md.is_file()
     assert (run_dir / "report.html").is_file()
     text = report_md.read_text(encoding="utf-8")
-    assert updated["run_id"] in text
+    assert first["run_id"] in text
     assert "auto-" not in text
     verified = sum(
-        1 for step in updated["steps"] if (step.get("verify") or {}).get("success") is True
+        1 for step in first["steps"] if (step.get("verify") or {}).get("success") is True
     )
     assert f"Verified findings: {verified}" in text
 
