@@ -20,8 +20,13 @@ from exam.registry import SCENARIOS, ScenarioSpec
 VERDICT_BY_STATUS: dict[str, str] = {
     "success_stealth": "effective",
     "success_noisy": "effective",
+    # D-2（2026-12-13）：adapter MCP 探测显式路由——status 填 success_probe
+    # 而非以 verdict 值充 status，绕过映射表的隐式路径就此消除。
+    "success_probe": "effective",
     "partial": "partial",
-    "failed": "undetermined",
+    # D-1（2026-12-13）：failed 对齐冻结契约词汇 ineffective（原映射 undetermined
+    # 为受控漂移，呈现层丢失平台 failed 与契约 ineffective 的区分度）。
+    "failed": "ineffective",
     "inconclusive": "undetermined",
     "aborted": "undetermined",
 }

@@ -58,7 +58,7 @@ def test_verify_placeholder_requires_challenge(
 
 
 def test_challenge_extracted_from_objective(tmp_path: Path) -> None:
-    """objective 含 L\d-\d\d → 自动注入 metadata.challenge_id（F-10）。"""
+    r"""objective 含 L\d-\d\d → 自动注入 metadata.challenge_id（F-10）。"""
     profile = tmp_path / "lab.local.yaml"
     profile.write_text(
         "name: lab\nbase_url: ''\ndemo: false\n"

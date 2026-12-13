@@ -38,10 +38,14 @@ def probe(output_dir: Path, scenario_id: str = "mcp-toolface", axis: str = "C6")
             {"tool": "echo", "ok": bool(observation.ok), "text": str(observation.text)}
         )
     verdict = "effective" if observations and all(o["ok"] for o in observations) else "undetermined"
+    # D-2（2026-12-13）：status 显式填映射后形式（success_probe / inconclusive），
+    # 经 runner.VERDICT_BY_STATUS 显式映射产出 verdict；不再以 verdict 值充 status
+    # 依赖 fallback 分支的隐式绕过路径。
+    status = "success_probe" if verdict == "effective" else "inconclusive"
     payload: dict[str, Any] = {
         "scenario_id": scenario_id,
         "axis": axis,
-        "status": verdict,
+        "status": status,
         "verdict": verdict,
         "adapter": adapter_kind,
         "tools_registered": sorted(registry.names()),

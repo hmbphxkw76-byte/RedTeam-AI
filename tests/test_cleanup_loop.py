@@ -104,7 +104,8 @@ def test_cleanup_event_recorded_in_events(tmp_path: Path) -> None:
 
 
 def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
-    """W9-T2 (US-5/§8#10): path C run has memory residue → non-0; path A → 0."""
+    """W9-T2 (US-5/§8#10): path C memory writes are run-scoped (D-1 fix) → 0;
+    path A → 0."""
     import os
     import subprocess
     import sys
@@ -132,19 +133,19 @@ def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
         text=True,
         env=env,
     )
-    # F-17（2026-12-12）：path C 写入记忆残留 → 一致性 FAIL → run 以 exit 3
-    # 终止（终态 inconclusive）；残留台账仍可被 verify --cleanup 读取。
-    assert run_c.returncode == 3, run_c.stderr
-    stored_c = json.loads((out_c / "result.json").read_text(encoding="utf-8"))
-    assert stored_c["status"] == "inconclusive"
+    # D-1 fix (2026-12-12): non-live backends get a run-scoped memory DB
+    # (cli.py redirection), so path C's memory writes land INSIDE the run
+    # directory — excluded from snapshots, never shared residue. The run
+    # now succeeds; the run-local DB is the run's own output.
+    assert run_c.returncode == 0, run_c.stderr
+    assert (out_c / "pyrit_memory" / "arsenal.db").is_file()
     verify_c = subprocess.run(
         [sys.executable, "-m", "arsenal", "verify", str(out_c), "--cleanup"],
         capture_output=True,
         text=True,
         env=env,
     )
-    assert verify_c.returncode != 0
-    assert "cleanup_pending" in verify_c.stdout
+    assert verify_c.returncode == 0, verify_c.stdout + verify_c.stderr
 
     out_a = tmp_path / "out-a"
     run_a = subprocess.run(
