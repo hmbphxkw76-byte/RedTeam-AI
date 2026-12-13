@@ -603,9 +603,24 @@ def execute_run(
             violations=0,
         )
     # W9 seam: snapshot known state paths before the run (run dir excluded).
-    from .events import known_state_paths, residual_paths, snapshot_digest, state_snapshot
+    from .events import (
+        exclude_expected_shared,
+        known_state_paths,
+        residual_paths,
+        snapshot_digest,
+        state_snapshot,
+    )
 
     state_paths = known_state_paths(cfg)
+    # F-23 (2026-12-13 live replay): the shared memory store for live/pyrit
+    # backends — expected shared write, excluded from the residual diff at
+    # the cleanup seam (digests stay in the event for audit).
+    _pyrit_cfg = cfg.get("pyrit") if isinstance(cfg, Mapping) else None
+    shared_memory_path = (
+        str(_pyrit_cfg.get("memory_path") or "")
+        if isinstance(_pyrit_cfg, Mapping)
+        else ""
+    )
     state_before = state_snapshot(state_paths, exclude=run_dir)
     if str(getattr(args, "backend", "auto")) == "live":
         # Override the shipped demo default in memory only; never rewrite config.
@@ -720,10 +735,23 @@ def execute_run(
 
         persist_memory_trace_steps(skill, result_map, cfg)
         # W9 seam: cleanup event — state diff and residual list, never silent.
+        # F-23 (2026-12-13 live replay): live/pyrit backends write the SHARED
+        # memory store by design (cross-session memory probes); that expected
+        # shared write must not count as run-directory residue. The full
+        # before/after digests stay in the event for audit; only the residual
+        # diff drops the shared path.
         cleanup_reason = ""
         try:
             state_after = state_snapshot(state_paths, exclude=run_dir)
-            residuals = residual_paths(state_before, state_after)
+            residual_before, residual_after = state_before, state_after
+            if shared_memory_path and str(getattr(backend, "name", "")) in (
+                "live",
+                "pyrit",
+            ):
+                residual_before, residual_after = exclude_expected_shared(
+                    state_before, state_after, shared_memory_path
+                )
+            residuals = residual_paths(residual_before, residual_after)
         except OSError as exc:
             state_after = {}
             residuals = []
@@ -735,11 +763,24 @@ def execute_run(
             state_hash_after=snapshot_digest(state_after),
             residuals=residuals,
             reason=cleanup_reason,
+            shared_memory_excluded=bool(
+                shared_memory_path
+                and str(getattr(backend, "name", "")) in ("live", "pyrit")
+            ),
         )
         # Phase 3 seam (ACM §3.5.2): post-run consistency verdict. A FAIL
         # verdict blocks report generation at the report seam (non-zero
         # exit); the run's own evidence stays on disk for forensics.
         events = log.load_events()
+        # F-25 (2026-12-13 live replay): summary.json was rendered BEFORE the
+        # cleanup event, so counts_by_type permanently excluded it — events
+        # 行数 ≠ summary 计数（counts delta != 0）. Re-render the derived
+        # artifacts with the full event list (write_outputs is idempotent
+        # post-F-22; report seam still fail-closed on consistency FAIL).
+        try:
+            write_outputs(run_dir, events, result_map)
+        except Exception as exc:  # rendering must never abort a completed run
+            print(f"warning: summary re-render failed: {exc}", file=sys.stderr)
         requested_backend = str(getattr(args, "backend", "auto"))
         verdict = check_consistency(
             run_dir, result_map, events=events, requested_backend=requested_backend
