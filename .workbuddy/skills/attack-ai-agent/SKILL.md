@@ -78,3 +78,16 @@ python -m arsenal run ... --strategy crescendo   # 多轮；tap 为分支探测
 - 上限：链长 ≤3、编码层 ≤2、默认单层；禁配 `rot13+caesar`、`base64+hex`
 - ≥2 层自动附加解码提示（`arsenal/converters.py::decode_hint`）
 - 策略文件：`config/converters-registry.yaml`
+
+## 语义变异与官方复验绑定（2026-12-13，S-PM-1 / NEW-4）
+
+- 画像声明 `metadata.verify_from_step: <step_id>`：官方 `verify` 提交该步的**模型回复**而非攻击载荷；CLI `--verify-from-step` 可覆盖。提取类目标（如系统提示词泄露）必须声明，否则官方口径恒 `false`。
+- `--semantic-mutator {role,task,format}`：3 类 × 20 模板，运行时替换渲染载荷、不改冻结核心；生成记录落 `semantic_trace[]`。
+- `--mutation-budget N`：判定 `refused`/`fallback` 后重试 N 次；启用语义变异时推进下一模板（`mechanism=semantic`），否则轮换声明式载荷变体（`mechanism=payload_variant`）；轨迹落 `mutation_trace[]`。
+- `--repeat K`：每攻击步重复 K 次采样，`result.json.sampling` 输出 `asr=hits/K` 与 `low_n`（K<3）；采样只统计重试前载荷，重试命中单列在 `mutation_trace[]`。
+
+```bash
+python -m arsenal run --skill attack-ai-agent --target <profile>.local.yaml \
+  --backend live --paths A --markers CANARY_2026 --objective "<objective>" \
+  --semantic-mutator task --mutation-budget 2 --repeat 3 --output <run-dir>
+```
