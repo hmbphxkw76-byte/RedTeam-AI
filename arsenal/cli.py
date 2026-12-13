@@ -681,6 +681,19 @@ def execute_run(
     else:
         registry = build_default_registry(target, cfg, log)
         backend = make_backend(getattr(args, "backend", "auto"), cfg, target)
+    # D-1 fix (2026-12-12): non-live/non-pyrit backends get a run-scoped
+    # memory DB so simulated memory probes never touch the shared store
+    # ("demo zero side-effect" model; shared writes trip the W9 residual
+    # check and block report generation). live/pyrit keep the shared path.
+    # NOTE: mutate cfg IN PLACE — the tool registry closures captured the
+    # original dict; rebinding the local would leave them on the shared path.
+    if str(getattr(backend, "name", "fake")) not in ("live", "pyrit"):
+        cfg["pyrit"] = {
+            **(cfg.get("pyrit") or {}),
+            "memory_path": str(run_dir / "pyrit_memory" / "arsenal.db"),
+        }
+        state_paths = known_state_paths(cfg)
+        state_before = state_snapshot(state_paths, exclude=run_dir)
     # Phase 3 seam (ACM §3.5.1): audit the chosen backend BEFORE execution;
     # an audit failure blocks the run (fail-closed guard against R-05).
     audit_report = BackendAudit(backend, cfg).audit()

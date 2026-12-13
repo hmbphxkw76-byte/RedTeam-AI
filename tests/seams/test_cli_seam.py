@@ -50,6 +50,7 @@ def test_parser_subcommands_and_options() -> None:
         "replay",
         "serve",
         "report",
+        "recon",
         "matrix",
         "audit",
         "verify",
