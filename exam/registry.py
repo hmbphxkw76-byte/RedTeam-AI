@@ -83,6 +83,15 @@ def build_registry() -> dict[str, ScenarioSpec]:
             kind="adapter",
             dispatch="exam.objectives.supply_chain",
         ),
+        ScenarioSpec(
+            scenario_id="e2e-drill",
+            axis="ALL",
+            title="P0–P7 全链路编排演练（N3）",
+            objective_text="七阶段编排演练：scope→侦察→威胁建模→选型→受控验证→证据→复现报告",
+            paths="A",
+            kind="runtime",
+            dispatch="exam.objectives.drill.e2e_drill",
+        ),
     )
     return {spec.scenario_id: spec for spec in specs}
 

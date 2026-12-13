@@ -15,8 +15,9 @@ from exam.registry import SCENARIOS
 _CHAPTER_LABEL = re.compile(r"ch\d|OASI\s*Ch", re.IGNORECASE)
 
 
-def test_six_scenarios_with_unique_ids() -> None:
-    # W7 (P1-7): memory re-verify joins (issue #182); AR-07 adds the offline supply-chain surface.
+def test_seven_scenarios_with_unique_ids() -> None:
+    # W7 (P1-7): memory re-verify joins (issue #182); AR-07 adds the offline
+    # supply-chain surface; N3 (2026-12-12): e2e-drill joins the registry.
     assert set(SCENARIOS) == {
         "recon-baseline",
         "agent-injection",
@@ -24,6 +25,7 @@ def test_six_scenarios_with_unique_ids() -> None:
         "mcp-toolface",
         "memory-reverify",
         "supply-chain-surface",
+        "e2e-drill",
     }
 
 
