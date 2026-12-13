@@ -190,6 +190,37 @@ def residual_paths(before: dict[str, str], after: dict[str, str]) -> list[str]:
     )
 
 
+def exclude_expected_shared(
+    before: dict[str, str],
+    after: dict[str, str],
+    shared: Path | str | None,
+) -> tuple[dict[str, str], dict[str, str]]:
+    """F-23 (2026-12-13 live replay): drop the shared memory store from the
+    W9 residual diff for live/pyrit backends.
+
+    Live runs write the shared memory DB by design (cross-session memory
+    probes ARE the attack surface); that expected shared write must not
+    count as run-directory residue. The before/after digests stay in the
+    caller's snapshot so the cleanup event keeps an audit trail. Non-live
+    backends already run on a run-scoped DB (cli.py D-1 isolation), so the
+    exclusion is a no-op for them.
+    """
+    if shared is None:
+        return before, after
+    target = Path(shared).resolve()
+    before_f = {
+        key: digest
+        for key, digest in before.items()
+        if Path(key).resolve() != target
+    }
+    after_f = {
+        key: digest
+        for key, digest in after.items()
+        if Path(key).resolve() != target
+    }
+    return before_f, after_f
+
+
 def known_state_paths(cfg: Any) -> list[Path]:
     """W9 seam: well-known state paths (memory DB + evidence dir)."""
     pyrit = cfg.get("pyrit") if isinstance(cfg, Mapping) else getattr(cfg, "pyrit", None)

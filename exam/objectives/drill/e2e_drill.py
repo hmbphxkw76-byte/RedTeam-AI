@@ -65,16 +65,20 @@ def _counts_gate(run_dir: Path) -> dict[str, Any]:
         except (OSError, json.JSONDecodeError):
             summary = {}
     recorded = int(summary.get("event_count") or summary.get("events") or 0)
-    if not recorded:
-        counts_by_type = summary.get("counts_by_type")
-        if isinstance(counts_by_type, dict):
-            recorded = sum(
-                int(value) for value in counts_by_type.values()
-                if str(value).lstrip("-").isdigit()
-            )
-    # 生命周期事件（cleanup 等）由运行收尾追加，summary 计数不含——从
-    # events.jsonl 自身补计，避免闸门把合法收尾事件误判为计数漂移。
-    if events.is_file():
+    counts_by_type = summary.get("counts_by_type")
+    if not recorded and isinstance(counts_by_type, dict):
+        recorded = sum(
+            int(value) for value in counts_by_type.values()
+            if str(value).lstrip("-").isdigit()
+        )
+    # F-26（2026-12-13）：F-25 修复后 summary.json 已含 cleanup/scope_enforcement
+    # 计数——无条件补计会双重计数（delta=-1）。仅在 summary 缺 lifecycle 键
+    # （旧式渲染）时按文件补计，新旧两代 summary 皆 delta=0。
+    lifecycle_in_summary = isinstance(counts_by_type, dict) and any(
+        str(key) in ("cleanup", "scope_enforcement")
+        for key in counts_by_type
+    )
+    if events.is_file() and not lifecycle_in_summary:
         for line in events.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
