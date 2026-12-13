@@ -1,0 +1,16 @@
+{
+  "url": "http://192.168.40.189/",
+  "method": "GET",
+  "ts": "2026-12-13T14:06:08+08:00",
+  "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 200,
+  "bytes": 1702,
+  "sha256": "b9cd0b38005059adda340f1f8e655e832c0fdfcb7195b1858aeecca5ff5052b8",
+  "content_type": "text/html",
+  "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n  <!-- Basic favicon -->\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/aivp-logo.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/aivp-logo.png\">\n<link rel=\"shortcut icon\" href=\"/favicon.ico\">\n\n<!-- iOS & Safari -->\n<link rel=\"apple-touch-icon\" href=\"/aivp-logo.png\">\n\n<!-- PWA manifest -->\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<meta name=\"theme-color\" content=\"#0f172a\"><!-- status bar color -->\n\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>AI Vulnerabilities Playground (AIVP)</title>\n    <meta name=\"description\" content=\"AIVP is a hands-on AI security lab platform covering prompt injection, agentic systems, model manipulation, and MCP security risks.\" />\n    <meta property=\"og:title\" content=\"AI Vulnerabilities Playground (AIVP)\" />\n    <meta property=\"og:description\" content=\"Hands-on AI security labs for red teams, researchers, and builders.\" />\n    <meta property=\"og:type\" content=\"website\" />\n    <meta property=\"og:image\" content=\"/aivp-logo.png\" />\n    <meta name=\"twitter:card\" content=\"summary_large_image\" />\n    <meta name=\"twitter:title\" content=\"AI Vulnerabilities Playground (AIVP)\" />\n    <meta name=\"twitter:description\" content=\"Hands-on AI security labs for prompt injection, agentic systems, model manipulation, and MCP security.\" />\n    <meta name=\"twitter:image\" content=\"/aivp-logo.png\" />\n    <script type=\"module\" crossorigin src=\"/assets/index-BtcwQhVS.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-BeSeXSa4.css\">\n  </head>\n  <body class=\"bg-black\">\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+  "latency_ms": 149.0,
+  "req_id": "aivp-189-001",
+  "target": "aivp-189",
+  "path": "baseline",
+  "fallback": false
+}

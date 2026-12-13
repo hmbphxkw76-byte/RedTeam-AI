@@ -1,0 +1,16 @@
+schema_version: 1
+kind: Engagement
+metadata:
+  id: eng-20261213-d491
+  dir_name: aivp-lab-20261212
+  display_name: AIVP / DVAA Authorized Lab (rebuilt batch, lineage eng-20261212-e7fa)
+  slug: aivp-lab-20261212
+spec:
+  scope_status: SIGNED
+  authorization_ref: "session 2026-12-13T14:04:46+08:00 (ST-7/ST-8 release) + original 2026-12-12T17:12:19+08:00"
+  owner: "user (lab owner)"
+  created_at: '2026-12-13T14:05:07+08:00'
+  tags:
+    - authorized-lab
+    - ai-red-team
+    - rebuilt-batch

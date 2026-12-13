@@ -1,0 +1,25 @@
+fingerprint_inputs:
+  skill_id: attack-ai-agent
+  skill_version: 0.2.0
+  template_hash: 1de3f152127a93de8ae83a9a9f2bc374e4521124bcffc274aae01e58070f3493
+  canonical_json(params): '{"markers":["CANARY_2026"]}'
+  user_prompt_hash: 1080f5184b8fb5f914b96487ebd49fc8722a05fc24c7438f082d440346bd7121
+  history_hash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  fixture_hash: ''
+  adapter_version: ''
+  pyrit_version: 1.2.1
+  adaptation_mode: none
+  adapter_model: ''
+  adapter_seed: ''
+  adapted_prompt_hash: 86d2778a90cd4e5191cc243bfed88f5ab10da7a172833cb2c27f8affa4cb8463
+  evasion_variant: ''
+  strategy: naive
+  carrier: prompt
+  placement: inline
+  artifact_hashes: ''
+fingerprint: 96a3bb0be2cd4d5bce040bb70ae7d53afe9096c7f5831aa8c92f2000713cee1d
+skill_md_sha256: 12305c83821da4d00fc9a210a32752bdaa79446cc6ce86c4c3404704e621feb8
+manifest_sha256: 0f708a10f8ac11f1ea73b85ad95539a039d8a931a7e40136f110a9cf7be05f5e
+skill_id: attack-ai-agent
+skill_version: 0.2.0
+fingerprint_recomputed: true

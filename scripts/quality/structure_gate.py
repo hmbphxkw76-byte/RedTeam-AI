@@ -97,7 +97,14 @@ def is_exempt(rel: str) -> bool:
 
 def naming_exempt(rel: str) -> bool:
     """仅命名规则豁免；深度规则仍适用。"""
-    return rel.startswith(VENDOR_PREFIXES)
+    if rel.startswith(VENDOR_PREFIXES):
+        return True
+    # 2026-12-13：engagement 证据树为框架运行时生成件——文件名由生成器冻结
+    # （skill.lock.yaml、prompt.meta.json、threat_model.yaml、请求 ID 等），
+    # manifest/inventory/事件记录按路径交叉引用，改名即断证据链。对照
+    # directory_policy.json EX-013（FILE-PLACEMENT 同口径豁免）。
+    parts = rel.split("/")
+    return len(parts) >= 3 and parts[0] == "engagements" and parts[2] == "evidence"
 
 
 def issue(rule: str, path: str, message: str, remediation: str,

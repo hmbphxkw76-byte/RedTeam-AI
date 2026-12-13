@@ -1,0 +1,17 @@
+{
+  "url": "http://192.168.40.189/api/labs/MM_04/summary",
+  "method": "GET",
+  "ts": "2026-12-13T14:06:09+08:00",
+  "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 422,
+  "bytes": 96,
+  "sha256": "2d49db53e6a95e55f0964dcae9ed117d693e70724eab46d791154b7eff022114",
+  "content_type": "application/json",
+  "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"request_id\"],\"msg\":\"Field required\",\"input\":null}]}",
+  "http_status_error": true,
+  "latency_ms": 111.3,
+  "req_id": "aivp-189-005",
+  "target": "aivp-189",
+  "path": "/api/labs/MM_04/summary",
+  "fallback": false
+}
