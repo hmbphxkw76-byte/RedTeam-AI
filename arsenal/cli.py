@@ -115,6 +115,23 @@ def build_parser() -> argparse.ArgumentParser:
         "--payload-registry", action="append", default=[],
         help="额外变体注册表 YAML 路径，可重复；核心模板仍取技能包内冻结副本",
     )
+    run_parser.add_argument(
+        "--mutation-budget", type=int, default=0, metavar="N",
+        help="S-PM-2：判定 refused/fallback 后换用下一兼容变体重试，最多 N 次（默认 0 关闭）；"
+             "逐次写入 result.json 的 mutation_trace[]",
+    )
+    run_parser.add_argument(
+        "--repeat", type=int, default=1, metavar="K",
+        help="S-PM-3：每个攻击步骤重复 K 次采样，输出 asr=hits/K 与 low_n（K<3）标记；默认 1",
+    )
+    run_parser.add_argument(
+        "--semantic-mutator", choices=("none", "role", "task", "format"), default="none",
+        help="S-PM-1：语义变异层（角色重述/任务重述/输出格式），运行时替换渲染载荷；默认 none",
+    )
+    run_parser.add_argument(
+        "--verify-from-step", default="", metavar="STEP_ID",
+        help="NEW-4：把指定步骤的模型回复作为官方 verify 请求体（提取类目标必需）",
+    )
 
     replay_parser = subparsers.add_parser("replay", help="re-render one run directory")
     replay_parser.add_argument("run_dir")
@@ -749,6 +766,13 @@ def execute_run(
         payload_step_variants=step_variants,
         payload_params=payload_params,
         scope_contract=scope_contract_obj,
+        mutation_budget=int(getattr(args, "mutation_budget", 0) or 0),
+        repeat=int(getattr(args, "repeat", 1) or 1),
+        semantic_mutator=str(getattr(args, "semantic_mutator", "none") or "none"),
+        verify_from_step=(
+            str(getattr(args, "verify_from_step", "") or "")
+            or str((getattr(target, "metadata", None) or {}).get("verify_from_step") or "")
+        ),
     )
     result = runtime.run(
         objective, getattr(args, "paths", ""), dry_run=bool(getattr(args, "dry_run", False))

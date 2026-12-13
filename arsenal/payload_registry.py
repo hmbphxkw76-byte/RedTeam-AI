@@ -383,6 +383,21 @@ class PayloadRegistry:
             and core.path in variant.paths
         )
 
+    def compatible_variants(self, step_id: str, asset_ref: str) -> tuple[str, ...]:
+        """Return variant ids applicable to ``asset_ref`` for ``step_id`` (declaration order).
+
+        S-PM-2（2026-12-13）：供"判定 refused/fallback 后换变体重试"使用；
+        只列声明中兼容的变体，不做任何改写，保持 immutable core 约束。
+        """
+        core_id = self.core_id_from_ref(asset_ref)
+        core = self.cores.get(core_id)
+        if core is None:
+            return ()
+        return tuple(
+            variant.id for variant in self.variants.values()
+            if self._compatible(variant, core, step_id)
+        )
+
     def resolve(
         self,
         step_id: str,

@@ -69,6 +69,10 @@ engagements/*/evidence/**/captured-values.local.*
 # W11 披露状态机（P2-11）：findings 明文正文同样只留本地（disclosure-state.json 为结构记录，正常跟踪）
 engagements/*/findings/*.local.*
 
+# 客户行动产物（2026-12-13 结论）：不忽略。证据树已按 `dc4367b`（#355）入库并受
+# structure-gate 校验，untracked 窗口靠"尽早提交 + 清理前快照"（scripts/engagements/snapshot.py）防护；
+# 目录级忽略会阻断后续证据入库，与 #355 政策相反，故不采用。
+
 # WorkBuddy 本地运行时状态（门禁/技能运行产物，不入库）
 .workbuddy/alignment-verify/
 .workbuddy/governance/

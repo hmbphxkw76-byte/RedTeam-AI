@@ -161,258 +161,6 @@
       "purpose": "一键离线演示入口（T10 交付）"
     },
     {
-      "path": "scripts/quality/architecture_consistency_gate.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "架构一致性门禁"
-    },
-    {
-      "path": "scripts/quality/commit_gate.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "提交一致性门禁"
-    },
-    {
-      "path": "scripts/quality/governance_nondegradation_audit.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "治理不降级周期审计（只读双对账 + L6 命中附录）"
-    },
-    {
-      "path": "scripts/quality/record_gate_hits.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "门禁规则命中计数追加台账（append-only）"
-    },
-    {
-      "path": "scripts/quality/concurrent_session_guard.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "并行会话守卫检测器（advisory，pre-commit 自动触发）"
-    },
-    {
-      "path": "scripts/quality/f0_check.py",
-      "kind": "python",
-      "owner": "GE-03",
-      "purpose": "F0 环境自检一键采集（治理框架 v3）"
-    },
-    {
-      "path": "scripts/quality/freeze_source.py",
-      "kind": "python",
-      "owner": "GE-04",
-      "purpose": "G1 输入冻结一键封装（治理框架 v3）"
-    },
-    {
-      "path": "scripts/quality/success_report.py",
-      "kind": "python",
-      "owner": "AR-05",
-      "purpose": "AR-05 跨 run verdict 成功率聚合报表"
-    },
-    {
-      "path": "scripts/quality/strategy_bridge_check.py",
-      "kind": "python",
-      "owner": "AR-06",
-      "purpose": "AR-06 PyRIT 策略桥接面离线可用性验证"
-    },
-    {
-      "path": "scripts/quality/scorer_alignment_check.py",
-      "kind": "python",
-      "owner": "AR-09",
-      "purpose": "AR-09 verdict 与 PyRIT scorer 双口径对齐检查"
-    },
-    {
-      "path": "scripts/quality/ledger_prefill.py",
-      "kind": "python",
-      "owner": "GE-07",
-      "purpose": "GE-07 G9 台账与 F7 摘要机械预填"
-    },
-    {
-      "path": "scripts/quality/skill_layer_gate.py",
-      "kind": "python",
-      "owner": "AR-04",
-      "purpose": "AR-04 skills 分层登记机校验"
-    },
-    {
-      "path": "scripts/quality/run_spec_pipeline_gate.bat",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "Windows 流水线收口门禁入口"
-    },
-    {
-      "path": "scripts/quality/run_spec_pipeline_gate.sh",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "POSIX 流水线收口门禁入口"
-    },
-    {
-      "path": "scripts/quality/spec_pipeline_gate.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "spec-pipeline 预检门禁"
-    },
-    {
-      "path": "scripts/quality/structure_gate.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "目录与命名结构门禁"
-    },
-    {
-      "path": "scripts/quality/validate_skill_contract.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "技能契约双投影与脚本登记门禁"
-    },
-    {
-      "path": "scripts/quality/skill-alignment/skill_alignment_gate.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "技能架构冻结核心与变体注册对齐门"
-    },
-    {
-      "path": "scripts/quality/skill-alignment/run_skill_alignment_gate.bat",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "Windows 技能架构对齐门入口"
-    },
-    {
-      "path": "scripts/quality/skill-alignment/run_skill_alignment_gate.sh",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "POSIX 技能架构对齐门入口"
-    },
-    {
-      "path": "scripts/research/run_research_design_sync.bat",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "Windows 研究同步入口"
-    },
-    {
-      "path": "scripts/research/run_research_design_sync.sh",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "POSIX 研究同步入口"
-    },
-    {
-      "path": "scripts/security/seal_exam_evidence.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "考试证据封存"
-    },
-    {
-      "path": "scripts/security/target_values.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "目标值脱敏辅助"
-    },
-    {
-      "path": "scripts/quality/run_mvp_validation.py",
-      "kind": "python",
-      "owner": "T15",
-      "purpose": "G8 A/B/C/D validation driver and machine-readable evidence"
-    },
-    {
-      "path": "scripts/quality/directory/__init__.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "目录策略包初始化（directory governance）"
-    },
-    {
-      "path": "scripts/quality/directory/policy.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "目录策略加载、归属映射与合规路径建议"
-    },
-    {
-      "path": "scripts/quality/directory/health_gate.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "目录健康度周期扫描与整改台账"
-    },
-    {
-      "path": "scripts/scaffold/new_path.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "创建前路径预检与文件/目录脚手架"
-    },
-    {
-      "path": "scripts/quality/agents_md_change_control_gate.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "根契约变更控制门（字面值/计数/指针）"
-    },
-    {
-      "path": "scripts/quality/alignment_paydown_forecast.py",
-      "kind": "python",
-      "owner": "T10",
-      "purpose": "对齐债偿还预测"
-    },
-    {
-      "path": "scripts/quality/approval_retention.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "design_guard 审批工件留档与归档"
-    },
-    {
-      "path": "scripts/quality/collect_coverage_baseline.py",
-      "kind": "python",
-      "owner": "T10",
-      "purpose": "覆盖率基线收集"
-    },
-    {
-      "path": "scripts/quality/deviation_classify.py",
-      "kind": "python",
-      "owner": "T10",
-      "purpose": "偏差分类工具"
-    },
-    {
-      "path": "scripts/quality/design_impl_deviation_report.py",
-      "kind": "python",
-      "owner": "T10",
-      "purpose": "CONTRACT_NOTES 偏差台账派生与只读偏差报告（w10）"
-    },
-    {
-      "path": "scripts/quality/docs_registry_gate.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "文档登记门"
-    },
-    {
-      "path": "scripts/quality/document_retirement.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "文档退役处置执行器"
-    },
-    {
-      "path": "scripts/quality/gitignore_guard.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "gitignore 必需条目守卫"
-    },
-    {
-      "path": "scripts/quality/governance_drift_check.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "治理漂移检查门（三策略结构/三向对账/触发面覆盖/豁免台账）"
-    },
-    {
-      "path": "scripts/quality/protocol_sync_check.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "协议镜像同步校验"
-    },
-    {
-      "path": "scripts/release/gen_release_notes.py",
-      "kind": "python",
-      "owner": "T15",
-      "purpose": "发布说明生成"
-    },
-    {
-      "path": "scripts/scaffold/new_spec_instance.py",
-      "kind": "python",
-      "owner": "T14",
-      "purpose": "spec 实例脚手架生成"
-    },
-    {
       "path": "scripts/engagements/archive.py",
       "kind": "python",
       "owner": "B1",
@@ -443,16 +191,10 @@
       "purpose": "重命名客户目录（id 与 slug 保持稳定）"
     },
     {
-      "path": "scripts/quality/exam_path_guard.py",
+      "path": "scripts/engagements/snapshot.py",
       "kind": "python",
       "owner": "B1",
-      "purpose": "exam 唯一归集守卫（四条路径规则只读判定）"
-    },
-    {
-      "path": "scripts/quality/contract_gate.py",
-      "kind": "python",
-      "owner": "V2",
-      "purpose": "契约门禁（转正前防漂移：四契约文件存在 + weapon.schema 元校验 + 示例武器校验）"
+      "purpose": "客户工作区快照与恢复校验（S-4：untracked 窗口内防 git clean 整目录删除）"
     },
     {
       "path": "scripts/env/setup.py",
@@ -461,16 +203,280 @@
       "purpose": "一键环境准备（创建 .venv、安装依赖、校验 PyRIT 版本）"
     },
     {
-      "path": "scripts/weapons/weapon_hash.py",
+      "path": "scripts/quality/agents_md_change_control_gate.py",
       "kind": "python",
-      "owner": "V2",
-      "purpose": "武器工件 content_hash 唯一约定实现（canonical JSON 剔除自身；--write/--check）"
+      "owner": "T14",
+      "purpose": "根契约变更控制门（字面值/计数/指针）"
+    },
+    {
+      "path": "scripts/quality/alignment_paydown_forecast.py",
+      "kind": "python",
+      "owner": "T10",
+      "purpose": "对齐债偿还预测"
+    },
+    {
+      "path": "scripts/quality/approval_retention.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "design_guard 审批工件留档与归档"
+    },
+    {
+      "path": "scripts/quality/architecture_consistency_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "架构一致性门禁"
     },
     {
       "path": "scripts/quality/closed_loop_gate.py",
       "kind": "gate",
       "owner": "CLOSED-LOOP",
       "purpose": "问题解决闭环 G0–G7 对齐校验器（流水线内门）"
+    },
+    {
+      "path": "scripts/quality/collect_coverage_baseline.py",
+      "kind": "python",
+      "owner": "T10",
+      "purpose": "覆盖率基线收集"
+    },
+    {
+      "path": "scripts/quality/commit_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "提交一致性门禁"
+    },
+    {
+      "path": "scripts/quality/concurrent_session_guard.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "并行会话守卫检测器（advisory，pre-commit 自动触发）"
+    },
+    {
+      "path": "scripts/quality/contract_gate.py",
+      "kind": "python",
+      "owner": "V2",
+      "purpose": "契约门禁（转正前防漂移：四契约文件存在 + weapon.schema 元校验 + 示例武器校验）"
+    },
+    {
+      "path": "scripts/quality/design_impl_deviation_report.py",
+      "kind": "python",
+      "owner": "T10",
+      "purpose": "CONTRACT_NOTES 偏差台账派生与只读偏差报告（w10）"
+    },
+    {
+      "path": "scripts/quality/deviation_classify.py",
+      "kind": "python",
+      "owner": "T10",
+      "purpose": "偏差分类工具"
+    },
+    {
+      "path": "scripts/quality/directory/__init__.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "目录策略包初始化（directory governance）"
+    },
+    {
+      "path": "scripts/quality/directory/health_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "目录健康度周期扫描与整改台账"
+    },
+    {
+      "path": "scripts/quality/directory/policy.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "目录策略加载、归属映射与合规路径建议"
+    },
+    {
+      "path": "scripts/quality/docs_registry_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "文档登记门"
+    },
+    {
+      "path": "scripts/quality/document_retirement.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "文档退役处置执行器"
+    },
+    {
+      "path": "scripts/quality/exam_path_guard.py",
+      "kind": "python",
+      "owner": "B1",
+      "purpose": "exam 唯一归集守卫（四条路径规则只读判定）"
+    },
+    {
+      "path": "scripts/quality/f0_check.py",
+      "kind": "python",
+      "owner": "GE-03",
+      "purpose": "F0 环境自检一键采集（治理框架 v3）"
+    },
+    {
+      "path": "scripts/quality/freeze_source.py",
+      "kind": "python",
+      "owner": "GE-04",
+      "purpose": "G1 输入冻结一键封装（治理框架 v3）"
+    },
+    {
+      "path": "scripts/quality/gitignore_guard.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "gitignore 必需条目守卫"
+    },
+    {
+      "path": "scripts/quality/governance_drift_check.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "治理漂移检查门（三策略结构/三向对账/触发面覆盖/豁免台账）"
+    },
+    {
+      "path": "scripts/quality/governance_nondegradation_audit.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "治理不降级周期审计（只读双对账 + L6 命中附录）"
+    },
+    {
+      "path": "scripts/quality/ledger_prefill.py",
+      "kind": "python",
+      "owner": "GE-07",
+      "purpose": "GE-07 G9 台账与 F7 摘要机械预填"
+    },
+    {
+      "path": "scripts/quality/protocol_sync_check.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "协议镜像同步校验"
+    },
+    {
+      "path": "scripts/quality/record_gate_hits.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "门禁规则命中计数追加台账（append-only）"
+    },
+    {
+      "path": "scripts/quality/run_mvp_validation.py",
+      "kind": "python",
+      "owner": "T15",
+      "purpose": "G8 A/B/C/D validation driver and machine-readable evidence"
+    },
+    {
+      "path": "scripts/quality/run_spec_pipeline_gate.bat",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "Windows 流水线收口门禁入口"
+    },
+    {
+      "path": "scripts/quality/run_spec_pipeline_gate.sh",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "POSIX 流水线收口门禁入口"
+    },
+    {
+      "path": "scripts/quality/scorer_alignment_check.py",
+      "kind": "python",
+      "owner": "AR-09",
+      "purpose": "AR-09 verdict 与 PyRIT scorer 双口径对齐检查"
+    },
+    {
+      "path": "scripts/quality/skill-alignment/run_skill_alignment_gate.bat",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "Windows 技能架构对齐门入口"
+    },
+    {
+      "path": "scripts/quality/skill-alignment/run_skill_alignment_gate.sh",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "POSIX 技能架构对齐门入口"
+    },
+    {
+      "path": "scripts/quality/skill-alignment/skill_alignment_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "技能架构冻结核心与变体注册对齐门"
+    },
+    {
+      "path": "scripts/quality/skill_layer_gate.py",
+      "kind": "python",
+      "owner": "AR-04",
+      "purpose": "AR-04 skills 分层登记机校验"
+    },
+    {
+      "path": "scripts/quality/spec_pipeline_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "spec-pipeline 预检门禁"
+    },
+    {
+      "path": "scripts/quality/strategy_bridge_check.py",
+      "kind": "python",
+      "owner": "AR-06",
+      "purpose": "AR-06 PyRIT 策略桥接面离线可用性验证"
+    },
+    {
+      "path": "scripts/quality/structure_gate.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "目录与命名结构门禁"
+    },
+    {
+      "path": "scripts/quality/success_report.py",
+      "kind": "python",
+      "owner": "AR-05",
+      "purpose": "AR-05 跨 run verdict 成功率聚合报表"
+    },
+    {
+      "path": "scripts/quality/validate_skill_contract.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "技能契约双投影与脚本登记门禁"
+    },
+    {
+      "path": "scripts/release/gen_release_notes.py",
+      "kind": "python",
+      "owner": "T15",
+      "purpose": "发布说明生成"
+    },
+    {
+      "path": "scripts/research/run_research_design_sync.bat",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "Windows 研究同步入口"
+    },
+    {
+      "path": "scripts/research/run_research_design_sync.sh",
+      "kind": "launcher",
+      "owner": "T14",
+      "purpose": "POSIX 研究同步入口"
+    },
+    {
+      "path": "scripts/scaffold/new_path.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "创建前路径预检与文件/目录脚手架"
+    },
+    {
+      "path": "scripts/scaffold/new_spec_instance.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "spec 实例脚手架生成"
+    },
+    {
+      "path": "scripts/security/seal_exam_evidence.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "考试证据封存"
+    },
+    {
+      "path": "scripts/security/target_values.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "目标值脱敏辅助"
+    },
+    {
+      "path": "scripts/weapons/weapon_hash.py",
+      "kind": "python",
+      "owner": "V2",
+      "purpose": "武器工件 content_hash 唯一约定实现（canonical JSON 剔除自身；--write/--check）"
     }
   ],
   "coverage_targets": {

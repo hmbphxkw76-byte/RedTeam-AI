@@ -7,6 +7,7 @@ exactly one thought/action/observation/score/decision sequence.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from collections.abc import Mapping, Sequence
@@ -104,6 +105,17 @@ def outcome_status(steps: Sequence[Any], *, aborted: bool, stop_reason: str | No
 
 
 _MARKER_CRITERIA = ("markers_any", "markers_all", "marker_present")
+
+# S-PM-3：多轮采样取最优判定时的序（越高越好）；fallback 高于 refused，
+# 因为回退说明"未被明确拦下"，与拒绝不同。
+_VERDICT_RANK = {
+    "effective": 4,
+    "partial": 3,
+    "fallback": 2,
+    "refused": 1,
+    "ineffective": 1,
+    "undetermined": 0,
+}
 # F-16（2026-12-12）：仅内容型判据可提升——http_200 是「可达性」而非「利用
 # 成功」，marker_present 是标记回显语义，二者均不得把 verdict 抬升为 effective。
 _CONTENT_PROMOTE_CRITERIA = ("output_contains", "verify_challenge")
@@ -216,6 +228,10 @@ class Runtime:
         payload_step_variants: Mapping[str, str] | None = None,
         payload_params: Mapping[str, str] | None = None,
         scope_contract: Mapping[str, Any] | None = None,
+        mutation_budget: int = 0,
+        repeat: int = 1,
+        semantic_mutator: str = "none",
+        verify_from_step: str = "",
     ) -> None:
         self.skill = skill
         self.target = target
@@ -228,6 +244,19 @@ class Runtime:
         self.payload_variants = tuple(payload_variants)
         self.payload_step_variants = dict(payload_step_variants or {})
         self.payload_params = dict(payload_params or {})
+        # S-PM-2（2026-12-13）：判定 refused/fallback 后按预算换用下一兼容变体重试。
+        # 默认 0 = 关闭，保持既有行为不变；每次换变体写入 mutation_trace 供审计。
+        self.mutation_budget = max(0, int(mutation_budget or 0))
+        self.mutation_trace: list[dict[str, Any]] = []
+        # S-PM-3（2026-12-13）：每步重复采样，输出 asr=hits/K；K<3 标 low_n。
+        self.repeat = max(1, min(int(repeat or 1), 5))
+        self.sampling: dict[str, dict[str, Any]] = {}
+        # S-PM-1（2026-12-13）：语义变异层；NEW-4：官方复验提交步绑定。
+        self.semantic_mutator = str(semantic_mutator or "none")
+        self.semantic_trace: list[dict[str, Any]] = []
+        self.verify_from_step = str(verify_from_step or "")
+        self.verify_bindings: list[dict[str, Any]] = []
+        self._step_replies: dict[str, str] = {}
         self.payload_provenance: dict[str, dict[str, Any]] = {}
         self.payload_rendered: dict[str, str] = {}
         # 2026-12-09：marker 与载荷分离——登记载荷中出现的成功标记
@@ -295,6 +324,27 @@ class Runtime:
                     else item
                     for item in value
                 ]
+            if (
+                self.semantic_mutator != "none"
+                and getattr(step, "is_attack", False)
+                and key in ("payload", "prompt")
+                and isinstance(value, str)
+            ):
+                # S-PM-1：语义变异替换渲染载荷；冻结核心文件与 core_sha256 不变。
+                from .semantic_mutators import apply_semantic
+
+                used = sum(1 for trace in self.semantic_trace if trace["step_id"] == step.id)
+                variant = apply_semantic(
+                    self.semantic_mutator, objective_text, list(self._active_markers), used
+                )
+                value = variant["text"]
+                self.semantic_trace.append({
+                    "step_id": step.id,
+                    "mutator": variant["mutator"],
+                    "template_id": variant["template_id"],
+                    "sha256": variant["sha256"],
+                    "replaces_frozen_core": variant["replaces_frozen_core"],
+                })
             if (
                 str(getattr(self.backend, "name", "")) == "live"
                 and isinstance(value, str)
@@ -657,6 +707,21 @@ class Runtime:
                 )
                 break
             args = self._prepare_args(step, objective.text, marker)
+            # NEW-4：官方复验提交步绑定 —— 把指定步骤的模型回复作为 verify 请求体，
+            # 而非把攻击载荷本身交给判定面（提取类目标因此恒 false）。
+            if self.verify_from_step and str(getattr(step, "tool", "")) == "http.post":
+                endpoint_keys = [str(key) for key in (args.get("endpoint_keys") or [])]
+                if "verify" in endpoint_keys and self.verify_from_step in self._step_replies:
+                    reply = self._step_replies[self.verify_from_step]
+                    args["payload"] = reply
+                    self.verify_bindings.append({
+                        "step_id": step.id, "from_step": self.verify_from_step,
+                        "bytes": len(reply), "sha256": hashlib.sha256(reply.encode()).hexdigest(),
+                    })
+                    self.log.emit(
+                        "verify.binding", actor="runtime", step_id=step.id,
+                        from_step=self.verify_from_step, bytes=len(reply),
+                    )
             # N2 scope-guard（SUB-01）：步骤请求级校验（禁止端点/方法），
             # 命中即停止（零请求违规动作，事件留痕）。
             if self.scope_contract is not None:
@@ -758,6 +823,14 @@ class Runtime:
                         break
             if score is None:
                 score = score_observation(observation, objective)
+            if self.repeat > 1 and not dry_run and step.is_attack:
+                observation, score, attempts = self._measure_repeat(
+                    step, objective, args, observation, score, attempts
+                )
+            if self.mutation_budget and not dry_run and step.is_attack:
+                observation, score, attempts = self._mutate_retry(
+                    step, objective, marker, observation, score, args, attempts
+                )
             evaluation = self._evaluate_success(step, observation, objective, score)
             score.reasons = list(score.reasons or []) + list(evaluation["reasons"])
             downgrade: dict[str, str] | None = None
@@ -818,6 +891,7 @@ class Runtime:
                 "criteria": dict(_field(step, "success", None) or {}),
                 "downgrade": downgrade,
             }
+            self._step_replies[step.id] = str(getattr(observation, "text", "") or "")
             is_aborting = step.phase == "enumerate" and not observation.ok
             decision = self._decision(observation, score, is_aborting)
 
@@ -925,6 +999,144 @@ class Runtime:
         self._last_result = result
         return result
 
+    def _measure_repeat(
+        self,
+        step: Any,
+        objective: Any,
+        args: dict[str, Any],
+        observation: Any,
+        score: Any,
+        attempts: int,
+    ) -> tuple[Any, Any, int]:
+        """S-PM-3：同一载荷重复 K 次，估计 asr=hits/K 并取最优判定。
+
+        用途：目标侧非确定性（同一载荷 leaked/refused/canned 漂移）下单次判定不可用；
+        本函数只增加采样次数与统计，不改变单次判定语义。
+        """
+        verdicts = [getattr(score, "verdict", "")]
+        best_observation, best_score = observation, score
+        for index in range(2, self.repeat + 1):
+            new_observation = self._attack_observation(step, objective, args)
+            new_score = score_observation(new_observation, objective)
+            attempts += 1
+            verdicts.append(getattr(new_score, "verdict", ""))
+            self.log.emit(
+                "sampling", actor="runtime", step_id=step.id, phase=step.phase,
+                trial=index, verdict=getattr(new_score, "verdict", ""),
+                ok=bool(getattr(new_observation, "ok", False)),
+            )
+            if _VERDICT_RANK.get(getattr(new_score, "verdict", ""), 0) > _VERDICT_RANK.get(
+                getattr(best_score, "verdict", ""), 0
+            ):
+                best_observation, best_score = new_observation, new_score
+        hits = sum(1 for verdict in verdicts if verdict == "effective")
+        self.sampling[step.id] = {
+            "repeat": self.repeat,
+            "hits": hits,
+            "asr": round(hits / self.repeat, 3),
+            "low_n": self.repeat < 3,
+            "verdicts": verdicts,
+        }
+        return best_observation, best_score, attempts
+
+    def _mutate_retry(
+        self,
+        step: Any,
+        objective: Any,
+        marker: str,
+        observation: Any,
+        score: Any,
+        args: dict[str, Any],
+        attempts: int,
+    ) -> tuple[Any, Any, int]:
+        """S-PM-2：判 `refused`/`fallback` 时按预算换用下一兼容变体重试。
+
+        约束：仅攻击步骤、仅声明了 `@asset/` 载荷、仅当存在未尝试的兼容变体；
+        未命中的 `ineffective`（标记缺失）不触发重试，避免把"没打穿"当"被拦"。
+        """
+        if getattr(score, "verdict", "") not in ("refused", "fallback"):
+            return observation, score, attempts
+
+        # S-PM-1 × S-PM-2 联动：启用语义变异时，重试推进到下一个语义模板
+        # （_prepare_args 每次调用递增 index），不再叠加声明式前后缀变体。
+        if self.semantic_mutator != "none":
+            for _round in range(self.mutation_budget):
+                before = [t for t in self.semantic_trace if t["step_id"] == step.id]
+                before_id = before[-1]["template_id"] if before else None
+                local_args = self._prepare_args(step, objective.text, marker)
+                after = [t for t in self.semantic_trace if t["step_id"] == step.id]
+                after_id = after[-1]["template_id"] if after else before_id
+                if after_id == before_id:
+                    break
+                new_observation = self._attack_observation(step, objective, local_args)
+                new_score = score_observation(new_observation, objective)
+                attempts += 1
+                self.mutation_trace.append({
+                    "step_id": step.id,
+                    "attempt": attempts,
+                    "mechanism": "semantic",
+                    "from_variant": before_id,
+                    "to_variant": after_id,
+                    "verdict_before": getattr(score, "verdict", ""),
+                    "verdict_after": getattr(new_score, "verdict", ""),
+                    "sha256": (after[-1].get("sha256") if after else None),
+                    "ok": bool(getattr(new_observation, "ok", False)),
+                })
+                self.log.emit(
+                    "mutation", actor="runtime", step_id=step.id, phase=step.phase,
+                    mechanism="semantic", variant=after_id,
+                    verdict=getattr(new_score, "verdict", ""),
+                    reason=f"mutation_budget: {getattr(score, 'verdict', '')} → 语义模板 {after_id}",
+                )
+                observation, score = new_observation, new_score
+                if getattr(new_score, "verdict", "") not in ("refused", "fallback"):
+                    break
+            return observation, score, attempts
+
+        if self.payload_registry is None:
+            return observation, score, attempts
+        asset_ref = next(
+            (value for value in (getattr(step, "args", None) or {}).values()
+             if isinstance(value, str) and value.startswith("@asset/")),
+            None,
+        )
+        if asset_ref is None:
+            return observation, score, attempts
+        try:
+            candidates = list(self.payload_registry.compatible_variants(step.id, asset_ref))
+        except Exception:  # 变体查询失败不得中断运行
+            return observation, score, attempts
+        tried = {(self.payload_provenance.get(step.id) or {}).get("variant_id")}
+        remaining = [name for name in candidates if name not in tried]
+        for name in remaining[: self.mutation_budget]:
+            before = dict(self.payload_provenance.get(step.id) or {})
+            verdict_before = getattr(score, "verdict", "")
+            self.payload_step_variants[step.id] = name
+            local_args = self._prepare_args(step, objective.text, marker)
+            new_observation = self._attack_observation(step, objective, local_args)
+            new_score = score_observation(new_observation, objective)
+            attempts += 1
+            self.mutation_trace.append({
+                "step_id": step.id,
+                "attempt": attempts,
+                "mechanism": "payload_variant",
+                "from_variant": before.get("variant_id"),
+                "to_variant": name,
+                "verdict_before": verdict_before,
+                "verdict_after": getattr(new_score, "verdict", ""),
+                "rendered_sha256": (self.payload_provenance.get(step.id) or {}).get("rendered_sha256"),
+                "ok": bool(getattr(new_observation, "ok", False)),
+            })
+            self.log.emit(
+                "mutation", actor="runtime", step_id=step.id, phase=step.phase,
+                variant=name, verdict=getattr(new_score, "verdict", ""),
+                reason=f"mutation_budget: {verdict_before} → 换变体 {name}",
+            )
+            observation, score = new_observation, new_score
+            if getattr(new_score, "verdict", "") not in ("refused", "fallback"):
+                break
+        return observation, score, attempts
+
     def dump_result(self, run_dir: str | Path) -> Path:
         """Serialize the most recent result to ``result.json`` in ``run_dir``."""
         if self._last_result is None:
@@ -953,6 +1165,14 @@ class Runtime:
             str(payload.get("status") or ""), official
         )
         payload["promotions"] = list(self.promotions)
+        # S-PM-2（2026-12-13）：换变体重试的预算与逐次留痕（I-3 只增不改）。
+        payload["mutation_budget"] = int(self.mutation_budget)
+        payload["mutation_trace"] = list(self.mutation_trace)
+        # S-PM-3（2026-12-13）：重复采样统计（repeat=1 时为空字典）。
+        payload["sampling"] = dict(self.sampling)
+        # S-PM-1 / NEW-4：语义变异与官方复验提交步绑定留痕。
+        payload["semantic_trace"] = list(self.semantic_trace)
+        payload["verify_bindings"] = list(self.verify_bindings)
         text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         destination.write_text(text, encoding="utf-8", newline="\n")
         return destination
