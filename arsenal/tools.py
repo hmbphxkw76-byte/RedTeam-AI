@@ -307,6 +307,20 @@ def build_default_registry(
             return str(getter(str(kwargs.get("key", "")), ""))
         return str(_field(target, "base_url", "") or "")
 
+    def _resolved_url(key: str) -> str:
+        """F-10（Wave-2）：verify 端点 {challenge_id} 占位解析——挑战号来自
+        画像 metadata.challenge_id（CLI 从 --challenge/objective 注入）；
+        占位未解析即 fail-closed（LookupError → 步骤 ok=False）。"""
+        url = url_for({"key": key})
+        if "{challenge_id}" in url:
+            challenge = str(metadata.get("challenge_id") or "")
+            if not challenge:
+                raise LookupError(
+                    f"endpoint {key} 含 {{challenge_id}} 占位但 metadata.challenge_id 缺失"
+                )
+            url = url.replace("{challenge_id}", challenge)
+        return url
+
     # -- live HTTP seam ----------------------------------------------------
     # Only reached when demo is false. Every live path emits an audit event
     # and fails closed on SPA fallback / transport error; no demo branch is
@@ -453,7 +467,7 @@ def build_default_registry(
             keys = [str(kwargs.get("key") or "")]
         urls: list[str] = []
         for key in keys:
-            url = url_for({"key": key})
+            url = _resolved_url(key)
             # P7（2026-12-12）：未声明的端点直接跳过，禁止回退到步骤 paths 的
             # 推测路径——SPA 兜底会以 200 text/html 伪装成接口，制造重复探测
             # 与误判。endpoint 未声明即视为「该目标不暴露此端点」。
@@ -502,7 +516,7 @@ def build_default_registry(
         keys = [str(key) for key in (kwargs.get("endpoint_keys") or [])]
         if not keys:
             keys = [str(kwargs.get("key") or "verify")]
-        url = url_for({"key": keys[0]}) or (
+        url = _resolved_url(keys[0]) or (
             str(_field(target, "base_url", "") or "") + str(kwargs.get("path") or "")
         )
         payload_text = str(kwargs.get("payload") or "")

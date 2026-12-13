@@ -84,6 +84,8 @@ def run_recon(target: str, profile: str = "passive", *,
         raise ValueError("必须提供目标入口（形如 http://<TARGET>）")
     transport = transport if transport is not None else UrllibTransport()
     run_id = run_id or _make_run_id(target)
+    # F-07（Wave-2）：单次运行隔离的兜底基线缓存（防跨运行污染）。
+    probes.reset_baseline_cache()
     started = datetime.now().astimezone().isoformat(timespec="seconds")
     budget = policy.FailureBudget()
 
@@ -113,6 +115,9 @@ def run_recon(target: str, profile: str = "passive", *,
                 status=response.status, content_type=response.content_type,
                 body=response.body, headers=response.headers,
                 error=response.error)
+            # F-07（Wave-2）：登记正文（首 2xx 记基线 + 哈希频次），
+            # 供判据层的兜底模板排除使用（判据在 inner loop 之后执行）。
+            probes.note_response(url, result.body, result.ok)
             step_results.append(result)
             step_tried.append({"method": request.method, "url": url,
                                "status": response.status,
