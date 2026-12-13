@@ -134,6 +134,13 @@ gh api repos/<owner>/<repo>/branches/main/protection/required_status_checks --jq
 - 收口前最后一轮：还原门禁再生文件 → 本地 main 快进 → 删除本轮任务分支 → `git rev-parse main origin/main | sort -u | wc -l` 必须等于 1。
 - 工作区记忆日志（`.workbuddy/memory/`，已被 `.gitignore` 忽略）按会话 append-only 本地留存、不入库、不随 PR 落账；PR 仅承载台账与受控文档增量。全部落账后重新执行最终验证，确保 0 待提交 / 0 待推送 / 0 待拉取 / 0 开放 PR / 0 stash，再输出「会话可安全关闭」结论。
 
+### H. Step 2/6 并行化与 O(1) 树等价（2026-12-13 全流程实测）
+
+- H-1 树级等价 O(1)：删除逐提交 rev-parse 循环（`git rev-list main | while read c; do git rev-parse $c^{tree}`，360+ 提交产生数千次进程 spawn，约 2 分钟）。统一用 `git diff --quiet <main-SHA> <branch-SHA>`——空输出即完全等价；diff 仅删除行（0 插入）即真子集。与 B 节删除规程口径一致，证据记执行日志。核验耗时 ≤1 秒。
+- H-2 四门禁并行：`commit_gate` / `structure_gate` / `spec_pipeline_gate` / `architecture_consistency_gate` 相互独立、只读，可在单条命令内并行（PowerShell：`& $c1; & $c2; & $c3; & $c4; wait`；bash：`$c1 & $c2 & $c3 & $c4; wait`），退出码逐一收集，任一非零即 FAIL。检查项集合不变（治理不降级，覆盖集合不变式）。
+- H-3 pytest 后台重叠：全量 pytest 后台运行，debt 扫描（Step 5 的 TODO/FIXME 等）、`git fetch --all --prune`（Step 4）、远端保护复检（F 节）前台并行；pytest 退出码前台收集并纳入 gates 摘要，FAIL 即终止。关键路径约 1 分钟。不可压缩下限：GitHub Actions CI 约 1.5 分钟 + commit-gate 钩子全测约 2.5 分钟（wip→任务分支两次触发的固有成本），合计约 4 分钟；优化后全跑预估约 6 分钟。
+- 坑位注记：本地验证统一走 `.venv` 的 python（与门禁 `sys.executable` 同环境），全局解释器包版本差异可翻转竞态结果。
+
 ## 跨 IDE 使用说明
 
 - 本提示词不依赖特定工具名或 IDE；任何能执行 shell 与 Git 的 Agent 均可使用。

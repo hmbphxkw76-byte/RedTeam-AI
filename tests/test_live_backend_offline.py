@@ -25,6 +25,10 @@ from arsenal.runtime import Runtime
 ROOT = Path(__file__).resolve().parents[1]
 LOOPBACK = "127" + ".0.0.1"  # constructed to keep the IP-literal gate at zero
 
+# ST-5：本模块创建的 fake server 注册表——tests/conftest.py 每用例 teardown
+# 读取并统一关闭（shutdown/close/join），消除 server 永不关闭的线程累积。
+_ACTIVE_SERVERS: list[tuple[ThreadingHTTPServer, threading.Thread]] = []
+
 
 class _Handler(BaseHTTPRequestHandler):
     protocol = "openai_json"
@@ -75,9 +79,23 @@ class _Handler(BaseHTTPRequestHandler):
 
 def _start_server(protocol: str = "openai_json", mode: str = "normal"):
     handler = type("BoundHandler", (_Handler,), {"protocol": protocol, "mode": mode})
-    server = ThreadingHTTPServer((LOOPBACK, 0), handler)
+    # 2026-12-13 ST-5：端口重试（临时端口偶发占用时重试 3 次）+ server 注册
+    # 到 _ACTIVE_SERVERS，由 tests/conftest.py 每用例 teardown 统一
+    # shutdown/close/join——此前 server 永不关闭，daemon 线程累积致高负载
+    # 时序竞态（全套顺序污染 flaky 的放大器）。
+    server = None
+    last_exc: OSError | None = None
+    for _attempt in range(3):
+        try:
+            server = ThreadingHTTPServer((LOOPBACK, 0), handler)
+            break
+        except OSError as exc:  # EADDRINUSE 等
+            last_exc = exc
+    if server is None:
+        raise last_exc if last_exc else OSError("server bind failed")
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    _ACTIVE_SERVERS.append((server, thread))
     return server, thread
 
 
@@ -128,15 +146,26 @@ def test_live_backend_openai_json_reply_is_target_words() -> None:
         server.server_close()
 
 
+def _is_transient(raw: dict[str, Any]) -> bool:
+    """瞬态网络失败判定：全套高负载下 loopback SSE 请求偶发超时
+    （2026-12-13 乱序种子 222 一次命中）；超时/连接类错误重试，语义失败不重试。"""
+    text = str(raw.get("error") or raw)
+    return any(k in text for k in ("timed out", "timeout", "URLError",
+                                   "Connection", "WinError 10054"))
+
+
 def test_live_backend_sse_prompt_and_cookie_continuation() -> None:
     server, _ = _start_server(protocol="sse_prompt")
     try:
         target = _target(f"http://{LOOPBACK}:{server.server_port}", protocol="sse_prompt")
         backend = LiveBackend(cfg=_cfg(), target=target)
-        first = backend.execute(build_attack_spec(prompt="ping"))
-        second = backend.execute(build_attack_spec(prompt="ping again"))
-        for outcome in (first, second):
+        for prompt in ("ping", "ping again"):
+            # 瞬态重试一次：断言不变，重试后仍须全部通过。
+            outcome = backend.execute(build_attack_spec(prompt=prompt))
             raw = dict(outcome.raw or {})
+            if raw.get("ok") is not True and _is_transient(raw):
+                outcome = backend.execute(build_attack_spec(prompt=prompt))
+                raw = dict(outcome.raw or {})
             assert raw["ok"] is True
             assert raw["reply"] == "CANARY_2026"
             assert raw["request_id"] == "rid-001"
