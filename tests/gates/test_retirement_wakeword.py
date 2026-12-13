@@ -1,7 +1,8 @@
 """必退唤醒词落地一致性测试。
 
 校验唤醒词注册面与策略数值的一致性：
-- AGENTS.md §3 注册表包含「必退」且 §1.2 计数为九个；
+- AGENTS.md §3 注册表包含「必退」且 §1.2 计数为八个（2026-12-13 全跑注销批次后）；
+- AGENTS.md §3 注册句不含「全跑」（注销回归防护）；
 - docs_registry.json 登记两份新文档且状态 active；
 - document_retirement_policy.json 宽限期两档为 14、redirect_stub 保持 90、观察期参数为 3；
 - docs/README.md §4 已登记必退主题行。
@@ -25,7 +26,8 @@ def _registry_docs() -> list:
 def test_agents_md_registers_bitui():
     agents = _read("AGENTS.md")
     assert "必退" in agents, "AGENTS.md §3 注册表缺少「必退」"
-    assert "九个双字唤醒词" in agents, "AGENTS.md §1.2 唤醒词计数未更新为九个"
+    assert "八个双字唤醒词" in agents, "AGENTS.md §1.2 唤醒词计数未更新为八个"
+    assert "全跑`（end-to-end F0–F7 chain）" not in agents, "AGENTS.md §3 注册句仍含已注销的「全跑」"
     assert "bitui-retirement-pipeline.md" in agents, "AGENTS.md 缺少必退全文入口指针"
 
 

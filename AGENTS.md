@@ -2,7 +2,7 @@
 
 > 文档类型：仓库级多代理协作契约（repository-level, cross-IDE）
 > 生效范围：本仓库全部会话、全部 IDE 与模型平台
-> 版本标识：v3.2 ｜ 结构基线：2026-12-12（必退文档退役唤醒词落地批次）｜ 最后审核：2026-12-12（change-control §2 验收清单全项通过，批次记录见该文 §6）
+> 版本标识：v3.3 ｜ 结构基线：2026-12-13（全跑唤醒词注销批次）｜ 最后审核：2026-12-13（change-control §2 验收清单全项通过，批次记录见该文 §6）
 > 定期校准：每季度首周执行 `docs/agents/agents-md-change-control.md` §2 验收清单全项复核并登记结果；外置文档发生结构性变更（章节重排、路径更名）时即时复核指针。
 > 标识保护声明：受保护字面值的权威清单与基线计数外置于 `docs/agents/agents-md-change-control.md`；本文件任何变更前必须先载入该文档并执行其验收清单（原附录 B 全量字面值在该文档逐字保留）。
 > 渐进式披露声明：本文件为 L0 判定核心（§2–§4）+ L1 路由索引（§1.3、§5）+ L2 指针区（§6）；细则与附录按场景路由外置。2026-12-05 重构决策：`docs/adr/adr-009-agents-md-progressive-disclosure.md`。
@@ -31,7 +31,7 @@
 | 术语 | 定义 |
 | --- | --- |
 | 优化提示词 | 指令型输入经完整意图解析后产出、等待 `确认` 的交付物；其本身不含原任务执行结果 |
-| 唤醒词 | 命中即直接触发对应流水线的固定指令词（主词双字，别名与全文见 §3）；共九个 |
+| 唤醒词 | 命中即直接触发对应流水线的固定指令词（主词双字，别名与全文见 §3）；共八个 |
 | SSOT | Single Source of Truth，唯一权威来源；同一主题只允许一个权威文档 |
 | 工作产物 | 价值随会话或决策耗尽的过程性文件，仅存于 `.planning/` |
 | 工程产物 | 需要长期维护、版本控制与门禁校验的规范性文件或交付物，存于受控位置并注册 |
@@ -88,7 +88,7 @@
 
 - 以 `/` 开头（斜杠或技能指令，如 `/spec-pipeline`）：完全跳过优化流程，直接执行对应任务。
 - 包含疑问符号（`?` 或 `？`）：直接给出完整回答，不进行提示词优化。
-- 合并、提交、推送及全部唤醒词指令（如 `同清`、`必落`、`全跑`）：直接执行对应操作，不进行提示词优化；判定口径为 git 操作语义与唤醒词字面命中，自然语言中的同形动词（如「提交一份报告」）不豁免。
+- 合并、提交、推送及全部唤醒词指令（如 `同清`、`必落`）：直接执行对应操作，不进行提示词优化；判定口径为 git 操作语义与唤醒词字面命中，自然语言中的同形动词（如「提交一份报告」）不豁免。
 - 明确确认，例如 `确认`：直接执行最近一次输出的优化提示词；确认本身永不润色。
 
 **验证方式**：豁免场景下不输出优化提示词，直接进入执行结果交付。
@@ -120,12 +120,12 @@
 
 ## 3. Wake-word registry (cross-IDE)
 
-九个双字唤醒词共用同一语法：`必研`（研究门禁 G1–G5）、`必设`（研究→设计对齐 S0–S7 + design_guard）、`必落`（spec-pipeline G0–G9；别名 `规范落地` / `/规范落地` / `/spec-pipeline`）、`同清`（repo sync-clean；别名 `仓库同清` / `仓库同步清理` / `repo-sync-clean`）、`全跑`（end-to-end F0–F7 chain）、`必审`（prompt audit Steps 0–7；别名 `提示词审计` / `/prompt-audit` / `prompt audit`）、`必治`（deviation→governance loop）、`必解`（problem-solving closed loop：方案→实施→验证对齐→闭环确认 + G0–G7 校验）、`必退`（document retirement S0–S6：候选核验→类型归类→处置计划→dry-run→落盘→配套动作→验证闭环；别名 `/必退` / `文档退役`）。命中唤醒词即直接执行流水线；疑问句与 `/` 指令见 §2 豁免条款。
+八个双字唤醒词共用同一语法：`必研`（研究门禁 G1–G5）、`必设`（研究→设计对齐 S0–S7 + design_guard）、`必落`（spec-pipeline G0–G9；别名 `规范落地` / `/规范落地` / `/spec-pipeline`）、`同清`（repo sync-clean；别名 `仓库同清` / `仓库同步清理` / `repo-sync-clean`）、`必审`（prompt audit Steps 0–7；别名 `提示词审计` / `/prompt-audit` / `prompt audit`）、`必治`（deviation→governance loop）、`必解`（problem-solving closed loop：方案→实施→验证对齐→闭环确认 + G0–G7 校验）、`必退`（document retirement S0–S6：候选核验→类型归类→处置计划→dry-run→落盘→配套动作→验证闭环；别名 `/必退` / `文档退役`）。命中唤醒词即直接执行流水线；疑问句与 `/` 指令见 §2 豁免条款。
 
-- 可复制完整提示词（自包含、与 IDE/模型无关）：`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/quanpao-full-chain,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`。路径展开说明：花括号组按 bash 展开读取；`repo-sync-clean.md` 位于 `docs/agents/prompts/` 根目录，该组中六份位于 `docs/agents/prompts/wake-words/`。
+- 可复制完整提示词（自包含、与 IDE/模型无关）：`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`。路径展开说明：花括号组按 bash 展开读取；`repo-sync-clean.md` 位于 `docs/agents/prompts/` 根目录，该组中五份位于 `docs/agents/prompts/wake-words/`。
 - `必解` 独立入口（不并入既有花括号字面值）：可复制全文 `docs/agents/prompts/wake-words/bixie-closed-loop.md`；规范 `docs/agents/closed-loop-problem-solving.md`；覆盖台账 `docs/agents/closed-loop-coverage-ledger.md`；校验器 `scripts/quality/closed_loop_gate.py`；薄封装 `.workbuddy/skills/bixie/SKILL.md`。
 - `必退` 独立入口（不并入既有花括号字面值）：可复制全文 `docs/agents/prompts/wake-words/bitui-retirement-pipeline.md`；规范 `docs/agents/document-retirement-policy.md`；数值权威 `docs/agents/quality/document_retirement_policy.json`；覆盖台账 `docs/agents/retirement-coverage-ledger.md`；执行器 `scripts/quality/document_retirement.py`；薄封装 `.workbuddy/skills/bitui/SKILL.md`。
-- 编排定义与交接凭证：`docs/agents/full-chain-pipeline.md`（F0–F7、C1–C3、HF-01–HF-06）；WorkBuddy 专用薄封装 `.workbuddy/skills/{biyan,bishe,biluo,tongqing,quanpao,bishen,bizhi}/SKILL.md` 仅指针，跨 IDE 使用从不依赖它们。
+- 历史编排定义（已退役）：`docs/agents/full-chain-pipeline.md`（F0–F7、C1–C3、HF-01–HF-06，registry status=historical，仅作历史回放依据）；WorkBuddy 专用薄封装 `.workbuddy/skills/{biyan,bishe,biluo,tongqing,bishen,bizhi}/SKILL.md` 仅指针，跨 IDE 使用从不依赖它们。
 - 调用规范：①命中即取对应全文，从第一步机械执行，不重新推导流程；②遇到所属流水线声明的内嵌确认点时暂停并等待人工确认，入口 `确认` 不构成豁免——已知映射：`必落` → G2 seam、G3 ticket graph，`必设` → design_guard approve，其余流水线以其全文声明为准；③跨 IDE 使用时以完整提示词全文为准，不依赖 `.workbuddy/` 薄封装。
 
 ---
