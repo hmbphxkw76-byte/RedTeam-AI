@@ -422,9 +422,27 @@ def run_unit_tests(root: Path, files: list[str], policy: dict, results: list[dic
                           encoding="utf-8", errors="replace")
     tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-8:])
     status = "PASS" if proc.returncode == 0 else "FAIL"
+    # 2026-12-13 ST-6 flaky 检测：全套失败时先隔离重跑 1 次（与全套同命令，
+    # 隔离由 tests/conftest.py 每用例基线提供）。重跑通过 = 顺序污染 flaky：
+    # 标记 FLAKY（不拦截提交、不走 skip 豁免），须建 Issue 整改——堵死
+    # "以 skip 绕过 flaky" 的后门（2026-12-13 三次 skip 登记的同型偏差）。
+    if status == "FAIL":
+        rerun = subprocess.run(_with_current_python(cfg["command"]), cwd=str(root),
+                               capture_output=True, text=True,
+                               encoding="utf-8", errors="replace")
+        rerun_tail = "\n".join((rerun.stdout + rerun.stderr).strip().splitlines()[-8:])
+        if rerun.returncode == 0:
+            results.append({"rule": "UNIT-TESTS", "file": "(测试套件)",
+                            "status": "FLAKY",
+                            "detail": f"全套失败但隔离重跑通过（顺序污染 flaky）："
+                                      f"禁止 skip 豁免，须建 Issue 整改；"
+                                      f"重跑尾部：{rerun_tail}"})
+            return
+        tail = (tail + "\n" + rerun_tail).strip()
     # 2026-12-12 接通策略既定跳过缝：UNIT-TESTS 在 skip.allowed_rules 白名单
     # （TPL-TESTING「跳过 UNIT-TESTS 须带理由登记」），此前实现未接线；
     # 接线后仍走 skip_decision 全量校验 + audit_skip 台账登记，语义不变。
+    # 注：flaky 场景已在上方 FLAKY 分支提前 return，此缝对 flaky 天然不可达。
     if status == "FAIL" and requested is not None:
         skipped, err = skip_decision("UNIT-TESTS", requested, reason, policy)
         if skipped:
@@ -584,7 +602,7 @@ def run(root: Path, mode: str, base: str, head: str, branch: str, policy: dict) 
               "verdict": "BLOCK" if failed else "PASS"}
     write_report(root, report)
     for c in results:
-        if c["status"] in ("FAIL", "ERROR", "WARN", "SKIP"):
+        if c["status"] in ("FAIL", "ERROR", "WARN", "SKIP", "FLAKY"):
             hint = policy["fix_hints"].get(c["rule"], "")
             print(f"[commit-gate] {c['status']} {c['rule']} ({c.get('file', '')}): {c['detail']}")
             if c["status"] in ("FAIL", "ERROR") and hint:

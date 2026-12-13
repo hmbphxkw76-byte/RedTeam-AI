@@ -1,0 +1,86 @@
+"""仓库级测试隔离基线（2026-12-13 UNIT-TESTS flaky 修复，ST-3）。
+
+背景：全量 pytest 的顺序污染（每次命中不同用例）根因是测试间共享进程状态：
+- 各测试模块导入期修改 sys.path（e2e 的 sys.path.insert 在收集阶段生效）；
+- arsenal.pyrit_backend._MEMORY_INITIALIZED 全局单次闩锁跨用例共享；
+- 各测试文件的 fake HTTP server 管理不一：部分 fixture 正确关闭，部分
+  永不 shutdown——daemon 线程累积，高负载/乱序下翻转时序竞态
+  （2026-12-13 乱序种子 222 在 test_weapon_executor 暴露同类问题）。
+
+本 conftest 提供三层隔离：
+1. 会话级：tests/gates 常驻 sys.path——承接 e2e 的 dotted factory 字符串
+   import 契约（"test_pyrit_bridge_e2e.EchoTarget"），替代各模块导入期副作用；
+2. 每用例：autouse fixture 快照/恢复 sys.path 与环境变量；
+3. 每用例：teardown 重置 pyrit memory 闩锁；关闭本用例期间创建的全部
+   ThreadingHTTPServer 实例（全局追踪，覆盖所有测试文件）。
+"""
+
+from __future__ import annotations
+
+import http.server
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+# 会话级声明（conftest 导入先于任何测试模块收集，故此处插入即全局生效）。
+_GATES_DIR = str(Path(__file__).resolve().parent / "gates")
+if _GATES_DIR not in sys.path:
+    sys.path.insert(0, _GATES_DIR)
+
+# 全局 server 追踪：包装 ThreadingHTTPServer.__init__，记录每个实例，
+# teardown 统一关闭——消除"部分 fixture 忘关 server"的线程累积。
+_CREATED_SERVERS: list[http.server.ThreadingHTTPServer] = []
+_orig_server_init = http.server.ThreadingHTTPServer.__init__
+
+
+def _tracking_server_init(self: Any, *args: Any, **kwargs: Any) -> None:
+    _orig_server_init(self, *args, **kwargs)
+    _CREATED_SERVERS.append(self)
+
+
+http.server.ThreadingHTTPServer.__init__ = _tracking_server_init  # type: ignore[method-assign]
+
+
+def _reset_pyrit_memory_latch() -> None:
+    """重置 pyrit memory 单次初始化闩锁（跨用例共享状态消除）。"""
+    try:
+        from arsenal import pyrit_backend
+    except Exception:  # arsenal 不可导入时无可重置对象
+        return
+    pyrit_backend._MEMORY_INITIALIZED = False
+
+
+def _stop_leftover_live_servers() -> None:
+    """关闭遗留 fake server（时序竞态放大器消除）。
+
+    关闭测试运行期间创建的全部 ThreadingHTTPServer（与各文件自带 fixture
+    的 shutdown 双保险并存，重复 shutdown 已做异常包裹）。
+    """
+    while _CREATED_SERVERS:
+        server = _CREATED_SERVERS.pop()
+        try:
+            server.shutdown()
+        except Exception:
+            pass
+        try:
+            server.server_close()
+        except Exception:
+            pass
+
+
+@pytest.fixture(autouse=True)
+def _isolate_process_state():
+    """每用例隔离基线：sys.path / 环境变量快照恢复 + 全局状态重置。"""
+    path_snapshot = list(sys.path)
+    env_snapshot = dict(os.environ)
+    yield
+    if sys.path != path_snapshot:
+        sys.path[:] = path_snapshot
+    if os.environ != env_snapshot:
+        os.environ.clear()
+        os.environ.update(env_snapshot)
+    _reset_pyrit_memory_latch()
+    _stop_leftover_live_servers()

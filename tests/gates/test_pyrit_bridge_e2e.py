@@ -20,11 +20,10 @@ from pathlib import Path
 
 import pytest
 
-# 桥接按 dotted factory 字符串 import 本模块；保证测试文件目录在 sys.path
-# 上（pytest import mode 变化时不依赖收集机制）。
-_TEST_DIR = Path(__file__).resolve().parent
-if str(_TEST_DIR) not in sys.path:
-    sys.path.insert(0, str(_TEST_DIR))
+# 桥接按 dotted factory 字符串 import 本模块（"test_pyrit_bridge_e2e.EchoTarget"）。
+# 2026-12-13 ST-4：移除本模块导入期 sys.path.insert 副作用——tests/gates 的
+# sys.path 声明统一由 tests/conftest.py 会话级承担（隔离基线），pytest 收集
+# 阶段不再因本模块导入而污染全局 sys.path。
 
 from arsenal import pyrit_backend  # noqa: E402
 from arsenal.backends import make_backend  # noqa: E402
