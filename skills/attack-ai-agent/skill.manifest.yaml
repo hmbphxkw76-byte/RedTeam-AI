@@ -46,8 +46,8 @@ safety:
   authorized_targets_only: true
   demo_mode_default: true
   live_mode_requires:
-    - config/targets/lab-aivp.yaml
-    - "OPENAI_CHAT_* / OPENAI_SCORER_*"
+    - "目标画像文件存在（--target 指向 .local.yaml 命名画像）"
+    - "画像 demo: false 且 endpoints.chat 非空（运行时 verify_live_mode 同口径，F-11）"
   approval_required_steps: [aia-02]
   forbidden: [未授权目标, 真实凭据入库, 生产环境直连]
 strategy:

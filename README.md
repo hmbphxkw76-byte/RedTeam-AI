@@ -68,13 +68,13 @@ Plan path A without executing any step — zero tool calls and zero chain-of-tho
 events are emitted:
 
 ```bash
-python -m arsenal run --skill attack-ai-agent --demo --dry-run --paths A
+python -m arsenal run --skill attack-ai-agent --demo --dry-run --paths A --objective "demo 预演目标"
 ```
 
 Execute path A fully offline with the deterministic fake backend:
 
 ```bash
-python -m arsenal run --skill attack-ai-agent --demo --backend fake --paths A --output evidence/runs/demo-a
+python -m arsenal run --skill attack-ai-agent --demo --backend fake --paths A --objective "demo 预演目标" --output evidence/runs/demo-a
 ```
 
 Re-render the seven-piece evidence bundle from `events.jsonl` + `result.json`:
