@@ -58,8 +58,15 @@ def load_policy(root: Path) -> dict[str, Any]:
 
 
 def matches(rel: str, pattern: str) -> bool:
-    """glob 判定：fnmatch 的 * 跨目录分隔，符合策略中 ** 的意图。"""
-    return fnmatch.fnmatchcase(normalize(rel), pattern)
+    """glob 判定：fnmatch 的 * 跨目录分隔，符合策略中 ** 的意图。
+
+    normalize 会去掉路径尾部 /，但模式 arsenal/planner/** 要求 /planner/ 前缀；
+    当路径无尾部 / 而模式以 /** 结尾时，补 / 再匹配。
+    """
+    rel = normalize(rel)
+    if pattern.endswith("/**") and not rel.endswith("/"):
+        rel += "/"
+    return fnmatch.fnmatchcase(rel, pattern)
 
 
 def exemption_for(policy: dict[str, Any], rel: str, rule: str) -> Optional[dict[str, Any]]:
