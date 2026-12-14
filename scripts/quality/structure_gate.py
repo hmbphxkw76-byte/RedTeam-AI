@@ -141,6 +141,17 @@ def check_path(root: Path, rel: str) -> list[dict]:
                               "新增文件不得平铺在项目根目录",
                               "移入 docs/、scripts/<领域>/ 或相应配置目录"))
 
+    # 建议 3：arsenal 域级新目录登记前置（domains 注册表或既有豁免放行）
+    if len(parts) >= 3 and parts[0] == "arsenal":
+        policy = policy_for(root)
+        domain_key = f"arsenal/{parts[1]}"
+        if domain_key not in policy.get("domains", {}):
+            if exemption_for(policy, rel, "DIR-REGISTRATION") is None:
+                problems.append(issue(
+                    "DIR-REGISTRATION", rel,
+                    f"arsenal 域级目录 '{parts[1]}/' 未在 directory_policy.json domains 节登记章程",
+                    "先在 docs/agents/quality/directory_policy.json domains 节登记 charter + owner 后提交"))
+
     # 目录命名
     for index, seg in enumerate(parts[:-1]):
         if seg in DOT_DIRS:
