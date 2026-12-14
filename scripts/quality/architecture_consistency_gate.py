@@ -302,8 +302,10 @@ def _imported_domains(rel: str, tree: ast.AST) -> set[tuple[str, str]]:
 
 # 跨域共享层豁免：不参与 MISPLACED 检测（它们的存在意义就是被多域导入）
 _MISPLACED_EXEMPT_DOMAINS = {"core", "infrastructure", "adapters"}
-# 组合根豁免：core/cli.py 是应用组装点，按设计导入全部域（composition root 模式）
-_COMPOSITION_ROOTS = {"arsenal/core/cli.py"}
+# 组合根豁免：core/cli.py 是应用组装点、core/runtime.py 是五阶段编排组合根
+# （docstring 自证 "composes the already-owned seams"），按设计导入全部域
+# （composition root 模式）
+_COMPOSITION_ROOTS = {"arsenal/core/cli.py", "arsenal/core/runtime.py"}
 
 
 def check_domain_dependencies(root: Path) -> list[dict[str, str]]:

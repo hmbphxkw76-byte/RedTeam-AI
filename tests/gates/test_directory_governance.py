@@ -68,10 +68,12 @@ class DependencyCheckTest(unittest.TestCase):
         (self.root / "arsenal/core").mkdir(parents=True)
         (self.root / "arsenal/weapons").mkdir(parents=True)
         (self.root / "arsenal/recon").mkdir(parents=True)
-        (self.root / "arsenal/core/runtime.py").write_text(
+        (self.root / "arsenal/core/models.py").write_text(
             "from arsenal.weapons import payload\n", encoding="utf-8")
         (self.root / "arsenal/core/cli.py").write_text(
             "import arsenal.recon\nimport arsenal.weapons\n", encoding="utf-8")
+        (self.root / "arsenal/core/runtime.py").write_text(
+            "import arsenal.weapons\n", encoding="utf-8")
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -79,15 +81,17 @@ class DependencyCheckTest(unittest.TestCase):
     def test_core_domain_dependency_is_flagged(self) -> None:
         results = arch_gate.check_domain_dependencies(self.root)
         flags = [r for r in results if r["rule"] == "RULE-DEP-DIRECTION"]
-        self.assertTrue(any("runtime.py" in r["detail"] for r in flags))
+        self.assertTrue(any("models.py" in r["detail"] for r in flags))
         self.assertTrue(all(r["status"] == "WARN" for r in flags))
 
     def test_composition_root_is_exempt(self) -> None:
         results = arch_gate.check_domain_dependencies(self.root)
-        flags = [r for r in results if "cli.py" in r["detail"]]
-        self.assertEqual(flags, [])
+        self.assertEqual([r for r in results if "cli.py" in r["detail"]], [])
+        self.assertEqual([r for r in results if "runtime.py" in r["detail"]], [])
 
     def test_clean_tree_has_no_findings(self) -> None:
+        (self.root / "arsenal/core/models.py").write_text(
+            "from .config import x\n", encoding="utf-8")
         (self.root / "arsenal/core/runtime.py").write_text(
             "from .config import x\n", encoding="utf-8")
         results = arch_gate.check_domain_dependencies(self.root)
