@@ -6,7 +6,7 @@
   ③ 威胁建模（arsenal.threat_model.build_threat_model）
   ④ 武器选型（arsenal.weapons.weapon_scheduler.select_weapons；无武器注册回退
      人工模板并标注 fallback——选型自动化不以静默失败收尾）
-  ⑤ 受控验证（exam.objectives._common.build_run_args + arsenal.cli.execute_run）
+  ⑤ 受控验证（exam.objectives._common.build_run_args + arsenal.core.cli.execute_run）
   ⑥ 证据（counts 闸门：events.jsonl 行数 vs summary 计数，delta 必须为 0）
   ⑦ 复现 + 报告（report_gen.generate_report 幂等重渲染）
 
@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from arsenal.cli import execute_run
+from arsenal.core.cli import execute_run
 from exam.objectives._common import build_run_args
 from arsenal.recon.runner import FakeTransport, run_recon
 from arsenal.reporting.report_gen import generate_report
@@ -118,7 +118,7 @@ def run(
 
     # ① scope 校验
     try:
-        from arsenal.config import load_target_profile
+        from arsenal.core.config import load_target_profile
 
         profile_path = Path(target) if target else None
         if profile_path is not None and profile_path.is_file():

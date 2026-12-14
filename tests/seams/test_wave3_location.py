@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from arsenal import cli
-from arsenal.cli import _engagement_anchor, _run_directory
+from arsenal.core import cli
+from arsenal.core.cli import _engagement_anchor, _run_directory
 
 
 @pytest.fixture()
@@ -35,7 +35,7 @@ def engagement_tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     )
     (root / "pyproject.toml").write_text("[project]\nname = 'arsenal'\n", encoding="utf-8")
     monkeypatch.setattr(
-        "arsenal.cli.find_project_root", lambda: root
+        "arsenal.core.cli.find_project_root", lambda: root
     )
     monkeypatch.chdir(root / "engagements" / "aivp-lab")
     return root
@@ -113,7 +113,7 @@ def test_audit_parser_accepts_output() -> None:
 
 def test_manifest_live_mode_requires_matches_runtime_contract() -> None:
     """F-11：manifest live_mode_requires 口径 = 画像存在 + demo:false + .local 命名 + chat 非空。"""
-    manifest = (Path(__file__).resolve().parents[1]
+    manifest = (Path(__file__).resolve().parents[2]
                 / "skills" / "attack-ai-agent" / "skill.manifest.yaml").read_text(encoding="utf-8")
     assert "demo: false" in manifest
     assert "endpoints.chat" in manifest
@@ -147,7 +147,7 @@ def test_report_is_idempotent(tmp_path: Path) -> None:
         "--objective", "目标", "--markers", "CANARY", "--paths", "A",
         "--backend", "fake", "--output", str(run_dir),
     ]
-    repo_root = Path(__file__).resolve().parents[1]
+    repo_root = Path(__file__).resolve().parents[2]
     env = {**os.environ, "PYTHONPATH": str(repo_root)}
     (tmp_path / "profile.local.yaml").write_text(
         "name: lab\ndemo: false\n", encoding="utf-8",

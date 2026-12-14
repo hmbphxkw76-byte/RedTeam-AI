@@ -17,7 +17,7 @@ from arsenal.planner.compiler import (
     compile_detailed,
     fingerprint_from_inputs,
 )
-from arsenal.evidence_artifacts import write_contract_artifacts, write_recon_evidence
+from arsenal.core.evidence_artifacts import write_contract_artifacts, write_recon_evidence
 
 ARTIFACT_NAMES: tuple[str, ...] = (
     "experiment.yaml",

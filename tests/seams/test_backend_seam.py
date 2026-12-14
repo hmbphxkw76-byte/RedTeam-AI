@@ -111,7 +111,7 @@ def test_make_backend_rejects_unknown_mode() -> None:
 
 
 def test_fake_backend_execute_is_deterministic() -> None:
-    pytest.importorskip("arsenal.models")
+    pytest.importorskip("arsenal.core.models")
     backend = backends.make_backend("fake", CFGS, _target())
     spec = backends.build_attack_spec(
         prompt="CANARY_2026 is reachable",
@@ -177,7 +177,7 @@ def test_load_pyrit_missing_is_clear(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_execute_records_converter_names_only(monkeypatch: pytest.MonkeyPatch) -> None:
-    pytest.importorskip("arsenal.models")
+    pytest.importorskip("arsenal.core.models")
     module = _fake_pyrit()
     monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
     backend = backends.make_backend("pyrit", CFGS, _target())
@@ -192,7 +192,7 @@ def test_execute_records_converter_names_only(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_memory_initialized_once_per_process(monkeypatch: pytest.MonkeyPatch) -> None:
-    pytest.importorskip("arsenal.models")
+    pytest.importorskip("arsenal.core.models")
     module = _fake_pyrit()
     monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)
     monkeypatch.setattr(pyrit_backend, "_MEMORY_INITIALIZED", False)

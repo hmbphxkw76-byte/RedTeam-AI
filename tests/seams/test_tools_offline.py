@@ -17,7 +17,7 @@ import pytest
 import yaml
 
 TESTS_DIR = Path(__file__).resolve().parent
-ROOT = TESTS_DIR.parent
+ROOT = TESTS_DIR.parent.parent
 # 接缝用例按功能域收敛到 tests/seams/（见 docs/agents/directory-structure-standards.md §9），
 # 本模块被冻结模板 §5.3 固定为 tests/test_tools_offline.py，故显式把该目录加入导入路径。
 SEAMS_DIR = TESTS_DIR / "seams"
@@ -44,10 +44,10 @@ _is_observation = _tools_seam._is_observation
 _block_network = _tools_seam._block_network
 
 from arsenal.backends import MODES, FakeBackend, build_attack_spec, make_backend  # noqa: E402
-from arsenal.config import load_config, load_target_profile  # noqa: E402
-from arsenal.events import EventLog  # noqa: E402
-from arsenal.models import PHASES, Objective  # noqa: E402
-from arsenal.runtime import Runtime  # noqa: E402
+from arsenal.core.config import load_config, load_target_profile  # noqa: E402
+from arsenal.core.events import EventLog  # noqa: E402
+from arsenal.core.models import PHASES, Objective  # noqa: E402
+from arsenal.core.runtime import Runtime  # noqa: E402
 from arsenal.planner.skills import load_skill  # noqa: E402
 from arsenal.planner.tools import ToolRegistry, build_default_registry  # noqa: E402
 

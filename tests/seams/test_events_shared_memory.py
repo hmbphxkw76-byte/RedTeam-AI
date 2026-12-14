@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from arsenal.events import (
+from arsenal.core.events import (
     exclude_expected_shared,
     residual_paths,
     state_snapshot,

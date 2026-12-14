@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from arsenal.governance.consistency_check import check_consistency
-from arsenal.events import EventLog
+from arsenal.core.events import EventLog
 
 
 def _write_chain(

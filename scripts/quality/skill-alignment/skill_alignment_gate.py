@@ -43,7 +43,7 @@ def load_mapping(path: Path) -> dict[str, Any]:
     root = find_root(path)
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
-    from arsenal.config import load_yaml
+    from arsenal.core.config import load_yaml
 
     data = load_yaml(path)
     return dict(data)

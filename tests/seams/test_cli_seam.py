@@ -11,8 +11,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from arsenal import cli
-from arsenal.events import COT_EVENT_TYPES
+from arsenal.core import cli
+from arsenal.core.events import COT_EVENT_TYPES
 from arsenal.planner.skills import load_skill
 from arsenal.planner.tools import ToolRegistry
 

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from arsenal.config import find_project_root
+from arsenal.core.config import find_project_root
 
 TOP_LEVEL_FILES: tuple[str, ...] = (
     "result.json",

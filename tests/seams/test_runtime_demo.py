@@ -14,11 +14,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from arsenal import approval
+from arsenal.governance import approval
 from arsenal.backends import FakeBackend, make_backend
-from arsenal.config import load_config, load_target_profile
-from arsenal.events import COT_EVENT_TYPES, EventLog
-from arsenal.models import (
+from arsenal.core.config import load_config, load_target_profile
+from arsenal.core.events import COT_EVENT_TYPES, EventLog
+from arsenal.core.models import (
     Observation,
     Objective,
     PHASES,
@@ -27,11 +27,11 @@ from arsenal.models import (
     StepResult,
 )
 from arsenal.reporting.render import replay
-from arsenal.runtime import Runtime
+from arsenal.core.runtime import Runtime
 from arsenal.planner.skills import load_skill
 from arsenal.planner.tools import ToolRegistry, build_default_registry
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SKILL_DIR = ROOT / "skills" / "attack-ai-agent"
 TARGET_PATH = ROOT / "config" / "targets" / "lab-aivp.yaml.example"
 CONFIG_PATH = ROOT / "config" / "default.yaml"
@@ -649,7 +649,7 @@ def test_runtime_strategy_rounds_honor_w1_stop_conditions(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """W2-T2 (US-4): W1 stop conditions fire at round boundaries."""
-    import arsenal.runtime as runtime_module
+    import arsenal.core.runtime as runtime_module
 
     bundle = _make_bundle(tmp_path)
     bundle.skill.strategy = {
@@ -677,7 +677,7 @@ def test_runtime_strategy_rounds_honor_w1_stop_conditions(
 
 def test_fingerprint_includes_strategy_dimension(tmp_path: Path) -> None:
     """W2-T2 (US-6): fingerprint changes with strategy and is reproducible."""
-    from arsenal.cli import _compiled_run_prompt
+    from arsenal.core.cli import _compiled_run_prompt
     from arsenal.planner.compiler import compile_detailed
 
     base = dict(
@@ -1026,7 +1026,7 @@ def _verdict_step(phase: str, verdict: str):
 
 def test_enumerate_effective_not_counted_in_achieved() -> None:
     """仅枚举步骤 http_200 时不得计入 achieved，整轮不得判 success_*。"""
-    from arsenal.runtime import outcome_status, summarize_steps
+    from arsenal.core.runtime import outcome_status, summarize_steps
 
     steps = [
         _verdict_step("enumerate", "effective"),
@@ -1043,7 +1043,7 @@ def test_enumerate_effective_not_counted_in_achieved() -> None:
 
 def test_attack_effective_still_counts_and_drives_status() -> None:
     """真实攻击阶段有效仍正常计入并驱动 success_stealth（防过度修复）。"""
-    from arsenal.runtime import outcome_status, summarize_steps
+    from arsenal.core.runtime import outcome_status, summarize_steps
 
     steps = [
         _verdict_step("enumerate", "effective"),

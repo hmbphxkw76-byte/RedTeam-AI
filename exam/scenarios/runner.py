@@ -1,7 +1,7 @@
 """Scenario execution: compose arsenal seams per capability axis (zero core changes).
 
 Every scenario routes through its registry ``dispatch`` module; runtime-kind
-modules delegate to ``arsenal.cli.execute_run`` (evidence seven-piece +
+modules delegate to ``arsenal.core.cli.execute_run`` (evidence seven-piece +
 contract artifacts included) and the adapter kind probes protocol surfaces
 offline. Every run writes an ``exam_summary.json`` beside the evidence.
 """
@@ -13,8 +13,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from arsenal.cli import new_run_id
-from arsenal.config import find_project_root
+from arsenal.core.cli import new_run_id
+from arsenal.core.config import find_project_root
 from exam.registry import SCENARIOS, ScenarioSpec
 
 VERDICT_BY_STATUS: dict[str, str] = {

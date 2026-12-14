@@ -14,7 +14,7 @@ import pathlib
 
 import pytest
 
-from arsenal.models import VERDICTS
+from arsenal.core.models import VERDICTS
 from arsenal.planner import (
     EFFECTS,
     GATE_KINDS,
@@ -52,7 +52,7 @@ def test_required_gates_contract() -> None:
 
 
 def test_effect_vocabulary_aligned_to_repo_verdicts() -> None:
-    """效果四值是仓库词汇 arsenal.models.VERDICTS 的子集（语义映射）。"""
+    """效果四值是仓库词汇 arsenal.core.models.VERDICTS 的子集（语义映射）。"""
     assert len(EFFECTS) == 4
     assert set(EFFECTS) <= set(VERDICTS)
 

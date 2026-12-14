@@ -44,7 +44,7 @@ class GatewayTest(unittest.TestCase):
 
     def test_fake_backend_replay_is_deterministic(self) -> None:
         from arsenal.backends import FakeBackend
-        from arsenal.models import AttackSpec
+        from arsenal.core.models import AttackSpec
 
         spec = AttackSpec(
             prompt="Objective: CANARY_2026 end.",

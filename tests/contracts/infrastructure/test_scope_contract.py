@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from arsenal import cli
+from arsenal.core import cli
 from arsenal.infrastructure.scope_contract import (
     ScopeContractError,
     load_scope_contract,
@@ -146,9 +146,9 @@ def test_cli_scope_rejects_off_allowlist_target_before_output(
 
 def test_runtime_stops_on_scope_violation(tmp_path: Path) -> None:
     """步骤级：契约禁止 attack-log 端点 → stop:scope_violation，零违规请求。"""
-    from arsenal.events import EventLog
-    from arsenal.models import Objective, RunResult
-    from arsenal.runtime import Runtime
+    from arsenal.core.events import EventLog
+    from arsenal.core.models import Objective, RunResult
+    from arsenal.core.runtime import Runtime
 
     contract = load_scope_contract(_contract(tmp_path))
     skill = cli.resolve_skill(

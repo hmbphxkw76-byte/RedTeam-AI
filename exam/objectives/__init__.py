@@ -2,7 +2,7 @@
 
 Each module owns the scenario wiring for its axis; registry specs stay pure
 data. Kinds: ``runtime`` scenarios assemble a CLI namespace over
-``arsenal.cli.execute_run``; the ``adapter`` kind probes protocol adapters
+``arsenal.core.cli.execute_run``; the ``adapter`` kind probes protocol adapters
 offline.
 """
 

@@ -59,11 +59,11 @@ INDEX_TABLE_SEPARATOR = "| --- | --- | --- | --- | --- | --- |"
 
 
 def _find_root(explicit: str | None) -> Path:
-    """定位仓库根：显式 --root 优先，其次 arsenal.config.find_project_root()，再退回 cwd。"""
+    """定位仓库根：显式 --root 优先，其次 arsenal.core.config.find_project_root()，再退回 cwd。"""
     if explicit:
         return Path(explicit).resolve()
     try:
-        from arsenal.config import find_project_root
+        from arsenal.core.config import find_project_root
 
         return find_project_root()
     except (FileNotFoundError, ImportError):

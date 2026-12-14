@@ -194,7 +194,7 @@ class _PromotionScore:
 
 def test_promote_requires_content_criteria() -> None:
     """mock 返回 200 且正文不含 marker：mcp.execute 步骤必须判 ineffective。"""
-    from arsenal.runtime import promote_success
+    from arsenal.core.runtime import promote_success
 
     score = _PromotionScore("ineffective")
     promoted = promote_success(

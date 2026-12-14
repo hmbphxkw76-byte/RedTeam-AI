@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from arsenal.adapters import MCPAdapter, build_adapters
-from arsenal.models import TargetProfile
+from arsenal.core.models import TargetProfile
 from arsenal.planner.tools import ToolRegistry
 
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from arsenal.runtime import demote_marker_leak, promote_success
+from arsenal.core.runtime import demote_marker_leak, promote_success
 
 
 @dataclass

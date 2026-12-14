@@ -18,9 +18,9 @@ from typing import Any
 import pytest
 
 from arsenal.backends import LiveBackend, MODES, build_attack_spec, make_backend
-from arsenal.config import load_config
-from arsenal.models import Objective, StepSpec
-from arsenal.runtime import Runtime
+from arsenal.core.config import load_config
+from arsenal.core.models import Objective, StepSpec
+from arsenal.core.runtime import Runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOPBACK = "127" + ".0.0.1"  # constructed to keep the IP-literal gate at zero
@@ -249,7 +249,7 @@ def test_live_d1_observation_scores_reply_not_prompt() -> None:
 def test_live_step_requires_approval_receipt() -> None:
     """An approval-gated live step fails closed without a CLI receipt."""
     from arsenal.governance import approval
-    from arsenal.events import EventLog
+    from arsenal.core.events import EventLog
 
     server, _ = _start_server()
     try:

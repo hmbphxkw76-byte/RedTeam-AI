@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from arsenal.config import load_yaml
+from arsenal.core.config import load_yaml
 from arsenal.planner.skills import SkillError, load_skill
 
 TESTS_DIR = Path(__file__).resolve().parents[1]

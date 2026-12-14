@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.evidence_artifacts import unified_schema_fields
+from arsenal.core.evidence_artifacts import unified_schema_fields
 
 
 def _with_step(raw: dict[str, Any]) -> dict[str, Any]:

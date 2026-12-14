@@ -5,7 +5,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from arsenal.adapters import A2AAdapter, MCPAdapter, build_adapters
-from arsenal.models import TargetProfile
+from arsenal.core.models import TargetProfile
 from arsenal.planner.tools import ToolRegistry
 
 

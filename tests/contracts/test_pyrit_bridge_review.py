@@ -139,7 +139,7 @@ def test_runtime_downgrade_record_has_from_to_reason_fields() -> None:
     partial→ineffective; the structured record rides alongside the legacy
     text reason in the verify payload.
     """
-    from arsenal import runtime
+    from arsenal.core import runtime
 
     source = inspect.getsource(runtime)
     assert 'score.verdict = "partial" if previous == "effective" else "ineffective"' in source

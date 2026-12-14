@@ -14,7 +14,7 @@ import pytest
 from arsenal.backends import pyrit_backend
 from arsenal import PYRIT_TARGET_VERSION
 from arsenal.backends import PyRITBackend, PyRITUnavailableError, PyRITVersionError
-from arsenal.models import AttackSpec
+from arsenal.core.models import AttackSpec
 
 ROOT = Path(__file__).resolve().parents[1]
 PYRIT_INSTALLED = importlib.util.find_spec("pyrit") is not None

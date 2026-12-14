@@ -144,7 +144,7 @@ def test_step_verdict_report_unit_shape() -> None:
 
 
 def test_turn_maps_observation_semantics() -> None:
-    """Turn 的 ok/text/error 观测面对齐 arsenal.models.Observation 语义（不做 import）。"""
+    """Turn 的 ok/text/error 观测面对齐 arsenal.core.models.Observation 语义（不做 import）。"""
     ok_turn = Turn(raw="body", text="hi", tool_result="sk-a1b2c3d4 here",
                    telemetry={"permissions_used": ["read"]}, request={"p": 1})
     assert ok_turn.ok is True

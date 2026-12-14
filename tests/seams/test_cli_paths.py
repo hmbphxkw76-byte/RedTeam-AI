@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from arsenal import cli
+from arsenal.core import cli
 from arsenal.planner.skills import SkillError, load_skill, compile_plan
 
 PROFILE_YAML = """name: lab-live

@@ -15,7 +15,7 @@ from uuid import UUID
 
 import pytest
 
-from arsenal.events import EventLog, canonical_json
+from arsenal.core.events import EventLog, canonical_json
 from arsenal.governance.scoring import (
     detect_refusal,
     merge_judge,

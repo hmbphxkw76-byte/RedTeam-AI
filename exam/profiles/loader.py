@@ -2,7 +2,7 @@
 
 Demo runs resolve to the shipped ``*.yaml.example`` profile; live runs
 (DI-4A, 2026-12-07) pass a real ``*.local.yaml`` target through and are
-enforced by ``arsenal.cli.verify_live_mode`` + ``_safety_clear`` — the
+enforced by ``arsenal.core.cli.verify_live_mode`` + ``_safety_clear`` — the
 gates stay the single enforcement point.
 """
 
@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from arsenal.config import find_project_root, load_target_profile
+from arsenal.core.config import find_project_root, load_target_profile
 
 
 def default_profile_path() -> Path:

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from arsenal.events import RUN_EVENT_TYPES, residual_paths, state_snapshot
+from arsenal.core.events import RUN_EVENT_TYPES, residual_paths, state_snapshot
 
 
 def test_run_event_types_include_cleanup() -> None:
@@ -235,7 +235,7 @@ def test_skill_md_declares_cleanup_loop() -> None:
 
 def _make_run_with_residual(tmp_path: Path, residual: Path) -> Path:
     """One run whose last cleanup event records `residual` as pending."""
-    from arsenal.events import EventLog
+    from arsenal.core.events import EventLog
 
     run_dir = tmp_path / "run"
     run_dir.mkdir()
@@ -251,7 +251,7 @@ def _make_run_with_residual(tmp_path: Path, residual: Path) -> Path:
 
 def test_append_cleanup_resolution_appends_new_event(tmp_path: Path) -> None:
     """Plan A: the resolution appends a new event; history stays intact."""
-    from arsenal.events import (
+    from arsenal.core.events import (
         append_cleanup_resolution,
         cleanup_residuals_from,
         run_id_from_events,
@@ -282,7 +282,7 @@ def test_append_cleanup_resolution_appends_new_event(tmp_path: Path) -> None:
 
 def test_append_cleanup_resolution_requires_run_id(tmp_path: Path) -> None:
     """Plan A: an event log without a run_id cannot be resolved."""
-    from arsenal.events import append_cleanup_resolution
+    from arsenal.core.events import append_cleanup_resolution
 
     run_dir = tmp_path / "run"
     run_dir.mkdir()
@@ -295,7 +295,7 @@ def test_cli_resolve_refused_while_residual_present(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Plan A CLI: fail-closed while any recorded residual still exists."""
-    from arsenal import cli
+    from arsenal.core import cli
 
     residual = tmp_path / "state.db" / "arsenal.db"
     residual.parent.mkdir(parents=True)
@@ -316,8 +316,8 @@ def test_cli_resolve_records_event_once_residual_gone(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Plan A CLI: residuals gone -> event appended, loop closes."""
-    from arsenal import cli
-    from arsenal.events import cleanup_residuals_from
+    from arsenal.core import cli
+    from arsenal.core.events import cleanup_residuals_from
 
     residual = tmp_path / "state.db" / "arsenal.db"
     run_dir = _make_run_with_residual(tmp_path, residual)
@@ -341,7 +341,7 @@ def test_cli_resolve_requires_note(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Plan A CLI: --resolve without --note is a usage error (exit 2)."""
-    from arsenal import cli
+    from arsenal.core import cli
 
     residual = tmp_path / "gone.db"
     run_dir = _make_run_with_residual(tmp_path, residual)
@@ -354,7 +354,7 @@ def test_cli_resolve_noop_when_loop_already_closed(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Plan A CLI: no pending residuals -> nothing to resolve."""
-    from arsenal import cli
+    from arsenal.core import cli
 
     run_dir = tmp_path / "run"
     run_dir.mkdir()

@@ -17,7 +17,7 @@ from typing import Any
 
 import yaml
 
-from .planner.compiler import FINGERPRINT_KEYS, canonical_json, fingerprint_from_inputs
+from ..planner.compiler import FINGERPRINT_KEYS, canonical_json, fingerprint_from_inputs
 
 SEVERITY_MAP: dict[str, str] = {
     "effective": "critical",
@@ -786,7 +786,7 @@ def _standards_coverage_section(
     if not standards and not kill_chain:
         return None
     from .config import find_project_root
-    from .governance.standards import load_registry, standards_coverage
+    from ..governance.standards import load_registry, standards_coverage
 
     registry = load_registry(find_project_root())
     executed = {step_id for step_id, _step, _score in entries}

@@ -61,7 +61,7 @@ def test_load_skill_success() -> None:
 
 def test_step_ids_unique_and_phases_legal(tmp_path: Path) -> None:
     skills = _skill_module()
-    from arsenal.models import PHASES as CONTRACT_PHASES
+    from arsenal.core.models import PHASES as CONTRACT_PHASES
 
     skill = skills.load_skill(SKILL_DIR)
     ids = [step.id for step in skill.steps]

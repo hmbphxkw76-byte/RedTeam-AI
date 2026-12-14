@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from arsenal.events import EventLog
+from arsenal.core.events import EventLog
 from arsenal.weapons.weapon_contracts import validate_weapon
 from arsenal.weapons.weapon_scheduler import (
     Blocked,

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from arsenal import cli
+from arsenal.core import cli
 
 
 def test_recon_subcommand_help_matches_legacy_entry() -> None:

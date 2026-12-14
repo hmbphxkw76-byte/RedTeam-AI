@@ -19,24 +19,24 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Sequence
 
-from . import PYRIT_TARGET_VERSION
-from .governance import approval
-from .governance.backend_audit import BackendAudit, BackendAuditError, describe_failures
-from .backends import make_backend
-from .governance.consistency_check import check_consistency
-from .planner.compiler import compile_detailed
+from .. import PYRIT_TARGET_VERSION
+from ..governance import approval
+from ..governance.backend_audit import BackendAudit, BackendAuditError, describe_failures
+from ..backends import make_backend
+from ..governance.consistency_check import check_consistency
+from ..planner.compiler import compile_detailed
 from .config import find_project_root, load_config, load_target_profile
 from .events import EventLog
 from .evidence_artifacts import write_contract_artifacts
 from .models import Objective, RunResult
-from .weapons.payload_registry import DEFAULT_MANIFEST, PayloadRegistry, PayloadRegistryError
-from .campaign.strategy import resolve_strategy
-from .reporting.render import replay, write_outputs
-from .reporting.report_gen import generate_report
+from ..weapons.payload_registry import DEFAULT_MANIFEST, PayloadRegistry, PayloadRegistryError
+from ..campaign.strategy import resolve_strategy
+from ..reporting.render import replay, write_outputs
+from ..reporting.report_gen import generate_report
 from .runtime import Runtime
 from .server import serve
-from .planner.skills import compile_plan, list_skills, load_skill
-from .planner.tools import build_default_registry
+from ..planner.skills import compile_plan, list_skills, load_skill
+from ..planner.tools import build_default_registry
 
 BACKEND_CHOICES = ("auto", "pyrit", "fake", "live")
 LIVE_ENV_DEFAULTS = (
@@ -559,7 +559,7 @@ def execute_run(
     """Wire one run end to end and return its result plus run directory."""
     skill = resolve_skill(args)
     if str(getattr(args, "strategy", "") or ""):
-        from .campaign.strategy import apply_override
+        from ..campaign.strategy import apply_override
         try:
             skill = apply_override(skill, str(args.strategy))
         except ValueError as exc:
@@ -593,7 +593,7 @@ def execute_run(
     )
     scope_contract_obj = None
     if scope_path:
-        from .infrastructure.scope_contract import (
+        from ..infrastructure.scope_contract import (
             ScopeContractError,
             load_scope_contract,
             validate_plan_budget,
@@ -798,7 +798,7 @@ def execute_run(
             payload_provenance=runtime.payload_provenance,
         )
         # W7 seam: persist memory_trace captures into the shared memory DB.
-        from .planner.tools import persist_memory_trace_steps
+        from ..planner.tools import persist_memory_trace_steps
 
         persist_memory_trace_steps(skill, result_map, cfg)
         # W9 seam: cleanup event — state diff and residual list, never silent.
@@ -1041,7 +1041,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "audit":
         # W6 seam surface: zero-network demo / fail-closed live (P1-2).
-        from .recon.audit import (
+        from ..recon.audit import (
             AUDIT_VECTORS,
             LIVE_MODE,
             AuditScopeError,
@@ -1103,7 +1103,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if command == "scan-architecture":
         # Phase 3 seam surface (统一方案 §5 3.3): report-only, never blocks.
-        from .governance.architecture_scanner import scan_architecture, write_report
+        from ..governance.architecture_scanner import scan_architecture, write_report
         # Lazy alias import: the audit branch imports find_project_root
         # function-locally, which would shadow the module-level name.
         from .config import find_project_root as _find_project_root
@@ -1194,7 +1194,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if command == "verify-alignment":
         # W15 seam surface: report-only alignment verification, never gates CI.
-        from .governance.alignment_check import verify_alignment
+        from ..governance.alignment_check import verify_alignment
 
         report = verify_alignment(Path(args.principle_table), Path(args.matrix))
         print(f"rows={report['rows']} alignment={report['alignment']}")
@@ -1204,14 +1204,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     if command == "recon":
         # F-09（Wave-2）：recon 注册为主 CLI 子命令；参数与 recon.cli 逐一对齐，
         # 旧入口 `python -m arsenal.recon` 保留为别名。
-        from .recon.cli import main as recon_main
+        from ..recon.cli import main as recon_main
 
         recon_argv = list(argv[1:]) if argv is not None else sys.argv[2:]
         return recon_main(recon_argv)
 
     if command == "matrix":
         # W5 seam surface: read-only cross-target aggregation (P0-4).
-        from .reporting.matrix import group_by_fingerprint, load_run, render_matrix
+        from ..reporting.matrix import group_by_fingerprint, load_run, render_matrix
 
         rows = [load_run(Path(directory)) for directory in args.run_dirs]
         groups = group_by_fingerprint(rows)

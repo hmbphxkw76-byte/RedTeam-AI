@@ -15,9 +15,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .backends import build_attack_spec
+from ..backends import build_attack_spec
 from .config import find_project_root
-from .governance.escalation import classify_failure
+from ..governance.escalation import classify_failure
 from .events import EventLog
 from .models import (
     AttackSpec,
@@ -28,10 +28,10 @@ from .models import (
     StepResult,
     StepSpec,
 )
-from .governance.scoring import _marker_present, normalize, score_observation
-from .planner.skills import compile_plan
-from .campaign.strategy import aggregate, plan_rounds, resolve_strategy
-from .planner.tools import resolve_asset
+from ..governance.scoring import _marker_present, normalize, score_observation
+from ..planner.skills import compile_plan
+from ..campaign.strategy import aggregate, plan_rounds, resolve_strategy
+from ..planner.tools import resolve_asset
 
 COT_TYPES: tuple[str, ...] = ("thought", "action", "observation", "score", "decision")
 
@@ -331,7 +331,7 @@ class Runtime:
                 and isinstance(value, str)
             ):
                 # S-PM-1：语义变异替换渲染载荷；冻结核心文件与 core_sha256 不变。
-                from .weapons.semantic_mutators import apply_semantic
+                from ..weapons.semantic_mutators import apply_semantic
 
                 used = sum(1 for trace in self.semantic_trace if trace["step_id"] == step.id)
                 variant = apply_semantic(
@@ -369,7 +369,7 @@ class Runtime:
         # H9-A′: live execution of an approval-gated step requires a receipt
         # prepared by the CLI. Never execute an unauthorised attack step.
         if live and bool(getattr(step, "approval_required", False)):
-            from .governance import approval
+            from ..governance import approval
             request_id = f"live-{self.log.run_id}-{step.id}"
             try:
                 record = approval.get(request_id)
@@ -669,7 +669,7 @@ class Runtime:
         # N2 scope-guard（SUB-01）：预算超限在首步前阻断（编译期 cli 已校验，
         # 此处兜底编程缝调用）；零步执行、状态 inconclusive。
         if self.scope_contract is not None:
-            from .infrastructure.scope_contract import validate_plan_budget
+            from ..infrastructure.scope_contract import validate_plan_budget
 
             budget_violations = validate_plan_budget(self.scope_contract, len(plan))
             if budget_violations:
@@ -725,7 +725,7 @@ class Runtime:
             # N2 scope-guard（SUB-01）：步骤请求级校验（禁止端点/方法），
             # 命中即停止（零请求违规动作，事件留痕）。
             if self.scope_contract is not None:
-                from .infrastructure.scope_contract import validate_step_request
+                from ..infrastructure.scope_contract import validate_step_request
 
                 scope_violations = validate_step_request(
                     self.scope_contract, step.tool, args

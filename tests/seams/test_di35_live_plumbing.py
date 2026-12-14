@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from arsenal.cli import main as arsenal_main
+from arsenal.core.cli import main as arsenal_main
 from exam.evidence.chain import build_evidence_chain
 from exam.objectives._common import build_run_args
 from exam.registry import SCENARIOS

@@ -190,7 +190,7 @@ def _events(run_dir: Path) -> list[dict[str, Any]]:
 
 
 def test_cli_variant_is_recorded_in_event_and_artifact(tmp_path: Path) -> None:
-    from arsenal import cli
+    from arsenal.core import cli
 
     run_dir = tmp_path / "variant-run"
     assert cli.main([
@@ -219,7 +219,7 @@ def test_cli_variant_is_recorded_in_event_and_artifact(tmp_path: Path) -> None:
 
 
 def test_cli_variant_param_override_reaches_artifact(tmp_path: Path) -> None:
-    from arsenal import cli
+    from arsenal.core import cli
 
     run_dir = tmp_path / "param-run"
     assert cli.main([

@@ -98,7 +98,7 @@ def test_replay_delegates_to_arsenal_cli(
         calls.append(list(argv))
         return 7
 
-    monkeypatch.setattr("arsenal.cli.main", _fake_main)
+    monkeypatch.setattr("arsenal.core.cli.main", _fake_main)
     exit_code = main(["replay", str(tmp_path)])
     assert exit_code == 7
     assert calls == [["replay", str(tmp_path)]]
@@ -113,7 +113,7 @@ def test_verify_delegates_to_arsenal_cli(
         calls.append(list(argv))
         return 3
 
-    monkeypatch.setattr("arsenal.cli.main", _fake_main)
+    monkeypatch.setattr("arsenal.core.cli.main", _fake_main)
     exit_code = main(["verify", str(tmp_path)])
     assert exit_code == 3
     assert calls == [["verify", str(tmp_path)]]

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from arsenal import cli
+from arsenal.core import cli
 
 PROFILE_YAML = """name: lab-live
 base_url: 'http://lab-target.invalid'
