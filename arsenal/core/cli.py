@@ -1161,14 +1161,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.check:
             # W13 seam surface: verify an existing C4 credential.
-            from .credential import check_c4
+            from ..governance.credential import check_c4
 
             ok = check_c4(Path(args.run_dir), Path(args.check))
             print(f"[verify] c4 check: {'PASS' if ok else 'FAIL'}")
             return 0 if ok else 1
         if args.report:
             # W13 seam surface: build the C4 credential (fail = no file).
-            from .credential import CredentialError, build_c4
+            from ..governance.credential import CredentialError, build_c4
 
             output = Path(args.output) if args.output else Path(args.run_dir) / "c4.json"
             try:

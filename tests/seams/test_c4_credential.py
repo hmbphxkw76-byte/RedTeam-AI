@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from arsenal.core.credential import build_c4, check_c4
+from arsenal.governance.credential import build_c4, check_c4
 from arsenal.core.events import EventLog
 
 
@@ -109,7 +109,7 @@ def test_build_c4_fails_when_verify_all_false(tmp_path: Path) -> None:
 
 def test_c4_flow_card_fields_are_pointers_only(tmp_path: Path) -> None:
     """W13-T2 (US-6): the C4 flow-card extraction carries pointers, never evidence."""
-    from arsenal.core.credential import C4_FLOW_CARD_FIELDS, c4_flow_card
+    from arsenal.governance.credential import C4_FLOW_CARD_FIELDS, c4_flow_card
 
     assert set(C4_FLOW_CARD_FIELDS) == {
         "credential_id",
