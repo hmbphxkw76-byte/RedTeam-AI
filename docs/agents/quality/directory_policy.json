@@ -266,6 +266,96 @@
       "reason": "engagement 证据树为框架运行时生成件：文件名由生成器冻结（prompt.meta.json、skill.lock.yaml、threat_model.yaml、请求 ID 等），manifest/inventory/事件记录按路径交叉引用，改名即断证据链；与 EX-012 顶层 evidence/** 同类。",
       "owner": "research",
       "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-014",
+      "path": "arsenal/reporting/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-015",
+      "path": "arsenal/governance/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-016",
+      "path": "arsenal/planner/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-017",
+      "path": "arsenal/core/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-018",
+      "path": "arsenal/backends/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-019",
+      "path": "arsenal/weapons/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-020",
+      "path": "arsenal/recon/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-021",
+      "path": "arsenal/campaign/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-022",
+      "path": "arsenal/infrastructure/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
     }
   ],
   "remediation": {
