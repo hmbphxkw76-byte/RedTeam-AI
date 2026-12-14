@@ -39,4 +39,4 @@
 | 负向：D2 误宣闭环 + NEW-x 越界 | 1 | G6/G7 | PASS（BLOCK 命中 G6、G7） |
 
 > 检出率口径：全部负向夹具均须 BLOCK 且命中预期阶段；任一漏检或误报即回修校验器并重跑全量。
-> 2026-12-12 执行结果：`python -m pytest tests/gates/test_closed_loop_gate.py -q` → 8 passed；`python scripts/quality/closed_loop_gate.py --root . --target .planning/closed-loop-dryrun-20261212.md` → PASS（8/8）。检出率 7/7 = 100%，误报 0。
+> 2026-12-12 执行结果：`python -m pytest tests/gates/structure/test_closed_loop_gate.py -q` → 8 passed；`python scripts/quality/closed_loop_gate.py --root . --target .planning/closed-loop-dryrun-20261212.md` → PASS（8/8）。检出率 7/7 = 100%，误报 0。

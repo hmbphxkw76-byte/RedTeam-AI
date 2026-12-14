@@ -6,8 +6,8 @@
 
 | 条款 ID | 源文档定位 | spec 条目 | ticket | 实现/测试落点 | 证据产物 | Gate | 状态 |
 |---|---|---|---|---|---|---|---|
-| AR-02 | gaps AR-02 + skill-layer §7.4/§9.2 | US-1 / IMPL-1~3 | T1 | `arsenal/converter_gateway.py` + fake 后端接线 + report_gen 披露收窄 + 两 SKILL.md 更新 + `tests/gates/test_converter_gateway.py` + `tests/test_converter_registration.py` | 提交 6cc4b45；3 次重跑 raw 逐字节一致、marker 命中保持、转换载荷 sha256 入证据 | L3 UNIT-TESTS + BOUNDARY-DIRECTIONS | 已覆盖-已验证 |
-| AR-04 | gaps AR-04 + optimization-plan §2 | US-2 / IMPL-4~5 | T2 | `skills/README.md`（10 目录：2 executable + 8 capability-doc）+ `scripts/quality/skill_layer_gate.py` + `tests/gates/test_skill_layer_gate.py` | 提交 b162d8d；机校验 PASS registered=10；磁盘↔登记双向零漏项 | skill-layer-gate + registry | 已覆盖-已验证 |
+| AR-02 | gaps AR-02 + skill-layer §7.4/§9.2 | US-1 / IMPL-1~3 | T1 | `arsenal/converter_gateway.py` + fake 后端接线 + report_gen 披露收窄 + 两 SKILL.md 更新 + `tests/gates/pyrit/test_converter_gateway.py` + `tests/test_converter_registration.py` | 提交 6cc4b45；3 次重跑 raw 逐字节一致、marker 命中保持、转换载荷 sha256 入证据 | L3 UNIT-TESTS + BOUNDARY-DIRECTIONS | 已覆盖-已验证 |
+| AR-04 | gaps AR-04 + optimization-plan §2 | US-2 / IMPL-4~5 | T2 | `skills/README.md`（10 目录：2 executable + 8 capability-doc）+ `scripts/quality/skill_layer_gate.py` + `tests/gates/governance/test_skill_layer_gate.py` | 提交 b162d8d；机校验 PASS registered=10；磁盘↔登记双向零漏项 | skill-layer-gate + registry | 已覆盖-已验证 |
 
 ## 偏差与例外登记
 

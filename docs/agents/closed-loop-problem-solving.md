@@ -59,7 +59,7 @@ python scripts/quality/closed_loop_gate.py --root . --target <artifact.md> --jso
 
 - `--target` 为待校验的方案文档（Markdown）；`--json` 省略时仅打印人类可读结论。
 - 判定口径：8/8 阶段 PASS 且退出码 0 才可交付为闭环完成；任一 BLOCK 必须回修后整轮重跑，不得只补差异片段。
-- 装置测试：`python -m pytest tests/gates/test_closed_loop_gate.py -q`，要求 1 个正向档案 + ≥3 个负向档案全部按预期判定，检出率 100%、误报 0。
+- 装置测试：`python -m pytest tests/gates/structure/test_closed_loop_gate.py -q`，要求 1 个正向档案 + ≥3 个负向档案全部按预期判定，检出率 100%、误报 0。
 
 ## 7. 变更控制
 

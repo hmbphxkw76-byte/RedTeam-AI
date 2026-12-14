@@ -471,7 +471,7 @@ class ReportSpec:
 - 门控：沿用 `report_gen` 冻结语义；portable path 相对仓库根；sha256 逐文件；未验证发现永不入正文。
 - 敏感值：spec 不携带明文凭据；`.local.*` 证据只记路径与 sha256，不入正文。
 - 产物落点：exam → `exam/reports/`；engagements → `engagements/<dir>/reports/`；归集归属各自目录（R4/R6 不变）。
-- 守护：fingerprint/契约测试随本变更同批更新；R3 由 `tests/exam/test_boundary.py` 与 `tests/gates/test_boundary_directions.py` 持续断言。
+- 守护：fingerprint/契约测试随本变更同批更新；R3 由 `tests/exam/test_boundary.py` 与 `tests/gates/architecture/test_boundary_directions.py` 持续断言。
 <!-- APPROVED-CHANGE:END -->
 
 ## 5. 目标适配器

@@ -427,6 +427,26 @@
       "reason": "会话记忆日志（append-only，本地 gitignore 不入库）：按日期平铺是时间序结构，加子目录无意义；本地盘面文件数随会话增长，tracked 仅 3 份，CI 干净检出不触发。",
       "owner": "architecture",
       "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-024",
+      "path": "tests/gates/governance/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "门禁族测试模块（2026-12-14 ST-5 tests/gates 七族拆分）：governance 族 10 个测试模块已按门禁族归类于 tests/gates/governance/，族内为同族 cohesive 单元，继续下钻子目录只会碎片化关联测试、无组织增益；flat_file_limit=8 与族规模 8–10 的张力以豁免消解。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-025",
+      "path": "tests/gates/structure/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "门禁族测试模块（2026-12-14 ST-5 tests/gates 七族拆分）：structure 族 9 个测试模块已按门禁族归类于 tests/gates/structure/，含 structure/directory/closed_loop 等结构类门禁的同族 cohesive 单元，继续下钻无组织增益；flat_file_limit=8 与族规模张力以豁免消解。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
     }
   ],
   "remediation": {

@@ -7,10 +7,10 @@
 
 | 条款 ID | 源文档定位 | spec 条目 | ticket | 实现/测试落点 | 证据产物 | Gate | 状态 |
 |---|---|---|---|---|---|---|---|
-| GE-03 | inspection-templates §12 + cicd-plan §4 | US-1 / IMPL-1 | T1 | `scripts/quality/f0_check.py` + `tests/gates/test_f0_check.py` | 提交 2cf2786；全量 pytest 1207 passed | L3 UNIT-TESTS + commit-gate | 已覆盖-已验证 |
-| GE-04 | inspection-templates §12 + cicd-plan §4 | US-2 / IMPL-2 | T2 | `scripts/quality/freeze_source.py` + `tests/gates/test_freeze_source.py` | 提交 2cf2786；全量 pytest 1207 passed | L3 UNIT-TESTS + commit-gate | 已覆盖-已验证 |
-| GE-02 | inspection-templates §12 + framework-v3 §8 | US-3 / IMPL-3 | T3 | `docs_registry_gate.py` REG-TOPIC-DRIFT + ssot-standards §5.1 + registry 两处 source_of_truth_for 补声明 | `tests/gates/test_registry_topic_drift.py` + docs_registry_gate 全绿 | REG-TOPIC-DRIFT / REG-INDEX-MAP | 已覆盖-已验证 |
-| AR-01 | optimization-plan §2 + inspection-templates §9 | US-4 / IMPL-4 | T4 | attack/rag 两 manifest atlas 填充（AML.T0051/T0080/T0015/T0056；T0051.001/T0070，编号经 v2026.07 数据版核验） | `tests/gates/test_attack_skill_manifest.py` AtlasMappingTest | LEGACY-SKILL-ALIGNMENT | 已覆盖-已验证 |
+| GE-03 | inspection-templates §12 + cicd-plan §4 | US-1 / IMPL-1 | T1 | `scripts/quality/f0_check.py` + `tests/gates/commit/test_f0_check.py` | 提交 2cf2786；全量 pytest 1207 passed | L3 UNIT-TESTS + commit-gate | 已覆盖-已验证 |
+| GE-04 | inspection-templates §12 + cicd-plan §4 | US-2 / IMPL-2 | T2 | `scripts/quality/freeze_source.py` + `tests/gates/commit/test_freeze_source.py` | 提交 2cf2786；全量 pytest 1207 passed | L3 UNIT-TESTS + commit-gate | 已覆盖-已验证 |
+| GE-02 | inspection-templates §12 + framework-v3 §8 | US-3 / IMPL-3 | T3 | `docs_registry_gate.py` REG-TOPIC-DRIFT + ssot-standards §5.1 + registry 两处 source_of_truth_for 补声明 | `tests/gates/governance/test_registry_topic_drift.py` + docs_registry_gate 全绿 | REG-TOPIC-DRIFT / REG-INDEX-MAP | 已覆盖-已验证 |
+| AR-01 | optimization-plan §2 + inspection-templates §9 | US-4 / IMPL-4 | T4 | attack/rag 两 manifest atlas 填充（AML.T0051/T0080/T0015/T0056；T0051.001/T0070，编号经 v2026.07 数据版核验） | `tests/gates/structure/test_attack_skill_manifest.py` AtlasMappingTest | LEGACY-SKILL-ALIGNMENT | 已覆盖-已验证 |
 | AR-03 | optimization-plan §2 | US-5 / IMPL-5 | T5 | 载荷 system_prompt_probe_en.txt + 步骤 aia-10（detect/path A）+ SKILL.md 同步 + core_manifest 登记 | 载荷 sha256=53bd32d6… 复核一致 + demo dry-run 冒烟 exit=0 + payload-registry 断言 | LEGACY-ASSET-MANIFEST + TPL-A1 | 已覆盖-已验证 |
 
 ## 偏差与例外登记

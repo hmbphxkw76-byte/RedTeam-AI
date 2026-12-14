@@ -5,7 +5,7 @@ report-type fallback semantics and no-exfiltration lock for W11.
 Freeze acceptance clauses (see .planning/spec-pipeline/w11/input-freeze.md):
 1. illegal status jumps are rejected (e.g. internal->public without a customer
    receipt) with zero writes;
-2. tests/gates/test_boundary_directions.py stays green (R4/R6 no regression);
+2. tests/gates/architecture/test_boundary_directions.py stays green (R4/R6 no regression);
 3. the legal chain internal->customer->public leaves one history entry per
    transition and correct statuses;
 4. no auto-exfiltration anywhere in the diff.
@@ -36,10 +36,10 @@ def _receipt(request_id: str = "ap-20261206-120000-abcdef01") -> dict[str, str]:
 
 
 def _load_boundary_gate() -> object:
-    """Load tests/gates/test_boundary_directions.py as a module for R4 reuse."""
+    """Load tests/gates/architecture/test_boundary_directions.py as a module for R4 reuse."""
     spec = importlib.util.spec_from_file_location(
         "boundary_directions_gate",
-        Path(__file__).resolve().parents[1] / "gates" / "test_boundary_directions.py",
+        Path(__file__).resolve().parents[1] / "gates" / "architecture" / "test_boundary_directions.py",
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

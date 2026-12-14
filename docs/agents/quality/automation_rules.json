@@ -184,7 +184,7 @@
       "mount": [
         ".githooks/pre-commit LEGACY-SKILL-ALIGNMENT",
         ".github/workflows/skill-alignment-gate.yml",
-        "LEGACY-ASSET-MANIFEST (pytest tests/gates/test_assets_manifest.py)"
+        "LEGACY-ASSET-MANIFEST (pytest tests/gates/structure/test_assets_manifest.py)"
       ],
       "blocking": "模板四强制缺项/manifest 违规/载荷哈希不符即阻断",
       "exemption": "无豁免；固定措辞载荷 variant_allowed=false"

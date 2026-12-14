@@ -72,9 +72,9 @@
 | 唤醒词：必治（治理回路） | `agents/prompts/wake-words/bizhi-governance-loop.md` | 封装：`.workbuddy/skills/bizhi/SKILL.md`；偏差回路：`agents/requirement-intake.md` §4 | 门禁覆盖集合 diff 必须为空 |
 | 唤醒词：必解（问题解决完整闭环） | `agents/prompts/wake-words/bixie-closed-loop.md` | 封装：`.workbuddy/skills/bixie/SKILL.md`；规范：`agents/closed-loop-problem-solving.md`；校验器：`scripts/quality/closed_loop_gate.py` | 命中即执行 A→B→C→D 闭环，退出码 1 不得交付为闭环成立 |
 | 问题解决闭环规则与对齐验证流程 | `agents/closed-loop-problem-solving.md` | 可复制正文：`agents/prompts/wake-words/bixie-closed-loop.md`；覆盖台账：`agents/closed-loop-coverage-ledger.md` | 正文 SHA-256 锚定；所有问题解决方案输出均须对齐 |
-| 闭环对齐校验覆盖台账 | `agents/closed-loop-coverage-ledger.md` | 规范：`agents/closed-loop-problem-solving.md` §5；装置：`tests/gates/test_closed_loop_gate.py` | G0–G7 阶段—条款—夹具映射；负向夹具检出率 100% |
+| 闭环对齐校验覆盖台账 | `agents/closed-loop-coverage-ledger.md` | 规范：`agents/closed-loop-problem-solving.md` §5；装置：`tests/gates/structure/test_closed_loop_gate.py` | G0–G7 阶段—条款—夹具映射；负向夹具检出率 100% |
 | 唤醒词：必退（文档退役流水线） | `agents/prompts/wake-words/bitui-retirement-pipeline.md` | 封装：`.workbuddy/skills/bitui/SKILL.md`；规范：`agents/document-retirement-policy.md` | S0–S6 退役流水线，命中即执行 |
-| 文档退役流水线覆盖台账 | `agents/retirement-coverage-ledger.md` | 规范：`agents/document-retirement-policy.md`；装置：`tests/gates/test_retirement_wakeword.py` | S0–S6 阶段—策略条款—检查点覆盖台账 |
+| 文档退役流水线覆盖台账 | `agents/retirement-coverage-ledger.md` | 规范：`agents/document-retirement-policy.md`；装置：`tests/gates/retirement/test_retirement_wakeword.py` | S0–S6 阶段—策略条款—检查点覆盖台账 |
 | 交互协议全文（跨 IDE 可复制） | `agents/prompts/wake-words/prompt-polishing-protocol.md` | 协议正文：`AGENTS.md` §1–4；全文逐字收录，L2-P 不构成新规范源 | 任一侧修改须同步另一侧与用户级记忆 |
 | 研究治理门（G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 报告：`research/reports/gate-report.*`；运行包：`research/runs/**` | 门禁由脚本实现，文档只解释；2026-12-14 起技能副本 `.workbuddy/skills/research/` 已精简移除，权威以全文提示词为准 |
 | 设计文档治理（SSOT、审批、告警闭环） | `agents/architecture-document-governance.md` | 校验标准：`agents/quality/architecture-validation-standards.md`；CI：`agents/quality/architecture-ci-cd.md`；契约：`agents/quality/architecture_contracts.json` | 审批系统说明见 `design/approval/README.md` |
@@ -99,7 +99,7 @@
 | 规划产物治理细则 | `agents/planning-artifacts-policy.md` | 来源：原 `AGENTS.md` §4 细则（ADR-009 外置）；判定核心仍在根契约 §4 | 处置三档 + 7 类 + 治理通道 + 机器边界 |
 | 编码规范（风格、格式、架构契约入口） | `agents/coding-standards.md` | 数值权威：`agents/quality/commit_gate_policy.json`、`.editorconfig`、`agents/quality/architecture_contracts.json` | 叙述权威；机器判定以数值文件为准，阈值调整须 PR 审核 |
 | 测试规范（分层、命名、覆盖判据、验证协议） | `agents/testing-standards.md` | 数值权威：`agents/quality/commit_gate_policy.json`（UNIT-TESTS 范围）；分层基线：`tests/` 九包 | G8 源文档未自带验证程序时按默认四段式协议执行 |
-| PyRIT 集成（版本适配、单轮/多轮攻击、converter、scorer 桥接） | `agents/pyrit-integration-standard.md` | 桥接实现：`arsenal/pyrit_backend.py`、`arsenal/pyrit_converters.py`；真实进程验证：`tests/gates/test_pyrit_bridge_e2e.py` | 版本基线 pyrit==1.2.1（CI pin `config/constraints.txt`）；仅桥接层可 import pyrit |
+| PyRIT 集成（版本适配、单轮/多轮攻击、converter、scorer 桥接） | `agents/pyrit-integration-standard.md` | 桥接实现：`arsenal/pyrit_backend.py`、`arsenal/pyrit_converters.py`；真实进程验证：`tests/gates/pyrit/test_pyrit_bridge_e2e.py` | 版本基线 pyrit==1.2.1（CI pin `config/constraints.txt`）；仅桥接层可 import pyrit |
 | 代理配置（领域文档、issue、分诊标签） | `agents/domain.md` | `agents/issue-tracker.md`；`agents/triage-labels.md` | AGENTS.md 的 G0 配置项 |
 | 治理不降级（精简判定） | `agents/quality/governance-nondegradation-flow.md` | 策略：`agents/quality/commit_gate_policy.json` | 覆盖集合不变式；禁止以“精简”为名降级门禁 |
 | 靶机目标值处理 | `agents/security/target-value-handling.md` | — | 脱敏与占位符规则，影响所有报告 |

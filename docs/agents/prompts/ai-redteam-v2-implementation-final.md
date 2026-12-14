@@ -33,7 +33,7 @@
 `arsenal/contracts/{weapon_schema,budget_policy,handoff_schema,metrics_baseline}.json`，校验：武器入库前 `jsonschema.validate`，失败拒载 fail-loud；代码中禁止硬编码 0.6/0.4/40%（读 policy 文件）。
 
 ### 3.2 断言测试化（含负向用例）
-M1.6 → `tests/contracts/test_weapon_schema.py` + `tests/seams/contract-layer/test_scheduler_gate.py`；M2.5 → `tests/gates/test_pyrit_bridge_e2e.py`；M3.5 → `tests/seams/test_backend_protocol.py`；M7.6 → `tests/seams/contract-layer/test_escalation_state_machine.py`；M5.2 → `tests/release/test_metrics_regression.py`。必须含负向用例（缺 atlas_id 拒载、requires 未证实 blocked 零请求、非白名单键拒、raw 缺版本 FAIL、单次失败不升级、基线劣化红）。
+M1.6 → `tests/contracts/test_weapon_schema.py` + `tests/seams/contract-layer/test_scheduler_gate.py`；M2.5 → `tests/gates/pyrit/test_pyrit_bridge_e2e.py`；M3.5 → `tests/seams/test_backend_protocol.py`；M7.6 → `tests/seams/contract-layer/test_escalation_state_machine.py`；M5.2 → `tests/release/test_metrics_regression.py`。必须含负向用例（缺 atlas_id 拒载、requires 未证实 blocked 零请求、非白名单键拒、raw 缺版本 FAIL、单次失败不升级、基线劣化红）。
 
 ### 3.3 门禁注册
 转正前本地 pre-commit 校验（四契约存在 + weapon schema 通过）；E1 首批契约落地后转正入 `docs/design/` + `docs_registry.json` 注册，commit gate L0–L6/structure_gate 接管（转正动作单列 ticket）。
