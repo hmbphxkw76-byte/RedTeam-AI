@@ -265,36 +265,39 @@ def _file_domain(rel: str) -> str | None:
     return None
 
 
-def _imported_domains(rel: str, tree: ast.AST) -> set[str]:
-    """AST 级提取文件导入的 arsenal 域集合（绝对/相对导入归一化）。"""
+def _imported_domains(rel: str, tree: ast.AST) -> set[tuple[str, str]]:
+    """AST 级提取文件导入的 (arsenal 域, 模块名) 集合（绝对/相对导入归一化）。"""
     own = _file_domain(rel)
     if own is None:
         return set()
-    domains: set[str] = set()
+    pairs: set[tuple[str, str]] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
                 parts = alias.name.split(".")
-                if len(parts) >= 3 and parts[0] == "arsenal":
-                    domains.add(parts[1])
+                if len(parts) >= 2 and parts[0] == "arsenal":
+                    pairs.add((parts[1], alias.name))
         elif isinstance(node, ast.ImportFrom):
             level = node.level or 0
             module = node.module or ""
             if level == 0:
                 parts = module.split(".")
-                if len(parts) >= 3 and parts[0] == "arsenal":
-                    domains.add(parts[1])
+                if len(parts) >= 2 and parts[0] == "arsenal":
+                    for alias in node.names:
+                        pairs.add((parts[1], f"{module}.{alias.name}"))
             else:
                 # 相对导入：level 1 = 本包（本域）；level 2 = arsenal 根
                 if level == 1:
-                    domains.add(own)
+                    for alias in node.names:
+                        pairs.add((own, f"{own}.{alias.name}"))
                 elif level >= 2 and module:
                     parts = module.split(".")
                     head = parts[0] if parts[0] != "arsenal" else (parts[1] if len(parts) > 1 else "")
                     if head and head != own:
-                        domains.add(head)
-    domains.discard(own)
-    return domains
+                        for alias in node.names:
+                            pairs.add((head, f"{module}.{alias.name}"))
+    pairs = {(d, m) for d, m in pairs if d != own}
+    return pairs
 
 
 # 跨域共享层豁免：不参与 MISPLACED 检测（它们的存在意义就是被多域导入）
@@ -322,15 +325,15 @@ def check_domain_dependencies(root: Path) -> list[dict[str, str]]:
             tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
         except SyntaxError:
             continue
-        for imported in _imported_domains(rel, tree):
+        for imported_domain, imported_module in _imported_domains(rel, tree):
             if domain == "core":
                 # core → 域方向违规（既存债：WARN 登记，整改后转 BLOCK）
                 results.append(result(
                     "RULE-DEP-DIRECTION", "WARN",
-                    f"{rel} 依赖 arsenal.{imported}：core 禁止依赖任何域，方向应为 域 → core",
+                    f"{rel} 依赖 {imported_module}：core 禁止依赖任何域，方向应为 域 → core",
                 ))
-            if imported != domain:
-                imported_by.setdefault(f"arsenal.{imported}.{path.stem}", set()).add(domain)
+            if imported_domain != domain:
+                imported_by.setdefault(imported_module, set()).add(domain)
 
     for module, importer_domains in sorted(imported_by.items()):
         parts = module.split(".")
