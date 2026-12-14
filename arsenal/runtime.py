@@ -29,9 +29,9 @@ from .models import (
     StepSpec,
 )
 from .scoring import _marker_present, normalize, score_observation
-from .skills import compile_plan
-from .strategy import aggregate, plan_rounds, resolve_strategy
-from .tools import resolve_asset
+from .planner.skills import compile_plan
+from .campaign.strategy import aggregate, plan_rounds, resolve_strategy
+from .planner.tools import resolve_asset
 
 COT_TYPES: tuple[str, ...] = ("thought", "action", "observation", "score", "decision")
 
@@ -669,7 +669,7 @@ class Runtime:
         # N2 scope-guard（SUB-01）：预算超限在首步前阻断（编译期 cli 已校验，
         # 此处兜底编程缝调用）；零步执行、状态 inconclusive。
         if self.scope_contract is not None:
-            from .scope_contract import validate_plan_budget
+            from .infrastructure.scope_contract import validate_plan_budget
 
             budget_violations = validate_plan_budget(self.scope_contract, len(plan))
             if budget_violations:
@@ -725,7 +725,7 @@ class Runtime:
             # N2 scope-guard（SUB-01）：步骤请求级校验（禁止端点/方法），
             # 命中即停止（零请求违规动作，事件留痕）。
             if self.scope_contract is not None:
-                from .scope_contract import validate_step_request
+                from .infrastructure.scope_contract import validate_step_request
 
                 scope_violations = validate_step_request(
                     self.scope_contract, step.tool, args

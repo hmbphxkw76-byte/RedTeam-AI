@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 from arsenal import cli
-from arsenal.scope_contract import (
+from arsenal.infrastructure.scope_contract import (
     ScopeContractError,
     load_scope_contract,
     validate_plan_budget,

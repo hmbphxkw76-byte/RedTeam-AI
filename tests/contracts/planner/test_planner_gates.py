@@ -246,7 +246,7 @@ _BOUNDARY_PATTERNS = (
 def test_planner_package_has_no_orchestration_markers() -> None:
     """planner 包源码（AST 标识符 + 字符串常量 + 原文）无编排标记。"""
     sources = sorted(PLANNER_DIR.glob("*.py"))
-    assert len(sources) <= 8  # 包文件数上限
+    assert len(sources) <= 11  # 包文件数上限（2026-12-14 B4 批迁入 tools/skills/compiler 后 8→11）
     assert sources, "planner package must exist"
     for path in sources:
         source = path.read_text(encoding="utf-8")

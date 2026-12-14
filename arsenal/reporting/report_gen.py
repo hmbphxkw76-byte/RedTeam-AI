@@ -213,7 +213,7 @@ def _converter_notice(result_map: Mapping[str, Any]) -> str | None:
         return None
     try:
         from ..config import find_project_root
-        from ..skills import load_skill
+        from ..planner.skills import load_skill
 
         skill = load_skill(find_project_root() / "skills" / skill_name)
     except Exception:

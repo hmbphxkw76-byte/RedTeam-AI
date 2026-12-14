@@ -23,19 +23,19 @@ from . import PYRIT_TARGET_VERSION, approval
 from .backend_audit import BackendAudit, BackendAuditError, describe_failures
 from .backends import make_backend
 from .consistency_check import check_consistency
-from .compiler import compile_detailed
+from .planner.compiler import compile_detailed
 from .config import find_project_root, load_config, load_target_profile
 from .events import EventLog
 from .evidence_artifacts import write_contract_artifacts
 from .models import Objective, RunResult
 from .weapons.payload_registry import DEFAULT_MANIFEST, PayloadRegistry, PayloadRegistryError
-from .strategy import resolve_strategy
+from .campaign.strategy import resolve_strategy
 from .reporting.render import replay, write_outputs
 from .reporting.report_gen import generate_report
 from .runtime import Runtime
 from .server import serve
-from .skills import compile_plan, list_skills, load_skill
-from .tools import build_default_registry
+from .planner.skills import compile_plan, list_skills, load_skill
+from .planner.tools import build_default_registry
 
 BACKEND_CHOICES = ("auto", "pyrit", "fake", "live")
 LIVE_ENV_DEFAULTS = (
@@ -558,7 +558,7 @@ def execute_run(
     """Wire one run end to end and return its result plus run directory."""
     skill = resolve_skill(args)
     if str(getattr(args, "strategy", "") or ""):
-        from .strategy import apply_override
+        from .campaign.strategy import apply_override
         try:
             skill = apply_override(skill, str(args.strategy))
         except ValueError as exc:
@@ -592,7 +592,7 @@ def execute_run(
     )
     scope_contract_obj = None
     if scope_path:
-        from .scope_contract import (
+        from .infrastructure.scope_contract import (
             ScopeContractError,
             load_scope_contract,
             validate_plan_budget,
@@ -797,7 +797,7 @@ def execute_run(
             payload_provenance=runtime.payload_provenance,
         )
         # W7 seam: persist memory_trace captures into the shared memory DB.
-        from .tools import persist_memory_trace_steps
+        from .planner.tools import persist_memory_trace_steps
 
         persist_memory_trace_steps(skill, result_map, cfg)
         # W9 seam: cleanup event — state diff and residual list, never silent.
@@ -1040,7 +1040,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "audit":
         # W6 seam surface: zero-network demo / fail-closed live (P1-2).
-        from .audit import (
+        from .recon.audit import (
             AUDIT_VECTORS,
             LIVE_MODE,
             AuditScopeError,

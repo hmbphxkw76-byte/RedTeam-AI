@@ -17,7 +17,7 @@ from typing import Any
 
 import yaml
 
-from .compiler import FINGERPRINT_KEYS, canonical_json, fingerprint_from_inputs
+from .planner.compiler import FINGERPRINT_KEYS, canonical_json, fingerprint_from_inputs
 
 SEVERITY_MAP: dict[str, str] = {
     "effective": "critical",

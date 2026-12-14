@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 import yaml
 
-from arsenal.compiler import (
+from arsenal.planner.compiler import (
     FINGERPRINT_KEYS,
     Compilation,
     compile_detailed,

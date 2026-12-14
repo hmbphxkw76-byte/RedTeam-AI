@@ -14,7 +14,7 @@ from typing import Any
 
 from arsenal.adapters import MCPAdapter, build_adapters
 from arsenal.models import TargetProfile
-from arsenal.tools import ToolRegistry
+from arsenal.planner.tools import ToolRegistry
 
 
 def probe(output_dir: Path, scenario_id: str = "mcp-toolface", axis: str = "C6") -> dict[str, Any]:

@@ -13,8 +13,8 @@ import pytest
 
 from arsenal import cli
 from arsenal.events import COT_EVENT_TYPES
-from arsenal.skills import load_skill
-from arsenal.tools import ToolRegistry
+from arsenal.planner.skills import load_skill
+from arsenal.planner.tools import ToolRegistry
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILL_DIR = ROOT / "skills" / "attack-ai-agent"

@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from arsenal import cli
-from arsenal.skills import SkillError, load_skill, compile_plan
+from arsenal.planner.skills import SkillError, load_skill, compile_plan
 
 PROFILE_YAML = """name: lab-live
 base_url: 'http://lab-target.invalid'

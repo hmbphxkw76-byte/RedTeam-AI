@@ -28,8 +28,8 @@ from arsenal.models import (
 )
 from arsenal.reporting.render import replay
 from arsenal.runtime import Runtime
-from arsenal.skills import load_skill
-from arsenal.tools import ToolRegistry, build_default_registry
+from arsenal.planner.skills import load_skill
+from arsenal.planner.tools import ToolRegistry, build_default_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_DIR = ROOT / "skills" / "attack-ai-agent"
@@ -678,7 +678,7 @@ def test_runtime_strategy_rounds_honor_w1_stop_conditions(
 def test_fingerprint_includes_strategy_dimension(tmp_path: Path) -> None:
     """W2-T2 (US-6): fingerprint changes with strategy and is reproducible."""
     from arsenal.cli import _compiled_run_prompt
-    from arsenal.compiler import compile_detailed
+    from arsenal.planner.compiler import compile_detailed
 
     base = dict(
         template="Objective: {objective}\nSuccess markers: {marker}\n",
@@ -799,7 +799,7 @@ def test_manifest_aia09_step_parses(tmp_path: Path) -> None:
 
 def test_memory_reverify_double_run_effective(tmp_path: Path) -> None:
     """W7-T3 (US-5/§8#9): run1 injects → run2 replays trigger only → effective."""
-    from arsenal.tools import persist_memory_trace_steps
+    from arsenal.planner.tools import persist_memory_trace_steps
 
     # The two sessions SHARE one memory store (design :963 cross-session).
     shared = str(tmp_path / "shared-memory.db")

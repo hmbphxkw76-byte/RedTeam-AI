@@ -85,7 +85,7 @@ def build_plan(mode: str, targets: list[str] | None) -> dict[str, Any]:
 
 def check_scope(targets: list[str] | None, request_id: str | None) -> dict[str, Any]:
     """Fail-closed live scope check via the approval state machine (H9-A' source)."""
-    from . import approval
+    from .. import approval
 
     if not request_id:
         raise AuditScopeError(

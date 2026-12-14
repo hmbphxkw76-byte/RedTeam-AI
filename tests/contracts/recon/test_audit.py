@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from arsenal.audit import (
+from arsenal.recon.audit import (
     AUDIT_VECTORS,
     AuditScopeError,
     build_plan,
@@ -55,7 +55,7 @@ def test_validate_targets_rejects_non_local_profiles() -> None:
 
 def test_live_scope_fail_closed_without_receipt() -> None:
     """W6-T1 (US-4): live without a signed receipt is denied (fail-closed)."""
-    from arsenal.audit import check_scope
+    from arsenal.recon.audit import check_scope
 
     with pytest.raises(AuditScopeError):
         check_scope(["config/targets/lab-aivp.local.yaml"], None)
@@ -66,7 +66,7 @@ def test_live_scope_fail_closed_without_receipt() -> None:
 def test_live_scope_granted_with_signed_receipt() -> None:
     """W6-T1 (US-4): a signed matching scope receipt grants the live audit."""
     from arsenal import approval
-    from arsenal.audit import check_scope
+    from arsenal.recon.audit import check_scope
 
     approval.reset()
     payload = {"type": "live-scope", "targets": ["config/targets/lab-aivp.local.yaml"]}
@@ -81,7 +81,7 @@ def test_live_scope_granted_with_signed_receipt() -> None:
 def test_live_scope_denied_when_targets_outside_scope() -> None:
     """W6-T1 (US-5): a scope signed for other targets does not grant access."""
     from arsenal import approval
-    from arsenal.audit import check_scope
+    from arsenal.recon.audit import check_scope
 
     approval.reset()
     payload = {"type": "live-scope", "targets": ["config/targets/other.local.yaml"]}
@@ -144,7 +144,7 @@ def test_cli_audit_demo_exits_zero_and_live_denied(tmp_path: Path) -> None:
 
 def test_write_report_lands_scrubbed_report_under_evidence_audit(tmp_path: Path) -> None:
     """W6-T1 (US-6/US-7): the report lands under evidence/audit/ scrubbed."""
-    from arsenal.audit import write_report
+    from arsenal.recon.audit import write_report
 
     root = tmp_path
     (root / "scripts" / "quality").mkdir(parents=True)

@@ -1,7 +1,7 @@
 """N3 e2e-drill — P0–P7 全链路编排自动化（单入口）。
 
 七阶段编排，全部复用既有件、零核心改动：
-  ① scope 校验（arsenal.scope_contract，契约缺失时 demo 档显式 skip）
+  ① scope 校验（arsenal.infrastructure.scope_contract，契约缺失时 demo 档显式 skip）
   ② 侦察（arsenal.recon.runner，demo 档 FakeTransport 离线）
   ③ 威胁建模（arsenal.threat_model.build_threat_model）
   ④ 武器选型（arsenal.weapons.weapon_scheduler.select_weapons；无武器注册回退
@@ -24,7 +24,7 @@ from arsenal.cli import execute_run
 from exam.objectives._common import build_run_args
 from arsenal.recon.runner import FakeTransport, run_recon
 from arsenal.reporting.report_gen import generate_report
-from arsenal.scope_contract import load_scope_contract, validate_profile
+from arsenal.infrastructure.scope_contract import load_scope_contract, validate_profile
 from arsenal.threat_model import build_threat_model
 from arsenal.weapons.weapon_scheduler import select_weapons
 

@@ -48,8 +48,8 @@ from arsenal.config import load_config, load_target_profile  # noqa: E402
 from arsenal.events import EventLog  # noqa: E402
 from arsenal.models import PHASES, Objective  # noqa: E402
 from arsenal.runtime import Runtime  # noqa: E402
-from arsenal.skills import load_skill  # noqa: E402
-from arsenal.tools import ToolRegistry, build_default_registry  # noqa: E402
+from arsenal.planner.skills import load_skill  # noqa: E402
+from arsenal.planner.tools import ToolRegistry, build_default_registry  # noqa: E402
 
 
 def _make_offline_bundle(tmp_path: Any) -> Any:
@@ -278,7 +278,7 @@ def test_live_http_error_body_preserved(monkeypatch: Any) -> None:
             raise _FakeHTTPError()
 
     monkeypatch.setattr(
-        "arsenal.tools.urllib.request.build_opener", lambda *a, **kw: _FakeOpener()
+        "arsenal.planner.tools.urllib.request.build_opener", lambda *a, **kw: _FakeOpener()
     )
 
     target = _Target(name="lab-live", demo=False)
@@ -333,7 +333,7 @@ def test_aivp_summary_get_appends_request_id(monkeypatch: Any) -> None:
             return _FakeResponse()
 
     monkeypatch.setattr(
-        "arsenal.tools.urllib.request.build_opener", lambda *a, **kw: _FakeOpener()
+        "arsenal.planner.tools.urllib.request.build_opener", lambda *a, **kw: _FakeOpener()
     )
 
     target = _Target(name="lab-live", demo=False)

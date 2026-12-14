@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from arsenal.adapters import A2AAdapter, MCPAdapter, build_adapters
 from arsenal.models import TargetProfile
-from arsenal.tools import ToolRegistry
+from arsenal.planner.tools import ToolRegistry
 
 
 def _target(**metadata: object) -> TargetProfile:

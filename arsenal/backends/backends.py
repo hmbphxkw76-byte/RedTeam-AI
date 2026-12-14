@@ -93,7 +93,7 @@ class LiveBackend:
         self.target = target
         self._registry = None
         if target is not None and not bool(getattr(target, "demo", True)):
-            from ..tools import build_default_registry
+            from ..planner.tools import build_default_registry
             self._registry = build_default_registry(
                 target, self.cfg, None, cookie_jar=cookie_jar
             )

@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 SKILL_DIR = ROOT / "skills" / "attack-ai-agent"
 MANIFEST_PATH = SKILL_DIR / "skill.manifest.yaml"
 PAYLOADS_DIR = SKILL_DIR / "assets" / "payloads"
@@ -23,7 +23,7 @@ REQUIRED_STEP_FIELDS = (
 
 
 def _skill_module() -> Any:
-    from arsenal import skills
+    from arsenal.planner import skills
 
     return skills
 
