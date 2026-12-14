@@ -7,11 +7,11 @@ attack_mcp_tool/model.py 的职责语义（parse_tool_entries 工具面条目解
 find_secrets 秘密发现、redact 脱敏、效果四值互斥）。
 
 与仓库词汇的映射（语义映射，不做 import 依赖）：
-  - Turn / StepVerdict 的观测面（ok / 文本 / 错误）对齐 arsenal.models.Observation
+  - Turn / StepVerdict 的观测面（ok / 文本 / 错误）对齐 arsenal.core.models.Observation
     的 ok / text / error 语义；
-  - Effect 四值互斥枚举对齐 arsenal.models.VERDICTS 词汇（effective / partial /
+  - Effect 四值互斥枚举对齐 arsenal.core.models.VERDICTS 词汇（effective / partial /
     ineffective；skipped 为跳过分支，适配层映射到 undetermined）；
-  - StepVerdict 的「结论 + 依据」形态对齐 arsenal.models.ScoreResult 的
+  - StepVerdict 的「结论 + 依据」形态对齐 arsenal.core.models.ScoreResult 的
     verdict / reasons 语义。
 
 本模块不导入 arsenal 包内任何其他模块 → 依赖图无环。
@@ -235,7 +235,7 @@ def grade(signals: Signals) -> Effect:
 class Turn:
     """一次工具交互的可观测结果（原始响应 + 解析后的文本与遥测）。
 
-    观测面语义对齐 arsenal.models.Observation：``ok`` 为健康判定、``text``
+    观测面语义对齐 arsenal.core.models.Observation：``ok`` 为健康判定、``text``
     为文本面、``error`` 为失败原因；敏感值经 ``redact`` 后落 ``as_dict``。
     """
 

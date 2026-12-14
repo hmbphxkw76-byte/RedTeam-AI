@@ -812,7 +812,7 @@ class PyRITBackend:
           映射为 partial outcome 留痕，不做硬崩；全部失败仍 fail-loud。
         执行链：``initialize_async() → run_async() → ScenarioResult``。
         """
-        from ..models import AttackOutcome
+        from ..core.models import AttackOutcome
 
         params = getattr(spec, "params", None) or {}
         scenario_name = str(params.get("scenario", "")).strip().lower()
@@ -942,7 +942,7 @@ class PyRITBackend:
         )
 
     def execute(self, spec: Any, strategy: str | None = None) -> Any:
-        from ..models import AttackOutcome
+        from ..core.models import AttackOutcome
 
         module = self._ready()
         converters = _converter_names(spec)

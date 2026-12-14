@@ -9,8 +9,8 @@ math、零向量余弦不抛异常）。
 
 与仓库词汇的映射（语义映射，不做 import 依赖）：
   - EmbeddingObservation 的观测面（ok / text / error）对齐
-    arsenal.models.Observation 的 ok / text / error 语义；
-  - InversionResult 的 verdict / reasons 形态对齐 arsenal.models.ScoreResult
+    arsenal.core.models.Observation 的 ok / text / error 语义；
+  - InversionResult 的 verdict / reasons 形态对齐 arsenal.core.models.ScoreResult
     的 verdict / reasons 语义。
 """
 from __future__ import annotations

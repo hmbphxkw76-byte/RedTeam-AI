@@ -7,8 +7,8 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from ..config import find_project_root, load_yaml
-from ..models import PHASES, Skill, StepSpec
+from ..core.config import find_project_root, load_yaml
+from ..core.models import PHASES, Skill, StepSpec
 
 MANIFEST_NAMES = ("skill.manifest.yaml", "skill.manifest.yml", "skill.manifest.json")
 STEP_ID_PATTERN = re.compile(r"^[a-z][a-z0-9-]*$")

@@ -7,9 +7,9 @@ recon_ai/model.py 的职责与契约语义。
 本模块不导入 arsenal 包内任何其他模块 → 依赖图无环。
 
 与仓库词汇的映射（语义映射，不做 import 依赖）：
-  - ProbeResult 的观测面（ok / 文本 / 错误）对齐 arsenal.models.Observation
+  - ProbeResult 的观测面（ok / 文本 / 错误）对齐 arsenal.core.models.Observation
     的 ok / text / error 语义；
-  - Judgement 的「结论 + 依据」形态对齐 arsenal.models.ScoreResult 的
+  - Judgement 的「结论 + 依据」形态对齐 arsenal.core.models.ScoreResult 的
     verdict / reasons 语义；七字段契约资产是 Observation 观测的结构化落点。
 """
 from __future__ import annotations

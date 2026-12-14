@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 try:  # models.py is authored by a concurrent agent; keep this seam usable alone
-    from .models import Observation
+    from ..core.models import Observation
 except ImportError:  # pragma: no cover - exercised until models.py lands
 
     @dataclass

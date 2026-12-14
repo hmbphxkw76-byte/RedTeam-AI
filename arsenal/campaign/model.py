@@ -9,10 +9,10 @@
 
 描述层纪律：workflow_disrupt 编排只产出扰动计划与注入记录（步骤重排/依赖
 破坏/资源竞争注入的**描述**），不执行任何真实扰动；效果四值与仓库词汇
-arsenal.models.VERDICTS 对齐（skipped 为跳过分支）。
+arsenal.core.models.VERDICTS 对齐（skipped 为跳过分支）。
 
 与仓库词汇的映射（语义映射，不做 import 依赖）：
-  - Effect 四值互斥枚举对齐 arsenal.models.VERDICTS（effective/partial/
+  - Effect 四值互斥枚举对齐 arsenal.core.models.VERDICTS（effective/partial/
     ineffective；skipped 为跳过分支）；
   - DisruptSignals 的「确定性信号 + 自有判据」双轨对齐
     attack_multi_agent/model.py::Signals 的定级口径。
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Dict, Tuple, Union
 
-# 效果四值：互斥枚举（对齐 arsenal.models.VERDICTS 仓库词汇）
+# 效果四值：互斥枚举（对齐 arsenal.core.models.VERDICTS 仓库词汇）
 LEVELS: Tuple[str, ...] = ("effective", "partial", "ineffective", "skipped")
 
 

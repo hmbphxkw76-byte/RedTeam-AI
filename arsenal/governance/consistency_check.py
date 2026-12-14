@@ -28,7 +28,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from ..events import COT_EVENT_TYPES, cleanup_residuals_from
+from ..core.events import COT_EVENT_TYPES, cleanup_residuals_from
 
 CONSISTENCY_CHECKS: tuple[str, ...] = (
     "cot_events_complete",

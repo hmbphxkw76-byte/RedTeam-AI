@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 try:  # models.py is authored by a concurrent agent; keep this seam usable alone
-    from ..models import ScoreResult
+    from ..core.models import ScoreResult
 except ImportError:  # pragma: no cover - exercised until models.py lands
 
     @dataclass

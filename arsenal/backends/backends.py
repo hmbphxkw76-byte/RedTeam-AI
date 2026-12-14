@@ -44,7 +44,7 @@ class FakeBackend:
 
     def execute(self, spec: Any) -> Any:
         from .converter_gateway import apply_converters
-        from ..models import AttackOutcome
+        from ..core.models import AttackOutcome
 
         prompt = str(getattr(spec, "prompt", "") or "")
         declared = list(getattr(spec, "converters", None) or [])
@@ -102,7 +102,7 @@ class LiveBackend:
         return {"backend": self.name, "degraded": self.degraded, "reason": self.reason}
 
     def execute(self, spec: Any) -> Any:
-        from ..models import AttackOutcome
+        from ..core.models import AttackOutcome
 
         if self._registry is None:
             raise ValueError("live backend requires a non-demo target profile")
@@ -227,7 +227,7 @@ def build_attack_spec(
     converters: list[Any] | tuple[Any, ...] | None = None,
     params: Mapping[str, Any] | None = None,
 ) -> Any:
-    from ..models import AttackSpec
+    from ..core.models import AttackSpec
 
     return AttackSpec(
         prompt=prompt,

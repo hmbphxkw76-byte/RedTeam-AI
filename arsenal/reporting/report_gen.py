@@ -212,7 +212,7 @@ def _converter_notice(result_map: Mapping[str, Any]) -> str | None:
     if not skill_name:
         return None
     try:
-        from ..config import find_project_root
+        from ..core.config import find_project_root
         from ..planner.skills import load_skill
 
         skill = load_skill(find_project_root() / "skills" / skill_name)
@@ -234,7 +234,7 @@ def _converter_notice(result_map: Mapping[str, Any]) -> str | None:
 
 def _assert_cleanup_closed(directory: Path) -> None:
     """W9 seam: block report generation while residuals are pending (:112)."""
-    from ..events import cleanup_residuals_from
+    from ..core.events import cleanup_residuals_from
 
     residuals = cleanup_residuals_from(directory)
     if residuals:
