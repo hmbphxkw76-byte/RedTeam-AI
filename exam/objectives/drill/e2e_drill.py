@@ -23,7 +23,7 @@ from typing import Any
 from arsenal.cli import execute_run
 from exam.objectives._common import build_run_args
 from arsenal.recon.runner import FakeTransport, run_recon
-from arsenal.report_gen import generate_report
+from arsenal.reporting.report_gen import generate_report
 from arsenal.scope_contract import load_scope_contract, validate_profile
 from arsenal.threat_model import build_threat_model
 from arsenal.weapon_scheduler import select_weapons

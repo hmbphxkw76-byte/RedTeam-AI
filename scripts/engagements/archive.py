@@ -15,7 +15,7 @@ report→reports/、demo→evidence/。
 R4 自检：归档目标的 resolved 路径必须位于该客户 resolved 目录内；违规即回滚
 （删除副本）并退出码 3。归档路径由发现的 dir_name 计算，零硬编码客户名。
 
-报告落库（kind=report）：懒加载 ``arsenal.report_adapter``（仓库唯一的报告
+报告落库（kind=report）：懒加载 ``arsenal.reporting.report_adapter``（仓库唯一的报告
 生成器），装配 ReportSpec 字段并写出到客户 reports/——本脚本只装配，不实现
 生成逻辑；明文实值不入 spec，证据只记路径与 sha256。
 
@@ -153,10 +153,10 @@ def archive(
             "observed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "source": "engagement-archive",
         }
-        # 懒加载：报告生成器全仓仅此一份（arsenal.report_adapter，方案 B）。
-        from arsenal import report_adapter
+        # 懒加载：报告生成器全仓仅此一份（arsenal.reporting.report_adapter，方案 B）。
+        from arsenal.reporting.report_adapter import build_spec, write_report
 
-        spec_obj = report_adapter.build_spec(
+        spec_obj = build_spec(
             context="engagement",
             subject_id=engagement_id,
             title=note or engagement_id,
@@ -166,7 +166,7 @@ def archive(
             axis="",
             extra=(),
         )
-        report_adapter.write_report(spec_obj, target_dir)
+        write_report(spec_obj, target_dir)
 
     return target, sha
 

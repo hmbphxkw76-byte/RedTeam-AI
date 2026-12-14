@@ -26,7 +26,7 @@ from arsenal.models import (
     ScoreResult,
     StepResult,
 )
-from arsenal.render import replay
+from arsenal.reporting.render import replay
 from arsenal.runtime import Runtime
 from arsenal.skills import load_skill
 from arsenal.tools import ToolRegistry, build_default_registry
@@ -919,7 +919,7 @@ def test_result_json_records_degraded_auto_fallback(
 ) -> None:
     """auto with an unavailable PyRIT degrades to fake: degraded=true and a
     non-empty reason land in result.json; the report never claims PyRIT success."""
-    from arsenal import pyrit_backend
+    from arsenal.backends import pyrit_backend
     from arsenal.backends import PyRITUnavailableError
 
     def unavailable() -> object:
@@ -948,7 +948,7 @@ def test_result_json_records_explicit_pyrit_orchestration(
 ) -> None:
     """Explicit `--backend pyrit` through the orchestration bridge: result.json
     says backend=pyrit, degraded=false, no stale degrade reason."""
-    from arsenal import pyrit_backend
+    from arsenal.backends import pyrit_backend
 
     module = _orchestrated_pyrit_for_runtime()
     monkeypatch.setattr(pyrit_backend, "_import_pyrit_module", lambda: module)

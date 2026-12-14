@@ -1,7 +1,7 @@
 """Report spec assembly for exam scenarios (plan B batch, issue #197).
 
 Builds a plain dict whose keys are exactly the frozen ``ReportSpec`` fields
-(docs/design/skill-layer.md §4.5); the adapter in ``arsenal.report_adapter``
+(docs/design/skill-layer.md §4.5); the adapter in ``arsenal.reporting.report_adapter``
 owns the dataclass — this module deliberately holds no adapter import so the
 exam side stays decoupled and testable offline.
 """

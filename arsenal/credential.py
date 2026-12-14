@@ -18,8 +18,8 @@ from pathlib import Path
 from typing import Any
 
 from .events import canonical_json
-from .render import replay
-from .report_gen import sha256_file
+from .reporting.render import replay
+from .reporting.report_gen import sha256_file
 
 _C4_FILENAME = "c4.json"
 _SENSITIVE_KEY_PARTS: tuple[str, ...] = (

@@ -124,7 +124,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         # lazy + stub-safe: import_module consults sys.modules first, so tests
         # can substitute the adapter without ordering dependence.
-        report_adapter = importlib.import_module("arsenal.report_adapter")
+        report_adapter = importlib.import_module("arsenal.reporting.report_adapter")
 
         report_spec = report_adapter.build_spec(spec_dict)
         output_path = report_adapter.write_report(report_spec, Path(str(args.output)))

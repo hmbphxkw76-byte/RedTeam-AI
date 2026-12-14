@@ -42,7 +42,8 @@ _embedded_json = _render_seam._embedded_json
 rendered = _render_seam.rendered
 run_dir = _render_seam.run_dir
 
-from arsenal import render, server  # noqa: E402
+from arsenal.reporting import render  # noqa: E402
+from arsenal import server  # noqa: E402
 
 
 def test_five_files_exist(rendered: Path) -> None:

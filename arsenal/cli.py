@@ -30,8 +30,8 @@ from .evidence_artifacts import write_contract_artifacts
 from .models import Objective, RunResult
 from .payload_registry import DEFAULT_MANIFEST, PayloadRegistry, PayloadRegistryError
 from .strategy import resolve_strategy
-from .render import replay, write_outputs
-from .report_gen import generate_report
+from .reporting.render import replay, write_outputs
+from .reporting.report_gen import generate_report
 from .runtime import Runtime
 from .server import serve
 from .skills import compile_plan, list_skills, load_skill
@@ -1210,7 +1210,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "matrix":
         # W5 seam surface: read-only cross-target aggregation (P0-4).
-        from .matrix import group_by_fingerprint, load_run, render_matrix
+        from .reporting.matrix import group_by_fingerprint, load_run, render_matrix
 
         rows = [load_run(Path(directory)) for directory in args.run_dirs]
         groups = group_by_fingerprint(rows)

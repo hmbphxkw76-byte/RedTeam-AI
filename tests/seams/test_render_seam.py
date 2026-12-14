@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from arsenal import render, report_gen, server  # noqa: E402
+from arsenal.reporting import render, report_gen  # noqa: E402
+from arsenal import server  # noqa: E402
 
 OUTPUT_FILES = ("events.json", "summary.json", "timeline.md", "evidence.md", "cot.html")
 COT_TYPES = ("thought", "action", "observation", "score", "decision")
@@ -412,8 +413,8 @@ def test_no_loopback_ip_literal_in_project_python() -> None:
 
 def test_source_files_are_utf8_lf_with_eof_newline() -> None:
     files = [
-        ROOT / "arsenal" / "render.py",
-        ROOT / "arsenal" / "report_gen.py",
+        ROOT / "arsenal" / "reporting" / "render.py",
+        ROOT / "arsenal" / "reporting" / "report_gen.py",
         ROOT / "arsenal" / "server.py",
         ROOT / "scripts" / "build_success_report.py",
     ]

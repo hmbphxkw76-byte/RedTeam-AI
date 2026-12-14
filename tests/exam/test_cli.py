@@ -14,7 +14,7 @@ from exam.registry import SCENARIOS
 
 
 class _StubAdapter:
-    """Report-adapter stub standing in for arsenal.report_adapter."""
+    """Report-adapter stub standing in for arsenal.reporting.report_adapter."""
 
     def __init__(self) -> None:
         self.build_spec_calls: list[object] = []
@@ -55,7 +55,7 @@ def test_report_subcommand_builds_spec_via_adapter(
         json.dumps({"backend": "fake", "status": "success_stealth"}), encoding="utf-8"
     )
     stub = _StubAdapter()
-    monkeypatch.setitem(sys.modules, "arsenal.report_adapter", stub)
+    monkeypatch.setitem(sys.modules, "arsenal.reporting.report_adapter", stub)
     output = tmp_path / "out" / "report.md"
     exit_code = main(
         ["report", "agent-injection", "--run-dir", str(run_dir), "--output", str(output)]
