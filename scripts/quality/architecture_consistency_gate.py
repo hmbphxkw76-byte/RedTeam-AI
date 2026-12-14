@@ -337,7 +337,9 @@ def check_domain_dependencies(root: Path) -> list[dict[str, str]]:
 
     for module, importer_domains in sorted(imported_by.items()):
         parts = module.split(".")
-        domain = parts[1]
+        # key 为 imported_module 原值：绝对导入带 arsenal. 前缀（域在 parts[1]），
+        # 相对导入无前缀（域在 parts[0]）；统一归一化为域名
+        domain = parts[1] if parts[0] == "arsenal" else parts[0]
         if domain in _MISPLACED_EXEMPT_DOMAINS or len(importer_domains) < 2:
             continue
         importers = ", ".join(sorted(importer_domains))
