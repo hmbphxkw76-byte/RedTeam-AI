@@ -34,6 +34,41 @@ DEFAULT_POLICY: dict[str, Any] = {
 }
 PLACEHOLDER = re.compile(r"<(name|domain)>")
 
+# 语义级域建议（建议 1）：文件名 token → 域章程关键词映射，按特异性排序。
+# 关键词取自各域 __init__.py 章程与兄弟模块职责；命中即给出 arsenal/<域>/ 落位建议。
+_DOMAIN_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("reporting", ("report", "matrix", "render", "assemble", "cleanup", "adapter")),
+    ("weapons", ("weapon", "contract", "payload", "mutator", "scheduler",
+                 "executor", "param", "registry")),
+    ("recon", ("audit", "probe", "recon", "evidence", "fingerprint", "asset")),
+    ("planner", ("plan", "compiler", "skill", "supervision", "tool_governance")),
+    ("governance", ("approval", "scoring", "escalation", "review", "consistency",
+                    "judge", "metrics", "alignment", "batch_review", "standards")),
+    ("campaign", ("campaign", "workflow", "effect", "disrupt")),
+    ("threat_model", ("threat", "model")),
+    ("contracts", ("schema", "budget", "handoff", "baseline")),
+    ("supply_chain", ("supply", "pickle", "modelscan", "poison")),
+    ("backends", ("backend", "pyrit", "converter", "gateway")),
+    ("infrastructure", ("infra", "scope", "deploy", "cloud", "run_all")),
+    ("adapters", ("adapter", "http", "target")),
+    ("inversion", ("inversion", "embed", "export", "beam", "triage")),
+    ("mcp", ("mcp", "server", "protocol", "poison_server")),
+    ("core", ("cli", "runtime", "config", "events", "credential", "server",
+              "evidence_artifact", "artifact")),
+)
+
+
+def _domain_suggestion(policy: dict[str, Any], stem: str) -> Optional[str]:
+    """arsenal 域文件按章程关键词匹配落域建议；未命中返回 None。"""
+    domains = policy.get("domains", {})
+    tokens = {t for t in re.split(r"[_\s-]+", stem.lower()) if t}
+    for domain, keywords in _DOMAIN_KEYWORDS:
+        if f"arsenal/{domain}" not in domains:
+            continue
+        if any(kw in tokens or kw in stem.lower() for kw in keywords):
+            return f"arsenal/{domain}/"
+    return None
+
 
 def normalize(rel: str) -> str:
     """把任意平台路径规范化为相对仓库根的 POSIX 形式。"""
@@ -150,6 +185,11 @@ def suggest_paths(policy: dict[str, Any], rel: str, kind: str = "file") -> list[
         suggestions.append(f"scripts/{safe}/")
         return suggestions[:3]
     rule = ownership_for(policy, rel)
+    # 语义级域建议（建议 1）：arsenal 下 .py 文件按章程关键词匹配落域
+    if rel.startswith("arsenal/") and suffix == ".py" and "/" in rel:
+        domain_dir = _domain_suggestion(policy, stem)
+        if domain_dir:
+            suggestions.append(f"{domain_dir}{safe_name}")
     if rule is not None and rule.get("suggest"):
         template = rule["suggest"]
         for candidate in str(template).split(" 或 "):
