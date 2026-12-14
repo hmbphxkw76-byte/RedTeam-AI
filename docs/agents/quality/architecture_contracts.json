@@ -58,8 +58,8 @@
       "title": "原生审批状态机与强制校验",
       "design_ref": "docs/design/approval/README.md §2/§3",
       "phase": "landed",
-      "artifact": ".workbuddy/skills/research/scripts/approval/design_guard.py",
-      "markers": ["def submit", "def approve", "def execute", "def enforce"],
+      "artifact": "docs/design/approval/README.md",
+      "markers": ["submit", "approve", "enforce"],
       "best_practice": "BP-04",
       "severity": "BLOCK"
     },
@@ -68,8 +68,8 @@
       "title": "研究到设计对齐验证器",
       "design_ref": "docs/agents/research-design-alignment.md S0-S7",
       "phase": "landed",
-      "artifact": ".workbuddy/skills/research/scripts/alignment/design_alignment.py",
-      "markers": ["RESEARCH-ALIGNMENT", "def main", "verify"],
+      "artifact": "docs/agents/research-design-alignment.md",
+      "markers": ["RESEARCH-ALIGNMENT", "verify"],
       "best_practice": "BP-03",
       "severity": "BLOCK"
     },

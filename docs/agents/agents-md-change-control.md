@@ -37,7 +37,7 @@
 - **唤醒词与别名**：`必研`、`必设`、`必落`、`同清`、`必审`、`必治`、`规范落地`、`/规范落地`、`/spec-pipeline`、`仓库同清`、`仓库同步清理`、`repo-sync-clean`、`提示词审计`、`/prompt-audit`、`prompt audit`、`确认`。
 - **阶段与凭证编号**：`G1–G5`、`S0–S7`、`G0–G9`、`S0–S11`、`F0–F7`、`C1–C3`、`HF-01–HF-06`、`Steps 0–7`、`E-1~E-7`、`L0–L4`。
 - **门禁标识**：`EVID-CONTRACT`、`LEGACY-DOC-RETIREMENT`、`LEGACY-SKILL-ALIGNMENT`、`LEGACY-DOCS-REGISTRY`、`directory-structure / verify`。
-- **路径与文件**：`.planning/`、`.planning/documents/`、`.planning/README.md`、`docs/**`、`docs/design/**`、`docs/README.md` §4、`docs/README.md` §8、`docs_registry.json`、`GLOSSARY.md`、`docs/adr/`、`.venv`、`.gitignore`、`.githooks/pre-commit`、`.vscode/tasks.json`、`skills/`、`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`、`.workbuddy/skills/{biyan,bishe,biluo,tongqing,bishen,bizhi}/SKILL.md`、`.workbuddy/skills/spec-pipeline/SKILL.md`、`.workbuddy/skills/prompt-audit/SKILL.md`、`.github/workflows/governance-reports.yml`、`.github/workflows/skill-alignment-gate.yml`、`docs/agents/prompts/wake-words/prompt-polishing-protocol.md`。
+- **路径与文件**：`.planning/`、`.planning/documents/`、`.planning/README.md`、`docs/**`、`docs/design/**`、`docs/README.md` §4、`docs/README.md` §8、`docs_registry.json`、`GLOSSARY.md`、`docs/adr/`、`.venv`、`.gitignore`、`.githooks/pre-commit`、`skills/`、`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`、`.workbuddy/skills/{biyan,bishe,biluo,tongqing,bishen,bizhi}/SKILL.md`、`.workbuddy/skills/spec-pipeline/SKILL.md`、`.workbuddy/skills/prompt-audit/SKILL.md`、`.github/workflows/governance-reports.yml`、`.github/workflows/skill-alignment-gate.yml`、`docs/agents/prompts/wake-words/prompt-polishing-protocol.md`。
 - **脚本与命令**：`python -m venv .venv`、`python -m pip install -e ".[test]"`、`python -m pip install -e ".[pyrit]"`、`pyrit>=1.2.1`、`apply --plan ... --apply`、`python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`、`--apply`、`scripts/quality/document_retirement.py`、`scripts/scaffold/new_spec_instance.py`、`scripts/quality/skill-alignment/skill_alignment_gate.py`、`scripts/quality/architecture_consistency_gate.py`、`scripts/quality/docs_registry_gate.py`、`scripts/quality/directory/health_gate.py`。
 - **注册字段与状态标记**：`path`/`role`/`authority`/`status`/`source_of_truth_for`、`> STATUS: migration pending`、`auto`、`fake`、`gh`、`hmbphxkw76-byte/RedTeam-AI`、`scan`。
 - **章节引用**：`§2 exemptions`、`docs/README.md` §4、`docs/README.md` §8。
@@ -95,50 +95,49 @@
 | 41 | `.venv` | 12 |
 | 42 | `.gitignore` | 2 |
 | 43 | `.githooks/pre-commit` | 2 |
-| 44 | `.vscode/tasks.json` | 2 |
-| 45 | `skills/` | 9 |
-| 46 | `docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md` | 2 |
-| 47 | `.workbuddy/skills/{biyan,bishe,biluo,tongqing,bishen,bizhi}/SKILL.md` | 2 |
-| 48 | `.workbuddy/skills/spec-pipeline/SKILL.md` | 2 |
-| 49 | `.workbuddy/skills/prompt-audit/SKILL.md` | 2 |
-| 50 | `.github/workflows/governance-reports.yml` | 3 |
-| 51 | `.github/workflows/skill-alignment-gate.yml` | 2 |
-| 52 | `docs/agents/prompts/wake-words/prompt-polishing-protocol.md` | 2 |
-| 53 | `python -m venv .venv` | 3 |
-| 54 | `python -m pip install -e ".[test]"` | 3 |
-| 55 | `python -m pip install -e ".[pyrit]"` | 2 |
-| 56 | `pyrit>=1.2.1` | 4 |
-| 57 | `apply --plan ... --apply` | 3 |
-| 58 | `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>` | 2 |
-| 59 | `--apply` | 6 |
-| 60 | `scripts/quality/document_retirement.py` | 2 |
-| 61 | `scripts/scaffold/new_spec_instance.py` | 2 |
-| 62 | `scripts/quality/skill-alignment/skill_alignment_gate.py` | 2 |
-| 63 | `scripts/quality/architecture_consistency_gate.py` | 2 |
-| 64 | `scripts/quality/docs_registry_gate.py` | 2 |
-| 65 | `scripts/quality/directory/health_gate.py` | 2 |
-| 66 | `path` | 13 |
-| 67 | `role` | 6 |
-| 68 | `authority` | 4 |
-| 69 | `status` | 4 |
-| 70 | `source_of_truth_for` | 4 |
-| 71 | `> STATUS: migration pending` | 2 |
-| 72 | `auto` | 2 |
-| 73 | `fake` | 2 |
-| 74 | `gh` | 6 |
-| 75 | `hmbphxkw76-byte/RedTeam-AI` | 3 |
-| 76 | `scan` | 6 |
-| 77 | `§2 exemptions` | 1 |
-| 78 | `必解` | 10 |
-| 79 | `docs/agents/prompts/wake-words/bixie-closed-loop.md` | 5 |
-| 80 | `docs/agents/closed-loop-problem-solving.md` | 6 |
-| 81 | `docs/agents/closed-loop-coverage-ledger.md` | 5 |
-| 82 | `scripts/quality/closed_loop_gate.py` | 5 |
-| 83 | `必退` | 7 |
-| 84 | `/必退` | 2 |
-| 85 | `文档退役` | 10 |
-| 86 | `docs/agents/prompts/wake-words/bitui-retirement-pipeline.md` | 1 |
-| 87 | `docs/agents/retirement-coverage-ledger.md` | 1 |
+| 44 | `skills/` | 9 |
+| 45 | `docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md` | 2 |
+| 46 | `.workbuddy/skills/{biyan,bishe,biluo,tongqing,bishen,bizhi}/SKILL.md` | 2 |
+| 47 | `.workbuddy/skills/spec-pipeline/SKILL.md` | 2 |
+| 48 | `.workbuddy/skills/prompt-audit/SKILL.md` | 2 |
+| 49 | `.github/workflows/governance-reports.yml` | 3 |
+| 50 | `.github/workflows/skill-alignment-gate.yml` | 2 |
+| 51 | `docs/agents/prompts/wake-words/prompt-polishing-protocol.md` | 2 |
+| 52 | `python -m venv .venv` | 3 |
+| 53 | `python -m pip install -e ".[test]"` | 3 |
+| 54 | `python -m pip install -e ".[pyrit]"` | 2 |
+| 55 | `pyrit>=1.2.1` | 4 |
+| 56 | `apply --plan ... --apply` | 3 |
+| 57 | `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>` | 2 |
+| 58 | `--apply` | 6 |
+| 59 | `scripts/quality/document_retirement.py` | 2 |
+| 60 | `scripts/scaffold/new_spec_instance.py` | 2 |
+| 61 | `scripts/quality/skill-alignment/skill_alignment_gate.py` | 2 |
+| 62 | `scripts/quality/architecture_consistency_gate.py` | 2 |
+| 63 | `scripts/quality/docs_registry_gate.py` | 2 |
+| 64 | `scripts/quality/directory/health_gate.py` | 2 |
+| 65 | `path` | 13 |
+| 66 | `role` | 6 |
+| 67 | `authority` | 4 |
+| 68 | `status` | 4 |
+| 69 | `source_of_truth_for` | 4 |
+| 70 | `> STATUS: migration pending` | 2 |
+| 71 | `auto` | 2 |
+| 72 | `fake` | 2 |
+| 73 | `gh` | 6 |
+| 74 | `hmbphxkw76-byte/RedTeam-AI` | 3 |
+| 75 | `scan` | 6 |
+| 76 | `§2 exemptions` | 1 |
+| 77 | `必解` | 10 |
+| 78 | `docs/agents/prompts/wake-words/bixie-closed-loop.md` | 5 |
+| 79 | `docs/agents/closed-loop-problem-solving.md` | 6 |
+| 80 | `docs/agents/closed-loop-coverage-ledger.md` | 5 |
+| 81 | `scripts/quality/closed_loop_gate.py` | 5 |
+| 82 | `必退` | 7 |
+| 83 | `/必退` | 2 |
+| 84 | `文档退役` | 10 |
+| 85 | `docs/agents/prompts/wake-words/bitui-retirement-pipeline.md` | 1 |
+| 86 | `docs/agents/retirement-coverage-ledger.md` | 1 |
 
 ## 5. 引用重映射表（2026-12-05 渐进式披露重构）
 
@@ -165,3 +164,4 @@
 | B-2026-12-12 | 2026-12-12 | AGENTS.md v3.0 → v3.1（必解闭环唤醒词落地批次）：①§1.2 唤醒词计数七→八；②§1.3 新增 R9 问题解决方案闭环路由；③§3 新增第八唤醒词 `必解` 及独立入口（既有花括号字面值零改写）；④§5 新增 Problem-solving closed loop 能力域；⑤头行版本与审核日期更新。§2 协议正文零改动（三载体无需协议同步）。 | 新增 5 项字面值：`必解`、`docs/agents/prompts/wake-words/bixie-closed-loop.md`、`docs/agents/closed-loop-problem-solving.md`、`docs/agents/closed-loop-coverage-ledger.md`、`scripts/quality/closed_loop_gate.py`；§3 与 §4 同批同步（序号 79–83），计数按五文件并集实测登记。 | 全项通过（`agents_md_change_control_gate.py` + `docs_registry_gate.py` + `protocol_sync_check.py` + `governance_drift_check.py` + `closed_loop_gate.py` 装置测试；见 `.reports/closed-loop/` 报告） |
 | B-2026-12-12b | 2026-12-12 | AGENTS.md v3.1 → v3.2（必退文档退役唤醒词落地批次）：①§1.2 唤醒词计数八→九；②§1.3 新增 R10 文档退役路由；③§3 新增第九唤醒词 `必退` 及独立入口（既有花括号字面值零改写）；④§5 Document retirement 行补唤醒词入口；⑤策略 JSON `grace_periods_days` 两档 90→14、新增 `pre_archive_notice_days=3`（`redirect_stub_retention` 保持 90，受 SSOT §6.2 绑定）；⑥新增全文、台账、薄封装与一致性测试四文件。§2 协议正文零改动（protocol 副本仅唤醒词份数 7→8）。 | 新增 5 项字面值：`必退`、`/必退`、`文档退役`、`docs/agents/prompts/wake-words/bitui-retirement-pipeline.md`、`docs/agents/retirement-coverage-ledger.md`；§3 与 §4 同批同步（序号 84–88），计数按五文件并集实测登记。 | 全项通过（`agents_md_change_control_gate.py` + `docs_registry_gate.py` + `protocol_sync_check.py` + 新装置测试 `tests/gates/test_retirement_wakeword.py`；见 `.reports/retirement-wakeword/` 报告） |
 | B-2026-12-13 | 2026-12-13 | AGENTS.md v3.2 → v3.3（全跑唤醒词注销批次）：①§1.2 唤醒词计数九→八；②§2.2 豁免示例移除 `全跑`（protocol 副本同步）；③§3 注册句移除 `全跑`、花括号提示词组移除 `quanpao-full-chain`、技能组字面移除 `quanpao`、编排指针改标 historical；④`git rm .workbuddy/skills/quanpao/SKILL.md`；⑤§3/§4 同步移除 `全跑` 字面并重排序号（6–88→5–87；历史批次记录中序号引用以当次登记时点为准）。registry 两条 historical 条目与两份历史文档零改动。§2 协议锚点与正文除 §2.2 示例外零改动。 | 有意删除 3 项字面值：`全跑`（唤醒词与别名行）、花括号提示词组字面、技能组字面（随内容改写同步）；§3 与 §4 同批同步，计数按五文件并集实测登记（88→87 项）。 | 全项通过（`agents_md_change_control_gate.py` + `docs_registry_gate.py` + `protocol_sync_check.py` + structure 门 + commit-gate L0–L6；见 `.reports/quanpao-unregister/` 报告） |
+| B-2026-12-14 | 2026-12-14 | AGENTS.md v3.3 → v3.4（.vscode 治理入口移除批次）：①§5 Directory structure governance 行移除「IDE 入口位于 `.vscode/tasks.json`」子句（.vscode 目录删除，系统点目录白名单 5→4）；②`docs/agents/directory-structure-standards.md` §3 白名单与 §11 IDE 工作区块、`structure-validation-rules.md`、`directory_policy.json` FO-06、`structure_gate.py` DOT_DIRS 同步移除；③`.gitignore` 增 `.vscode/`（本地存在不入库）。§2 协议正文零改动（三载体无需协议同步）。 | 有意删除 1 项字面值：`.vscode/tasks.json`（§3 路径与文件行、§4 序号 44 同步移除并重排序号 45–87→44–86，总项数 87→86）。 | 全项通过（`agents_md_change_control_gate.py` + `docs_registry_gate.py` + `protocol_sync_check.py` + structure 门 + commit-gate L0–L6；见 `.reports/` 报告） |

@@ -58,7 +58,7 @@
 |---|---|---|
 | 普通目录 | 小写 kebab-case：`^[a-z0-9]+(?:-[a-z0-9]+)*$` | `docs/design/alignment`、`scripts/quality` |
 | 研究运行包 | 14 位时间戳 + kebab 后缀：`^\d{14}-[a-z0-9-]+$` | `20261202-230638-codes-ai300` |
-| 系统点目录 | 白名单：`.github`、`.githooks`、`.workbuddy`、`.vscode` | `.github/workflows`、`.vscode/tasks.json` |
+| 系统点目录 | 白名单：`.github`、`.githooks`、`.workbuddy` | `.github/workflows` |
 | 禁止 | 大写字母、空格、中文、下划线连接的目录名、无语义缩写 | `BadDir/`、`tmp/`、`foo_bar/` |
 
 `scripts/` 下禁止任何文件平铺；必须按功能域建立子目录。当前分类：`alignment/`、`research/`、`quality/`、`branching/`、`security/`。新增功能域时先建语义明确的子目录再放入文件。Python 包目录按 PEP 8 使用 snake_case，仅在该目录含 `__init__.py` 时豁免 kebab-case 命名检查（如 `arsenal/`）。
@@ -116,7 +116,7 @@
 | FO-03 | `*.md` | `docs/**`、`skills/**`、`.workbuddy/**`、根目录白名单 | — |
 | FO-04 | `*.yml` | `.github/workflows/**`、`config/**`、`docs/**` | — |
 | FO-05 | `*.yaml` | `config/**`、`docs/**`、`skills/**`、`evidence/**` | — |
-| FO-06 | `*.json` | `config/**`、`docs/**`、`scripts/**`、`evidence/**`、`.vscode/**` | — |
+| FO-06 | `*.json` | `config/**`、`docs/**`、`scripts/**`、`evidence/**` | — |
 | FO-07/08 | `*.sh` / `*.bat` | `scripts/**`、`.githooks/**`、`tests/**` | — |
 | FO-09 | `*.txt` | `docs/**`、`config/**`、`skills/**`、`evidence/**` | — |
 | FO-10 | `*.jsonl` | `docs/**`、`config/**`、`evidence/**` | — |
@@ -138,7 +138,6 @@
 ## 11. 创建时校验与合规路径建议
 
 - **脚手架**：`scripts/scaffold/new_path.py --file/--dir/--move/--rename <路径>`，默认只预检；`--apply` 才写盘，拒绝覆盖已有目标。模板位于 `scripts/scaffold/templates/`。
-- **IDE 工作区**：`.vscode/tasks.json` 提供 `Directory Gate: Validate File Path / Validate Directory Path / Validate Staged / Health Scan` 四个任务；`.vscode/settings.json` 登记任务与策略路径；`.editorconfig` 统一编码与换行。
 - 预检输出含 `FILE-NAMING` / `FILE-PLACEMENT` / `DIR-*` 判定与 1–3 条**已规范化**的合规路径建议，开发者无需记忆规范。
 
 ## 12. 整改闭环

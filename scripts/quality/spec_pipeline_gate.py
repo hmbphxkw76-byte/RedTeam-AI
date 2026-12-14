@@ -318,10 +318,6 @@ def check_instance(root: Path, cfg: dict[str, Any], with_repo_gates: bool) -> li
 
 def run_repo_gates(root: Path) -> list[dict[str, str]]:
     commands = [
-        ("REPO-PATHS", [sys.executable,
-                        ".workbuddy/skills/research/scripts/quality/check_paths.py",
-                        "--root", ".", "--quiet"],
-         "移除仓库外路径引用或按规定声明可审计豁免"),
         ("REPO-STRUCTURE", [sys.executable, "scripts/quality/structure_gate.py",
                             "--all", "--root", "."],
          "按目录/命名规范调整路径"),

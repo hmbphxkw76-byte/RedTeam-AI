@@ -81,7 +81,7 @@ def _write_client(root: Path, dir_name: str, engagement_id: str,
 def test_existing_metas_have_unique_frozen_ids() -> None:
     items = meta_mod.list_engagements(REPO_ROOT)
     by_dir = {item["dir_name"]: item for item in items}
-    assert {"a", "b"} <= set(by_dir)
+    assert {"aivp-lab-20261212", "exam-ai300"} <= set(by_dir)
     ids = [item["id"] for item in items]
     assert len(ids) == len(set(ids)), "engagement ids must be unique"
     for item in items:
@@ -114,7 +114,7 @@ def test_list_engagements_discovers_registered_clients_in_repo_root() -> None:
     discovered = {item["dir_name"] for item in items}
     registered = _registered_dir_names_from_index()
     assert discovered == registered
-    assert {"a", "b"} <= discovered
+    assert {"aivp-lab-20261212", "exam-ai300"} <= discovered
 
 
 def _registered_dir_names_from_index() -> set[str]:

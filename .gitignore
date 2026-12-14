@@ -18,6 +18,11 @@ exam/evidence/*.local.md
 exam/evidence/*.local.txt
 exam/evidence/*.local.json
 exam/evidence/.seal.local.json
+# 交战实例数据区（engagements/exam-ai300 P-01）：与代码包工作区同规保护
+engagements/exam-ai300/evidence/*.local.md
+engagements/exam-ai300/evidence/*.local.txt
+engagements/exam-ai300/evidence/*.local.json
+engagements/exam-ai300/evidence/.seal.local.json
 
 # Python 缓存与 editable install 元数据
 __pycache__/
@@ -57,6 +62,9 @@ docs/agents/reports/deviation-classification-report.json
 
 # 门禁报告本地输出区（E5 证据纪律：报告出库不入库；4 份 append-only 台账仍入库于 docs/agents/reports/）
 .reports/
+
+# IDE 配置：本地存在不入库（白名单外目录，结构门禁 FILE-PLACEMENT 阻断入库）
+.vscode/
 
 # 工作区记忆日志（会话级 append-only，路径契约见 .workbuddy/memory/）
 # 历史已跟踪的记忆文件不受影响；新增日志只在本地留档，不入库
