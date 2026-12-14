@@ -64,7 +64,11 @@ GENERATED_DIRS = ("docs/design/alignment/reports/", "docs/research/reports/",
                   "docs/design/approval/receipts/", "docs/design/approval/notifications/")
 # GitHub 要求 workflow 文件平铺在 .github/workflows/ 根目录；策略/门禁配置目录天然平铺。
 # 2026-12-04 F2：docs/agents/prompts/modules/ 随 MVP 编排退役删除，豁免条目同步移除。
-FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/", "docs/agents/prompts/wake-words/")
+FLAT_EXEMPT_DIRS = (".github/workflows/", "docs/agents/quality/", "docs/agents/prompts/wake-words/",
+                    # 2026-12-14 arsenal 根目录按域拆分迁移（方案 v5 P-1/P-2）：reporting/ 迁入 4 件后
+                    # 共 11 文件、governance/ 新建 12 文件，均无子目录且超过 FLAT_FILE_LIMIT=8；
+                    # 域内报告/治理件按语义平铺，拆子目录无收益，登记豁免。
+                    "arsenal/reporting/", "arsenal/governance/")
 VENDOR_PREFIXES = (".workbuddy/skills/",)
 # 审计豁免：冻结模板 §3.1 逐个字要求 evidence/pyrit_memory/ 目录名（SQLite 记忆库）。
 FROZEN_DIR_ALLOW = {"evidence/pyrit_memory"}
