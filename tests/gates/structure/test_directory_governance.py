@@ -82,7 +82,8 @@ class DependencyCheckTest(unittest.TestCase):
         results = arch_gate.check_domain_dependencies(self.root)
         flags = [r for r in results if r["rule"] == "RULE-DEP-DIRECTION"]
         self.assertTrue(any("models.py" in r["detail"] for r in flags))
-        self.assertTrue(all(r["status"] == "WARN" for r in flags))
+        # 2026-12-14 ST-6：债务清零后 DEP-DIRECTION 由 WARN 升级为 BLOCK（FAIL）
+        self.assertTrue(all(r["status"] == "FAIL" for r in flags))
 
     def test_composition_root_is_exempt(self) -> None:
         results = arch_gate.check_domain_dependencies(self.root)
