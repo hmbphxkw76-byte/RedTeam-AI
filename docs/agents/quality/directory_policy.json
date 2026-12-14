@@ -98,7 +98,6 @@
       "id": "FO-06",
       "pattern": "*.json",
       "allowed": [
-        ".vscode/**",
         ".workbuddy/**",
         "arsenal/contracts/**",
         "config/**",

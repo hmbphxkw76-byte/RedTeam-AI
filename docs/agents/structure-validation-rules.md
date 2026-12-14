@@ -62,7 +62,7 @@
 
 ## 5. CI/CD 集成
 
-- **创建时**：`scripts/scaffold/new_path.py --file/--dir/--move/--rename` 调用 `--plan/--move/--rename` 预检，默认不写盘；IDE 任务 `.vscode/tasks.json` 提供同一入口。
+- **创建时**：`scripts/scaffold/new_path.py --file/--dir/--move/--rename` 调用 `--plan/--move/--rename` 预检，默认不写盘。
 - **本地提交**：`.githooks/pre-commit` 在暂存区非空时运行 `--staged`，违规即退出非零、提交失败。
 - **CI**：`.github/workflows/structure-gate.yml` 在 PR/push 运行 `--since <base>`，作业名 `directory-structure / verify`，已加入分支保护 Required status checks；报告作为 artifact 上传。
 - **周期性**：`.github/workflows/architecture-governance.yml` 的 `directory-health` 作业按周/月执行全量扫描并刷新整改台账。

@@ -34,7 +34,6 @@ REQUIRED_NON_SKIPPABLE = ("SEC-*", "SCOPE-*", "CM-*", "LEGACY-*")
 REQUIRED_TRIGGER_PATHS = (
     "scripts/",
     "tests/",
-    ".workbuddy/skills/research/scripts/",
     "arsenal/",
     "exam/",
     "config/",

@@ -2,7 +2,7 @@
 
 > 文档类型：仓库级多代理协作契约（repository-level, cross-IDE）
 > 生效范围：本仓库全部会话、全部 IDE 与模型平台
-> 版本标识：v3.3 ｜ 结构基线：2026-12-13（全跑唤醒词注销批次）｜ 最后审核：2026-12-13（change-control §2 验收清单全项通过，批次记录见该文 §6）
+> 版本标识：v3.4 ｜ 结构基线：2026-12-13（全跑唤醒词注销批次）｜ 最后审核：2026-12-14（.vscode 治理入口移除批次，批次记录见该文 §6）
 > 定期校准：每季度首周执行 `docs/agents/agents-md-change-control.md` §2 验收清单全项复核并登记结果；外置文档发生结构性变更（章节重排、路径更名）时即时复核指针。
 > 标识保护声明：受保护字面值的权威清单与基线计数外置于 `docs/agents/agents-md-change-control.md`；本文件任何变更前必须先载入该文档并执行其验收清单（原附录 B 全量字面值在该文档逐字保留）。
 > 渐进式披露声明：本文件为 L0 判定核心（§2–§4）+ L1 路由索引（§1.3、§5）+ L2 指针区（§6）；细则与附录按场景路由外置。2026-12-05 重构决策：`docs/adr/adr-009-agents-md-progressive-disclosure.md`。
@@ -173,7 +173,7 @@
 | Python environment | 任何安装或项目命令之前，必须在**本仓库根目录** `python -m venv .venv` 并激活（Windows PowerShell `.\.venv\Scripts\Activate.ps1`；macOS / Linux `source .venv/bin/activate`），随后 `python -m pip install -e ".[test]"`；Live PyRIT 模式额外要求在该虚拟环境内 `python -m pip install -e ".[pyrit]"`（`pyrit>=1.2.1`）；离线 demo 与单元测试不需要 PyRIT，缺失时 `auto` 后端降级为 `fake` 并发出警告；权威职责定义：`docs/agents/multi-agent-contract.md` §1 环境守卫 | 将项目依赖安装到全局或系统 Python；在仓库外建环境 |
 | Architecture document governance | `docs/agents/architecture-document-governance.md`（SSOT、版本控制、权限、审批与漂移闭环）；校验规则 `docs/agents/quality/architecture-validation-standards.md`；CI/CD 配置 `docs/agents/quality/architecture-ci-cd.md`；机器可读契约 `docs/agents/quality/architecture_contracts.json`；门禁 `scripts/quality/architecture_consistency_gate.py` | 无显式禁止动作 |
 | Documentation SSOT | 入口、权威等级（L0–L4）与 topic→SSOT map：`docs/README.md`；维护规则 `docs/agents/documentation-ssot-standards.md`；机器可读注册表 `docs/agents/quality/docs_registry.json`；门禁 `scripts/quality/docs_registry_gate.py`（`LEGACY-DOCS-REGISTRY`）。创建文档前检查 `docs/README.md` §4：主题已有 SSOT 时**更新该文档**，禁止新增平行版本；每个新建或变更的文档必须在同一次提交中注册（`path`/`role`/`authority`/`status`/`source_of_truth_for`）；研究文档是输入（L2），永不作为规范：与 `docs/design/**` 冲突时，设计 SSOT 胜出 | 主题已有 SSOT 时新建平行文档 |
-| Directory structure governance | 创建、移动或重命名任何文件或目录前，运行 `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`（仅预检；加 `--apply` 才写入）；标准 `docs/agents/directory-structure-standards.md`；可执行规则 `docs/agents/structure-validation-rules.md`；机器可读阈值与归属映射 `docs/agents/quality/directory_policy.json`；同一规则运行于 `.githooks/pre-commit`、CI job `directory-structure / verify` 与周期健康扫描 `scripts/quality/directory/health_gate.py`；IDE 入口位于 `.vscode/tasks.json` | 未经预检新建、移动或重命名路径 |
+| Directory structure governance | 创建、移动或重命名任何文件或目录前，运行 `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`（仅预检；加 `--apply` 才写入）；标准 `docs/agents/directory-structure-standards.md`；可执行规则 `docs/agents/structure-validation-rules.md`；机器可读阈值与归属映射 `docs/agents/quality/directory_policy.json`；同一规则运行于 `.githooks/pre-commit`、CI job `directory-structure / verify` 与周期健康扫描 `scripts/quality/directory/health_gate.py` | 未经预检新建、移动或重命名路径 |
 | Security target handling | `docs/agents/security/target-value-handling.md`（靶机实测值脱敏与占位符规则，约束全部报告与证据） | 明文写入未脱敏实测值 |
 | 攻击技能准入 | `docs/agents/quality/inspection-templates.md` TPL-A1（架构模板四强制、manifest 五阶段、standards+atlas 必填、载荷冻结哈希、executable/capability-doc 分层）；门禁：`LEGACY-SKILL-ALIGNMENT` + `LEGACY-ASSET-MANIFEST` | 未由模板生成技能包；变体改变步骤判定语义 |
 | 攻击效果度量 | `docs/agents/quality/inspection-templates.md` TPL-A3（verdict 五级语义、judge 单向降级、复现性三跑一致、live 三重门、DI-4 离线口径）；门禁：`EXAM-PATH-GUARD` + `arsenal verify --cleanup` | 无标记推测判定；人工改判 verdict |

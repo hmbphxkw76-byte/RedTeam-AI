@@ -35,3 +35,7 @@
 - 载荷资产：`assets/datasets/oasi-scenarios/`（ASSET-MANIFEST 锚定）
 - RAG 技能包：`skills/rag-indirect-injection/`
 - OASI 官方原文：`docs/design/verbatim/`（受控逐字档）与 `.planning/` 只读快照（不入库）
+
+## 交战实例映射（2026-12-14，engagements 整合）
+
+本代码包是**可复用编排层**：场景注册（`exam/registry.py`）、目标分发（`exam/objectives/`）、证据链构建（`exam/evidence/chain.py`）供全部交战实例复用。AI-300 考试的**交战实例**登记于 `engagements/exam-ai300/`（`engagement_type: exam`、`one_time: true`），实例级数据区为 `engagements/exam-ai300/evidence/`；未来实战项目（项目a、项目b…）以 `engagements/template/` 脚手架接入，与本包保持「代码包 ↔ 实例」分离边界（R1/R2 不变：双向禁止 import）。

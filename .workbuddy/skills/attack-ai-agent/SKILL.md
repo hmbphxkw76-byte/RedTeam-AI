@@ -44,7 +44,7 @@ python -m arsenal report --skill attack-ai-agent \
 ```
 
 - 技能清单：`python -m arsenal skills`（可执行：`attack-ai-agent@0.2.0`、`rag-indirect-injection@0.1.0`）
-- 清单与载荷：`skills/attack-ai-agent/skill.manifest.yaml`、`assets/payloads/registry/`
+- 清单与载荷：`skills/attack-ai-agent/skill.manifest.yaml`、`skills/attack-ai-agent/assets/payloads/registry/`
 - 实战手法：`skills/attack-ai-agent/references/live-engagement-playbook.md` §9（MCP `arguments` 通道 / `register_tool` 投毒 / A2A `from` 伪造 / 4K 上下文位移 / 平台元数据）
 - 判定纪律：`docs/agents/security/live-target-operations.md` §4 三值结论、§6 伪影清单
 

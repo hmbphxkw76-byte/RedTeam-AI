@@ -126,7 +126,6 @@ def main() -> int:
     full = run(root, 'python -m pytest -q -o addopts=""')
     stage_d = [
         run(root, "python scripts/quality/spec_pipeline_gate.py --root . --quiet"),
-        run(root, "python .workbuddy/skills/research/scripts/quality/check_paths.py --root . --quiet"),
     ]
 
     run_dir = root / "evidence/runs/g8-naive"

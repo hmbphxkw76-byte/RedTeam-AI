@@ -55,7 +55,7 @@ ROOT_ALLOW = {"AGENTS.md", ".gitignore", "pyproject.toml", "requirements.txt",
 FILE_ALLOW = {"AGENTS.md", "README.md", ".gitignore", "pyproject.toml",
               "requirements.txt", "SKILL.md", "skill.manifest.yaml",
               "CONTRACT_NOTES.md", "GLOSSARY.md"}
-DOT_DIRS = {".github", ".githooks", ".workbuddy", ".vscode"}
+DOT_DIRS = {".github", ".githooks", ".workbuddy"}
 # 2026-12-04 F2：docs/agents/reports/ 保留于 GENERATED_DIRS——目录仅存 4 份 append-only 台账
 # （kebab 命名的历史既存件，E5 要求路径不变），该条目使其走 kebab/snake 宽松命名分支；
 # 生成报告本身已出库 .reports/（不入库、不参与扫描）。

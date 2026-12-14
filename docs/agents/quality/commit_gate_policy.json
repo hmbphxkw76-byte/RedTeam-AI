@@ -145,8 +145,7 @@
   },
   "code_paths": [
     "scripts/",
-    "tests/",
-    ".workbuddy/skills/research/scripts/"
+    "tests/"
   ],
   "branch_scopes": {
     "docs/*": {
@@ -266,7 +265,6 @@
     "trigger_paths": [
       "scripts/",
       "tests/",
-      ".workbuddy/skills/research/scripts/",
       "arsenal/",
       "exam/",
       "config/",
@@ -361,55 +359,20 @@
   ],
   "legacy_checks": [
     {
-      "id": "LEGACY-PORTABILITY",
+      "id": "REPLACEMENT-RESEARCH-REGISTRY",
       "when": [
-        "**"
+        "docs/research/**"
       ],
       "command": [
         "python",
-        ".workbuddy/skills/research/scripts/quality/check_portability.py",
+        "scripts/quality/docs_registry_gate.py",
         "--root",
-        ".",
-        "--quiet",
-        "--json",
-        "docs/research/reports/portability-check.json"
+        "."
       ],
-      "fix": "修复环境绑定配置，报告见 docs/research/reports/portability-check.json"
+      "fix": "研究文档须在 docs_registry.json 注册；2026-12-14 起替代随技能精简移除的 LEGACY-RESEARCH（研究门脚本未入库不可恢复，登记覆盖台账）"
     },
     {
-      "id": "LEGACY-PATHS",
-      "when": [
-        "**"
-      ],
-      "command": [
-        "python",
-        ".workbuddy/skills/research/scripts/quality/check_paths.py",
-        "--root",
-        ".",
-        "--quiet"
-      ],
-      "fix": "移除仓库外路径引用，或按规定声明可审计豁免"
-    },
-    {
-      "id": "LEGACY-RESEARCH",
-      "when": [
-        "docs/research/**",
-        ".workbuddy/skills/research/**"
-      ],
-      "command": [
-        "python",
-        ".workbuddy/skills/research/scripts/research/research_gate.py",
-        "--root",
-        "docs/research",
-        "--json",
-        "docs/research/reports/gate-report.json",
-        "--report",
-        "docs/research/reports/gate-report.md"
-      ],
-      "fix": "补建研究运行包五/六工件，报告见 docs/research/reports/gate-report.md"
-    },
-    {
-      "id": "LEGACY-DESIGN-ALIGN",
+      "id": "REPLACEMENT-DESIGN-ALIGN",
       "when": [
         "docs/research/**",
         "docs/design/**",
@@ -417,26 +380,22 @@
       ],
       "command": [
         "python",
-        ".workbuddy/skills/research/scripts/alignment/design_alignment.py",
-        "verify",
+        "scripts/quality/alignment_paydown_forecast.py",
         "--root",
         "."
       ],
-      "fix": "先运行 design_alignment run 同步 registry 与追溯矩阵，再一并暂存"
+      "fix": "对齐债务按台账推进；2026-12-14 起替代随技能精简移除的 LEGACY-DESIGN-ALIGN"
     },
     {
-      "id": "LEGACY-DESIGN-GUARD",
+      "id": "REPLACEMENT-APPROVAL-RETENTION",
       "when": [
         "docs/design/**"
       ],
       "command": [
         "python",
-        ".workbuddy/skills/research/scripts/approval/design_guard.py",
-        "--root",
-        ".",
-        "enforce"
+        "scripts/quality/approval_retention.py"
       ],
-      "fix": "先通过 design_guard.py submit/approve 取得审批凭证"
+      "fix": "原生审批工件留档合规；2026-12-14 起替代随技能精简移除的 LEGACY-DESIGN-GUARD（原生审批系统 docs/design/approval/ 为其继任）"
     },
     {
       "id": "LEGACY-SPEC-PIPELINE",

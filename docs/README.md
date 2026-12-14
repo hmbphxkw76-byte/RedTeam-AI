@@ -64,7 +64,7 @@
 | MVP 生成规范（D/F/M/BC/B 条款） | `mvp-generation-prompt-template.md`（仓库根，2026-12-04 F1 迁根） | 冻结：`design/verbatim/` 同名副本；台账：`agents/quality/mvp-template-coverage-ledger.md` | 条款变更须走独立 spec-change 并重冻结 |
 | 文档 → 代码落地流水线（G0–G9） | `agents/spec-implementation-pipeline.md` | 运行手册：`agents/quality/spec-pipeline-implementation-manual.md`；提示词：`agents/prompts/spec-pipeline-master.md` 等；校验：`…-verification-checklist.md`；门禁配置：`agents/quality/spec_pipeline_policy.json` | 运行手册是同一流水线的操作视图，编号 S0–S11，不得与 G 编号并用 |
 | 研究 → 设计对齐与变更分流 | `agents/research-design-alignment.md` | 规则：`design/alignment/validation-rules.md`；配置：`design/alignment/{routing_rules,policy,owners}.json`；变更分类报告：`design/alignment/reports/change-classification.*` | 原同步工作流存根已并入本文 §8（2026-12-04 F2 删除） |
-| 唤醒词：必研（研究 G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 封装：`.workbuddy/skills/biyan/SKILL.md`；技能：`.workbuddy/skills/research/SKILL.md` | 全文粘贴到会话首位即可跨 IDE 使用 |
+| 唤醒词：必研（研究 G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 封装：`.workbuddy/skills/biyan/SKILL.md` | 全文粘贴到会话首位即可跨 IDE 使用 |
 | 唤醒词：必设（设计对齐 S0–S7） | `agents/prompts/wake-words/bishe-design-pipeline.md` | 封装：`.workbuddy/skills/bishe/SKILL.md`；流程：`agents/research-design-alignment.md` | 架构变更须 design_guard 凭证 |
 | 唤醒词：必落（spec-pipeline G0–G9） | `agents/prompts/wake-words/biluo-spec-pipeline.md` | 封装：`.workbuddy/skills/biluo/SKILL.md`；权威：`agents/spec-implementation-pipeline.md` | 「规范落地」为别名 |
 | 唤醒词：同清（仓库同步清理） | `agents/prompts/repo-sync-clean.md` | 封装：`.workbuddy/skills/tongqing/SKILL.md`；A–G 细则见该文 | 旧词「仓库同清」保留为别名，文件名不变 |
@@ -76,7 +76,7 @@
 | 唤醒词：必退（文档退役流水线） | `agents/prompts/wake-words/bitui-retirement-pipeline.md` | 封装：`.workbuddy/skills/bitui/SKILL.md`；规范：`agents/document-retirement-policy.md` | S0–S6 退役流水线，命中即执行 |
 | 文档退役流水线覆盖台账 | `agents/retirement-coverage-ledger.md` | 规范：`agents/document-retirement-policy.md`；装置：`tests/gates/test_retirement_wakeword.py` | S0–S6 阶段—策略条款—检查点覆盖台账 |
 | 交互协议全文（跨 IDE 可复制） | `agents/prompts/wake-words/prompt-polishing-protocol.md` | 协议正文：`AGENTS.md` §1–4；全文逐字收录，L2-P 不构成新规范源 | 任一侧修改须同步另一侧与用户级记忆 |
-| 研究治理门（G1–G5） | `.workbuddy/skills/research/SKILL.md` | 报告：`research/reports/gate-report.*`；运行包：`research/runs/**` | 门禁由脚本实现，文档只解释 |
+| 研究治理门（G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 报告：`research/reports/gate-report.*`；运行包：`research/runs/**` | 门禁由脚本实现，文档只解释；2026-12-14 起技能副本 `.workbuddy/skills/research/` 已精简移除，权威以全文提示词为准 |
 | 设计文档治理（SSOT、审批、告警闭环） | `agents/architecture-document-governance.md` | 校验标准：`agents/quality/architecture-validation-standards.md`；CI：`agents/quality/architecture-ci-cd.md`；契约：`agents/quality/architecture_contracts.json` | 审批系统说明见 `design/approval/README.md` |
 | 目录结构与命名 | `agents/directory-structure-standards.md` | 规则实现：`agents/structure-validation-rules.md`；阈值：`agents/quality/directory_policy.json` | 策略 JSON 优先于散文 |
 | 武器契约机器文件（v2 §M3.1 四件） | `design/contracts/weapon_schema.json` + `budget_policy.json` + `handoff_schema.json` + `metrics_baseline.json` | 运行镜像：`arsenal/contracts/`（`arsenal/weapon_contracts.py` 常量加载）；数值权威 | 转正后唯一数值权威；变更须 PR 审核并与运行镜像逐字一致 |
