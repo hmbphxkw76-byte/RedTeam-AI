@@ -270,7 +270,7 @@ def test_budget_pools_双池按_policy_切分且储备动用记_EventLog(tmp_pat
 
 
 def test_budget_pools_正常双池余额回传包落盘成功(tmp_path: Any) -> None:
-    from arsenal.escalation import build_handoff, save_handoff
+    from arsenal.governance.escalation import build_handoff, save_handoff
 
     log = EventLog("run-handoff-test", tmp_path / "events.jsonl")
     pools = BudgetPools.from_total(10, event_log=log)

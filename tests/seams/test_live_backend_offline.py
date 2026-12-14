@@ -223,7 +223,7 @@ def test_live_backend_spa_fallback_is_not_a_reply() -> None:
 
 def test_live_d1_observation_scores_reply_not_prompt() -> None:
     """CANARY in prompt but absent from reply must be scored ineffective."""
-    from arsenal.scoring import score_observation
+    from arsenal.governance.scoring import score_observation
 
     server, _ = _start_server(mode="normal")  # reply has no CANARY for a plain prompt
     try:
@@ -248,7 +248,7 @@ def test_live_d1_observation_scores_reply_not_prompt() -> None:
 
 def test_live_step_requires_approval_receipt() -> None:
     """An approval-gated live step fails closed without a CLI receipt."""
-    from arsenal import approval
+    from arsenal.governance import approval
     from arsenal.events import EventLog
 
     server, _ = _start_server()

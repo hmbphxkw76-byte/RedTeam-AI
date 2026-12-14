@@ -19,10 +19,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Sequence
 
-from . import PYRIT_TARGET_VERSION, approval
-from .backend_audit import BackendAudit, BackendAuditError, describe_failures
+from . import PYRIT_TARGET_VERSION
+from .governance import approval
+from .governance.backend_audit import BackendAudit, BackendAuditError, describe_failures
 from .backends import make_backend
-from .consistency_check import check_consistency
+from .governance.consistency_check import check_consistency
 from .planner.compiler import compile_detailed
 from .config import find_project_root, load_config, load_target_profile
 from .events import EventLog
@@ -1102,7 +1103,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if command == "scan-architecture":
         # Phase 3 seam surface (统一方案 §5 3.3): report-only, never blocks.
-        from .architecture_scanner import scan_architecture, write_report
+        from .governance.architecture_scanner import scan_architecture, write_report
         # Lazy alias import: the audit branch imports find_project_root
         # function-locally, which would shadow the module-level name.
         from .config import find_project_root as _find_project_root
@@ -1193,7 +1194,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if command == "verify-alignment":
         # W15 seam surface: report-only alignment verification, never gates CI.
-        from .alignment_check import verify_alignment
+        from .governance.alignment_check import verify_alignment
 
         report = verify_alignment(Path(args.principle_table), Path(args.matrix))
         print(f"rows={report['rows']} alignment={report['alignment']}")

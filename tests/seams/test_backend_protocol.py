@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from arsenal.architecture_scanner import scan_architecture
+from arsenal.governance.architecture_scanner import scan_architecture
 from arsenal.backends import MODES, Backend, FakeBackend, build_attack_spec, make_backend
 
 ROOT = Path(__file__).resolve().parents[2]

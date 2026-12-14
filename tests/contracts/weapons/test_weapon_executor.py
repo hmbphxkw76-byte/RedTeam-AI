@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 import yaml
 
-from arsenal.judge_profiles import JudgeProfile, submit
+from arsenal.governance.judge_profiles import JudgeProfile, submit
 from arsenal.weapons.param_render import PlaceholderError
 from arsenal.weapons.weapon_contracts import load_and_validate_weapon
 from arsenal.weapons.weapon_executor import (

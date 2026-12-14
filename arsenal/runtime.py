@@ -17,7 +17,7 @@ from typing import Any
 
 from .backends import build_attack_spec
 from .config import find_project_root
-from .escalation import classify_failure
+from .governance.escalation import classify_failure
 from .events import EventLog
 from .models import (
     AttackSpec,
@@ -28,7 +28,7 @@ from .models import (
     StepResult,
     StepSpec,
 )
-from .scoring import _marker_present, normalize, score_observation
+from .governance.scoring import _marker_present, normalize, score_observation
 from .planner.skills import compile_plan
 from .campaign.strategy import aggregate, plan_rounds, resolve_strategy
 from .planner.tools import resolve_asset
@@ -369,7 +369,7 @@ class Runtime:
         # H9-A′: live execution of an approval-gated step requires a receipt
         # prepared by the CLI. Never execute an unauthorised attack step.
         if live and bool(getattr(step, "approval_required", False)):
-            from . import approval
+            from .governance import approval
             request_id = f"live-{self.log.run_id}-{step.id}"
             try:
                 record = approval.get(request_id)

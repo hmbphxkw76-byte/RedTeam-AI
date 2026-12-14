@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.backend_audit import BackendAudit, BackendAuditError, describe_failures
+from arsenal.governance.backend_audit import BackendAudit, BackendAuditError, describe_failures
 from arsenal.backends import FakeBackend
 
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from arsenal.weapons.payload_registry import PayloadRegistry
-from arsenal.scoring import detect_fallback, score_observation
+from arsenal.governance.scoring import detect_fallback, score_observation
 
 ROOT = Path(__file__).resolve().parents[2]
 PAYLOAD_DIR = ROOT / "skills" / "attack-ai-agent" / "assets" / "payloads"

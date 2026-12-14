@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from arsenal import cli
-from arsenal.backend_audit import BackendAuditError
+from arsenal.governance.backend_audit import BackendAuditError
 
 
 class _BadBackend:

@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from arsenal.escalation import (
+from arsenal.governance.escalation import (
     EscalationDecision,
     EscalationError,
     HandoffNotPersistableError,

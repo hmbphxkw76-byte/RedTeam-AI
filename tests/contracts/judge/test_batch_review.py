@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from arsenal.batch_review import batch_metrics, metrics_with_baseline_check, retro_markdown, save_retro
+from arsenal.governance.batch_review import batch_metrics, metrics_with_baseline_check, retro_markdown, save_retro
 
 
 def _step(step_id: str, verdict: str, failure_class: str = "", receipt: bool = True) -> dict[str, Any]:

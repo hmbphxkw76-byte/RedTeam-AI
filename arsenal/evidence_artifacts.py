@@ -786,7 +786,7 @@ def _standards_coverage_section(
     if not standards and not kill_chain:
         return None
     from .config import find_project_root
-    from .standards import load_registry, standards_coverage
+    from .governance.standards import load_registry, standards_coverage
 
     registry = load_registry(find_project_root())
     executed = {step_id for step_id, _step, _score in entries}

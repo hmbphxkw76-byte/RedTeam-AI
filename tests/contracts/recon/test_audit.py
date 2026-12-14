@@ -65,7 +65,7 @@ def test_live_scope_fail_closed_without_receipt() -> None:
 
 def test_live_scope_granted_with_signed_receipt() -> None:
     """W6-T1 (US-4): a signed matching scope receipt grants the live audit."""
-    from arsenal import approval
+    from arsenal.governance import approval
     from arsenal.recon.audit import check_scope
 
     approval.reset()
@@ -80,7 +80,7 @@ def test_live_scope_granted_with_signed_receipt() -> None:
 
 def test_live_scope_denied_when_targets_outside_scope() -> None:
     """W6-T1 (US-5): a scope signed for other targets does not grant access."""
-    from arsenal import approval
+    from arsenal.governance import approval
     from arsenal.recon.audit import check_scope
 
     approval.reset()

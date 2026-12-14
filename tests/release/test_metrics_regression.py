@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.metrics_regression import blocking_degradations, compare
+from arsenal.governance.metrics_regression import blocking_degradations, compare
 from arsenal.weapons.weapon_contracts import load_metrics_baseline
 
 

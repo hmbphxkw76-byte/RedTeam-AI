@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.judge_client import JudgeClient
+from arsenal.governance.judge_client import JudgeClient
 
 
 def test_judge_client_符合_runtime_注入签名() -> None:

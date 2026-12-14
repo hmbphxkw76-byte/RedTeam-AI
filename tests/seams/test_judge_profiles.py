@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from arsenal.judge_profiles import JudgeProfile, ProfileError, submit
+from arsenal.governance.judge_profiles import JudgeProfile, ProfileError, submit
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -123,7 +123,7 @@ def test_模组源码不含硬编码目标() -> None:
     """零硬编码约束：judge_profiles 模块不得出现具体主机/端口字面量。"""
     from pathlib import Path
 
-    import arsenal.judge_profiles as module
+    import arsenal.governance.judge_profiles as module
 
     source = Path(module.__file__).read_text(encoding="utf-8")
     assert "192.168." not in source

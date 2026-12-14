@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from arsenal.alignment_check import verify_alignment
+from arsenal.governance.alignment_check import verify_alignment
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 SOLUTION = _REPO_ROOT / ".planning" / "documents" / "offensive-chain-final-solution.md"

@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import yaml
 
 from arsenal.evidence_artifacts import _checks
-from arsenal.standards import load_registry, standards_coverage
+from arsenal.governance.standards import load_registry, standards_coverage
 
 REGISTRY: dict = {
     "version": 1,

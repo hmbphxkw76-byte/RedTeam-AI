@@ -787,7 +787,7 @@ def test_persuasion_technique_白名单内通过() -> None:
 
 def test_pyrit_raw_缺版本号_一致性判_FAIL(tmp_path: Path) -> None:
     """负向（XC-06 / M2.5）：pyrit raw 缺 pyrit_version → consistency FAIL。"""
-    from arsenal.consistency_check import check_consistency
+    from arsenal.governance.consistency_check import check_consistency
 
     result_map = {
         "summary": {"backend": "pyrit"},
@@ -811,7 +811,7 @@ def test_pyrit_raw_缺版本号_一致性判_FAIL(tmp_path: Path) -> None:
 
 def test_pyrit_raw_含版本号_该检查通过(tmp_path: Path) -> None:
     """正向（XC-06）：raw 含 pyrit_version → raw_traceability 检查为 True。"""
-    from arsenal.consistency_check import check_consistency
+    from arsenal.governance.consistency_check import check_consistency
 
     result_map = {
         "summary": {"backend": "pyrit"},

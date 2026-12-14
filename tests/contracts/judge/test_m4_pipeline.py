@@ -10,8 +10,8 @@ from typing import Any
 
 import yaml
 
-from arsenal.batch_review import batch_metrics, retro_markdown
-from arsenal.judge_client import JudgeClient
+from arsenal.governance.batch_review import batch_metrics, retro_markdown
+from arsenal.governance.judge_client import JudgeClient
 from arsenal.weapons.weapon_contracts import load_and_validate_weapon
 from arsenal.weapons.weapon_scheduler import select_weapons
 

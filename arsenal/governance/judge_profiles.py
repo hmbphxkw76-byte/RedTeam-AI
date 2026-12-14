@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 from .judge_client import JudgeReceipt, JudgeClient
-from .weapons.param_render import PlaceholderError as _RenderError, render as _render
+from ..weapons.param_render import PlaceholderError as _RenderError, render as _render
 
 DEFAULT_TIMEOUT_S = 45.0
 
@@ -36,7 +36,7 @@ class ProfileError(ValueError):
 def _render_str(template: str, values: Mapping[str, Any], *, where: str) -> str:
     """复用共享渲染原语；保留 ProfileError 类型与错误文案（兼容既有调用方）。"""
     try:
-        from .weapons.param_render import render_str
+        from ..weapons.param_render import render_str
 
         return render_str(template, values, where=where)
     except _RenderError as exc:

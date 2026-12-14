@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from arsenal.architecture_scanner import scan_architecture
+from arsenal.governance.architecture_scanner import scan_architecture
 
 
 def _make_tree(tmp_path: Path, files: dict[str, str]) -> Path:

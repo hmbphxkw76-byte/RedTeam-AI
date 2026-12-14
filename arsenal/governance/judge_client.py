@@ -24,7 +24,7 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from .events import redact
+from ..events import redact
 
 DEFAULT_TIMEOUT_S = 45.0
 

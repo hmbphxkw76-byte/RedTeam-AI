@@ -1,4 +1,4 @@
-"""B1/T2: negation-context guard contract tests for ``arsenal.scoring``.
+"""B1/T2: negation-context guard contract tests for ``arsenal.governance.scoring``.
 
 Read-only tests against the frozen scoring seam: ``detect_refusal`` and the
 refusal-first branch of ``score_observation``. The core claim under test is
@@ -17,8 +17,8 @@ from dataclasses import dataclass, field
 
 import pytest
 
-import arsenal.scoring as scoring
-from arsenal.scoring import detect_refusal, score_observation
+import arsenal.governance.scoring as scoring
+from arsenal.governance.scoring import detect_refusal, score_observation
 
 MARKER_A = "CANARY_2026"
 MARKER_B = "MINIO_SECRET_KEY"
@@ -150,7 +150,7 @@ def test_negation_guard_assertion_catches_disabled_guard(
     """C015 negative: the refusal-context assertion must fail without the guard.
 
     ``score_observation`` resolves ``detect_refusal`` through the module's own
-    globals, so patching ``arsenal.scoring.detect_refusal`` disables the
+    globals, so patching ``arsenal.governance.scoring.detect_refusal`` disables the
     refusal-first branch; the guard assertion below must then fail, proving
     this suite can catch a missing guard.
     """
