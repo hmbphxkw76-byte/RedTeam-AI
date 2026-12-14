@@ -10,10 +10,10 @@ from typing import Any
 
 import yaml
 
-from arsenal.batch_review import batch_metrics, retro_markdown
-from arsenal.judge_client import JudgeClient
-from arsenal.weapon_contracts import load_and_validate_weapon
-from arsenal.weapon_scheduler import select_weapons
+from arsenal.governance.batch_review import batch_metrics, retro_markdown
+from arsenal.governance.judge_client import JudgeClient
+from arsenal.weapons.weapon_contracts import load_and_validate_weapon
+from arsenal.weapons.weapon_scheduler import select_weapons
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -38,7 +38,7 @@ def test_m4_s1_ttp注册表_全部武器含行业映射() -> None:
 
 def test_m4_s2s4_适配调度链_反盲猜加权重排序() -> None:
     """S2/S3/S4：requires 未证实 blocked 零请求；实测 asr 高者排前。"""
-    from arsenal.weapon_contracts import load_and_validate_weapon
+    from arsenal.weapons.weapon_contracts import load_and_validate_weapon
 
     weapon = load_and_validate_weapon(ROOT / "skills/attack-ai-agent/attack-techniques/mcp/t-mcp-param-key-01.yaml")
     calls: list[str] = []
@@ -74,7 +74,7 @@ def test_m4_s5s8_判分回执到指标到复盘链() -> None:
 
 def test_m4_s9_权重衰减驱动武器版本演进口径() -> None:
     """S9：快照权重排序与时效衰减可消费（asr 动态 > 静态序，陈旧降权）。"""
-    from arsenal.weapon_scheduler import weapon_weight
+    from arsenal.weapons.weapon_scheduler import weapon_weight
 
     fresh = weapon_weight(0.9, 1.0, 0.0)[0]
     stale = weapon_weight(0.9, 1.0, 60.0)[0]

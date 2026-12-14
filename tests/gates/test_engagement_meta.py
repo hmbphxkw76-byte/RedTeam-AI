@@ -254,8 +254,7 @@ def test_archive_demo_allowed_for_unsigned_and_writes_client_index(tmp_path: Pat
 
 
 def test_archive_report_uses_lazy_report_adapter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """kind=report 走 arsenal.report_adapter（sys.modules 打桩验证装配字段）。"""
-    import arsenal
+    """kind=report 走 arsenal.reporting.report_adapter（sys.modules 打桩验证装配字段）。"""
 
     root = tmp_path / "repo"
     (root / "engagements").mkdir(parents=True)
@@ -276,8 +275,7 @@ def test_archive_report_uses_lazy_report_adapter(tmp_path: Path, monkeypatch: py
             calls["out_dir"] = out_dir
             (out_dir / "report.md").write_text("stub report", encoding="utf-8")
 
-    monkeypatch.setattr(arsenal, "report_adapter", _Stub, raising=False)
-    monkeypatch.setitem(sys.modules, "arsenal.report_adapter", _Stub)
+    monkeypatch.setitem(sys.modules, "arsenal.reporting.report_adapter", _Stub)
 
     exit_code = archive_mod.main(
         ["--id", "eng-20261206-abc3", "--kind", "report",

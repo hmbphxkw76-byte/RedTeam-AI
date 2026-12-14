@@ -1,6 +1,6 @@
 """Shared CLI-namespace assembly for runtime objective modules.
 
-One builder keeps every runtime scenario's ``arsenal.cli.execute_run`` wiring
+One builder keeps every runtime scenario's ``arsenal.core.cli.execute_run`` wiring
 byte-equivalent: adding a capability module must not re-fork the argument
 shape (plan B batch, issue #197).
 """

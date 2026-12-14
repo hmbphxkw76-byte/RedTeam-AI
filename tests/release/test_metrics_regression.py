@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.metrics_regression import blocking_degradations, compare
-from arsenal.weapon_contracts import load_metrics_baseline
+from arsenal.governance.metrics_regression import blocking_degradations, compare
+from arsenal.weapons.weapon_contracts import load_metrics_baseline
 
 
 def current_metrics() -> dict[str, Any]:

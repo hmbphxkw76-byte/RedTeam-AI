@@ -4,7 +4,7 @@
 
 语义主张 C050（记忆治理四操作、工具白名单拒绝）、C052（报告治理六能力
 + 不改证据片段与 flag 原值块锁定）、C070（沉淀纪律）、C102（机制级）。
-report_gen 对账矩阵：读取 arsenal/report_gen.py 源码核对
+report_gen 对账矩阵：读取 arsenal/reporting/report_gen.py 源码核对
 REPORT_GOVERNANCE_RECON 中声明的对应函数名存在性，零平行新建。
 零 IO 零网络；假密钥 ≤11 字符（k9f3c2）；靶机值一律占位符。
 """
@@ -30,7 +30,7 @@ from arsenal.planner import (
 )
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
-REPORT_GEN_SRC = (REPO_ROOT / "arsenal" / "report_gen.py").read_text(encoding="utf-8")
+REPORT_GEN_SRC = (REPO_ROOT / "arsenal" / "reporting" / "report_gen.py").read_text(encoding="utf-8")
 
 FAKE_KEY = "k9f3c2"  # 假密钥占位（≤11 字符），非真实凭据
 

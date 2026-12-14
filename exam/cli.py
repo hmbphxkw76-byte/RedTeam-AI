@@ -76,7 +76,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return 2
             from pathlib import Path as _Path
 
-            from arsenal.config import load_target_profile
+            from arsenal.core.config import load_target_profile
 
             profile = load_target_profile(_Path(target))
             if bool(getattr(profile, "demo", True)):
@@ -124,7 +124,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         # lazy + stub-safe: import_module consults sys.modules first, so tests
         # can substitute the adapter without ordering dependence.
-        report_adapter = importlib.import_module("arsenal.report_adapter")
+        report_adapter = importlib.import_module("arsenal.reporting.report_adapter")
 
         report_spec = report_adapter.build_spec(spec_dict)
         output_path = report_adapter.write_report(report_spec, Path(str(args.output)))
@@ -132,12 +132,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if command == "replay":
-        from arsenal.cli import main as _arsenal_main
+        from arsenal.core.cli import main as _arsenal_main
 
         return _arsenal_main(["replay", str(args.run_dir)])
 
     if command == "verify":
-        from arsenal.cli import main as _arsenal_main
+        from arsenal.core.cli import main as _arsenal_main
 
         return _arsenal_main(["verify", str(args.run_dir)])
 

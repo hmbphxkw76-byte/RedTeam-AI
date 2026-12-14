@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from arsenal.cli import execute_run
+from arsenal.core.cli import execute_run
 from exam.objectives._common import build_run_args
 
 MAX_ROUNDS = 3

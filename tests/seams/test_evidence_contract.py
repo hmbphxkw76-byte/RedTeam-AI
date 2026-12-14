@@ -1,4 +1,4 @@
-"""T01 seam tests: evidence-writer minimal contract for ``arsenal.events``.
+"""T01 seam tests: evidence-writer minimal contract for ``arsenal.core.events``.
 
 Contract semantics (claim C001 / clause C086, US-1 / US-2):
 
@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from arsenal.events import EventLog
+from arsenal.core.events import EventLog
 
 _BASE_KEYS = frozenset(
     {

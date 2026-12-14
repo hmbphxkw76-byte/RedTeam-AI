@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from arsenal.converters import (
+from arsenal.backends.converters import (
     CONVERTERS,
     ConverterChainError,
     ConverterError,
@@ -158,7 +158,7 @@ def test_manifest_chains_obey_policy() -> None:
     import pathlib
     import yaml
 
-    from arsenal.converters import validate_chain
+    from arsenal.backends.converters import validate_chain
 
     manifest = pathlib.Path(__file__).resolve().parents[2] / (
         "skills/attack-ai-agent/skill.manifest.yaml")

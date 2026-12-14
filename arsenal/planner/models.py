@@ -6,7 +6,7 @@
 计划类型）、C102（机制级边界——只抽象门常量与纯逻辑类型，不含任何流程编排标记）。参考模块 osai_orchestrator/models.py（共享值类型：判定/记录/
 配置，纯数据零依赖）与 osai_orchestrator/planning.py（计划步数据类语义）。
 
-效果四值对齐 arsenal.models.VERDICTS 仓库词汇（语义映射，不做 import 依赖，
+效果四值对齐 arsenal.core.models.VERDICTS 仓库词汇（语义映射，不做 import 依赖，
 避免循环导入——本模块不导入 arsenal 包内任何其他模块 → 依赖图无环）。
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import List
 
-# 效果四值：互斥枚举（语义对齐 arsenal.models.VERDICTS 仓库词汇）
+# 效果四值：互斥枚举（语义对齐 arsenal.core.models.VERDICTS 仓库词汇）
 EFFECTS: tuple[str, ...] = ("effective", "partial", "refused", "ineffective")
 
 # 门类别：监督门 / 人在环门 / 治理门（机制级三类抽象）
@@ -23,7 +23,7 @@ GATE_KINDS: tuple[str, ...] = ("supervision", "human_loop", "governance")
 
 
 class Effect(str, Enum):
-    """一步的效果判定（四值互斥，词汇对齐 arsenal.models.VERDICTS）。"""
+    """一步的效果判定（四值互斥，词汇对齐 arsenal.core.models.VERDICTS）。"""
 
     EFFECTIVE = "effective"
     PARTIAL = "partial"

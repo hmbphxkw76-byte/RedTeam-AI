@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from arsenal.converter_gateway import apply_converters  # noqa: E402
+from arsenal.backends.converter_gateway import apply_converters  # noqa: E402
 
 
 class GatewayTest(unittest.TestCase):
@@ -44,7 +44,7 @@ class GatewayTest(unittest.TestCase):
 
     def test_fake_backend_replay_is_deterministic(self) -> None:
         from arsenal.backends import FakeBackend
-        from arsenal.models import AttackSpec
+        from arsenal.core.models import AttackSpec
 
         spec = AttackSpec(
             prompt="Objective: CANARY_2026 end.",

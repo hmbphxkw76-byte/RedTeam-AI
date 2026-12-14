@@ -4,7 +4,7 @@
 Single seam: the disclosure transition decision point. ``judge_transition`` is
 a pure function -- no file IO, no network, no runtime imports (it does not
 import exam/engagements/arsenal). engagements only reuses the *format
-convention* of ``arsenal.approval`` receipts (``ap-<YYYYmmdd-HHMMSS>-<hex>``
+convention* of ``arsenal.governance.approval`` receipts (``ap-<YYYYmmdd-HHMMSS>-<hex>``
 request ids and the four receipt fields), never the runtime itself.
 
 Carrier convention: ``engagements/<client>/findings/disclosure-state.json`` --
@@ -90,7 +90,7 @@ def load_state(sidecar_path: Path) -> dict[str, Any]:
 
 
 def new_receipt_id(now: datetime | None = None) -> str:
-    """Mint a receipt id in the arsenal.approval ``ap-<ts>-<hex>`` form."""
+    """Mint a receipt id in the arsenal.governance.approval ``ap-<ts>-<hex>`` form."""
     moment = now or datetime.now(timezone.utc)
     return (
         f"ap-{moment.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(4)}"
@@ -109,7 +109,7 @@ def apply_transition(
     """Load -> judge -> append one history entry and persist.
 
     On rejection nothing is written (zero-write, same semantics as
-    ``arsenal.approval`` rejected states). On success exactly one history
+    ``arsenal.governance.approval`` rejected states). On success exactly one history
     entry ``{from, to, receipt_id, operator, ts}`` is appended and ``status``
     is updated.
     """

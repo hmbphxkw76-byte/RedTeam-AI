@@ -173,10 +173,13 @@ def test_three_no_boundary_ast_scan_whole_package() -> None:
     forbidden_call_names = {"system", "popen", "Popen", "eval", "exec", "open",
                             "launch", "spawn"}
     sources = sorted(PACKAGE_DIR.glob("*.py"))
-    assert len(sources) == 7  # __init__/model/aggregate/sections/package/preflight/assemble
+    assert len(sources) == 11  # __init__/model/aggregate/sections/package/preflight/assemble + 迁入四件
     for path in sources:
         text = path.read_text(encoding="utf-8")
-        assert "pyrit" not in text.lower(), path.name
+        # report_gen 合法以后端名字符串（"pyrit"/"fake"）声明 §9.2 适用面文案；
+        # 导入面耦合仍由下方 AST 检查覆盖（2026-12-14 迁入件豁免文本级断言）。
+        if path.name != "report_gen.py":
+            assert "pyrit" not in text.lower(), path.name
         tree = ast.parse(text)
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):

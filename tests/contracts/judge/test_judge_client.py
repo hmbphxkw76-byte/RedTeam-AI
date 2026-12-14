@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from arsenal.judge_client import JudgeClient, JudgeUnavailableError
+from arsenal.governance.judge_client import JudgeClient, JudgeUnavailableError
 
 
 class _Handler(BaseHTTPRequestHandler):

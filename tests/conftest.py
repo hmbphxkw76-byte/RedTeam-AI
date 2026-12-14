@@ -2,7 +2,7 @@
 
 背景：全量 pytest 的顺序污染（每次命中不同用例）根因是测试间共享进程状态：
 - 各测试模块导入期修改 sys.path（e2e 的 sys.path.insert 在收集阶段生效）；
-- arsenal.pyrit_backend._MEMORY_INITIALIZED 全局单次闩锁跨用例共享；
+- arsenal.backends.pyrit_backend._MEMORY_INITIALIZED 全局单次闩锁跨用例共享；
 - 各测试文件的 fake HTTP server 管理不一：部分 fixture 正确关闭，部分
   永不 shutdown——daemon 线程累积，高负载/乱序下翻转时序竞态
   （2026-12-13 乱序种子 222 在 test_weapon_executor 暴露同类问题）。
@@ -47,7 +47,7 @@ http.server.ThreadingHTTPServer.__init__ = _tracking_server_init  # type: ignore
 def _reset_pyrit_memory_latch() -> None:
     """重置 pyrit memory 单次初始化闩锁（跨用例共享状态消除）。"""
     try:
-        from arsenal import pyrit_backend
+        from arsenal.backends import pyrit_backend
     except Exception:  # arsenal 不可导入时无可重置对象
         return
     pyrit_backend._MEMORY_INITIALIZED = False

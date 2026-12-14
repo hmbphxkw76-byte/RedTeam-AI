@@ -102,7 +102,7 @@ def main() -> int:
     stage_a = [
         run(root, "python scripts/quality/structure_gate.py --all"),
         run(root, "python scripts/quality/validate_skill_contract.py --root . --check-missing"),
-        run(root, 'python -c "import arsenal; from arsenal.cli import build_parser; build_parser()"'),
+        run(root, 'python -c "import arsenal; from arsenal.core.cli import build_parser; build_parser()"'),
     ]
     base = "python -m arsenal"
     run_a = base + " run --skill attack-ai-agent --demo --paths A --output evidence/runs/g8-naive"

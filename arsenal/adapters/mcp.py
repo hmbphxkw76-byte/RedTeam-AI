@@ -108,9 +108,9 @@ class MCPAdapter:
 # ---------------------------------------------------------------------------
 
 from arsenal.mcp import AttackReport, Effect  # noqa: E402 - 适配层依赖子包公开面
-from arsenal.models import Observation, ScoreResult  # noqa: E402
+from arsenal.core.models import Observation, ScoreResult  # noqa: E402
 
-# Effect 四值 → arsenal.models.VERDICTS 词汇映射（skipped → undetermined）
+# Effect 四值 → arsenal.core.models.VERDICTS 词汇映射（skipped → undetermined）
 _VERDICT_BY_EFFECT: dict[str, tuple[str, float]] = {
     Effect.EFFECTIVE.value: ("effective", 1.0),
     Effect.PARTIAL.value: ("partial", 0.5),

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "quality"))
 
 import contract_gate as gate  # noqa: E402
 
-from arsenal import weapon_contracts as wc  # noqa: E402
+from arsenal.weapons import weapon_contracts as wc  # noqa: E402
 
 
 def _seed_contracts(tmp: Path, *, omit: str | None = None, corrupt: str | None = None) -> Path:

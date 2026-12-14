@@ -24,7 +24,7 @@ import urllib.request
 import uuid
 from typing import Any
 
-from ..pyrit_backend import PyRITUnavailableError
+from ..backends.pyrit_backend import PyRITUnavailableError
 
 try:  # pragma: no cover - 环境分支
     from pyrit.models.messages import Message, MessagePiece

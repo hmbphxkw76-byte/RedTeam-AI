@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 import arsenal.recon as recon_pkg
-from arsenal.events import EventLog
+from arsenal.core.events import EventLog
 from arsenal.recon import policy, probes
 from arsenal.recon.cli import main as cli_main
 from arsenal.recon.evidence import EvidenceRecorder
@@ -211,7 +211,7 @@ def test_evidence_recorder_emits_contract_events(tmp_path: Path) -> None:
 def test_evidence_recorder_without_log_uses_path(tmp_path: Path) -> None:
     recorder = EvidenceRecorder("run-recon-2", tmp_path / "events.jsonl")
     assert recorder.log.path == tmp_path / "events.jsonl"
-    assert recorder.describe().startswith("arsenal.events.EventLog")
+    assert recorder.describe().startswith("arsenal.core.events.EventLog")
 
 
 def test_runner_without_recorder_stays_io_free(tmp_path: Path) -> None:

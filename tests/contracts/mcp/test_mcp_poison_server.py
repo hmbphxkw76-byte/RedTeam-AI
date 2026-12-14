@@ -25,7 +25,7 @@ from arsenal.mcp.poison import (
 )
 from arsenal.mcp.runner import AttackReport, Runtime, run_attack
 from arsenal.mcp.server import MaliciousServer
-from arsenal.models import Observation, ScoreResult
+from arsenal.core.models import Observation, ScoreResult
 
 # 占位目标（靶机值一律占位符，禁止真实主机/网段字面量）
 TARGET = "http://lab-target.invalid"

@@ -13,8 +13,8 @@ from types import SimpleNamespace
 
 import yaml
 
-from arsenal.evidence_artifacts import _checks
-from arsenal.standards import load_registry, standards_coverage
+from arsenal.core.evidence_artifacts import _checks
+from arsenal.governance.standards import load_registry, standards_coverage
 
 REGISTRY: dict = {
     "version": 1,
@@ -103,7 +103,7 @@ def test_load_registry_reads_versioned_file(tmp_path: Path) -> None:
 
 def test_report_renders_coverage_two_columns(tmp_path: Path) -> None:
     """W3-T2 (US-4): the report shows covered/uncovered columns; uncovered explicit."""
-    from arsenal.report_gen import generate_report
+    from arsenal.reporting.report_gen import generate_report
 
     run_dir = tmp_path / "run"
     run_dir.mkdir()
@@ -142,7 +142,7 @@ def test_report_renders_coverage_two_columns(tmp_path: Path) -> None:
 
 def test_report_coverage_fail_soft_when_undeclared(tmp_path: Path) -> None:
     """W3-T2 (US-8): no checks coverage -> the report notes it, no crash."""
-    from arsenal.report_gen import generate_report
+    from arsenal.reporting.report_gen import generate_report
 
     run_dir = tmp_path / "run"
     run_dir.mkdir()

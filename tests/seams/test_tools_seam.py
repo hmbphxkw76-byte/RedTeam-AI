@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from arsenal.tools import ToolRegistry, build_default_registry, resolve_asset
+from arsenal.planner.tools import ToolRegistry, build_default_registry, resolve_asset
 
 
 @pytest.fixture

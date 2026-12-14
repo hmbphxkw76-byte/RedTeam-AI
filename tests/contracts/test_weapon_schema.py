@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from arsenal.weapon_contracts import (
+from arsenal.weapons.weapon_contracts import (
     CONTRACTS_DIR,
     ContractError,
     load_budget_policy,

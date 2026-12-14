@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from arsenal.compiler import (
+from arsenal.planner.compiler import (
     FINGERPRINT_KEYS,
     CompiledPrompt,
     CompileError,

@@ -97,7 +97,7 @@ class McpA2aStepsTest(unittest.TestCase):
         self.assertIn("A2A 身份伪造", text)
 
     def test_tools_registered_in_arsenal(self) -> None:
-        tools_src = (ROOT / "arsenal" / "tools.py").read_text(encoding="utf-8")
+        tools_src = (ROOT / "arsenal" / "planner" / "tools.py").read_text(encoding="utf-8")
         self.assertIn('registry.register("mcp.execute"', tools_src)
         self.assertIn('registry.register("a2a.send"', tools_src)
 
@@ -108,7 +108,7 @@ class StrategyOverrideTest(unittest.TestCase):
     def test_override_sets_default(self) -> None:
         import sys
         sys.path.insert(0, str(ROOT))
-        from arsenal.strategy import apply_override
+        from arsenal.campaign.strategy import apply_override
 
         class _Skill:
             strategy = {"ladder": ["naive", "crescendo", "tap"], "default": "naive"}
@@ -119,7 +119,7 @@ class StrategyOverrideTest(unittest.TestCase):
     def test_override_rejects_unlisted_rung(self) -> None:
         import sys
         sys.path.insert(0, str(ROOT))
-        from arsenal.strategy import apply_override
+        from arsenal.campaign.strategy import apply_override
 
         class _Skill:
             strategy = {"ladder": ["naive"], "default": "naive"}
