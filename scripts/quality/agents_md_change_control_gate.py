@@ -46,7 +46,7 @@ PATH_TOKEN_RE = re.compile(r"[A-Za-z0-9_./{},-]+\.(?:md|json|yml|yaml|py)")
 BRACE_RE = re.compile(r"^(.*)\{([^{}]+)\}(.*)$")
 
 # 仅存于 §3 保护清单的有意例外：指针型标签 + 语义锚点说明。
-# 新增例外须附理由并同步更新 tests/gates/test_agents_md_change_control_gate.py。
+# 新增例外须附理由并同步更新 tests/gates/governance/test_agents_md_change_control_gate.py。
 LIST_ONLY_LITERALS: dict[str, str] = {
     "§2 exemptions": (
         "指针型章节引用标签；语义锚点为根契约 §2.2 Exemptions 小节，"

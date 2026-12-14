@@ -299,7 +299,7 @@
     "docs/design/approval/**",
     "docs/agents/quality/commit_gate_policy.json",
     "scripts/quality/commit_gate.py",
-    "tests/gates/test_commit_gate.py",
+    "tests/gates/commit/test_commit_gate.py",
     "docs/agents/reports/**",
     "docs/design/alignment/reports/**",
     "docs/research/reports/**",
@@ -501,7 +501,7 @@
         "docs/agents/interaction-protocol-examples.md",
         "docs/agents/planning-artifacts-policy.md",
         "scripts/quality/agents_md_change_control_gate.py",
-        "tests/gates/test_agents_md_change_control_gate.py"
+        "tests/gates/governance/test_agents_md_change_control_gate.py"
       ],
       "command": [
         "python",
@@ -535,16 +535,16 @@
         "arsenal/**",
         "assets/**",
         "skills/**",
-        "tests/gates/test_boundary_directions.py"
+        "tests/gates/architecture/test_boundary_directions.py"
       ],
       "command": [
         "python",
         "-m",
         "pytest",
-        "tests/gates/test_boundary_directions.py",
+        "tests/gates/architecture/test_boundary_directions.py",
         "-q"
       ],
-      "fix": "违反 R1–R6 边界方向（计划 v1.1 §4.3）：运行 python -m pytest tests/gates/test_boundary_directions.py -q 查看逐条原因；import 方向与客户数据隔离红线不可豁免"
+      "fix": "违反 R1–R6 边界方向（计划 v1.1 §4.3）：运行 python -m pytest tests/gates/architecture/test_boundary_directions.py -q 查看逐条原因；import 方向与客户数据隔离红线不可豁免"
     },
     {
       "id": "EXAM-PATH-GUARD",
@@ -571,10 +571,10 @@
         "python",
         "-m",
         "pytest",
-        "tests/gates/test_assets_manifest.py",
+        "tests/gates/structure/test_assets_manifest.py",
         "-q"
       ],
-      "fix": "资产完整性门失败：运行 python -m pytest tests/gates/test_assets_manifest.py -q 查看逐条原因；实体变更须重算 sha256 并递增 manifest version（防 HASH-DRIFT，禁止只改 manifest 不改实体或反之）"
+      "fix": "资产完整性门失败：运行 python -m pytest tests/gates/structure/test_assets_manifest.py -q 查看逐条原因；实体变更须重算 sha256 并递增 manifest version（防 HASH-DRIFT，禁止只改 manifest 不改实体或反之）"
     },
     {
       "id": "LEGACY-GOVERNANCE-DRIFT",
@@ -620,7 +620,7 @@
     "LEGACY-DOC-RETIREMENT": "运行 python scripts/quality/document_retirement.py verify --root . 查看逐条原因；审计日志只增不改，处置修正走新的确认计划（apply --plan）",
     "AGENTS-CHANGE-CONTROL": "根契约变更控制门失败：运行 python scripts/quality/agents_md_change_control_gate.py --root . 查看缺失字面值/清单-计数不一致/悬空指针；修复须同提交更新 docs/agents/agents-md-change-control.md §3/§4",
     "LEGACY-GITIGNORE-GUARD": "gitignore 关键条目缺失或被反选：按 docs/agents/quality/commit_gate_policy.json 的 gitignore_required 清单恢复对应行（安全与隔离语义条目禁止删除）",
-    "LEGACY-ASSET-MANIFEST": "资产完整性门失败：运行 python -m pytest tests/gates/test_assets_manifest.py -q 查看逐条原因；实体变更须重算 sha256 并递增 manifest version",
+    "LEGACY-ASSET-MANIFEST": "资产完整性门失败：运行 python -m pytest tests/gates/structure/test_assets_manifest.py -q 查看逐条原因；实体变更须重算 sha256 并递增 manifest version",
     "LEGACY-GOVERNANCE-DRIFT": "治理漂移检查失败：运行 python scripts/quality/governance_drift_check.py --root . 查看逐条原因；三策略结构/三向对账/触发面覆盖/豁免台账任一漂移即阻断"
   }
 }

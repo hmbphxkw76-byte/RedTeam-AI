@@ -36,4 +36,4 @@
 | 负向：audit 指纹不符 | 非 0 | S6 | PASS（verify BLOCK） |
 
 > 检出率口径：全部负向夹具均须 BLOCK 且命中预期阶段；任一漏检或误报即回修流水线并重跑全量。
-> 2026-12-12 执行结果：`python -m pytest tests/gates/test_retirement_wakeword.py -q` → PASS；`python scripts/quality/document_retirement.py verify --root . --quiet` → 退出 0。
+> 2026-12-12 执行结果：`python -m pytest tests/gates/retirement/test_retirement_wakeword.py -q` → PASS；`python scripts/quality/document_retirement.py verify --root . --quiet` → 退出 0。

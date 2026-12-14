@@ -302,15 +302,18 @@ def _imported_domains(rel: str, tree: ast.AST) -> set[tuple[str, str]]:
 
 # 跨域共享层豁免：不参与 MISPLACED 检测（它们的存在意义就是被多域导入）
 _MISPLACED_EXEMPT_DOMAINS = {"core", "infrastructure", "adapters"}
-# 组合根豁免：core/cli.py 是应用组装点，按设计导入全部域（composition root 模式）
-_COMPOSITION_ROOTS = {"arsenal/core/cli.py"}
+# 组合根豁免：core/cli.py 是应用组装点、core/runtime.py 是五阶段编排组合根
+# （docstring 自证 "composes the already-owned seams"），按设计导入全部域
+# （composition root 模式）
+_COMPOSITION_ROOTS = {"arsenal/core/cli.py", "arsenal/core/runtime.py"}
 
 
 def check_domain_dependencies(root: Path) -> list[dict[str, str]]:
     """建议 2：依赖方向（core → 域）与错位共享检测（跨域导入件 WARN）。
 
-    落地口径：DEP-DIRECTION 初期为 WARN（既存技术债登记，升级路径=整改后转
-    BLOCK）；core/cli.py 组合根豁免。DEP-MISPLACED 恒为 WARN。
+    落地口径：DEP-DIRECTION 于 2026-12-14 债务清零（21→0）后由 WARN 升级为
+    BLOCK——core → 域方向违规一律阻断；core/cli.py 与 core/runtime.py
+    组合根豁免。DEP-MISPLACED 恒为 WARN。
     """
     results: list[dict[str, str]] = []
     imported_by: dict[str, set[str]] = {}  # arsenal 模块 → 导入方域集合
@@ -327,9 +330,9 @@ def check_domain_dependencies(root: Path) -> list[dict[str, str]]:
             continue
         for imported_domain, imported_module in _imported_domains(rel, tree):
             if domain == "core":
-                # core → 域方向违规（既存债：WARN 登记，整改后转 BLOCK）
+                # core → 域方向违规：2026-12-14 债务清零后升级为 BLOCK（一律阻断）
                 results.append(result(
-                    "RULE-DEP-DIRECTION", "WARN",
+                    "RULE-DEP-DIRECTION", "FAIL",
                     f"{rel} 依赖 {imported_module}：core 禁止依赖任何域，方向应为 域 → core",
                 ))
             if imported_domain != domain:
@@ -337,7 +340,9 @@ def check_domain_dependencies(root: Path) -> list[dict[str, str]]:
 
     for module, importer_domains in sorted(imported_by.items()):
         parts = module.split(".")
-        domain = parts[1]
+        # key 为 imported_module 原值：绝对导入带 arsenal. 前缀（域在 parts[1]），
+        # 相对导入无前缀（域在 parts[0]）；统一归一化为域名
+        domain = parts[1] if parts[0] == "arsenal" else parts[0]
         if domain in _MISPLACED_EXEMPT_DOMAINS or len(importer_domains) < 2:
             continue
         importers = ", ".join(sorted(importer_domains))

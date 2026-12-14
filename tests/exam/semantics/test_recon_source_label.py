@@ -13,7 +13,7 @@ from typing import Any, Iterator
 
 import pytest
 
-from arsenal.core.evidence_artifacts import _normalize_source
+from arsenal.reporting.evidence_artifacts import _normalize_source
 from exam.objectives.recon import recon_assets
 from exam.scenarios.runner import run_scenario
 

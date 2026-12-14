@@ -60,7 +60,7 @@ scenario 套件（garak/airt/benchmark/foundry/adaptive）、datasets、prompt_n
 
 ## 5. 验证要求
 
-- 真实进程端到端（真实 pyrit import）：`tests/gates/test_pyrit_bridge_e2e.py`（离线 EchoTarget，零网络）。
+- 真实进程端到端（真实 pyrit import）：`tests/gates/pyrit/test_pyrit_bridge_e2e.py`（离线 EchoTarget，零网络）。
 - 注入式桥接契约：`tests/seams/test_backend_seam.py`。
-- converter 原生矩阵 + 回退留痕：`tests/gates/test_pyrit_native.py`。
+- converter 原生矩阵 + 回退留痕：`tests/gates/pyrit/test_pyrit_native.py`。
 - 升级后必跑：全量 pytest + `python scripts/env/setup.py` 版本校验。

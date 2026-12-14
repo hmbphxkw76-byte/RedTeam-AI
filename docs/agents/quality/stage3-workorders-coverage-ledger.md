@@ -7,12 +7,12 @@
 
 | 条款 ID | 源文档定位 | spec 条目 | ticket | 实现/测试落点 | 证据产物 | Gate | 状态 |
 |---|---|---|---|---|---|---|---|
-| AR-05 | optimization-plan §2 + batch-spec US-1 | US-1 / IMPL-1 | T1 | `scripts/quality/success_report.py` + `tests/gates/test_success_report.py` | 提交 df6edf5；冒烟 runs=1；全量 pytest exit=0 | L3 UNIT-TESTS + commit-gate | 已覆盖-已验证 |
-| AR-06 | optimization-plan §2 + batch-spec US-2 | US-2 / IMPL-2 | T2 | `scripts/quality/strategy_bridge_check.py` + manifest `ladder_status` + `tests/gates/test_strategy_bridge_check.py` | 提交 df6edf5/fdb0fba；冒烟 contract_only=True（未冒充 PyRIT 实跑） | LEGACY-SKILL-ALIGNMENT | 已覆盖-已验证 |
+| AR-05 | optimization-plan §2 + batch-spec US-1 | US-1 / IMPL-1 | T1 | `scripts/quality/success_report.py` + `tests/gates/commit/test_success_report.py` | 提交 df6edf5；冒烟 runs=1；全量 pytest exit=0 | L3 UNIT-TESTS + commit-gate | 已覆盖-已验证 |
+| AR-06 | optimization-plan §2 + batch-spec US-2 | US-2 / IMPL-2 | T2 | `scripts/quality/strategy_bridge_check.py` + manifest `ladder_status` + `tests/gates/architecture/test_strategy_bridge_check.py` | 提交 df6edf5/fdb0fba；冒烟 contract_only=True（未冒充 PyRIT 实跑） | LEGACY-SKILL-ALIGNMENT | 已覆盖-已验证 |
 | AR-07 | optimization-plan §2 + batch-spec US-3 | US-3 / IMPL-3 | T3 | `exam/registry.py` + `exam/objectives/supply_chain.py` + `tests/exam/test_supply_chain_and_scorer.py` | 提交 5396d4d；dispatch 离线 payload status=inconclusive | exam_path_guard + tests/exam | 已覆盖-已验证 |
 | AR-09 | optimization-plan §2 + batch-spec US-4 | US-4 / IMPL-4 | T4 | `scripts/quality/scorer_alignment_check.py` + 双口径测试 | 提交 5396d4d；冲突降级用例绿（refused/effective → refused） | L3 UNIT-TESTS | 已覆盖-已验证 |
 | AR-08 | optimization-plan §2 + batch-spec US-5 | US-5 / IMPL-5 | T5 | L4 留档 §7 范围裁决表（credential/lateral、LLM10 均登记范围外 + 季度复评触发） | 提交 0b32dc7；裁决理由与触发条件齐全 | 用户确认批次 | 已覆盖-已验证 |
-| GE-07 | optimization-plan §8 + batch-spec US-6 | US-6 / IMPL-6 | T6 | `scripts/quality/ledger_prefill.py` + `tests/gates/test_ledger_prefill.py` | 提交 0b32dc7；冒烟 7 条款骨架生成；append-only 双次追加断言绿 | L3 UNIT-TESTS | 已覆盖-已验证 |
+| GE-07 | optimization-plan §8 + batch-spec US-6 | US-6 / IMPL-6 | T6 | `scripts/quality/ledger_prefill.py` + `tests/gates/governance/test_ledger_prefill.py` | 提交 0b32dc7；冒烟 7 条款骨架生成；append-only 双次追加断言绿 | L3 UNIT-TESTS | 已覆盖-已验证 |
 | GE-08 | optimization-plan §8 + batch-spec US-7 | US-7 / IMPL-7 | T7 | `docs/agents/full-chain-pipeline.md` §阶段重叠调度 + 文档条款断言 | 提交 0b32dc7；零门禁删减/全量终跑条款断言绿 | docs_registry + 结构门 | 已覆盖-已验证 |
 
 ## 偏差与例外登记

@@ -26,9 +26,15 @@ from typing import Any
 import pytest
 
 # 会话级声明（conftest 导入先于任何测试模块收集，故此处插入即全局生效）。
-_GATES_DIR = str(Path(__file__).resolve().parent / "gates")
-if _GATES_DIR not in sys.path:
-    sys.path.insert(0, _GATES_DIR)
+# tests/gates 按门禁族拆分为 7 子目录（commit/structure/spec/architecture/
+# pyrit/governance/retirement，2026-12-14 ST-5）：全部常驻 sys.path——承接
+# e2e 的 dotted factory 字符串 import 契约（"test_pyrit_bridge_e2e.EchoTarget"），
+# 替代各模块导入期副作用。
+_GATES_DIR = Path(__file__).resolve().parent / "gates"
+for _sub in ("commit", "structure", "spec", "architecture", "pyrit", "governance", "retirement"):
+    _path = str(_GATES_DIR / _sub)
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 # 全局 server 追踪：包装 ThreadingHTTPServer.__init__，记录每个实例，
 # teardown 统一关闭——消除"部分 fixture 忘关 server"的线程累积。
