@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from arsenal.core.cli import execute_run
-from arsenal.core.evidence_artifacts import write_recon_evidence
+from arsenal.reporting.evidence_artifacts import write_recon_evidence
 from exam.objectives._common import build_run_args
 
 

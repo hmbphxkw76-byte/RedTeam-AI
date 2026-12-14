@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import yaml
 
-from arsenal.core.evidence_artifacts import _checks
+from arsenal.reporting.evidence_artifacts import _checks
 from arsenal.governance.standards import load_registry, standards_coverage
 
 REGISTRY: dict = {

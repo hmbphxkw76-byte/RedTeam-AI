@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from arsenal.core.evidence_artifacts import _checks
+from arsenal.reporting.evidence_artifacts import _checks
 
 
 def _skill() -> SimpleNamespace:

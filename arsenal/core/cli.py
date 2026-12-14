@@ -27,7 +27,7 @@ from ..governance.consistency_check import check_consistency
 from ..planner.compiler import compile_detailed
 from .config import find_project_root, load_config, load_target_profile
 from .events import EventLog
-from .evidence_artifacts import write_contract_artifacts
+from ..reporting.evidence_artifacts import write_contract_artifacts
 from .models import Objective, RunResult
 from ..weapons.payload_registry import DEFAULT_MANIFEST, PayloadRegistry, PayloadRegistryError
 from ..campaign.strategy import resolve_strategy

@@ -785,7 +785,7 @@ def _standards_coverage_section(
     kill_chain = list(declared.get("kill_chain") or [])
     if not standards and not kill_chain:
         return None
-    from .config import find_project_root
+    from ..core.config import find_project_root
     from ..governance.standards import load_registry, standards_coverage
 
     registry = load_registry(find_project_root())
