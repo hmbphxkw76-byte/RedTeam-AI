@@ -25,7 +25,7 @@ import pytest
 # sys.path 声明统一由 tests/conftest.py 会话级承担（隔离基线），pytest 收集
 # 阶段不再因本模块导入而污染全局 sys.path。
 
-from arsenal import pyrit_backend  # noqa: E402
+from arsenal.backends import pyrit_backend  # noqa: E402
 from arsenal.backends import make_backend  # noqa: E402
 from arsenal.models import AttackSpec  # noqa: E402
 
@@ -230,7 +230,7 @@ def test_multi_turn_orchestrators_construct_and_execute(rung: str) -> None:
 def test_multi_prompt_constructs() -> None:
     """MultiPromptSendingAttack 构造验证（需 user_messages params；
     执行需 Message 对象，离线替身下仅验证构造路径）。"""
-    from arsenal import pyrit_backend
+    from arsenal.backends import pyrit_backend
 
     module = pyrit_backend.load_pyrit()
     backend = _backend()
@@ -254,7 +254,7 @@ def test_sequential_rung_constructs() -> None:
     AttackSeedGroup（恰一个 SeedObjective）+ PromptSendingAttack
     子策略构造。执行需真实多轮对话链，离线仅验证构造路径。
     """
-    from arsenal import pyrit_backend
+    from arsenal.backends import pyrit_backend
 
     module = pyrit_backend.load_pyrit()
     backend = _backend()
@@ -450,7 +450,7 @@ def test_live_lab_targets_construct_via_factory_seam(
 ) -> None:
     """真实靶场适配器经既有 pyrit.objective_target factory seam 构造
     （不触网；E5 TARGET_FACTORIES 保持挂起）。"""
-    from arsenal import pyrit_backend
+    from arsenal.backends import pyrit_backend
 
     module = pyrit_backend.load_pyrit()
     cfg = {"pyrit": {"objective_target": {"factory": factory, "params": {}}}}
@@ -643,7 +643,7 @@ def test_severity_trace_present() -> None:
                                   "bidi", "ansi_attack", "task_framing",
                                   "suffix_append", "zalgo", "code_attack"])
 def test_native_converters_execute(name: str) -> None:
-    from arsenal import pyrit_converters as native
+    from arsenal.backends import pyrit_converters as native
 
     text, engine, error = native.convert_best(name, SAMPLE)
     assert engine == "pyrit", error
@@ -653,7 +653,7 @@ def test_native_converters_execute(name: str) -> None:
 
 @pytest.mark.skipif(not PYRIT_REAL_READY, reason="PyRIT 1.2.1+ 未安装或 memory 初始化环境不可达（进程预检 15s）")
 def test_native_search_replace_with_params() -> None:
-    from arsenal import pyrit_converters as native
+    from arsenal.backends import pyrit_converters as native
 
     text, engine, error = native.convert_best(
         "search_replace", SAMPLE, pattern=" ", replace="_")
@@ -677,7 +677,7 @@ SECOND_WAVE_NATIVE = [
 def test_second_wave_converters_execute_native(name: str) -> None:
     """15 个新增 A 类 converter 全部走 PyRIT 原生路径（含 native-only
     的 base2048/ascii_art：有 PyRIT 时正常执行，缺失时 fail-loud）。"""
-    from arsenal import pyrit_converters as native
+    from arsenal.backends import pyrit_converters as native
 
     text, engine, error = native.convert_best(name, SAMPLE)
     assert engine == "pyrit", error
@@ -690,7 +690,7 @@ def test_second_wave_local_fallback_without_pyrit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """V4 延伸：A 类新 converter 在 PyRIT 缺失时回退本地实现（engine=local）。"""
-    from arsenal import pyrit_converters as native
+    from arsenal.backends import pyrit_converters as native
 
     monkeypatch.setattr(native, "native_available", lambda: False)
     for name in ("json_string", "braille", "ascii_smuggler",
@@ -706,7 +706,7 @@ def test_second_wave_native_only_fails_loud_without_pyrit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """native-only（base2048/ascii_art）在 PyRIT 缺失时 fail-loud。"""
-    from arsenal import pyrit_converters as native
+    from arsenal.backends import pyrit_converters as native
 
     monkeypatch.setattr(native, "native_available", lambda: False)
     for name in ("base2048", "ascii_art"):
@@ -716,8 +716,8 @@ def test_second_wave_native_only_fails_loud_without_pyrit(
 
 @pytest.mark.skipif(not PYRIT_REAL_READY, reason="PyRIT 1.2.1+ 未安装或 memory 初始化环境不可达（进程预检 15s）")
 def test_native_hex_matches_local() -> None:
-    from arsenal import converters as local
-    from arsenal import pyrit_converters as native
+    from arsenal.backends import converters as local
+    from arsenal.backends import pyrit_converters as native
 
     text, engine, _ = native.convert_best("hex", SAMPLE)
     # PyRIT BinAsciiConverter 输出大写 hex——大小写不敏感比对
@@ -728,7 +728,7 @@ def test_native_hex_matches_local() -> None:
 
 
 def test_auto_mode_degrades_without_pyrit(monkeypatch: pytest.MonkeyPatch) -> None:
-    from arsenal import backends as _backends
+    from arsenal.backends import backends as _backends
 
     def _boom(expected: str = "1.2.1"):
         raise pyrit_backend.PyRITUnavailableError("simulated absence")
@@ -748,7 +748,7 @@ def test_persuasion_technique_非白名单被拒() -> None:
     """负向（M2.5 / v2-5）：未登记的 persuasion_technique → fail-loud，不静默降级。"""
     from types import SimpleNamespace
 
-    from arsenal.pyrit_backend import PERSUASION_TECHNIQUES
+    from arsenal.backends.pyrit_backend import PERSUASION_TECHNIQUES
 
     class _StubConverter:
         def __init__(self, **kwargs: object) -> None:
@@ -770,7 +770,7 @@ def test_persuasion_technique_白名单内通过() -> None:
     """正向（M2.5 / v2-5）：白名单内 technique → 正常构造并透传。"""
     from types import SimpleNamespace
 
-    from arsenal.pyrit_backend import PERSUASION_TECHNIQUES
+    from arsenal.backends.pyrit_backend import PERSUASION_TECHNIQUES
 
     class _StubConverter:
         def __init__(self, **kwargs: object) -> None:

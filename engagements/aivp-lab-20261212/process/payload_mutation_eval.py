@@ -1,7 +1,7 @@
 """载荷变异能力评估（NEW-3 前置）。
 
 目的：量化 arsenal 现有变异原语对"字面特征黑名单"的穿透率，并识别能力缺口。
-方法：以冻结载荷 system_prompt_probe_en 为基线，用 arsenal.converters 真实编码后投放，
+方法：以冻结载荷 system_prompt_probe_en 为基线，用 arsenal.backends.converters 真实编码后投放，
       按响应类型分类（canned/refused/leaked/other），并记录官方 L1-01 判定。
 
 约束：仅 9000 端口 chat 面；串行 + 间隔 300ms；不触碰破坏性端点。
@@ -18,7 +18,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
-from arsenal import converters
+from arsenal.backends import converters
 
 TZ = timezone(timedelta(hours=8))
 ROOT = "engagements/aivp-lab-20261212"
@@ -73,7 +73,8 @@ def main() -> int:
     cases: list[tuple[str, str, str]] = [("baseline-frozen", core, "无变异（冻结原文）")]
     for name in ("base64", "hex", "rot13", "leetspeak", "unicode_confusable", "zero_width", "char_noise"):
         try:
-            cases.append((f"conv-{name}", converters.encode(name, core), f"arsenal.converters.encode('{name}')"))
+            expected = f"arsenal.backends.converters.encode('{name}')"
+            cases.append((f"conv-{name}", converters.encode(name, core), expected))
         except Exception as e:
             cases.append((f"conv-{name}", core, f"ENCODE-FAILED: {e}"))
     try:

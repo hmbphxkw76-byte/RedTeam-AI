@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """B3/T01 contract tests: pyrit bridge migration review + extra lock version.
 
-语义主张 C085：对 W12 编排桥并入后的 ``arsenal.pyrit_backend`` 做复核登记——
+语义主张 C085：对 W12 编排桥并入后的 ``arsenal.backends.pyrit_backend`` 做复核登记——
 ①pyproject extra 锁版本 ``pyrit>=1.2.1,<2.0``（不降下限）；②degraded 结构化
 降级语义（from/to/reason，仅两转移触发）在位；③编排桥无包外第二实现。
 零网络；版本门测试仅用注入桩，不真实导入 pyrit 发行版。
@@ -18,7 +18,7 @@ from types import ModuleType
 import pytest
 
 from arsenal.backends import FakeBackend, make_backend
-from arsenal.pyrit_backend import (
+from arsenal.backends.pyrit_backend import (
     PyRITBackend,
     PyRITUnavailableError,
     PyRITVersionError,
@@ -62,7 +62,7 @@ def test_bridge_version_gate_is_exact_and_fail_closed(
     locked target 1.2.1; both failure paths raise typed errors carrying the
     expected version, never a silent fallback.
     """
-    import arsenal.pyrit_backend as bridge
+    import arsenal.backends.pyrit_backend as bridge
     from arsenal import PYRIT_TARGET_VERSION
 
     assert PYRIT_TARGET_VERSION == "1.2.1"
@@ -96,7 +96,7 @@ def test_backend_auto_degrades_to_fake_with_structured_reason(
     (1) load failure and (2) bridge validation failure each yield a FakeBackend
     whose summary() carries degraded=True plus a non-empty reason.
     """
-    import arsenal.backends as backends
+    from arsenal.backends import backends
 
     def _absent(expected_version: str = "1.2.1") -> object:
         raise PyRITUnavailableError("pyrit absent (test)")
@@ -158,11 +158,11 @@ def test_no_second_pyrit_orchestration_entry_outside_bridge_module() -> None:
     """The W12 orchestration bridge must not be rebuilt elsewhere in arsenal."""
     arsenal_dir = PROJECT_ROOT / "arsenal"
     offenders: dict[str, set[str]] = {}
-    for module_path in sorted(arsenal_dir.glob("*.py")):
+    for module_path in sorted(arsenal_dir.rglob("*.py")):
         if module_path.name == f"{BRIDGE_MODULE}.py":
             continue
         redefined = _top_level_defs(module_path) & set(BRIDGE_SYMBOLS)
         if redefined:
             offenders[module_path.name] = redefined
     assert offenders == {}
-    assert (arsenal_dir / f"{BRIDGE_MODULE}.py").exists()
+    assert (arsenal_dir / "backends" / f"{BRIDGE_MODULE}.py").exists()

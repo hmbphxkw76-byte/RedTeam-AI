@@ -25,7 +25,7 @@ def check_ladder(ladder: list[str], resolver: Callable[[str], bool]) -> dict[str
 def pyrit_resolver(name: str) -> bool:
     """PyRIT 桥接面构造器解析（仅判断可用性，不执行攻击）。"""
     try:
-        import arsenal.pyrit_backend as backend
+        import arsenal.backends.pyrit_backend as backend
         module = backend.load_pyrit()
         backend._resolve_orchestration(module)
         return True

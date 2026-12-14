@@ -22,10 +22,11 @@ from arsenal.backends import MODES, Backend, FakeBackend, build_attack_spec, mak
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# R-05 基线（2026-12-10 阶段 3 登记，2026-12-11 E1/E2 批次复核未变）：
+# R-05 基线（2026-12-10 阶段 3 登记，2026-12-11 E1/E2 批次复核未变；
+# 2026-12-14 根目录拆分迁移：pyrit_backend.py 迁入 backends/，路径同步行号不变）：
 # 两项真阳性，待裁决；新增任何一条即视为架构扫描回归。
 BASELINE_VIOLATIONS = {
-    ("arsenal/pyrit_backend.py", 1022),
+    ("arsenal/backends/pyrit_backend.py", 1022),
     ("arsenal/supply_chain/runner.py", 49),
 }
 

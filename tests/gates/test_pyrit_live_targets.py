@@ -21,7 +21,7 @@ import urllib.request
 
 import pytest
 
-from arsenal import pyrit_backend  # noqa: E402
+from arsenal.backends import pyrit_backend  # noqa: E402
 from arsenal.models import AttackSpec  # noqa: E402
 
 PYRIT_OK = False

@@ -38,7 +38,7 @@ def test_factory_and_tests_allowlisted(tmp_path: Path) -> None:
     root = _make_tree(
         tmp_path,
         {
-            "arsenal/backends.py": "def f():\n    return FakeBackend()\n",
+            "arsenal/backends/backends.py": "def f():\n    return FakeBackend()\n",
             "tests/test_x.py": "def t():\n    return FakeBackend()\n",
         },
     )

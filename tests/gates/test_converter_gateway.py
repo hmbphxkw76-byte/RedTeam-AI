@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from arsenal.converter_gateway import apply_converters  # noqa: E402
+from arsenal.backends.converter_gateway import apply_converters  # noqa: E402
 
 
 class GatewayTest(unittest.TestCase):

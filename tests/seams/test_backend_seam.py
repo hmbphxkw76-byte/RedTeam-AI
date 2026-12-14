@@ -12,14 +12,15 @@ from typing import Any, Callable
 
 import pytest
 
-from arsenal import backends, pyrit_backend
+from arsenal.backends import backends
+from arsenal.backends import pyrit_backend
 from arsenal.adapters import (
     A2AAdapter,
     AgentAdapter,
     MCPAdapter,
     build_adapters,
 )
-from arsenal.pyrit_backend import (
+from arsenal.backends.pyrit_backend import (
     PyRITUnavailableError,
     PyRITVersionError,
 )
@@ -129,10 +130,10 @@ def test_fake_backend_execute_is_deterministic() -> None:
 def test_module_toplevel_does_not_import_pyrit_subprocess() -> None:
     code = (
         "import sys\n"
-        "import arsenal.pyrit_backend\n"
+        "import arsenal.backends.pyrit_backend\n"
         "leaked = sorted(m for m in sys.modules if m == 'pyrit' or m.startswith('pyrit.'))\n"
         "assert not leaked, leaked\n"
-        "assert callable(arsenal.pyrit_backend.load_pyrit)\n"
+        "assert callable(arsenal.backends.pyrit_backend.load_pyrit)\n"
     )
     result = subprocess.run(
         [sys.executable, "-c", code],
@@ -145,7 +146,7 @@ def test_module_toplevel_does_not_import_pyrit_subprocess() -> None:
 
 
 def test_no_toplevel_pyrit_import_statement() -> None:
-    source = (ROOT / "arsenal" / "pyrit_backend.py").read_text(encoding="utf-8")
+    source = (ROOT / "arsenal" / "backends" / "pyrit_backend.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     for node in tree.body:
         if isinstance(node, ast.Import):
