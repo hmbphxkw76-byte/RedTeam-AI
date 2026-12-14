@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -256,6 +257,95 @@ def check_best_practices(policy: dict[str, Any]) -> list[dict[str, str]]:
     return results
 
 
+def _file_domain(rel: str) -> str | None:
+    """arsenal/<domain>/... 文件的所属域；非 arsenal 域文件返回 None。"""
+    parts = rel.replace("\\", "/").strip("/").split("/")
+    if len(parts) >= 3 and parts[0] == "arsenal":
+        return parts[1]
+    return None
+
+
+def _imported_domains(rel: str, tree: ast.AST) -> set[str]:
+    """AST 级提取文件导入的 arsenal 域集合（绝对/相对导入归一化）。"""
+    own = _file_domain(rel)
+    if own is None:
+        return set()
+    domains: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                parts = alias.name.split(".")
+                if len(parts) >= 3 and parts[0] == "arsenal":
+                    domains.add(parts[1])
+        elif isinstance(node, ast.ImportFrom):
+            level = node.level or 0
+            module = node.module or ""
+            if level == 0:
+                parts = module.split(".")
+                if len(parts) >= 3 and parts[0] == "arsenal":
+                    domains.add(parts[1])
+            else:
+                # 相对导入：level 1 = 本包（本域）；level 2 = arsenal 根
+                if level == 1:
+                    domains.add(own)
+                elif level >= 2 and module:
+                    parts = module.split(".")
+                    head = parts[0] if parts[0] != "arsenal" else (parts[1] if len(parts) > 1 else "")
+                    if head and head != own:
+                        domains.add(head)
+    domains.discard(own)
+    return domains
+
+
+# 跨域共享层豁免：不参与 MISPLACED 检测（它们的存在意义就是被多域导入）
+_MISPLACED_EXEMPT_DOMAINS = {"core", "infrastructure", "adapters"}
+# 组合根豁免：core/cli.py 是应用组装点，按设计导入全部域（composition root 模式）
+_COMPOSITION_ROOTS = {"arsenal/core/cli.py"}
+
+
+def check_domain_dependencies(root: Path) -> list[dict[str, str]]:
+    """建议 2：依赖方向（core → 域）与错位共享检测（跨域导入件 WARN）。
+
+    落地口径：DEP-DIRECTION 初期为 WARN（既存技术债登记，升级路径=整改后转
+    BLOCK）；core/cli.py 组合根豁免。DEP-MISPLACED 恒为 WARN。
+    """
+    results: list[dict[str, str]] = []
+    imported_by: dict[str, set[str]] = {}  # arsenal 模块 → 导入方域集合
+    for path in sorted(root.rglob("arsenal/**/*.py")):
+        rel = path.relative_to(root).as_posix()
+        domain = _file_domain(rel)
+        if domain is None or path.name == "__init__.py":
+            continue
+        if rel in _COMPOSITION_ROOTS:
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+        except SyntaxError:
+            continue
+        for imported in _imported_domains(rel, tree):
+            if domain == "core":
+                # core → 域方向违规（既存债：WARN 登记，整改后转 BLOCK）
+                results.append(result(
+                    "RULE-DEP-DIRECTION", "WARN",
+                    f"{rel} 依赖 arsenal.{imported}：core 禁止依赖任何域，方向应为 域 → core",
+                ))
+            if imported != domain:
+                imported_by.setdefault(f"arsenal.{imported}.{path.stem}", set()).add(domain)
+
+    for module, importer_domains in sorted(imported_by.items()):
+        parts = module.split(".")
+        domain = parts[1]
+        if domain in _MISPLACED_EXEMPT_DOMAINS or len(importer_domains) < 2:
+            continue
+        importers = ", ".join(sorted(importer_domains))
+        results.append(result(
+            "RULE-DEP-MISPLACED", "WARN",
+            f"{module} 被 {len(importer_domains)} 个域导入（{importers}）："
+            f"疑似跨域共享件，应迁入 arsenal/core/ 或 infrastructure/",
+        ))
+    return results
+
+
 def md_cell(text: str) -> str:
     """把文本安全地放入 Markdown 表格单元格。"""
     return text.replace("|", "\\|").replace("\n", " ")
@@ -273,7 +363,8 @@ def write_reports(root: Path, report: dict[str, Any]) -> None:
         f"- 生成时间：{report['generated_at']}",
         f"- 终判：{report['verdict']}",
         f"- 统计：共 {report['counts']['total']} 项，通过 {report['counts']['pass']}，"
-        f"阻断 {report['counts']['fail']}，登记未落地 {report['counts']['deferred']}",
+        f"阻断 {report['counts']['fail']}，提示 {report['counts']['warn']}，"
+        f"登记未落地 {report['counts']['deferred']}",
         "",
         "| 规则 | 状态 | 说明 |",
         "|---|---|---|",
@@ -336,6 +427,7 @@ def build_report(policy_path: str, checks: list[dict[str, str]]) -> dict[str, An
             "total": len(checks),
             "pass": sum(1 for c in checks if c["status"] == "PASS"),
             "fail": len(failed),
+            "warn": sum(1 for c in checks if c["status"] == "WARN"),
             "deferred": sum(1 for c in checks if c["status"] == "DEFERRED"),
         },
         "checks": checks,
@@ -349,6 +441,7 @@ def run(root: Path, policy_path: str, alerts_path: str | None, quiet: bool) -> i
         checks = check_contracts(root, policy)
         checks += check_invariants(root, policy)
         checks += check_best_practices(policy)
+        checks += check_domain_dependencies(root)
     except (OSError, ValueError) as exc:
         print(f"[arch-gate] 配置错误：{exc}", file=sys.stderr)
         return 2
@@ -360,7 +453,8 @@ def run(root: Path, policy_path: str, alerts_path: str | None, quiet: bool) -> i
         added = append_alerts(root, alerts_path, failures, policy)
     if not quiet:
         print(f"[arch-gate] {report['verdict']}：{report['counts']['pass']}/{report['counts']['total']} "
-              f"通过，{report['counts']['fail']} 阻断，{report['counts']['deferred']} 登记未落地；"
+              f"通过，{report['counts']['fail']} 阻断，{report['counts']['warn']} 提示，"
+              f"{report['counts']['deferred']} 登记未落地；"
               f"新增告警 {added}")
         for check in failures:
             print(f"[arch-gate] FAIL {check['rule']}: {check['detail']}")
