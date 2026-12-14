@@ -4,7 +4,7 @@
   ① scope 校验（arsenal.scope_contract，契约缺失时 demo 档显式 skip）
   ② 侦察（arsenal.recon.runner，demo 档 FakeTransport 离线）
   ③ 威胁建模（arsenal.threat_model.build_threat_model）
-  ④ 武器选型（arsenal.weapon_scheduler.select_weapons；无武器注册回退
+  ④ 武器选型（arsenal.weapons.weapon_scheduler.select_weapons；无武器注册回退
      人工模板并标注 fallback——选型自动化不以静默失败收尾）
   ⑤ 受控验证（exam.objectives._common.build_run_args + arsenal.cli.execute_run）
   ⑥ 证据（counts 闸门：events.jsonl 行数 vs summary 计数，delta 必须为 0）
@@ -26,7 +26,7 @@ from arsenal.recon.runner import FakeTransport, run_recon
 from arsenal.reporting.report_gen import generate_report
 from arsenal.scope_contract import load_scope_contract, validate_profile
 from arsenal.threat_model import build_threat_model
-from arsenal.weapon_scheduler import select_weapons
+from arsenal.weapons.weapon_scheduler import select_weapons
 
 FLOW_CARDS_ROOT = Path(".planning") / "flow-cards"
 

@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from arsenal.weapon_contracts import load_and_validate_weapon
+from arsenal.weapons.weapon_contracts import load_and_validate_weapon
 from scripts.weapons.weapon_hash import canonical_hash, file_sha256
 
 ROOT = Path(__file__).resolve().parents[3]

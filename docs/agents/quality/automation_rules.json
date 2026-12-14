@@ -170,7 +170,7 @@
       "status": "existing",
       "when": [
         "skills/**",
-        "arsenal/payload_registry.py",
+        "arsenal/weapons/payload_registry.py",
         "skills/templates/**"
       ],
       "command": [

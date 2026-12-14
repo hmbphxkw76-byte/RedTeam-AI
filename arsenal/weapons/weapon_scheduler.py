@@ -27,7 +27,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from arsenal.weapon_contracts import ContractError, load_budget_policy
+from .weapon_contracts import ContractError, load_budget_policy
 
 ASR_SNAPSHOT_WINDOW = 20
 RECENCY_HALF_LIFE_DAYS = 30.0

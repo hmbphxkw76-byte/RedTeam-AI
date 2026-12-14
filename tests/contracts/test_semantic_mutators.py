@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from arsenal.semantic_mutators import MUTATORS, apply_semantic, template_count
+from arsenal.weapons.semantic_mutators import MUTATORS, apply_semantic, template_count
 
 ROOT = Path(__file__).resolve().parents[2]
 

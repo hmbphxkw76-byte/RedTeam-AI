@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from arsenal.weapon_contracts import (
+from arsenal.weapons.weapon_contracts import (
     ContractError,
     validate_handoff,
 )

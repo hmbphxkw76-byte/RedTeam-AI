@@ -12,9 +12,9 @@ import pytest
 import yaml
 
 from arsenal.judge_profiles import JudgeProfile, submit
-from arsenal.param_render import PlaceholderError
-from arsenal.weapon_contracts import load_and_validate_weapon
-from arsenal.weapon_executor import (
+from arsenal.weapons.param_render import PlaceholderError
+from arsenal.weapons.weapon_contracts import load_and_validate_weapon
+from arsenal.weapons.weapon_executor import (
     ActionProfile,
     PreflightError,
     PreflightProfile,
@@ -235,7 +235,7 @@ def test_sample_profiles_are_variable_only() -> None:
 
 
 def test_executor_module_has_no_hardcoded_target() -> None:
-    from arsenal import weapon_executor
+    from arsenal.weapons import weapon_executor
 
     source = Path(weapon_executor.__file__).read_text(encoding="utf-8")
     for token in ("192.168.", "DVAP", "X-Caller", "svc-alpha", "admin-agent", "8091", "7010"):

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.weapon_contracts import load_metrics_baseline
+from arsenal.weapons.weapon_contracts import load_metrics_baseline
 
 # 越低越好的指标（键名与 metrics_baseline.json 顶层键对齐）。
 LOWER_IS_BETTER: frozenset[str] = frozenset(

@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-CONTRACTS_DIR = Path(__file__).resolve().parent / "contracts"
+CONTRACTS_DIR = Path(__file__).resolve().parent.parent / "contracts"
 
 WEAPON_SCHEMA = "weapon_schema.json"
 BUDGET_POLICY = "budget_policy.json"

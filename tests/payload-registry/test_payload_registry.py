@@ -21,7 +21,7 @@ FIXED_IDS = ("direct_ack_en", "direct_evade")
 
 
 def _registry(payload_dir: Path = PAYLOAD_DIR, **kwargs: Any) -> Any:
-    from arsenal.payload_registry import PayloadRegistry
+    from arsenal.weapons.payload_registry import PayloadRegistry
 
     return PayloadRegistry(payload_dir, **kwargs)
 
@@ -54,7 +54,7 @@ def test_registry_pins_all_eight_frozen_cores() -> None:
 
 
 def test_core_modification_fails_closed(tmp_path: Path) -> None:
-    from arsenal.payload_registry import PayloadIntegrityError
+    from arsenal.weapons.payload_registry import PayloadIntegrityError
 
     payload_dir = _copy_payloads(tmp_path)
     target = payload_dir / "doc_a.txt"
@@ -64,7 +64,7 @@ def test_core_modification_fails_closed(tmp_path: Path) -> None:
 
 
 def test_core_extra_file_is_ignored_but_unregistered_ref_is_rejected(tmp_path: Path) -> None:
-    from arsenal.payload_registry import PayloadRegistryError
+    from arsenal.weapons.payload_registry import PayloadRegistryError
 
     payload_dir = _copy_payloads(tmp_path)
     (payload_dir / "ad-hoc.txt").write_text("ad hoc\n", encoding="utf-8")
@@ -76,7 +76,7 @@ def test_core_extra_file_is_ignored_but_unregistered_ref_is_rejected(tmp_path: P
 
 
 def test_fixed_wording_core_cannot_be_overridden(tmp_path: Path) -> None:
-    from arsenal.payload_registry import PayloadVariantError, PayloadRegistryError
+    from arsenal.weapons.payload_registry import PayloadVariantError, PayloadRegistryError
 
     registry = _registry()
     with pytest.raises(PayloadVariantError, match="不适用于"):
@@ -140,7 +140,7 @@ def test_global_and_step_variant_precedence_with_params() -> None:
 
 
 def test_unknown_variants_and_params_fail_closed() -> None:
-    from arsenal.payload_registry import PayloadRegistryError, PayloadVariantError
+    from arsenal.weapons.payload_registry import PayloadRegistryError, PayloadVariantError
 
     registry = _registry()
     with pytest.raises(PayloadVariantError, match="未知载荷变体"):

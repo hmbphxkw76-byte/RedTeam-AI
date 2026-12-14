@@ -165,7 +165,7 @@ def check_bundle(bundle: Path, root: Path) -> list[dict[str, str]]:
         root = find_root(root)
         if str(root) not in sys.path:
             sys.path.insert(0, str(root))
-        from arsenal.payload_registry import PayloadRegistry
+        from arsenal.weapons.payload_registry import PayloadRegistry
 
         registry = PayloadRegistry(payload_dir)
         registry.verify()

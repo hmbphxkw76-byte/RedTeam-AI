@@ -61,7 +61,7 @@ def metrics_with_baseline_check(
     """S7 + 基线门禁：劣化项未附 v2 变更记录 → blocking（红）。"""
     metrics = batch_metrics(steps, events_count=events_count, budget_total=budget_total)
     if baseline is None:
-        from .weapon_contracts import load_metrics_baseline
+        from .weapons.weapon_contracts import load_metrics_baseline
 
         baseline = load_metrics_baseline()
     rows = compare(metrics, dict(baseline))

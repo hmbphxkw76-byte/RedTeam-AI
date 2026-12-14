@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from arsenal.weapon_contracts import (  # noqa: E402
+from arsenal.weapons.weapon_contracts import (  # noqa: E402
     CONTRACT_FILES,
     CONTRACTS_DIR,
     ContractError,

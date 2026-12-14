@@ -331,7 +331,7 @@ class Runtime:
                 and isinstance(value, str)
             ):
                 # S-PM-1：语义变异替换渲染载荷；冻结核心文件与 core_sha256 不变。
-                from .semantic_mutators import apply_semantic
+                from .weapons.semantic_mutators import apply_semantic
 
                 used = sum(1 for trace in self.semantic_trace if trace["step_id"] == step.id)
                 variant = apply_semantic(

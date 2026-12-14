@@ -482,7 +482,7 @@
       "id": "LEGACY-SKILL-ALIGNMENT",
       "when": [
         "skills/**",
-        "arsenal/payload_registry.py",
+        "arsenal/weapons/payload_registry.py",
         "scripts/quality/skill-alignment/skill_alignment_gate.py",
         "scripts/quality/skill-alignment/run_skill_alignment_gate.*",
         ".github/workflows/skill-alignment-gate.yml",

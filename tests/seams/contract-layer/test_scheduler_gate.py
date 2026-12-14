@@ -14,8 +14,8 @@ from typing import Any
 import pytest
 
 from arsenal.events import EventLog
-from arsenal.weapon_contracts import validate_weapon
-from arsenal.weapon_scheduler import (
+from arsenal.weapons.weapon_contracts import validate_weapon
+from arsenal.weapons.weapon_scheduler import (
     Blocked,
     BudgetExhaustedError,
     BudgetPools,
@@ -346,7 +346,7 @@ def test_params_extra_未提供时行为不变() -> None:
 
 def test_params_extra_直接校验函数返回违规键() -> None:
     """单元：validate_params_extra 只返回白名单外键，排序稳定。"""
-    from arsenal.weapon_scheduler import validate_params_extra
+    from arsenal.weapons.weapon_scheduler import validate_params_extra
 
     weapon = base_weapon()
     assert validate_params_extra(weapon, {"tool": "fetch_url"}) == []
@@ -402,7 +402,7 @@ def test_params_extra_未提供时行为不变() -> None:
 
 def test_params_extra_直接校验函数返回违规键() -> None:
     """单元：validate_params_extra 只返回白名单外键，排序稳定。"""
-    from arsenal.weapon_scheduler import validate_params_extra
+    from arsenal.weapons.weapon_scheduler import validate_params_extra
 
     weapon = base_weapon()
     assert validate_params_extra(weapon, {"tool": "fetch_url"}) == []

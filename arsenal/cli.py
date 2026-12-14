@@ -28,7 +28,7 @@ from .config import find_project_root, load_config, load_target_profile
 from .events import EventLog
 from .evidence_artifacts import write_contract_artifacts
 from .models import Objective, RunResult
-from .payload_registry import DEFAULT_MANIFEST, PayloadRegistry, PayloadRegistryError
+from .weapons.payload_registry import DEFAULT_MANIFEST, PayloadRegistry, PayloadRegistryError
 from .strategy import resolve_strategy
 from .reporting.render import replay, write_outputs
 from .reporting.report_gen import generate_report

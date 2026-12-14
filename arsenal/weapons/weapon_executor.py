@@ -32,7 +32,7 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from .events import redact
+from ..events import redact
 from .param_render import render
 from .weapon_contracts import validate_weapon
 

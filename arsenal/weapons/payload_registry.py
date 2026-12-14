@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .config import load_yaml
+from ..config import load_yaml
 
 DEFAULT_MANIFEST = "registry/core_manifest.json"
 DEFAULT_VARIANTS = "registry/variants.yaml"
