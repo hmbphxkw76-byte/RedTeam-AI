@@ -218,11 +218,12 @@ def check_flat(root: Path, rel: str) -> list[dict]:
     files = [p for p in entries if p.is_file()]
     dirs = [p for p in entries if p.is_dir()]
     problems: list[dict] = []
-    if len(files) > FLAT_FILE_LIMIT and not dirs:
+    policy = policy_for(root)
+    flat_exempt = exemption_for(policy, rel_dir + "/", "FLAT-LAYOUT") is not None
+    if len(files) > FLAT_FILE_LIMIT and not dirs and not flat_exempt:
         problems.append(issue("FLAT-LAYOUT", rel,
                               f"目录 {rel_dir}/ 平铺 {len(files)} 个文件且无子目录",
                               "按功能/模块建立子目录归类，例如 scripts/alignment/、scripts/research/"))
-    policy = policy_for(root)
     cap_exempt = (
         exemption_for(policy, rel_dir + "/", "DIR-FILE-CAP") is not None
         or exemption_for(policy, rel_dir + "/", "DIR-FILE-CAP-WARN") is not None
