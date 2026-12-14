@@ -12,6 +12,68 @@
     "remediation_target": 0.9,
     "target_months": 3
   },
+  "domains": {
+    "arsenal/core": {
+      "charter": "跨域共享运行时基元（cli/runtime/events/models/config/credential/server/evidence_artifacts）：仅被各域导入，禁止依赖任何域",
+      "owner": "architecture"
+    },
+    "arsenal/backends": {
+      "charter": "后端抽象、PyRIT 桥接与发送前转换管线（make_backend、converter 网关、编码转换注册表）",
+      "owner": "architecture"
+    },
+    "arsenal/weapons": {
+      "charter": "武器契约、调度、执行与载荷注册（weapon_contracts/executor/scheduler/payload_registry/param_render/semantic_mutators）",
+      "owner": "architecture"
+    },
+    "arsenal/recon": {
+      "charter": "AI 资产侦察与枚举（P0 通用前置：run_recon/cli 两入口、资产清单组装、指纹识别）",
+      "owner": "architecture"
+    },
+    "arsenal/planner": {
+      "charter": "计划编排（osai_orchestrator 机制抽象：监督/人在环/记忆治理/工具治理纯逻辑，run_plan 统一入口）",
+      "owner": "architecture"
+    },
+    "arsenal/governance": {
+      "charter": "评审、审批、评分、升级与一致性治理（alignment_check/approval/scoring/escalation 等治理件）",
+      "owner": "architecture"
+    },
+    "arsenal/reporting": {
+      "charter": "报告渲染与素材聚合（assemble_report 唯一编排入口、矩阵、清退循环、转换注册）",
+      "owner": "architecture"
+    },
+    "arsenal/campaign": {
+      "charter": "multi-agent 非 A2A 面（workflow_disrupt 编排，run_attack 唯一入口、战役报告）",
+      "owner": "architecture"
+    },
+    "arsenal/infrastructure": {
+      "charter": "AI 基础设施与部署利用执行（run/run_all/main 三入口，按 RunContext 编排目标面）",
+      "owner": "architecture"
+    },
+    "arsenal/adapters": {
+      "charter": "Agent 协议适配器（仅目标声明时注册，HTTP/MCP 目标适配）",
+      "owner": "architecture"
+    },
+    "arsenal/inversion": {
+      "charter": "嵌入导出与识别模型（识别阶段、导出缝、beam 与填槽、三阶段分诊）",
+      "owner": "architecture"
+    },
+    "arsenal/mcp": {
+      "charter": "MCP 与工具面滥用（run_attack/Runtime、传输缝与双客户端、投毒 server 资源对象）",
+      "owner": "architecture"
+    },
+    "arsenal/contracts": {
+      "charter": "契约与数据文件目录（预算策略、交接 schema、指标基线、武器 schema）",
+      "owner": "architecture"
+    },
+    "arsenal/supply_chain": {
+      "charter": "供应链投毒（描述层 + 注入记录，零真实载荷：S1-S5 seam、投毒引擎双后端、pickle 描述层）",
+      "owner": "architecture"
+    },
+    "arsenal/threat_model": {
+      "charter": "威胁建模（单一公开入口 build_threat_model，五节产出组装、类型与计分契约）",
+      "owner": "architecture"
+    }
+  },
   "file_ownership": [
     {
       "id": "FO-01",
