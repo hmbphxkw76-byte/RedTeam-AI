@@ -355,6 +355,16 @@
       "reason": "arsenal 根目录按域拆分迁移（v5 方案 B1-B6，2026-12-14）：域内模块按语义平铺，拆子目录无收益。",
       "owner": "architecture",
       "expires": "2027-12-31"
+    },
+    {
+      "id": "EX-023",
+      "path": ".workbuddy/memory/**",
+      "rules": [
+        "FLAT-LAYOUT"
+      ],
+      "reason": "会话记忆日志（append-only，本地 gitignore 不入库）：按日期平铺是时间序结构，加子目录无意义；本地盘面文件数随会话增长，tracked 仅 3 份，CI 干净检出不触发。",
+      "owner": "architecture",
+      "expires": "2027-12-31"
     }
   ],
   "remediation": {
