@@ -22,7 +22,7 @@ from arsenal.core.config import load_config
 from arsenal.core.models import Objective, StepSpec
 from arsenal.core.runtime import Runtime
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 LOOPBACK = "127" + ".0.0.1"  # constructed to keep the IP-literal gate at zero
 
 # ST-5：本模块创建的 fake server 注册表——tests/conftest.py 每用例 teardown
