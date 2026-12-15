@@ -20,7 +20,6 @@
 【固定入口（只读指针）】
 - 流程唯一定义：docs/agents/spec-implementation-pipeline.md（G0–G9 权威）
 - 操作视图：docs/agents/quality/spec-pipeline-implementation-manual.md（S0–S11，冲突以 G 为准）
-- 技能入口：.workbuddy/skills/spec-pipeline/SKILL.md
 - 对齐门：scripts/quality/spec_pipeline_gate.py
 - 一键门禁：sh scripts/quality/run_spec_pipeline_gate.sh（Windows 用 .bat）
 - 策略：docs/agents/quality/spec_pipeline_policy.json

@@ -177,14 +177,14 @@ def test_write_report_creates_file_with_lf_newlines(tmp_path: Path) -> None:
     assert "abc123" in data.decode("utf-8")
 
 
-def test_allowed_contexts_are_exam_and_engagement() -> None:
-    assert ALLOWED_CONTEXTS == ("exam", "engagement")
+def test_allowed_contexts_are_exam_enterprise_and_engagement() -> None:
+    assert ALLOWED_CONTEXTS == ("exam", "enterprise", "engagement")
     for context in ALLOWED_CONTEXTS:
         assert build_spec({**BASE_SPEC, "context": context}).context == context
 
 
-BOUNDARY_ROOTS = {"exam", "engagements", "assets"}
-BOUNDARY_SUBSTRINGS = ("import exam", "import engagements", "import assets")
+BOUNDARY_ROOTS = {"scenarios", "engagements", "assets"}
+BOUNDARY_SUBSTRINGS = ("import scenarios", "import engagements", "import assets")
 
 
 def test_ast_boundary_no_forbidden_imports() -> None:

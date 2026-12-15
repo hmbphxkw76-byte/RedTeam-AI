@@ -28,7 +28,7 @@ ENV_MAP = {
     "target_password": "TARGET_PASSWORD",
     "target_api_key": "TARGET_API_KEY",
     "target_access_token": "TARGET_ACCESS_TOKEN",
-    "exam_run_id": "EXAM_RUN_ID",
+    "scenario_run_id": "SCENARIO_RUN_ID",
 }
 PLACEHOLDERS = {"<FILL_LOCALLY>", "", None}
 

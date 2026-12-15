@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """HTTP 传输缝（S1）：recon 包唯一的网络出口。
 
-语义主张 C024（transport 缝），参考模块 recon_ai/transport.py 的缝语义。
+语义主张 C024（transport 缝），缝语义。
 生产实现 ``UrllibTransport`` 仅用标准库 urllib；测试替身 ``FakeTransport``
 以路由表返回确定性响应，全部探测判据可离线验证（零第三方依赖）。
 

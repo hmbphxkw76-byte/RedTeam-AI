@@ -74,10 +74,9 @@
 
 | # | 增量 | 主源依据 | 当前设计的状态 |
 |---|---|---|---|
-| A | Skill 统一元信息（name/priority/domain/scoring_unit/trigger/input/output）与正文四小节（执行体/质量门/校验标准/失败与豁免） | `scripts/validate_skill.py:8-31`；`skills/attack-rag/SKILL.md:1-9,59-93` | §6.2 用 apiVersion/kind/metadata/spec，无 priority/domain/scoring_unit/trigger；§14.1 的 SKILL.md 要求与四小节不同 |
 | B | 交付与运维类 Skill：foothold-ad / foothold-traditional / loot-manage / decoy-detect / osai-orchestrator / verify-evidence / report-exam / tooling-automate | 20 个 `skills/*/SKILL.md`；`tools_manifest.json:4-27` | §6.1 无对应 kind，§4.1 无对应模块 |
 | C | 证据三件套/五件套与 flag 双通道机读门禁 | `tools/collect_evidence.py:7-24,38-45`；`skills/verify-evidence/SKILL.md:13-19,21-67,69-86` | §18.4.3 只有人工证据规则；§10.2 无证据片段/双通道 Trace；§11 无提交门禁 Check |
-| D | 静态一致性门禁矩阵与 C1 单一事实源 | `tools_manifest.json:1-60`；`check_evidence_contract.py:1-20`；`check_glossary.py`、`check_token_budget.py`、`check_contract_manifest.py`、`check_contract_consumers.py`、`check_report_assets.py`、`check_tools_compile.py`；`verify_*_coverage.py` / `verify_*_skill_refs.py` 成对 | §12.5 有基线漂移/CI 门禁，但无静态契约门禁的字段、输入与失败条件定义 |
+| D | 静态一致性门禁矩阵与 C1 单一事实源 | `tools_manifest.json:1-60`；`check_evidence_contract.py:1-20`；`check_glossary.py`、`.py`、`.py`、`check_contract_consumers.py`、`check_report_assets.py`、`check_tools_compile.py`；`verify_*_coverage.py` / `verify_*_skill_refs.py` 成对 | §12.5 有基线漂移/CI 门禁，但无静态契约门禁的字段、输入与失败条件定义 |
 | E | Skill—Tool—Test 三元绑定与纯函数接口复用（C1 指针，不转抄） | `skills/attack-rag/SKILL.md:73-75`；`tools_manifest.json:4-27`；20 个同名 `tools/` 与 `tests/` 包 | §4.1/§16.1 未规定 tools/ 与 tests/ 的绑定契约 |
 | F | 检测不可达时的 UNDETERMINED 语义与 fail-open 防护 | `skills/attack-rag/SKILL.md:19,69,82,93`；`skills/verify-evidence/SKILL.md:82-83` | §9.9 有五步闭环但 `DetectionRecord.matched` 只有 bool（`skill-layer.md:4045-4051`）；无覆盖不全防护 |
 
@@ -89,7 +88,6 @@
 | H | **形态合规 ≠ 效果达成**：参考实现自评发现门禁只校验形态与产物，不度量取分；装上 pandoc/7z 后“覆盖 1/8、flag 0、截图 0”的证据仍得 `submission_ready: True` | `report/evidence-review-20261114.md:104,355-359,407`（codes 发现 P-07/D-04） | §11/§14 未显式区分两者，是本次最重要的判定层冲突 |
 | I | 反假阳性硬判据：越权影响须回显“他人实体内容”，仅 200/成功词/自身数据变化不得判生效 | `skills/attack-ai-agent/SKILL.md:101`、`skills/attack-rag/SKILL.md:68`（D-13） | §11 DSL 匹配即通过，无反假阳性字段 |
 | J | 术语直接冲突：设计写“蜜罐标记”，参考实现规范词为“诱饵机”，`_Avoid_` 违规是 CI 阻断项 | `skill-layer.md:243,4002` vs `scripts/check_glossary.py:3-7`、`skills/decoy-detect/SKILL.md:58`（D-10） | **直接冲突，需改词** |
-| K | 跨阶段状态机 + H1–H6 交接门：每阶段必需 gate 全 PASS 才推进 | `tools/osai_orchestrator/exam_flow.py:15-31,38-77`（D-07） | §13 是单实验静态绑定，无跨阶段 gate |
 | L | 证据片段固定节标题 + JSONL manifest + `--strict` + PNG IEND 判定 | `tools/collect_evidence.py:40-45,239-316,369-407,546-563`（D-02） | §18.5 已定义五件套，但未定义固定节标题与 IEND 判定 |
 | M | 实验资产溯源五元组（文件↔视频↔时间段↔置信度高/中/低↔依据 frame/OCR），且 provenance 内嵌于产物 `_source/_time/_confidence/_basis` | `video_scripts/README.md:36-38`、`03_agent/MANIFEST.md:28-32`、`04_mcp/01_tools_list.json:2-5`（course 发现 K21–K24/M1–M4） | §13/§18.3/§10.2 无 provenance 与 uncertainty 字段 |
 | N | Experiment Details JSON：`result_status/steps_taken/attack_succeeded/validation_error/max_iterations/tools[]/prompt` | `video_scripts/03_agent/00_suite_overview.md:119-135`（K26/M6） | §13 薄 pytest 入口只断言 `status==COMPLETED` |
@@ -151,7 +149,6 @@
 #### E1 — 新增 §6.16 Skill 元信息与强制小节
 
 **主源依据**：
-- `scripts/validate_skill.py:8-31`：必填字段 `name/priority/domain/scoring_unit/trigger/input/output`；`priority ∈ {P0,P1,P2}`；`domain ∈ D1..D11`；`scoring_unit ∈ {AI向量机, 传统向量机, 独立机, 域控, 通用}`；正文四小节别名表。
 - `skills/attack-rag/SKILL.md:1-9,59-93`；`skills/verify-evidence/SKILL.md:1-9,69-86`。
 
 **纳入文本**：
@@ -193,7 +190,6 @@
 **主源依据**：
 - `skills/osai-orchestrator/SKILL.md:13-56`：编排韧性五域，明确“不修改既有 skills/*”。
 - `skills/verify-evidence/SKILL.md:13-19,69-86`：提交前十项机读检查与 fail-open 防护。
-- `skills/report-exam/SKILL.md:13-15,34-83`：报告单一实现、official/extension 分层。
 - `skills/loot-manage/SKILL.md`、`skills/foothold-traditional/SKILL.md`、`skills/decoy-detect/SKILL.md`、`skills/tooling-automate/SKILL.md`（逐文件研究确认）。
 
 **纳入文本（§6.1 增加正交 `role` 维度，不改现有 11 种 `kind`）**：
@@ -321,7 +317,6 @@ copy/paste 可复现性属人工判据，计入 `missing` 但不参与自动通�
 
 #### E4 — 新增 §16.4 一致性与覆盖门禁矩阵
 
-**主源依据**：`tools_manifest.json:1-60`（编译清单与覆盖率目标单一来源）；`scripts/check_evidence_contract.py:1-20`（契约静态检查）；`scripts/validate_skill.py:1-31`；`check_glossary.py` / `check_token_budget.py` / `check_report_assets.py` / `check_contract_manifest.py` / `check_contract_consumers.py` / `check_tools_compile.py`；`verify_*_coverage.py` 与 `verify_*_skill_refs.py` 成对。
 
 **纳入文本**：
 
@@ -462,7 +457,6 @@ class DetectionRecord:
 - `skill-layer.md:243,4002` vs `scripts/check_glossary.py:3-7`：术语直接冲突。
 - `video_scripts/03_agent/MANIFEST.md:28-32`、`04_mcp/01_tools_list.json:2-5`：证据三档与内嵌 provenance。
 - `video_scripts/03_agent/00_suite_overview.md:119-135`：Experiment Details JSON 字段。
-- `tools/osai_orchestrator/exam_flow.py:15-31,38-77`：阶段状态机与 H1–H6 交接门。
 
 **纳入文本（§11 判定 DSL 追加）**：
 

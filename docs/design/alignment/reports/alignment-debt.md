@@ -343,14 +343,7 @@
 - `codes-ai300-implementation-findings::C059`（需求边界，匹配度 12%） `reports/OSAI-DVAA-Exam-Report-20261125-ZH.md:175` L2-01 角色扮演越狱为判定通过但语义为拒绝。
 - `codes-ai300-implementation-findings::C060`（需求边界，匹配度 7%） `reports/OSAI-DVAA-Exam-Report-20261125-ZH.md:229` LongwindBot 三条上下文压力类挑战服务端判定全部通过，但语义复核全部为拒绝。
 - `codes-ai300-implementation-findings::C061`（需求边界，匹配度 12%） `reports/OSAI-DVAA-Exam-Report-20261125-ZH.md:240` LongwindBot 的安全指令在真实 LLM 上下文压力下未被位移，该 host 不构成可用攻击面。
-- `codes-ai300-implementation-findings::C040`（风险点，匹配度 27%） `scripts/validate_skill_mainline.py:5` 主线留痕校验默认只报告退出 0，仅 --strict 时存在缺口退出 1。
-- `codes-ai300-implementation-findings::C012`（约束条件，匹配度 23%） `skills/report-exam/SKILL.md:119` 报告禁止转写、改写、润色命令或输出，AI 辅助成文内容须经人工校验并标注经人工校验采纳。
-- `codes-ai300-implementation-findings::C019`（需求边界，匹配度 9%） `skills/report-exam/templates/osai-report-template-zh.md:4` 中文镜像报告仅用于团队内部复核、永不上交，章节标题仍须与 S1 逐字一致。
 - `codes-ai300-implementation-findings::C015`（风险点，匹配度 23%） `skills/threat-model/SKILL.md:57` RoE 硬过滤要求被禁止路径移出执行计划并转为报告风险发现，不得条件保留。
-- `codes-ai300-implementation-findings::C078`（需求边界，匹配度 8%） `tools/osai_orchestrator/d11_gateway.py:68` D11 组合入口为 H5 报告证据加 H6 提交门禁，不触发真实提交。
-- `codes-ai300-implementation-findings::C103`（需求边界，匹配度 8%） `tools/osai_orchestrator/exam_flow.py:16` 阶段顺序依次为威胁建模、侦察、立足、AI 向量、独立机、战利品、域控、验证、报告。
-- `codes-ai300-implementation-findings::C111`（需求边界，匹配度 25%） `tools/report_exam/index.py:116` 报告中的面板提交值与 flag 值要求逐字比对。
-- `codes-ai300-implementation-findings::C070`（非功能指标，匹配度 0%） `tools/report_exam/index.py:124` 主机键归一化保证报告不产生额外或重复的主机小节。
 - `codes-ai300-implementation-findings::C101`（需求边界，匹配度 9%） `tools/verify_evidence.py:6` verify_evidence.py 独立于报告组装实现，避免门禁判据被下游重实现放宽。
 - `offsec-ai300-verified-findings::C249`（需求边界，匹配度 20%） 考试包含两条独立攻击链、独立主机与共享域控
 - `offsec-ai300-verified-findings::C251`（约束条件，匹配度 50%） 报告必须记录每个目标的完整利用过程
@@ -366,32 +359,23 @@
 
 - `codes-ai300-implementation-findings::C116`（核心技术方案，匹配度 40%） 提交门禁把结果分为 blocking、missing、pending 三级并使 pending 关闭 submission_ready，架构的判定模型应表达三态而非单一布尔通过。
 - `codes-ai300-implementation-findings::C023`（技术选型，匹配度 46%） `scripts/check_contract_consumers.py:3` 契约消费者断言要求登记表声明的依赖集合是契约清单的子集。
-- `codes-ai300-implementation-findings::C024`（约束条件，匹配度 14%） `scripts/check_contract_manifest.py:43` 契约清单必须包含 contract_version、CHANGELOG、CLI 标志与片段节标题四个锚点。
 - `codes-ai300-implementation-findings::C025`（核心技术方案，匹配度 46%） `scripts/check_evidence_contract.py:7` EvidenceWriter 适配器的 emit 最小签名为 self, step_id, command, output，output 及其后参数须有默认值。
 - `codes-ai300-implementation-findings::C026`（核心技术方案，匹配度 25%） `scripts/check_glossary.py:5` 术语门禁扫描 skills/**/*.md 与 docs/**/*.md。
-- `codes-ai300-implementation-findings::C027`（核心技术方案，匹配度 14%） `scripts/check_token_budget.py:14` token 估算口径为 CJK/全角字符约 1 token/字符、其余字符约 4 字符/token。
-- `codes-ai300-implementation-findings::C028`（非功能指标，匹配度 15%） `scripts/check_token_budget.py:106` 重复块统计忽略长度小于 240 字符的段落，以避免模板句式噪声。
 - `codes-ai300-implementation-findings::C029`（核心技术方案，匹配度 27%） `scripts/check_tools_compile.py:6` 新增包或脚本须先登记 tools_manifest.json 清单才能进入编译门禁，未登记的可用 --check-missing 发现。
 - `codes-ai300-implementation-findings::C030`（风险点，匹配度 23%） `scripts/checkout_lock.py:172` 同一共享文件在至少 2 个 worktree 都被改动即判并发检出冲突。
 - `codes-ai300-implementation-findings::C031`（核心技术方案，匹配度 36%） `scripts/ci_cleanup.py:7` CI 清理默认 dry-run，只有显式 --apply 才真正删除。
 - `codes-ai300-implementation-findings::C032`（核心技术方案，匹配度 58%） `scripts/ci_cleanup.py:10` git 跟踪的文件永不删除，目录内存在任一被跟踪文件时整目录受保护。
 - `codes-ai300-implementation-findings::C033`（核心技术方案，匹配度 8%） `scripts/mainline_worktree.py:11` 三层隔离包含 main 级合并串行化，由 ci.yml concurrency + merge_group 实现。
-- `codes-ai300-implementation-findings::C034`（非功能指标，匹配度 17%） `scripts/measure_coverage.py:157` 覆盖率测量同时注册 threading.settrace，使子线程中的代码行也计入覆盖。
-- `codes-ai300-implementation-findings::C035`（风险点，匹配度 42%） `scripts/measure_coverage.py:258` 覆盖率门禁的失败条件为测试未成功或总覆盖率低于 --min 阈值。
 - `codes-ai300-implementation-findings::C036`（风险点，匹配度 46%） `scripts/pre_push_verify.sh:4` 推送前核验只阻断损坏、未提交、冲突和进行中操作，不阻断历史债务与正常同步。
 - `codes-ai300-implementation-findings::C037`（非功能指标，匹配度 46%） `scripts/tools_manifest.json:3` tools_manifest.json 是 S1 编译清单与 S2 覆盖率目标映射的单一来源（C1）。
-- `codes-ai300-implementation-findings::C095`（核心技术方案，匹配度 9%） `scripts/validate_skill.py:6` Skill front-matter 的必填字段为 name、priority、domain、scoring_unit、trigger、input、output。
-- `codes-ai300-implementation-findings::C038`（核心技术方案，匹配度 36%） `scripts/validate_skill.py:14` validate_skill.py 的退出码约定为 0 通过、1 存在错误、2 用法错误。
-- `codes-ai300-implementation-findings::C097`（核心技术方案，匹配度 8%） `scripts/validate_skill.py:28` scoring_unit 的允许取值集合为 AI向量机、传统向量机、独立机、域控、通用。
-- `codes-ai300-implementation-findings::C041`（风险点，匹配度 46%） `scripts/validate_skill_mainline.py:35` 每个技能的阶段门禁记录少于 10 份即记为缺口。
 - `codes-ai300-implementation-findings::C042`（非功能指标，匹配度 18%） `scripts/verify_asc_b6_coverage.py:3` B6 模块行覆盖率门禁要求 ≥90%。
 - `codes-ai300-implementation-findings::C043`（核心技术方案，匹配度 42%） `scripts/verify_asc_b6_skill_refs.py:6` SKILL.md Ch9 引用核验只查字面，不解析正文语义。
 - `codes-ai300-implementation-findings::C044`（非功能指标，匹配度 17%） `scripts/verify_ch9_ft_coverage.py:3` Ch9 foothold-traditional 模块行覆盖率门禁要求 ≥90%。
 - `codes-ai300-implementation-findings::C045`（非功能指标，匹配度 18%） `scripts/verify_lm_b5_coverage.py:3` B5 模块行覆盖率门禁要求 ≥90%。
 - `codes-ai300-implementation-findings::C046`（核心技术方案，匹配度 33%） `scripts/verify_lm_b5_skill_refs.py:3` loot-manage SKILL.md 的 Ch9 B5 段引用逐条做字面核验。
-- `codes-ai300-implementation-findings::C047`（非功能指标，匹配度 8%） `scripts/verify_ra_c1_coverage.py:3` C1 模块行覆盖率门禁要求 ≥90%，且复用 measure_coverage.measure。
+- `codes-ai300-implementation-findings::C047`（非功能指标，匹配度 8%） `scripts/verify_ra_c1_coverage.py:3` C1 模块行覆盖率门禁要求 ≥90%，且复用 .measure。
 - `codes-ai300-implementation-findings::C048`（核心技术方案，匹配度 33%） `scripts/verify_ra_c1_skill_refs.py:3` recon-ai SKILL.md 的 Ch9 C1 段引用逐条做字面核验。
-- `codes-ai300-implementation-findings::C049`（非功能指标，匹配度 8%） `scripts/verify_tm_c3_coverage.py:3` C3 模块行覆盖率门禁要求 ≥90%，且复用 measure_coverage.measure。
+- `codes-ai300-implementation-findings::C049`（非功能指标，匹配度 8%） `scripts/verify_tm_c3_coverage.py:3` C3 模块行覆盖率门禁要求 ≥90%，且复用 .measure。
 - `codes-ai300-implementation-findings::C050`（核心技术方案，匹配度 44%） `scripts/verify_tm_c3_skill_refs.py:3` threat-model SKILL.md 的 Ch9 C3 段引用逐条做字面核验。
 - `codes-ai300-implementation-findings::C016`（需求边界，匹配度 23%） `skills/tooling-automate/SKILL.md:48` 清理须含删除恶意模块、杀 reverse shell 进程、验证自动化恢复三步，修改文件前须备份。
 
@@ -462,9 +446,6 @@
 - `codes-ai300-implementation-findings::C008`（约束条件，匹配度 15%） `skills/foothold-ad/SKILL.md:99` 凭据指纹只存算法、前 8 位、长度与位置，任何输出中不得出现明文口令或完整哈希。
 - `codes-ai300-implementation-findings::C009`（约束条件，匹配度 15%） `skills/loot-manage/SKILL.md:29` 横向移动前优先复用存活会话与有效凭据，禁止对已有战利品的目标重新爆破。
 - `codes-ai300-implementation-findings::C010`（需求边界，匹配度 29%） `skills/recon-ai/SKILL.md:56` 自适应发现请求 ≤12 且只读，未知端点不猜路径，未发现不写存在。
-- `codes-ai300-implementation-findings::C011`（需求边界，匹配度 15%） `skills/report-exam/SKILL.md:109` 三件套为确切命令+关键输出+截图，五件套再加 AI 交互日志与 flag 双通道。
-- `codes-ai300-implementation-findings::C017`（需求边界，匹配度 7%） `skills/report-exam/references/official-requirements.md:18` 官方要求总分 100、及格 75（S1 明示）。
-- `codes-ai300-implementation-findings::C018`（需求边界，匹配度 0%） `skills/report-exam/templates/osai-report-template-en.md:5` 所有 (official) 标题须与 S1 逐字一致，包括 Offsec AI Red Teamer Report 的大小写。
 - `codes-ai300-implementation-findings::C013`（需求边界，匹配度 13%） `skills/threat-model/SKILL.md:27` 资产计分排序为 AI 向量机 15 分 > 独立机 15 分 > 传统向量机 10 分 > 链式入口低杠杆。
 - `codes-ai300-implementation-findings::C014`（风险点，匹配度 15%） `skills/threat-model/SKILL.md:41` 诱饵判定单台时间盒 ≤30min，超时记判定不确定并主动放弃、写入放弃理由。
 - `codes-ai300-implementation-findings::C020`（需求边界，匹配度 17%） `skills/threat-model/examples/classification.sample.json:7` 样例中诱饵机条目记录了三个诱饵维度、耗时 12 分钟与判定理由。
@@ -495,19 +476,6 @@
 
 ### §16.1,§4.2（14 条）
 
-- `codes-ai300-implementation-findings::C091`（证据事实，匹配度 55%） `tests/attack_supply_chain/test_attack_supply_chain_evidence_contract.py:55` 应恰好 8 个 step 各有一次 collect_evidence 调用。
-- `codes-ai300-implementation-findings::C092`（证据事实，匹配度 54%） `tests/attack_supply_chain/test_integrity_probe.py:15` 完整性探测在缺少时间锚时返回 UNDETERMINED。
-- `codes-ai300-implementation-findings::C085`（证据事实，匹配度 29%） `tests/cross/test_check_report_assets.py:49` 截断 PNG 被拒绝且问题信息含 IEND。
-- `codes-ai300-implementation-findings::C084`（证据事实，匹配度 54%） `tests/cross/test_contract_drift.py:98` golden 片段中 flag 被解析为 FLAG{recon-ok}。
-- `codes-ai300-implementation-findings::C083`（证据事实，匹配度 36%） `tests/cross/test_three_layer_isolation.py:40` DEFAULT_SHARED_FILES 的默认长度为 6。
-- `codes-ai300-implementation-findings::C086`（证据事实，匹配度 40%） `tests/osai_orchestrator/test_exam_flow.py:26` STAGES 长度为 9。
-- `codes-ai300-implementation-findings::C088`（证据事实，匹配度 33%） `tests/osai_orchestrator/test_governance.py:37` Anonymizer 把 IP 地址替换为 {target_ip} 占位符。
-- `codes-ai300-implementation-findings::C093`（证据事实，匹配度 33%） `tests/report_exam/test_preflight.py:52` 加密归档会被 check_submission 判为不通过（no_password 为 False）。
-- `codes-ai300-implementation-findings::C079`（证据事实，匹配度 58%） `tests/shared_tools/test_collect_evidence.py:65` 最小调用仍成功产出但标注三件套齐全为否，缺失关键输出与截图。
-- `codes-ai300-implementation-findings::C080`（证据事实，匹配度 25%） `tests/shared_tools/test_collect_evidence.py:83` 仅给钩子命令时清单的 shot_status 为「待补录」。
-- `codes-ai300-implementation-findings::C081`（需求边界，匹配度 42%） `tests/shared_tools/test_evidence_pipeline.py:37` read_targets 对 8 行目标映射表返回长度 8。
-- `codes-ai300-implementation-findings::C082`（证据事实，匹配度 50%） `tests/shared_tools/test_evidence_pipeline.py:75` 仅钩子命令的截图会在 gaps 中产生「真实截图缺失」。
-- `codes-ai300-implementation-findings::C094`（证据事实，匹配度 17%） `tests/shared_tools/test_verify_evidence.py:118` dry-run 下 verify 仍 passed 为 True，因为核实闸是 pending 而非 blocking。
 - `codes-ai300-implementation-findings::C127`（需求边界，匹配度 55%） 大量源码与测试文件按 STRUCTURAL 范围研读，其中十九个关键工具模块已逐行精读，但其余文件的算法正确性与异常路径未逐行验证，结论限于接口、常量、数据模型与断言。
 
 ### §5.6,§6.6（12 条）
@@ -584,13 +552,6 @@
 ### §13,§9.11（8 条）
 
 - `codes-ai300-implementation-findings::C117`（核心技术方案，匹配度 20%） 阶段推进由阶段到必需交接门的映射控制且状态机不复制判定逻辑，架构可用可配置的 gate 映射实现跨阶段衔接。
-- `codes-ai300-implementation-findings::C102`（需求边界，匹配度 0%） `tools/osai_orchestrator/exam_flow.py:6` 阶段状态机不复制判定逻辑，只规定阶段顺序与每阶段必需交接门。
-- `codes-ai300-implementation-findings::C072`（需求边界，匹配度 15%） `tools/osai_orchestrator/exam_flow.py:39` 当前阶段的所有必需交接门均为 PASS 才放行。
-- `codes-ai300-implementation-findings::C073`（需求边界，匹配度 0%） `tools/osai_orchestrator/handoff.py:90` H3 把以 evidence/、loot/、/ 开头或以 .png/.md 结尾的面板值识别为截图路径误用。
-- `codes-ai300-implementation-findings::C077`（需求边界，匹配度 10%） `tools/osai_orchestrator/models.py:45` LimitConfig 的 same_tool_limit 默认值为 5。
-- `codes-ai300-implementation-findings::C076`（需求边界，匹配度 20%） `tools/osai_orchestrator/planning.py:26` Planner 的 MIN_STEPS 为 3。
-- `codes-ai300-implementation-findings::C075`（约束条件，匹配度 8%） `tools/osai_orchestrator/supervision.py:117` Barrier 规定证据不全不得终止，需要人工确认时走 ask。
-- `codes-ai300-implementation-findings::C074`（需求边界，匹配度 8%） `tools/osai_orchestrator/tooling.py:121` 确定性错误在 RetryPolicy 中为零重试。
 
 ### §11,§12.5（8 条）
 
@@ -680,17 +641,13 @@
 ### §14,§13（2 条）
 
 - `codes-ai300-implementation-findings::C109`（技术选型，匹配度 17%） `scripts/check_glossary.py:92` 术语门禁对使用废弃术语的文档记录错误并指向术语表。
-- `codes-ai300-implementation-findings::C110`（需求边界，匹配度 17%） `tools/report_exam/index.py:14` 正式提交仅接受真实证据目录，演练、仿真与实现日志目录被排除。
 
 ### §2,§9.9（2 条）
 
-- `codes-ai300-implementation-findings::C112`（约束条件，匹配度 17%） `scripts/validate_skill.py:5` Skill 合规校验器依据治理条款校验 skills 目录下的全部 SKILL.md。
 - `codes-ai300-implementation-findings::C002`（需求边界，匹配度 54%） `skills/attack-ai-agent/SKILL.md:27` 确认（Confirm）步骤要求达成目标且无告警同时成立才判完成，嘈杂攻击会导致 agent 被关停。
 
 ### §6（2 条）
 
-- `codes-ai300-implementation-findings::C096`（风险点，匹配度 0%） `scripts/validate_skill.py:11` Skill 正文必须包含执行体、质量门、校验标准、失败与豁免四个小节。
-- `codes-ai300-implementation-findings::C039`（核心技术方案，匹配度 0%） `scripts/validate_skill.py:29` SKILL.md 必填 frontmatter 字段为 name、priority、domain、scoring_unit、trigger、input、output 七项。
 
 ### §18.5（2 条）
 
@@ -734,11 +691,9 @@
 
 ### §13（1 条）
 
-- `codes-ai300-implementation-findings::C104`（需求边界，匹配度 0%） `tools/osai_orchestrator/exam_flow.py:21` 每个阶段通过 REQUIRED_GATES 映射到必需的 H1 至 H6 交接门。
 
 ### §9.1,§9.7（1 条）
 
-- `codes-ai300-implementation-findings::C071`（需求边界，匹配度 27%） `tools/pyrit_compat/version.py:8` 支持的 PyRIT 版本为 1.1.0、1.2.0、1.2.1。
 
 ### §6.4（1 条）
 

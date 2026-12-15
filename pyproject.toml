@@ -25,7 +25,7 @@ test = ["pytest>=8,<10", "pytest-asyncio>=0.23"]
 pyrit = ["pyrit>=1.2.1,<2.0"]
 
 [tool.setuptools.packages.find]
-include = ["arsenal*", "exam*"]
+include = ["arsenal*", "scenarios*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

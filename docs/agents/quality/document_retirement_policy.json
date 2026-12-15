@@ -147,7 +147,7 @@
     {
       "id": "T0",
       "name": "常青根契约/导航/术语表",
-      "match": ["AGENTS.md", "README.md", "GLOSSARY.md", "docs/README.md", "evidence/exam/README.md"],
+      "match": ["AGENTS.md", "README.md", "GLOSSARY.md", "docs/README.md", "scenarios/README.md"],
       "retire_when": null,
       "allowed_dispositions": [],
       "forbidden_dispositions": ["deprecate", "archive", "delete"],

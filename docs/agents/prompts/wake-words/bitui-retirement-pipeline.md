@@ -24,7 +24,6 @@
 - 执行器：scripts/quality/document_retirement.py（scan 只读；apply 须 --plan + --apply）
 - 覆盖台账：docs/agents/retirement-coverage-ledger.md
 - 审计日志：docs/archive/retirement-audit.jsonl（append-only，9 必填字段 + fingerprint）
-- 薄封装：.workbuddy/skills/bitui/SKILL.md（仅指针）
 
 【执行顺序】
 1. S0 核验候选：确认目标在策略 scope 内且非 exclude / governed_elsewhere；design 域（T6）拒绝直执行并转 design_guard 人工流程。

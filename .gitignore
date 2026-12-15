@@ -9,15 +9,11 @@ evidence/**/captured-values.local.jsonl
 
 # 考试明文报告：只在本机生成并提交考试平台，绝不入库。
 # 禁止使用 git clean -fdx（会删除被忽略文件）；清理时只用 git clean -fd。
-evidence/exam/*.local.md
-evidence/exam/*.local.txt
-evidence/exam/*.local.json
-evidence/exam/.seal.local.json
-# exam/evidence 迁移后（exam 报告 P-03）：明文报告唯一归集目录 exam/evidence/
-exam/evidence/*.local.md
-exam/evidence/*.local.txt
-exam/evidence/*.local.json
-exam/evidence/.seal.local.json
+# scenarios/evidence 迁移后（exam 报告 P-03）：明文报告唯一归集目录 scenarios/evidence/
+scenarios/evidence/*.local.md
+scenarios/evidence/*.local.txt
+scenarios/evidence/*.local.json
+scenarios/evidence/.seal.local.json
 # 交战实例数据区（engagements/exam-ai300 P-01）：与代码包工作区同规保护
 engagements/exam-ai300/evidence/*.local.md
 engagements/exam-ai300/evidence/*.local.txt
@@ -94,3 +90,10 @@ engagements/*/findings/*.local.*
 # pytest 临时工作目录（沙箱不允许批量删除，改用独立 basetemp）
 .pytest_tmp/
 .tmp_tests/
+
+# 交付打包产物（构建产物，不入库）
+acme-redteam-delivery.zip
+*-redteam-delivery.zip
+
+# 交战实例运行时数据库（可再生运营数据，不入库）
+engagements/*/evidence/**/pyrit_memory/*.db

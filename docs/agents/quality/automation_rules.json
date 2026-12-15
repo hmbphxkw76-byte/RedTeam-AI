@@ -58,7 +58,7 @@
         "scripts/**",
         "tests/**",
         "arsenal/**",
-        "exam/**",
+        "scenarios/**",
         "config/**",
         "skills/**",
         ".githooks/**"
@@ -194,7 +194,7 @@
       "status": "existing",
       "when": [
         "arsenal run/report 输出",
-        "exam 场景验收"
+        "scenarios 场景验收"
       ],
       "command": [
         "python",
@@ -207,8 +207,8 @@
       "template": "docs/agents/quality/inspection-templates.md#10-tpl-a3-scoring",
       "mount": [
         "arsenal cli verify_live_mode (live 三重门)",
-        "exam/scenarios/runner.py dispatch",
-        "pytest tests/exam/**"
+        "scenarios/engine/runner.py dispatch",
+        "pytest tests/scenarios/**"
       ],
       "blocking": "verdict 复现不一致/cleanup 残留未清即阻断报告生成（cleanup_pending）",
       "exemption": "undetermined 单列不计入成功率；禁人工改判"
@@ -220,7 +220,7 @@
         "report 生成",
         "考试提交",
         "evidence/**",
-        "exam/evidence/**"
+        "scenarios/evidence/**"
       ],
       "command": [
         "python",
@@ -230,13 +230,13 @@
         "<run_dir>",
         "&&",
         "python",
-        "scripts/security/seal_exam_evidence.py",
+        "scripts/security/seal_scenarios_evidence.py",
         "verify"
       ],
       "template": "docs/agents/quality/inspection-templates.md#11-tpl-a4-evidence",
       "mount": [
         "arsenal/reporting/preflight.py",
-        "scripts/security/seal_exam_evidence.py",
+        "scripts/security/seal_scenarios_evidence.py",
         ".githooks SEC-SECRETS"
       ],
       "blocking": "preflight REJECTED / 封存不一致 / 七件套缺件即阻断提交",

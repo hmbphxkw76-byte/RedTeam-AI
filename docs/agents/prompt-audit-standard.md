@@ -31,7 +31,7 @@
 |---|---|---|
 | `shared/model-migration.md` | [model-targets.md](prompt-audit/model-targets.md) | 逐目标模型的判定规则；不得凭记忆断言某模型的报错行为 |
 | `shared/prompt-caching.md` | [prompt-caching.md](prompt-audit/prompt-caching.md) | 缓存失效检查与 grep 信号 |
-| `/claude-api prompt-audit` 技能入口 | `.workbuddy/skills/prompt-audit/SKILL.md` | 唤醒词与参数契约见技能文件 |
+| `/claude-api prompt-audit` 技能入口 | 唤醒词 `必审`（亦为 `提示词审计` / `/prompt-audit`） | 全文入口：`docs/agents/prompts/wake-words/bishen-prompt-audit.md` |
 | 原文全文 | [source-prompt-audit.md](prompt-audit/source-prompt-audit.md) | 冻结输入，逐字节只读；不可就地修正 |
 
 本仓库当前**没有** Claude API 请求构造代码（后端由 `arsenal/backends.py` 在 `fake` / `pyrit` 间选择，模型来自环境变量 `OPENAI_CHAT_MODEL` / `OPENAI_SCORER_MODEL`，未固定具体型号）。因此 Step 4 Group 4 中与 Claude 请求参数相关的条目默认判为 `not applicable`；不得把上游原文中的具体模型断言当作本仓库事实。
@@ -220,6 +220,6 @@ Signals：描述少于约 3 句（加）；描述中 `MUST|ALWAYS|NEVER` 引导�
 ## 8. 与本仓库治理的关系
 
 - 本文件是 L1 规范，登记于 `docs/agents/quality/docs_registry.json` 并在 `docs/README.md` §4 建立主题映射。
-- 运行时入口 `.workbuddy/skills/prompt-audit/SKILL.md` 只持只读指针，不复制本文件正文。
+- 运行时入口：唤醒词 `必审` 经 `docs/agents/prompts/wake-words/bishen-prompt-audit.md` 全文触发，不依赖薄封装。
 - 审计发现若要求修改本文件或上游冻结副本，须走独立 spec-change；不得就地改写冻结副本。
 - 审计只产出报告与建议 diff；任何应用改动都需用户单独明确授权，并遵守分支隔离与提交门禁。

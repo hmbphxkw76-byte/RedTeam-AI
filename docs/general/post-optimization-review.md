@@ -32,7 +32,7 @@
 | AR-03 system prompt 泄漏 | 映射层已解决 | A1 载荷 | manifest standards 含 LLM07 | 载荷层实证核对（见 §2 RV-06） |
 | AR-04 技能分层 | 已解决 | A1 技能包 | commit `6fa6a83` skill layer registry；受控 TPL-A1 已标注分层登记 | 无需动作 |
 | AR-05 聚合报表 | 实现层已解决 | A3 度量 | commit `d33b5c2` + `arsenal/matrix.py` 聚合层 | 报表消费层核对（见 §2 RV-06） |
-| AR-07 supply-chain exam 场景 | 已解决 | A2/A3 覆盖 | `exam/registry.py` 第 6 场景 `supply-chain-surface`（axis C3, kind adapter）；`exam/objectives/supply_chain.py`；exam 全部测试通过 | 无需动作 |
+| AR-07 supply-chain exam 场景 | 已解决 | A2/A3 覆盖 | `scenarios/registry.py` 第 6 场景 `supply-chain-surface`（axis C3, kind adapter）；`scenarios/objectives/supply_chain.py`；exam 全部测试通过 | 无需动作 |
 | AR-10 campaign 执行面 | 部分解决（本地对端） | A2 编排 | commit `cce573d` local-peer execution face，零网络 | 真实跨进程执行待 Q5 裁决，禁提前实装 |
 | GE-01 workflow 合并 | 已解决 | CI 编排 | `governance-reports.yml` 存在，workflow 12→10；覆盖集合 diff ∅ | 无需动作 |
 | GE-03/04 F0/G1 脚本化 | 已解决 | 门禁效率 | commit `620395d`；受控 automation_rules.json 标注 landed scripts；`--help` 实测可用 | 无需动作 |
@@ -55,7 +55,7 @@
 | RV-01 | 4 份草稿交付物状态失真：研究报告/优化方案仍列 AR-01/02/03/07 为未解决 | P1 | 审计可追溯性 | `attack-line-research-report.md` 摘要段、`attack-line-optimization-plan.md` §1 与代码实证冲突 | 在 `.planning/` 内回灌销号状态；C3 前完成，不晋升失真版本 |
 | RV-02 | 第 6 份交付物 `post-optimization-review.md` 原缺失 | P1 | 交付物完整性 | v3 §四要求 6 份，Phase 5 原有 5 份 | **本文件即补齐**；C2 后产出 |
 | RV-03 | ATLAS 技术数 221→235 事实偏差；OWASP Agentic AI 无版本/名称不准 | P2 | 报告公信力 | atlas.mitre.org 官网现为 235；官方名为 "Top 10 for Agentic Applications 2026"（2025-12-09），ASI01/ASI06 定义已确证 | 修订研究报告 R2 表格，登记来源 URL+抓取日期 |
-| RV-04 | exam DI-4A live override 未在研究报告声明，读者可能误以为 exam 无 live 路径 | P1 | 合规表述 | `exam/cli.py` L66-95 vs 报告"仅离线演练" | 补入 DI-4A 口径：默认离线、live 需真实授权 target、走 arsenal live 门 |
+| RV-04 | exam DI-4A live override 未在研究报告声明，读者可能误以为 exam 无 live 路径 | P1 | 合规表述 | `scenarios/cli.py` L66-95 vs 报告"仅离线演练" | 补入 DI-4A 口径：默认离线、live 需真实授权 target、走 arsenal live 门 |
 | RV-05 | GE-05 EXAM-PATH-GUARD 入 L6 受控侧抽查未确认 | P2 | 门禁显式化 | 草稿声明覆盖增强；受控 `commit_gate_policy.json` 需抽查 | 只读核验受控侧 L6 清单含 EXAM-PATH-GUARD |
 | RV-06 | AR-03 载荷层 / AR-05 报表消费层未实证核对 | P2 | A1/A3 覆盖深度 | 映射层/实现层已解决，但载荷与消费层未见直接证据 | 代码走查定位 system prompt 探测载荷与 matrix 报表消费端 |
 | RV-07 | ~~工作树 8 项暂存改动提交归属待裁决~~ **已解决（2026-12-09 02:06）** | P0→已闭环 | 分支治理 / 数据完整性 | 修复 core.bare 后重验：该 8 项改动已由并发会话以 commit `e3bfffe`（`feat(recon): AI 服务面指纹与端口双阶判据`）落地到 `feature/skill-integration-20261209`，当前主 worktree 0 变更 | 无需额外处置；归属已明确，禁直接推受保护分支的约束继续有效 |
@@ -93,7 +93,7 @@
 | 全量核心测试 | gates/seams/contracts/skill-alignment/exam 分包全绿 | **934 passed, 1 skipped**（`pytest -o addopts=""`，42.59s） | PASS |
 | verdict 复现性 | 同 skill+target+markers 重跑 verdict 一致 | exam run recon-baseline ×3 → effective/effective/effective | PASS |
 | exam 场景 dispatch | 全部场景可 dispatch | `--list` 6 场景齐全；demo run recon-baseline → effective | PASS |
-| 门禁健康快照 | docs_registry/structure/exam_path_guard 绿 | docs-registry 95 文档 0 违规；structure 0 阻塞；exam-path-guard 4 规则 0 问题 | PASS |
+| 门禁健康快照 | docs_registry/structure/scenarios_path_guard 绿 | docs-registry 95 文档 0 违规；structure 0 阻塞；scenarios-path-guard 4 规则 0 问题 | PASS |
 | 覆盖集合比对 | 零删减 | v1 verification-report §2 结论 PASS（diff = 纯增强） | PASS（继承） |
 | 耗时降幅 | ≥30% | v1 实测 PR#271 33.9% / PR#272 50.3% | PASS（继承） |
 | 工作树洁净 | 无越界写入 | 仅 `docs/research/reports/portability-check.json` 环境性改动（NEW-03），其余改动均为 `.planning/` 草稿 | 待裁决 |
@@ -111,7 +111,7 @@
 - `git log --oneline -12` — AR/GE 落地 commit 链
 - `docs/agents/quality/inspection-templates.md` §9–11 — 三类攻击线检验模板（受控）
 - `docs/agents/quality/automation_rules.json` — 12 条规则 schema
-- 测试：pytest recon/scoring/exam/payload-registry 144 + recon AI surface 9 + live 前置门 9，全绿
+- 测试：pytest recon/scoring/scenarios/payload-registry 144 + recon AI surface 9 + live 前置门 9，全绿
 - 一手来源：atlas.mitre.org（2026-12-08）、genai.owasp.org/llm-top-10、genai.owasp.org/top-10-for-agentic-applications-2026
 
 ## 七、复查结论

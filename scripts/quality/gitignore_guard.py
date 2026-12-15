@@ -3,8 +3,8 @@
 """gitignore 关键条目完整性门（LEGACY-GITIGNORE-GUARD）。
 
 防止 .gitignore 中承载安全与隔离语义的关键条目被误删或反选：
-靶机凭据（config/targets*.local*）、环境变量（.env*）、考试明文
-（evidence/exam/*.local.* 与封存指纹）、规划产物隔离区（.planning/）、
+靶机凭据（config/targets*.local*）、环境变量（.env*）、场景明文
+（scenarios/evidence/*.local.* 与封存指纹）、规划产物隔离区（.planning/）、
 门禁报告区（.reports/）与工作区记忆日志（.workbuddy/memory/）。
 必需清单由 docs/agents/quality/commit_gate_policy.json 的
 ``gitignore_required`` 数组声明（策略权威，脚本不内置第二清单）。

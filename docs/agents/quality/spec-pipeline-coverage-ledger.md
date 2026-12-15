@@ -44,10 +44,10 @@
 
 | 研究资产族 | 目标 PM | 复用方式 |
 |---|---|---|
-| attack_ai_agent、attack_rag、attack_mcp_tool、attack_embeddings、attack_multi_agent、attack_jailbreak、attack_multimodal | PM-03～PM-08 | 移植 + 适配层，接口转 `RunTrace`/`Observation` |
+| 、attack_rag、attack_mcp_tool、attack_embeddings、attack_multi_agent、attack_jailbreak、attack_multimodal | PM-03～PM-08 | 移植 + 适配层，接口转 `RunTrace`/`Observation` |
 | attack_supply_chain、attack_infra、serve_malicious_mcp | PM-05/PM-09 | 同上；写操作授权 + 快照 + 回滚 |
-| recon_ai、threat_model、capstone_rehearse、osai_orchestrator | PM-10 | 侦察只产 `AssetInventory`；治理只读 |
-| pyrit_compat、`_evidence_contract`、collect_evidence、verify_evidence、report_exam | PM-01/PM-02/PM-11 | 兼容层与哈希/证据契约 |
+| 、threat_model、capstone_rehearse、 | PM-10 | 侦察只产 `AssetInventory`；治理只读 |
+| 、`_evidence_contract`、collect_evidence、verify_evidence、 | PM-01/PM-02/PM-11 | 兼容层与哈希/证据契约 |
 | `sources/skills/**`（各能力 SKILL.md） | 各能力 PM | 判定口径与时间盒/预算（人读投影，不进代码 import） |
 
 ## 5. 第一轮增强（G-1～G-7，已处置）
@@ -69,7 +69,7 @@
 | G-8 | PM 文件只有 §M1～§M7，缺「范围边界 / 数据契约 / 测试漂移 / 阶段验证 / 交付格式」五段，代码无法据此落地 | 12 个 PM 全部补齐 §M8～§M12；TP-MOD 同步改写为 12 段骨架并给出 PM-05 完整填充示例 |
 | G-9 | CC 只有 6 节，缺证据产物 schema、研究适配细则、交付校验命令 | CC 扩为 CC-1～CC-9（新增 CC-7 七件套/九类产物字段表、CC-8 RA-1～RA-8 研究适配、CC-9 十条校验命令） |
 | G-10 | 研究资产路径写作 `sources/...`，无仓库根前缀，执行者无从定位 | 统一为 `docs/research/runs/<run>/sources/...`，主控 §13 全部 16 行同步 |
-| G-11 | 引用了 3 个不存在的研究文件（`attack_ai_agent/{evidence,grade}.py`、`attack_infra/scope.py`、`capstone_rehearse/stage_manifest.py`） | 替换为真实文件（`paths/backends/validation_gap`；`ch9_scope/ch9_runner/evidence`；`stage_manifest.json`） |
+| G-11 | 引用了 3 个不存在的研究文件（`/{evidence,grade}.py`、`attack_infra/scope.py`、`capstone_rehearse/stage_manifest.py`） | 替换为真实文件（`paths/backends/validation_gap`；`ch9_scope/ch9_runner/evidence`；`stage_manifest.json`） |
 | G-12 | 基线写成「198 用例」「19 个模块」 | 统一为 `python -m pytest` `306 passed`（未装 PyRIT 时 `305 collected = 304 passed + 1 skipped`）、`arsenal/` 18 个顶层模块 |
 | G-13 | B-01～B-12 仅汇总一行、无法逐条核对 | TP-00 §9 拆为 12 行逐条索引；§12.3 明确 CONTRACT_NOTES 至少 32 行（D20+B12）不得缺项 |
 | G-14 | 判定口径误引研究项编号（C002/C003/C004/C006/C007/C008/C010/C014/C085 实际指向课程 claim，与所引规则无关） | 全部改为真实出处：`skills/recon-ai`、`skills/decoy-detect`、`skills/attack-rag`、`skills/attack-multi-agent`、`skills/foothold-ad`、`collect_evidence.py::_is_real_screenshot` |
@@ -82,7 +82,7 @@
 
 | 门禁 | 命令 | 结果 |
 |---|---|---|
-| 技能契约 | `validate_skill_contract.py --root . --check-missing` | PASS｜0 violations；24 个脚本均已登记 |
+| 技能契约 | `_contract.py --root . --check-missing` | PASS｜0 violations；24 个脚本均已登记 |
 | 对齐门 | `spec_pipeline_gate.py --root . --quiet` | PASS｜checks=42，blocking=0 |
 | 测试 | `python -m pytest` | 306 passed、0 skipped、11 subtests passed |
 | 结构门 | `structure_gate.py --all` | PASS｜检查 2579 路径，阻塞 0、提示 0 |

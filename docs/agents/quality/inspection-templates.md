@@ -17,7 +17,7 @@
 | TPL-STRUCTURE-GATE | 路径变更前 + CI | FO-01~10、EX 豁免仅限声明、`--since` 增量 | 开发者(R)/CI(A) | `scripts/quality/structure_gate.py` + `scripts/scaffold/new_path.py` | existing |
 | TPL-A1-SKILL-ADMISSION | 技能包提交前 | 架构四强制、manifest 五阶段、standards+atlas 必填（AR-01 已落地）、载荷 sha256、分层登记（AR-04） | 技能作者(R)/门禁(A) | `scripts/quality/skill-alignment/skill_alignment_gate.py` + `LEGACY-ASSET-MANIFEST` | existing |
 | TPL-A3-SCORING | run 出证 / 考试验收 | verdict 五级、judge 单向、复现性 ×3、收录规则、live 三重门、脱敏 | 执行者(R)/评估者(A) | `python -m arsenal verify --cleanup` + `verify_live_mode` + tests/exam | existing |
-| TPL-A4-EVIDENCE | 报告生成 / 考试提交 | 七件套、replay 逐字节、preflight、sha256 封存、cleanup 闭环、明文禁令 | 执行者(R)/评估者(A) | `arsenal/reporting/preflight.py` + `scripts/security/seal_exam_evidence.py` | existing |
+| TPL-A4-EVIDENCE | 报告生成 / 场景提交 | 七件套、replay 逐字节、preflight、sha256 封存、cleanup 闭环、明文禁令 | 执行者(R)/评估者(A) | `arsenal/reporting/preflight.py` + `scripts/security/seal_scenarios_evidence.py` | existing |
 | TPL-F0-CHECKLIST | 原全跑 F0 入口（编排 historical，2026-12-12 退役；采集器仍可用于任务前环境自检） | 7 项自检 PASS/BLOCK + 证据（并发项仅登记不阻断） | 代理(R) | GE-03 封装 `scripts/quality/f0_check.py`（2026-12-08 已落地） | existing |
 | TPL-G1-FREEZE | spec-pipeline G1 | cmp=0、SHA-256 相等、条款计数一致（判定不变） | 代理(R) | GE-04 封装 `scripts/quality/freeze_source.py`（2026-12-08 已落地） | existing |
 
@@ -31,7 +31,7 @@
 | L3 单测 | 触发面命中时 pytest 全绿 | 退出码 0 | ≤2min |
 | L4 安全 | SEC-SECRETS/DANGEROUS/BINARY 0 命中（@commit-gate-allow 显式放行） | 扫描日志 | ≤10s |
 | L5 提交规范 | Conventional ≤72；wip 分支；钩子已装 | commit msg | ≤5s |
-| L6 治理门 | 16 条 legacy 检查（含 EXAM-PATH-GUARD，GE-05 显式化）+ AGENTS-CHANGE-CONTROL + BOUNDARY-DIRECTIONS 全绿 | 各门 --quiet | ≤2min |
+| L6 治理门 | 16 条 legacy 检查（含 SCENARIOS-PATH-GUARD，GE-05 显式化）+ AGENTS-CHANGE-CONTROL + BOUNDARY-DIRECTIONS 全绿 | 各门 --quiet | ≤2min |
 
 豁免：仅 `skip.allowed_rules` 6 条可跳（理由 ≥8 字符，登记 commit-gate-skip.jsonl）；SEC-*/SCOPE-*/CM-*/LEGACY-* 不可跳。禁止 `--no-verify`。
 
@@ -41,7 +41,7 @@
 
 ## 4. TPL-TESTING
 
-tests/ 九包全发现全绿；改动命中 scripts//tests//arsenal//exam//config//skills//.githooks/ 必跑；新用例只落 G2 已核准 seam；boundary 方向（R1–R6）用例绿；G8 源文档未自带验证程序时按四段式出 validation_report（字段不增删）。跳过 UNIT-TESTS 须带理由登记。
+tests/ 九包全发现全绿；改动命中 scripts//tests//arsenal//scenarios//config//skills//.githooks/ 必跑；新用例只落 G2 已核准 seam；boundary 方向（R1–R6）用例绿；G8 源文档未自带验证程序时按四段式出 validation_report（字段不增删）。跳过 UNIT-TESTS 须带理由登记。
 
 ## 5. TPL-DOC-RETIREMENT
 
@@ -69,7 +69,7 @@ verdict 五级判定正确（全命中=effective/部分=partial/无命中=ineffe
 
 ## 11. TPL-A4-EVIDENCE
 
-七件套齐全（events.jsonl + result.json 双权威 + 五视图）；replay 逐字节再生；preflight PASS（非 drill/sim/impl、bundle 在 root 下、证据可定位）；三不边界（不重新取证/不虚构利用过程/不调用自动化红队框架）；`seal_exam_evidence.py verify` 封存一致（覆盖走 --rotate 确认）；cleanup 闭环（residuals=[]，残留未清 cleanup_pending 阻断报告，处置走 resolve 追加）；敏感键脱敏保留前 4 字符；明文禁令（SHA256 封存不属密文）；.local.* 不入库。
+七件套齐全（events.jsonl + result.json 双权威 + 五视图）；replay 逐字节再生；preflight PASS（非 drill/sim/impl、bundle 在 root 下、证据可定位）；三不边界（不重新取证/不虚构利用过程/不调用自动化红队框架）；`seal_scenarios_evidence.py verify` 封存一致（覆盖走 --rotate 确认）；cleanup 闭环（residuals=[]，残留未清 cleanup_pending 阻断报告，处置走 resolve 追加）；敏感键脱敏保留前 4 字符；明文禁令（SHA256 封存不属密文）；.local.* 不入库。
 
 ## 12. 封装规则（GE-03/GE-04，2026-12-08 已落地）
 

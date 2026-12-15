@@ -1174,6 +1174,22 @@
       "summary": "文档退役流水线的阶段—策略条款—检查点覆盖台账（S0–S6）",
       "editable": true,
       "source_of_truth_for": "文档退役流水线覆盖台账"
+    },
+    {
+      "path": "docs/agents/skills/attack-ai-agent.md",
+      "role": "L1",
+      "authority": "L1",
+      "status": "active",
+      "source_of_truth_for": "attack-ai-agent skill authority layer",
+      "owner": "agents-md-refactor"
+    },
+    {
+      "path": "docs/agents/engineering-files-isolation.md",
+      "role": "L1",
+      "authority": "L1",
+      "status": "active",
+      "source_of_truth_for": "engineering files isolation rules and promotion channel",
+      "owner": "agents-md-refactor"
     }
   ],
   "header_scope": [

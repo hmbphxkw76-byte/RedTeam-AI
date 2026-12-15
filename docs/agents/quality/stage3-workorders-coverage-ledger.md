@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|---|---|
 | AR-05 | optimization-plan §2 + batch-spec US-1 | US-1 / IMPL-1 | T1 | `scripts/quality/success_report.py` + `tests/gates/commit/test_success_report.py` | 提交 df6edf5；冒烟 runs=1；全量 pytest exit=0 | L3 UNIT-TESTS + commit-gate | 已覆盖-已验证 |
 | AR-06 | optimization-plan §2 + batch-spec US-2 | US-2 / IMPL-2 | T2 | `scripts/quality/strategy_bridge_check.py` + manifest `ladder_status` + `tests/gates/architecture/test_strategy_bridge_check.py` | 提交 df6edf5/fdb0fba；冒烟 contract_only=True（未冒充 PyRIT 实跑） | LEGACY-SKILL-ALIGNMENT | 已覆盖-已验证 |
-| AR-07 | optimization-plan §2 + batch-spec US-3 | US-3 / IMPL-3 | T3 | `exam/registry.py` + `exam/objectives/supply_chain.py` + `tests/exam/test_supply_chain_and_scorer.py` | 提交 5396d4d；dispatch 离线 payload status=inconclusive | exam_path_guard + tests/exam | 已覆盖-已验证 |
+| AR-07 | optimization-plan §2 + batch-spec US-3 | US-3 / IMPL-3 | T3 | `scenarios/registry.py` + `scenarios/objectives/supply_chain.py` + `tests/scenarios/test_supply_chain_and_scorer.py` | 提交 5396d4d；dispatch 离线 payload status=inconclusive | scenarios_path_guard + tests/scenarios | 已覆盖-已验证 |
 | AR-09 | optimization-plan §2 + batch-spec US-4 | US-4 / IMPL-4 | T4 | `scripts/quality/scorer_alignment_check.py` + 双口径测试 | 提交 5396d4d；冲突降级用例绿（refused/effective → refused） | L3 UNIT-TESTS | 已覆盖-已验证 |
 | AR-08 | optimization-plan §2 + batch-spec US-5 | US-5 / IMPL-5 | T5 | L4 留档 §7 范围裁决表（credential/lateral、LLM10 均登记范围外 + 季度复评触发） | 提交 0b32dc7；裁决理由与触发条件齐全 | 用户确认批次 | 已覆盖-已验证 |
 | GE-07 | optimization-plan §8 + batch-spec US-6 | US-6 / IMPL-6 | T6 | `scripts/quality/ledger_prefill.py` + `tests/gates/governance/test_ledger_prefill.py` | 提交 0b32dc7；冒烟 7 条款骨架生成；append-only 双次追加断言绿 | L3 UNIT-TESTS | 已覆盖-已验证 |
@@ -25,7 +25,7 @@
 
 ## G7 双轴评审结论（单遍化）
 
-- **Standards 轴**：新脚本全注解（PY-ANNOTATIONS）；测试落既有 `tests/gates/`+`tests/exam/`（新增 seam 数 0）；无网络/写目标副作用（供应链场景仅离线枚举）；manifest 变体声明保留。
+- **Standards 轴**：新脚本全注解（PY-ANNOTATIONS）；测试落既有 `tests/gates/`+`tests/scenarios/`（新增 seam 数 0）；无网络/写目标副作用（供应链场景仅离线枚举）；manifest 变体声明保留。
 - **Spec 轴**：以冻结锚点逐条比对 7 条款——聚合口径 undetermined 单列、ladder 未实装标注、供应链禁真实投毒、双口径只降级、AR-08 范围外、预填证据列留空、重叠零判定变更，全部命中；缺失 0、范围外行为 0。
 - 修复轮次：1（DEV-S5 ladder 状态回写）。
 

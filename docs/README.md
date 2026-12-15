@@ -64,19 +64,19 @@
 | MVP 生成规范（D/F/M/BC/B 条款） | `mvp-generation-prompt-template.md`（仓库根，2026-12-04 F1 迁根） | 冻结：`design/verbatim/` 同名副本；台账：`agents/quality/mvp-template-coverage-ledger.md` | 条款变更须走独立 spec-change 并重冻结 |
 | 文档 → 代码落地流水线（G0–G9） | `agents/spec-implementation-pipeline.md` | 运行手册：`agents/quality/spec-pipeline-implementation-manual.md`；提示词：`agents/prompts/spec-pipeline-master.md` 等；校验：`…-verification-checklist.md`；门禁配置：`agents/quality/spec_pipeline_policy.json` | 运行手册是同一流水线的操作视图，编号 S0–S11，不得与 G 编号并用 |
 | 研究 → 设计对齐与变更分流 | `agents/research-design-alignment.md` | 规则：`design/alignment/validation-rules.md`；配置：`design/alignment/{routing_rules,policy,owners}.json`；变更分类报告：`design/alignment/reports/change-classification.*` | 原同步工作流存根已并入本文 §8（2026-12-04 F2 删除） |
-| 唤醒词：必研（研究 G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 封装：`.workbuddy/skills/biyan/SKILL.md` | 全文粘贴到会话首位即可跨 IDE 使用 |
-| 唤醒词：必设（设计对齐 S0–S7） | `agents/prompts/wake-words/bishe-design-pipeline.md` | 封装：`.workbuddy/skills/bishe/SKILL.md`；流程：`agents/research-design-alignment.md` | 架构变更须 design_guard 凭证 |
-| 唤醒词：必落（spec-pipeline G0–G9） | `agents/prompts/wake-words/biluo-spec-pipeline.md` | 封装：`.workbuddy/skills/biluo/SKILL.md`；权威：`agents/spec-implementation-pipeline.md` | 「规范落地」为别名 |
-| 唤醒词：同清（仓库同步清理） | `agents/prompts/repo-sync-clean.md` | 封装：`.workbuddy/skills/tongqing/SKILL.md`；A–G 细则见该文 | 旧词「仓库同清」保留为别名，文件名不变 |
-| 唤醒词：必审（提示词审计 Step 0–7） | `agents/prompts/wake-words/bishen-prompt-audit.md` | 封装：`.workbuddy/skills/bishen/SKILL.md`；规范：`agents/prompt-audit-standard.md`（§7 跨 IDE 分支） | 只出报告与建议 diff，不自动应用；2026-12-12 精简：跨 IDE 分支零机器门，台账更新项列为仓库侧待办 |
-| 唤醒词：必治（治理回路） | `agents/prompts/wake-words/bizhi-governance-loop.md` | 封装：`.workbuddy/skills/bizhi/SKILL.md`；偏差回路：`agents/requirement-intake.md` §4 | 门禁覆盖集合 diff 必须为空 |
-| 唤醒词：必解（问题解决完整闭环） | `agents/prompts/wake-words/bixie-closed-loop.md` | 封装：`.workbuddy/skills/bixie/SKILL.md`；规范：`agents/closed-loop-problem-solving.md`；校验器：`scripts/quality/closed_loop_gate.py` | 命中即执行 A→B→C→D 闭环，退出码 1 不得交付为闭环成立 |
+| 唤醒词：必研（研究 G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 权威：`agents/prompts/wake-words/biyan-research-pipeline.md` | 全文粘贴到会话首位即可跨 IDE 使用 |
+| 唤醒词：必设（设计对齐 S0–S7） | `agents/prompts/wake-words/bishe-design-pipeline.md` | 权威：`agents/prompts/wake-words/bishe-design-pipeline.md`；流程：`agents/research-design-alignment.md` | 架构变更须 design_guard 凭证 |
+| 唤醒词：必落（spec-pipeline G0–G9） | `agents/prompts/wake-words/biluo-spec-pipeline.md` | 权威：`agents/prompts/wake-words/biluo-spec-pipeline.md`；权威规范：`agents/spec-implementation-pipeline.md` | 「规范落地」为别名 |
+| 唤醒词：同清（仓库同步清理） | `agents/prompts/repo-sync-clean.md` | 权威：`agents/prompts/repo-sync-clean.md`；A–G 细则见该文 | 旧词「仓库同清」保留为别名，文件名不变 |
+| 唤醒词：必审（提示词审计 Step 0–7） | `agents/prompts/wake-words/bishen-prompt-audit.md` | 权威：`agents/prompts/wake-words/bishen-prompt-audit.md`；规范：`agents/prompt-audit-standard.md`（§7 跨 IDE 分支） | 只出报告与建议 diff，不自动应用；2026-12-12 精简：跨 IDE 分支零机器门，台账更新项列为仓库侧待办 |
+| 唤醒词：必治（治理回路） | `agents/prompts/wake-words/bizhi-governance-loop.md` | 权威：`agents/prompts/wake-words/bizhi-governance-loop.md`；偏差回路：`agents/requirement-intake.md` §4 | 门禁覆盖集合 diff 必须为空 |
+| 唤醒词：必解（问题解决完整闭环） | `agents/prompts/wake-words/bixie-closed-loop.md` | 权威：`agents/prompts/wake-words/bixie-closed-loop.md`；规范：`agents/closed-loop-problem-solving.md`；校验器：`scripts/quality/closed_loop_gate.py` | 命中即执行 A→B→C→D 闭环，退出码 1 不得交付为闭环成立 |
 | 问题解决闭环规则与对齐验证流程 | `agents/closed-loop-problem-solving.md` | 可复制正文：`agents/prompts/wake-words/bixie-closed-loop.md`；覆盖台账：`agents/closed-loop-coverage-ledger.md` | 正文 SHA-256 锚定；所有问题解决方案输出均须对齐 |
 | 闭环对齐校验覆盖台账 | `agents/closed-loop-coverage-ledger.md` | 规范：`agents/closed-loop-problem-solving.md` §5；装置：`tests/gates/structure/test_closed_loop_gate.py` | G0–G7 阶段—条款—夹具映射；负向夹具检出率 100% |
-| 唤醒词：必退（文档退役流水线） | `agents/prompts/wake-words/bitui-retirement-pipeline.md` | 封装：`.workbuddy/skills/bitui/SKILL.md`；规范：`agents/document-retirement-policy.md` | S0–S6 退役流水线，命中即执行 |
+| 唤醒词：必退（文档退役流水线） | `agents/prompts/wake-words/bitui-retirement-pipeline.md` | 权威：`agents/prompts/wake-words/bitui-retirement-pipeline.md`；规范：`agents/document-retirement-policy.md` | S0–S6 退役流水线，命中即执行 |
 | 文档退役流水线覆盖台账 | `agents/retirement-coverage-ledger.md` | 规范：`agents/document-retirement-policy.md`；装置：`tests/gates/retirement/test_retirement_wakeword.py` | S0–S6 阶段—策略条款—检查点覆盖台账 |
 | 交互协议全文（跨 IDE 可复制） | `agents/prompts/wake-words/prompt-polishing-protocol.md` | 协议正文：`AGENTS.md` §1–4；全文逐字收录，L2-P 不构成新规范源 | 任一侧修改须同步另一侧与用户级记忆 |
-| 研究治理门（G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 报告：`research/reports/gate-report.*`；运行包：`research/runs/**` | 门禁由脚本实现，文档只解释；2026-12-14 起技能副本 `.workbuddy/skills/research/` 已精简移除，权威以全文提示词为准 |
+| 研究治理门（G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 报告：`research/reports/gate-report.*`；运行包：`research/runs/**` | 门禁由脚本实现，文档只解释；2026-12-14 起技能副本已精简移除，权威以全文提示词为准 |
 | 设计文档治理（SSOT、审批、告警闭环） | `agents/architecture-document-governance.md` | 校验标准：`agents/quality/architecture-validation-standards.md`；CI：`agents/quality/architecture-ci-cd.md`；契约：`agents/quality/architecture_contracts.json` | 审批系统说明见 `design/approval/README.md` |
 | 目录结构与命名 | `agents/directory-structure-standards.md` | 规则实现：`agents/structure-validation-rules.md`；阈值：`agents/quality/directory_policy.json` | 策略 JSON 优先于散文 |
 | 武器契约机器文件（v2 §M3.1 四件） | `design/contracts/weapon_schema.json` + `budget_policy.json` + `handoff_schema.json` + `metrics_baseline.json` | 运行镜像：`arsenal/contracts/`（`arsenal/weapon_contracts.py` 常量加载）；数值权威 | 转正后唯一数值权威；变更须 PR 审核并与运行镜像逐字一致 |
@@ -104,12 +104,14 @@
 | 治理不降级（精简判定） | `agents/quality/governance-nondegradation-flow.md` | 策略：`agents/quality/commit_gate_policy.json` | 覆盖集合不变式；禁止以“精简”为名降级门禁 |
 | 靶机目标值处理 | `agents/security/target-value-handling.md` | — | 脱敏与占位符规则，影响所有报告 |
 | 授权靶标侦察与攻击 SOP | `agents/security/live-target-operations.md` | 方法细节：`skills/attack-ai-agent/references/live-engagement-playbook.md` | 判真三准则、双轨执行、不可逆变更门禁、伪影清单 |
-| 提示词审计工作流（Step 0–7、四组模式、keep list、两份交付物） | `agents/prompt-audit-standard.md` | 冻结输入：`agents/prompt-audit/source-prompt-audit.md`；覆盖台账：`agents/quality/prompt-audit-coverage-ledger.md`；运行时入口：`.workbuddy/skills/prompt-audit/SKILL.md` | 上游原文逐字节保留为输入，规范正文以本表 SSOT 为准 |
+| 提示词审计工作流（Step 0–7、四组模式、keep list、两份交付物） | `agents/prompt-audit-standard.md` | 冻结输入：`agents/prompt-audit/source-prompt-audit.md`；覆盖台账：`agents/quality/prompt-audit-coverage-ledger.md`；运行时入口：`agents/prompts/wake-words/bishen-prompt-audit.md` | 上游原文逐字节保留为输入，规范正文以本表 SSOT 为准 |
 | 提示词审计目标模型判定 | `agents/prompt-audit/model-targets.md` | — | 无证据的具体模型行为降为 flag |
 | 提示词审计缓存失效检查 | `agents/prompt-audit/prompt-caching.md` | — | 上游 `shared/prompt-caching.md` 的项目等价入口 |
 | 需求入口与治理演进回路 | `agents/requirement-intake.md` | 分诊标签：`agents/triage-labels.md`；衔接：`agents/spec-implementation-pipeline.md`（G2/G3 确认点） | 四通道决策树（缺陷/规范落地/研究先行/直接实现）；偏差→spec-change 升级条件 |
 | spec-pipeline 过程证据契约 | `agents/quality/spec-pipeline-evidence-contract.md` | 门禁配置：`agents/quality/spec_pipeline_policy.json`（`evidence_contract` 开关） | E-1~E-7 七类证据分类；MVP 证据七件套是其唯一已登记实例形态 |
 | 标准化检验模板清单（提交/出证前检验口径） | `agents/quality/inspection-templates.md` | 自动化规则索引：`agents/quality/automation_rules.json`（2026-12-08 受控化）；蓝图留档：`general/` 4 份 L4 记录 | AGENTS.md §1.3 R8 与 §5 三行路由至此；GE-01 批次后 workflow 共 10 个 |
+| 技能：attack-ai-agent（内容型实战技能） | `agents/skills/attack-ai-agent.md` | 用户级薄指针：`~/.workbuddy/skills/attack-ai-agent/SKILL.md`（平台发现入口，不入库） | 轨道 A/B 双轨执行、CLI 命令、攻击路径表、Converter 约束、语义变异绑定；权威层受版本控制 |
+| 三分类隔离边界与晋升通道 | `agents/engineering-files-isolation.md` | — | 工作/工程/运营三类定义 + 晋升触发条件/实施步骤/验证闭环 |
 | 并行会话守卫规范 | `agents/concurrent-session-guard.md` | 机器执行面：`scripts/quality/concurrent_session_guard.py`；自动触发：`.githooks/pre-commit` + `pre-push` | advisory 恒不阻断；F0 第七项并发信号仅登记不阻断 |
 
 > **退役注记（2026-12-12）**：「研发全链路串联流水线」与「唤醒词：全跑」两条主题已 mark-deprecated 并移出本表（historical 文档不进 §4 主题映射，见 docs_registry_gate 的 REG-INDEX-MAP）。追溯走 registry 的 status/superseded_by 与归档审计日志；继任为必研、必设、必落、同清四段独立流水线，各段 SSOT 仍在本表。90 天宽限期内不归档、不删除。
@@ -169,7 +171,7 @@
 
 **T2 流程侧——增量与预算**：门禁走增量校验（`structure_gate --since <base>`、commit-gate 只校验暂存区间）；
 spec 与设计文档沿用 7 段式体量控制；超长文档按 `§锚点` 分段读取（`skill-layer.md` 实测 6517 行 / 544 KB，
-其 D-2 拆分债务即此项实践）；研究门禁当前不含 token 预算机器检查（`check_token_budget.py` 仅存于运行包快照，
+其 D-2 拆分债务即此项实践）；研究门禁当前不含 token 预算机器检查（`.py` 仅存于运行包快照，
 是否引入列入 I2-1 季度评审候选）。
 
 **T3 Agent 执行侧——按需加载**：后台代理执行研究/批量读取，主上下文只收结论；gate-report 只读结论区

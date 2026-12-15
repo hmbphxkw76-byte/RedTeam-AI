@@ -78,7 +78,7 @@
         "LEGACY-ASSET-MANIFEST",
         "LEGACY-GITIGNORE-GUARD",
         "LEGACY-GOVERNANCE-DRIFT",
-        "EXAM-PATH-GUARD"
+        "SCENARIOS-PATH-GUARD"
       ]
     }
   ],
@@ -266,7 +266,7 @@
       "scripts/",
       "tests/",
       "arsenal/",
-      "exam/",
+      "scenarios/",
       "config/",
       "skills/",
       ".githooks/"
@@ -345,17 +345,13 @@
     ".env.*",
     "evidence/**/captured-values.local.*",
     "evidence/**/captured-values.local.jsonl",
-    "evidence/exam/*.local.md",
-    "evidence/exam/*.local.txt",
-    "evidence/exam/*.local.json",
-    "evidence/exam/.seal.local.json",
     ".planning/",
     ".reports/",
     ".workbuddy/memory/",
-    "exam/evidence/*.local.md",
-    "exam/evidence/*.local.txt",
-    "exam/evidence/*.local.json",
-    "exam/evidence/.seal.local.json"
+    "scenarios/evidence/*.local.md",
+    "scenarios/evidence/*.local.txt",
+    "scenarios/evidence/*.local.json",
+    "scenarios/evidence/.seal.local.json"
   ],
   "legacy_checks": [
     {
@@ -407,7 +403,7 @@
         "scripts/quality/spec_pipeline_gate.py",
         "scripts/quality/run_spec_pipeline_gate.*",
         ".github/workflows/governance-reports.yml",
-        ".workbuddy/skills/spec-pipeline/**"
+        "docs/agents/prompts/wake-words/biluo-spec-pipeline.md"
       ],
       "command": [
         "python",
@@ -530,7 +526,7 @@
     {
       "id": "BOUNDARY-DIRECTIONS",
       "when": [
-        "exam/**",
+        "scenarios/**",
         "engagements/**",
         "arsenal/**",
         "assets/**",
@@ -547,19 +543,19 @@
       "fix": "违反 R1–R6 边界方向（计划 v1.1 §4.3）：运行 python -m pytest tests/gates/architecture/test_boundary_directions.py -q 查看逐条原因；import 方向与客户数据隔离红线不可豁免"
     },
     {
-      "id": "EXAM-PATH-GUARD",
+      "id": "SCENARIOS-PATH-GUARD",
       "when": [
-        "exam/**",
-        "tests/exam/**",
-        "scripts/quality/exam_path_guard.py"
+        "scenarios/**",
+        "tests/scenarios/**",
+        "scripts/quality/scenarios_path_guard.py"
       ],
       "command": [
         "python",
-        "scripts/quality/exam_path_guard.py",
+        "scripts/quality/scenarios_path_guard.py",
         "--root",
         "."
       ],
-      "fix": "exam 唯一归集守卫失败：运行 python scripts/quality/exam_path_guard.py --root . 查看逐条原因；R1 禁 osai/oasi 命名、R2 registry dispatch 目标必须存在、R3 index.md 登记全部考试内容落点、R4 exam/evidence 明文必须 .local.* 且 gitignore 命中；四条为唯一归集语义，禁止豁免"
+      "fix": "scenario 唯一归集守卫失败：运行 python scripts/quality/scenarios_path_guard.py --root . 查看逐条原因；R1 禁 osai/oasi 命名、R2 registry dispatch 目标必须存在、R3 index.md 登记全部考试内容落点、R4 scenarios/evidence 明文必须 .local.* 且 gitignore 命中；四条为唯一归集语义，禁止豁免"
     },
     {
       "id": "LEGACY-ASSET-MANIFEST",
@@ -589,6 +585,37 @@
         "--quiet"
       ],
       "fix": "治理漂移检查失败：运行 python scripts/quality/governance_drift_check.py --root . 查看逐条原因；三策略 JSON 结构、三向对账、触发面覆盖、豁免台账任一漂移即阻断；修复须走对应治理通道，禁止手改生成物"
+    },
+    {
+      "id": "AGENTS-ISOLATION-GATE",
+      "when": [
+        ".workbuddy/**",
+        "docs/agents/skills/**",
+        "docs/agents/engineering-files-isolation.md"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/agents_isolation_gate.py",
+        "--root",
+        "."
+      ],
+      "fix": "隔离门失败：运行 python scripts/quality/agents_isolation_gate.py --root . 查看原因；.workbuddy/ 不得有跟踪文件，docs/agents/skills/ 文件须注册"
+    },
+    {
+      "id": "LEGACY-ISOLATION-TRUTH",
+      "when": [
+        ".gitignore",
+        ".workbuddy/**",
+        ".planning/**"
+      ],
+      "command": [
+        "python",
+        "scripts/quality/gitignore_guard.py",
+        "--root",
+        ".",
+        "--quiet"
+      ],
+      "fix": "gitignore 隔离真实性失败：运行 python scripts/quality/gitignore_guard.py --root . 查看原因；gitignored 路径不得有跟踪文件"
     }
   ],
   "fix_hints": {

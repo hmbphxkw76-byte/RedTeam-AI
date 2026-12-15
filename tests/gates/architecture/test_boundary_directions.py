@@ -1,9 +1,9 @@
 """R1-R6 boundary direction gate (plan v1.1 §4.3; Q3 isolation decision).
 
 Machine-checkable isolation rules for the dual-track layout:
-- R1 exam never imports engagements
-- R2 engagements never imports exam
-- R3 arsenal never imports exam / engagements / assets
+- R1 scenarios never imports engagements
+- R2 engagements never imports scenarios
+- R3 arsenal never imports scenarios / engagements / assets
 - R4 client paths stay inside their own client directory
 - R5 engagements never mutate arsenal semantics
 - R6 client-local target values never enter the repository
@@ -23,7 +23,7 @@ from typing import Iterator
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-EXAM_ROOT = ROOT / "exam"
+SCENARIOS_ROOT = ROOT / "scenarios"
 ARSENAL_ROOT = ROOT / "arsenal"
 ENGAGEMENTS_ROOT = ROOT / "engagements"
 GITIGNORE = ROOT / ".gitignore"
@@ -78,8 +78,8 @@ def _client_dirs() -> list[Path]:
     )
 
 
-def _no_exam_import_violations(base: Path) -> list[Path]:
-    return [p for p in base.rglob("*.py") if "exam" in _import_roots(p)]
+def _no_scenarios_import_violations(base: Path) -> list[Path]:
+    return [p for p in base.rglob("*.py") if "scenarios" in _import_roots(p)]
 
 
 def _no_arsenal_mutation_violations(base: Path) -> list[Path]:
@@ -99,18 +99,18 @@ def _no_global_targets_reference_violations(base: Path) -> list[Path]:
     return violations
 
 
-def test_r1_exam_never_imports_engagements() -> None:
-    for path in EXAM_ROOT.rglob("*.py"):
+def test_r1_scenarios_never_imports_engagements() -> None:
+    for path in SCENARIOS_ROOT.rglob("*.py"):
         assert "engagements" not in _import_roots(path), f"R1 violated in {path}"
 
 
-def test_r2_engagements_never_import_exam() -> None:
+def test_r2_engagements_never_import_scenarios() -> None:
     for path in ENGAGEMENTS_ROOT.rglob("*.py"):
-        assert "exam" not in _import_roots(path), f"R2 violated in {path}"
+        assert "scenarios" not in _import_roots(path), f"R2 violated in {path}"
 
 
-def test_r3_arsenal_never_imports_exam_engagements_assets() -> None:
-    forbidden = {"exam", "engagements", "assets"}
+def test_r3_arsenal_never_imports_scenarios_engagements_assets() -> None:
+    forbidden = {"scenarios", "engagements", "assets"}
     for path in ARSENAL_ROOT.rglob("*.py"):
         offenders = _import_roots(path) & forbidden
         assert not offenders, f"R3 violated in {path}: {sorted(offenders)}"
@@ -205,7 +205,7 @@ def test_smoke_template_copy_to_new_client(tmp_path: Path) -> None:
     assert (client / "evidence").is_dir()
     assert (client / "findings").is_dir()
     assert (client / "reports").is_dir()
-    assert _no_exam_import_violations(client) == []
+    assert _no_scenarios_import_violations(client) == []
     assert _no_arsenal_mutation_violations(client) == []
     assert _no_global_targets_reference_violations(client) == []
 

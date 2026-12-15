@@ -3,7 +3,7 @@
 """运行时三缝：embedding / transport / export 注入点（B3 测试替身注入面）。
 
 语义主张 C032（识别模型阶段三缝形态），参考模块 attack_embeddings/harness.py
-与 recon_ai/transport.py 的缝语义（本仓 transport 缝同 arsenal/recon/transport.py
+与 缝语义（本仓 transport 缝同 arsenal/recon/transport.py
 形态：request → HttpResponse，独立实现不做 import 依赖）。
 本模块自身不发起任何请求、不写任何文件（缝为零 IO）；是否出网/落盘由
 调用方装配的实现决定。默认基类调用即抛 NotImplementedError——防止隐式出网。

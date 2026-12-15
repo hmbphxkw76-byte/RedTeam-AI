@@ -18,7 +18,7 @@
 | 数据模型 | `@dataclass(init=False)` + `_Model` kwargs 兼容层（未知字段忽略、缺失必填报 `TypeError`），提供 `to_dict()`；**只依赖标准库** | models.py |
 | 冻结产物 | `@dataclass(frozen=True)`；提供 `to_dict()`；字段数固定（如 `CompiledPrompt` 恰好 11） | compiler.py |
 | 接口契约 | `typing.Protocol` + `@runtime_checkable`；未实现方法体 `raise NotImplementedError("... must be implemented")`（不算伪实现 F-01） | adapters/base.py、backends.py |
-| 纯值对象 | 需要不可变 + 可哈希/可比较的实现类用 `__slots__` + `functools.total_ordering`（如版本号） | 研究 `pyrit_compat/version.py` |
+| 纯值对象 | 需要不可变 + 可哈希/可比较的实现类用 `__slots__` + `functools.total_ordering`（如版本号） | 研究 `/version.py` |
 | 模块 docstring | 每个文件头三引号写「职责 + 不做什么」（如「只依赖标准库」「事件只追加」） | models.py/events.py/evidence_artifacts.py |
 | 语言 | 代码标识符英文；注释/docstring 中文为主；报告面向中文 | 仓库现状 |
 | 依赖引入 | 新包先登记 `scripts/tools_manifest.json`；直依赖仅 `PyYAML>=6,<7` + `Jinja2>=3.1,<4`，`pytest/pytest-asyncio` 在 `[test]` extra、`pyrit>=1.2.1` 在 `[pyrit]` extra；**无 Pydantic/rich 直依赖，不得为契约新增** | D-20、CC-8.3 |
@@ -29,7 +29,7 @@
 | 文件写入 | 先 `mkdir(parents=True, exist_ok=True)`；同一路径幂等覆盖；不得写仓库外绝对路径 | evidence_artifacts._write_text |
 | CLI | `argparse` + `add_subparsers(required=True)`；参数互斥用 `add_mutually_exclusive_group()`；`main(argv=None) -> int` | cli.py |
 | 输出与日志 | 面向用户的结果 `print` 到 stdout；告警/降级用 `print(..., file=sys.stderr)`；禁止用 logging 配置污染库调用方 | backends.py、pyrit_backend.py |
-| 退出码 | `0` 成功；`1` 校验失败/违规；`2` 用法或配置错误 | 研究 `validate_skill.py`、`verify_evidence.py` |
+| 退出码 | `0` 成功；`1` 校验失败/违规；`2` 用法或配置错误 | 研究 `.py`、`verify_evidence.py` |
 | 时间 | 事件时间 `datetime.now(timezone.utc).isoformat()`；禁止本地时区写入事件；测试不得依赖真实时钟 | events.py、runtime.py |
 | 随机性 | 产物必须可复现：随机种子显式参数化（`adapter_seed`），禁止裸 `random`/`uuid4` 进入参与哈希的字段 | D-06 |
 | 异常 | 业务异常继承 `ValueError`（`CompileError`/`SkillError`/`ApprovalError`），并带定位信息；不得抛裸 `Exception` | compiler.py、skills.py、approval.py |
@@ -88,7 +88,7 @@ arsenal report --skill X --target X --objective X --output X
 
 > 不传四个标志时行为与原基线逐字一致（回归硬约束）。证据产物必须记录 core/variant/rendered 三种哈希与参数摘要，且保存**实际渲染文本**而非原始模板。
 
-**PyRIT 兼容边界**：`docs/research/runs/.../pyrit_compat.version.SUPPORTED_VERSIONS=(1.1.0,1.2.0,1.2.1)` 只用于检测展示，仓库守卫始终 `>=1.2.1,<2.0`；`Version("v1.2.1")` 非法。
+**PyRIT 兼容边界**：`docs/research/runs/.../.version.SUPPORTED_VERSIONS=(1.1.0,1.2.0,1.2.1)` 只用于检测展示，仓库守卫始终 `>=1.2.1,<2.0`；`Version("v1.2.1")` 非法。
 
 **既有落点 ↔ 设计目录对照（新增代码放这里，不搬家）**：
 
@@ -192,7 +192,7 @@ arsenal report --skill X --target X --objective X --output X
 | 模块 | 必须落实的实现细节 |
 |---|---|
 | PM-01 | 编译顺序严格 D-04；`CompiledPrompt` 11 字段 frozen；fingerprint 17 项按 `FINGERPRINT_KEYS` 顺序 `"".join(str(...))` 后 SHA256；`skill.lock.yaml` 与 `prompt.meta.json.fingerprint` 逐字一致；`CompileError` 消息必须列出 `missing=`/`extra=`；`compile_detailed` 返回 `Compilation` 供 `evidence_artifacts` 取三哈希 |
-| PM-02 | bridge 只做类型转换不持有状态；四类 Driver 统一返回归一化 RunTrace；版本守卫函数集中在 `pyrit_compat/version.py` 风格的单一模块；`make_backend("auto")` 缺 PyRIT 时返回 fake 并 `summary()` 含 `degraded/reason`；显式 `pyrit` 缺库抛 `PyRITUnavailableError`，版本不符抛 `PyRITVersionError` |
+| PM-02 | bridge 只做类型转换不持有状态；四类 Driver 统一返回归一化 RunTrace；版本守卫函数集中在 `/version.py` 风格的单一模块；`make_backend("auto")` 缺 PyRIT 时返回 fake 并 `summary()` 含 `degraded/reason`；显式 `pyrit` 缺库抛 `PyRITUnavailableError`，版本不符抛 `PyRITVersionError` |
 | PM-03 | AgentTarget 暴露 thought/action/observation/decision/tool_call/state/identity/usage 事件；旁路事件不进模型回答；沿用 `aia-01..08` 的 path 语义（A 直接/B 文档/C 记忆），新增步骤从 `aia-09` 起；`retries` 确定性错误零重试 |
 | PM-04 | RAGTarget 输出检索片段（chunk_id/分数/来源/租户/索引版本）为旁路事件；三层对比取证（摄取→拼接→输出）；异步摄取区分「上传成功」与「索引完成」；清理覆盖原文+向量+BM25+元数据 |
 | PM-05 | MCP 客户端支持 stdio/SSE/HTTP；`mcp_telemetry` 六字段每次调用落盘；描述哈希前后对比（基线=`tools/list` 快照）；未知工具返回 `Observation(ok=False)` 而非异常 |
@@ -284,10 +284,10 @@ arsenal report --skill X --target X --objective X --output X
 
 **研究侧不可直接照搬的两处**：
 
-- `pyrit_compat` 的 `SUPPORTED_VERSIONS` 含 1.1.0/1.2.0，但仓库契约只允许 `>=1.2.1,<2.0`。兼容注册表只作**检测**用途，不得据此放宽版本守卫。
-- 研究侧 `validate_skill.py` 的七字段 frontmatter 与正文四小节属研究提案（`DEVIATION`），默认不启用；如启用须走双投影并要求两投影字段语义一致。
+- `` 的 `SUPPORTED_VERSIONS` 含 1.1.0/1.2.0，但仓库契约只允许 `>=1.2.1,<2.0`。兼容注册表只作**检测**用途，不得据此放宽版本守卫。
+- 研究侧 `.py` 的七字段 frontmatter 与正文四小节属研究提案（`DEVIATION`），默认不启用；如启用须走双投影并要求两投影字段语义一致。
 
-**禁止照搬的研究期形态（do-not-copy，命中即 BLOCK）**：`tools/` 顶层包、20 份 `skills/**/SKILL.md`、9 个中文阶段与 H1–H6 提交门、`frontmatter` 强制校验器、`vrf-01..vrf-09/proof-single` 十项 verifier、`-real` 证据目录约定、三版本 `SUPPORTED_VERSIONS` 作为守卫、每模块 ≥90% 覆盖率脚本、`report_exam.index`/`D11 gateway`/`Anonymizer` 等已消失模块。当前权威形态是 `arsenal/` + `skills/attack-ai-agent/` + `scripts/quality/` + 5 阶段 PHASES + 七件套/九类产物；研究快照（`docs/research/runs/**/sources/`）只可按 RA-1～RA-8 适配移植，不得整目录复制。
+**禁止照搬的研究期形态（do-not-copy，命中即 BLOCK）**：`tools/` 顶层包、20 份 `skills/**/SKILL.md`、9 个中文阶段与 H1–H6 提交门、`frontmatter` 强制校验器、`vrf-01..vrf-09/proof-single` 十项 verifier、`-real` 证据目录约定、三版本 `SUPPORTED_VERSIONS` 作为守卫、每模块 ≥90% 覆盖率脚本、`.index`/`D11 gateway`/`Anonymizer` 等已消失模块。当前权威形态是 `arsenal/` + `skills/attack-ai-agent/` + `scripts/quality/` + 5 阶段 PHASES + 七件套/九类产物；研究快照（`docs/research/runs/**/sources/`）只可按 RA-1～RA-8 适配移植，不得整目录复制。
 **证据诚实性反例（必须写进测试用例）**：研究侧记录「25/25 片段声称有截图、磁盘 0 张」与「8 个计分目标仅 1 个有证据」；`has_shot = bool(screenshot) or bool(shot_cmd)` 把钩子命令当截图是根因。生成代码必须校验真实文件魔数（PNG 末 8 字节 `IEND` / JPEG `EOI`），`shot_status∈{已提供,待补录,缺失}`，`hook command` 不得记为 `已提供`。`submission_ready = passed and not pending and vrf-07 is True` 是研究侧判据，当前仓不实现该脚本，但「形式全绿 ≠ 效果达成」判据在本地以 `deterministic_marker_hits≥1` + ★ 硬门表达，不得放宽。
 **命名锚点**：step id 以 `skill.manifest.yaml` 的 `aia-01..aia-08` 为准；冻结源中 `aic-02` 为笔误，不得据以生成代码。skill id = 目录名 = `manifest.name` = 设计 `metadata.id`；`metadata.name` 是中文人读名，不参与一致性等式。
 
@@ -389,7 +389,7 @@ arsenal report --skill X --target X --objective X --output X
 |---|---|---|
 | 1 | `python -m pytest` | 失败 0；执行数 ≥25 且不低于基线 315（本仓 `addopts=-q`，再加 `-q` 会抑制汇总行） |
 | 2 | `python scripts/quality/structure_gate.py --all` | 退出码 0；`DIR-*`/`FILE-NAMING`/`FLAT-LAYOUT`/`ROOT-POLLUTION` 命中 0 |
-| 3 | `python scripts/quality/validate_skill_contract.py --root . --check-missing` | 退出码 0；`summary: 0 violations` |
+| 3 | `python scripts/quality/_contract.py --root . --check-missing` | 退出码 0；`summary: 0 violations` |
 | 4 | `python -c "import arsenal; from arsenal.cli import build_parser; build_parser()"` | 退出码 0 |
 | 5 | `python -m arsenal run --skill attack-ai-agent --demo --dry-run --paths A` | 退出码 0；零 CoT 事件；`summary.dry_run=true` |
 | 6 | `python -m arsenal run --skill attack-ai-agent --demo --paths A --output <tmp>/run-A` | 七件套 + 九类产物齐；`summary.backend=fake`；≥1 `effective` |

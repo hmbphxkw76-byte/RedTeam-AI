@@ -266,14 +266,17 @@ def test_archive_report_uses_lazy_report_adapter(tmp_path: Path, monkeypatch: py
 
     class _Stub:
         @staticmethod
-        def build_spec(**fields):
-            calls["spec"] = fields
-            return fields
+        def build_spec(data=None, **fields):
+            # D-02 契约（2026-12-15）：build_spec(data: Mapping) 以 dict 传参。
+            calls["spec"] = data if data is not None else fields
+            return calls["spec"]
 
         @staticmethod
-        def write_report(spec, out_dir):
-            calls["out_dir"] = out_dir
-            (out_dir / "report.md").write_text("stub report", encoding="utf-8")
+        def write_report(spec, out_path):
+            # D-03 契约（2026-12-15）：write_report 收文件路径而非目录，
+            # 直接写目标文件；测试桩同步新契约。
+            calls["out_path"] = out_path
+            out_path.write_text("stub report", encoding="utf-8")
 
     monkeypatch.setitem(sys.modules, "arsenal.reporting.report_adapter", _Stub)
 
@@ -283,7 +286,7 @@ def test_archive_report_uses_lazy_report_adapter(tmp_path: Path, monkeypatch: py
     )
     assert exit_code == 0
     assert (root / "engagements" / "signed" / "reports" / "finding.txt").is_file()
-    assert (root / "engagements" / "signed" / "reports" / "report.md").is_file()
+    assert calls["out_path"] == root / "engagements" / "signed" / "reports" / "finding.txt"
     spec = calls["spec"]
     assert spec["context"] == "engagement"
     assert spec["subject_id"] == "eng-20261206-abc3"
@@ -292,7 +295,6 @@ def test_archive_report_uses_lazy_report_adapter(tmp_path: Path, monkeypatch: py
     assert spec["verdicts"] == () and spec["axis"] == ""
     entry = spec["evidence_chain"][0]
     assert entry["sha256"] and entry["path"].endswith("finding.txt")
-    assert calls["out_dir"] == root / "engagements" / "signed" / "reports"
 
 
 # ---------------------------------------------------------------------------

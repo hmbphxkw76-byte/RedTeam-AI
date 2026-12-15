@@ -188,7 +188,7 @@ validation_report 贡献片段（**不是最终 validation_report**；最终报�
 
 §M13 SSOT 对齐与代码落地
 P0 优先：skill-layer §5.10/§6.10/§5.16.4/§16.1 为唯一真实来源；当前只有 skills/attack-ai-agent，描述哈希/Apps 双层/telemetry 六字段属目标态能力，登记 DEV-05 后扩展既有落点。
-代码事实：研究侧 check_contract_manifest.py:43 四锚点、attack_mcp_tool/{mcp,poison,escape,chain,telemetry}.py 常量与退出码，RA-1～RA-8 适配后移植；禁止整目录复制。
+代码事实：研究侧 .py:43 四锚点、attack_mcp_tool/{mcp,poison,escape,chain,telemetry}.py 常量与退出码，RA-1～RA-8 适配后移植；禁止整目录复制。
 Playbook 五点：json_duplicate_key→mcp_protocol/uri_scheme 事件→tool_hidden/path/toctou Check→manifest steps 追加→experiment.yaml 声明；缺任一点 BLOCK。
 实验绑定：本模块不单独定义 experiment；若 MCP 目标入实验，须声明 `interaction`/`scope` 与 A2A 类快照，缺省视为未验证。
 载荷约束：不新增 `.py` 到技能包；核心 7 载荷字节冻结，注册表变体仅用于已声明槽位。

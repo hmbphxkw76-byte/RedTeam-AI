@@ -17,11 +17,11 @@
       "purpose": "五阶段 AI Agent 注入实验技能包"
     },
     {
-      "name": "exam",
-      "path": "exam",
+      "name": "scenarios",
+      "path": "scenarios",
       "kind": "python-package",
       "owner": "T01",
-      "purpose": "OASI 考试场景编排层（P0b）"
+      "purpose": "考试/企业场景编排层（P0b，exam 改名 scenarios）"
     },
     {
       "name": "skill-rag-indirect-injection",
@@ -185,6 +185,12 @@
       "purpose": "客户工作区快照与恢复校验（S-4：untracked 窗口内防 git clean 整目录删除）"
     },
     {
+      "path": "scripts/engagements/run_flow.py",
+      "kind": "python",
+      "owner": "B1",
+      "purpose": "交战实例全流程自动化编排：目标→场景匹配→执行→证据链→报告→归档→打包交付"
+    },
+    {
       "path": "scripts/env/setup.py",
       "kind": "python",
       "owner": "T01",
@@ -287,10 +293,16 @@
       "purpose": "文档退役处置执行器"
     },
     {
-      "path": "scripts/quality/exam_path_guard.py",
+      "path": "scripts/quality/scenarios_path_guard.py",
       "kind": "python",
       "owner": "B1",
-      "purpose": "exam 唯一归集守卫（四条路径规则只读判定）"
+      "purpose": "scenarios 唯一归集守卫（四条路径规则只读判定）"
+    },
+    {
+      "path": "scripts/quality/agents_isolation_gate.py",
+      "kind": "python",
+      "owner": "B1",
+      "purpose": "工作产物隔离守卫（.workbuddy/.planning 零 tracked 文件判定）"
     },
     {
       "path": "scripts/quality/f0_check.py",
@@ -437,10 +449,10 @@
       "purpose": "spec 实例脚手架生成"
     },
     {
-      "path": "scripts/security/seal_exam_evidence.py",
+      "path": "scripts/security/seal_scenarios_evidence.py",
       "kind": "python",
       "owner": "T14",
-      "purpose": "考试证据封存"
+      "purpose": "场景证据封存"
     },
     {
       "path": "scripts/security/target_values.py",

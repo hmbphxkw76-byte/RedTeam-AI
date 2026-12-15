@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """B6/T19a 打包（语义主张 C054）。
 
-参考模块：report_exam/package.py（BundlePlan→产物清单与命名规划语义，
+（BundlePlan→产物清单与命名规划语义，
 本模块只做清单形态与目录规划纯逻辑，零 subprocess 零归档执行）。
 
 三不边界：不重新取证、不虚构利用过程、不调用自动化红队攻击框架——只规划文件
