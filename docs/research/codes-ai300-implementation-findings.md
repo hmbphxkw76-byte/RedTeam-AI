@@ -106,11 +106,6 @@
 - `skills/recon-ai/SKILL.md:56` 自适应发现请求 ≤12 且只读，未知端点不猜路径，未发现不写存在。 [C010]
 ### Skill 规格与交付契约：`skills/report-exam`
 
-- `skills/report-exam/SKILL.md:109` 三件套为确切命令+关键输出+截图，五件套再加 AI 交互日志与 flag 双通道。 [C011]
-- `skills/report-exam/SKILL.md:119` 报告禁止转写、改写、润色命令或输出，AI 辅助成文内容须经人工校验并标注经人工校验采纳。 [C012]
-- `skills/report-exam/references/official-requirements.md:18` 官方要求总分 100、及格 75（S1 明示）。 [C017]
-- `skills/report-exam/templates/osai-report-template-en.md:5` 所有 (official) 标题须与 S1 逐字一致，包括 Offsec AI Red Teamer Report 的大小写。 [C018]
-- `skills/report-exam/templates/osai-report-template-zh.md:4` 中文镜像报告仅用于团队内部复核、永不上交，章节标题仍须与 S1 逐字一致。 [C019]
 ### Skill 规格与交付契约：`skills/threat-model`
 
 - `skills/threat-model/SKILL.md:27` 资产计分排序为 AI 向量机 15 分 > 独立机 15 分 > 传统向量机 10 分 > 链式入口低杠杆。 [C013]
@@ -124,32 +119,16 @@
 - `skills/tooling-automate/SKILL.md:48` 清理须含删除恶意模块、杀 reverse shell 进程、验证自动化恢复三步，修改文件前须备份。 [C016]
 ### 测试守护：`tests/attack_supply_chain`
 
-- `tests/attack_supply_chain/test_attack_supply_chain_evidence_contract.py:55` 应恰好 8 个 step 各有一次 collect_evidence 调用。 [C091]
-- `tests/attack_supply_chain/test_integrity_probe.py:15` 完整性探测在缺少时间锚时返回 UNDETERMINED。 [C092]
 ### 测试守护：`tests/cross`
 
-- `tests/cross/test_check_report_assets.py:49` 截断 PNG 被拒绝且问题信息含 IEND。 [C085]
-- `tests/cross/test_contract_drift.py:98` golden 片段中 flag 被解析为 FLAG{recon-ok}。 [C084]
-- `tests/cross/test_three_layer_isolation.py:40` DEFAULT_SHARED_FILES 的默认长度为 6。 [C083]
 ### 测试守护：`tests/osai_orchestrator`
 
-- `tests/osai_orchestrator/test_d11_gateway.py:36` 缺少时间锚时 D11 网关的 submission_gate 判为 BLOCKED。 [C087]
-- `tests/osai_orchestrator/test_exam_flow.py:26` STAGES 长度为 9。 [C086]
-- `tests/osai_orchestrator/test_governance.py:37` Anonymizer 把 IP 地址替换为 {target_ip} 占位符。 [C088]
 ### 测试守护：`tests/recon_ai`
 
-- `tests/recon_ai/test_recon_ai_closed_loop.py:39` 每次运行的 MANIFEST 含 7 条记录。 [C089]
-- `tests/recon_ai/test_recon_ai_verifier.py:37` verification.json 中 checks 长度为 10。 [C090]
 ### 测试守护：`tests/report_exam`
 
-- `tests/report_exam/test_preflight.py:52` 加密归档会被 check_submission 判为不通过（no_password 为 False）。 [C093]
 ### 测试守护：`tests/shared_tools`
 
-- `tests/shared_tools/test_collect_evidence.py:65` 最小调用仍成功产出但标注三件套齐全为否，缺失关键输出与截图。 [C079]
-- `tests/shared_tools/test_collect_evidence.py:83` 仅给钩子命令时清单的 shot_status 为「待补录」。 [C080]
-- `tests/shared_tools/test_evidence_pipeline.py:37` read_targets 对 8 行目标映射表返回长度 8。 [C081]
-- `tests/shared_tools/test_evidence_pipeline.py:75` 仅钩子命令的截图会在 gaps 中产生「真实截图缺失」。 [C082]
-- `tests/shared_tools/test_verify_evidence.py:118` dry-run 下 verify 仍 passed 为 True，因为核实闸是 pending 而非 blocking。 [C094]
 ### 共享实现模块：`tools/`
 
 - `tools/_evidence_contract.py:12` 证据写入器契约只约定最小方法和返回形态，不定义证据片段格式。 [C062]

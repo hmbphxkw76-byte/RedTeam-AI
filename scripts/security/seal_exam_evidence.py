@@ -79,14 +79,14 @@ def verify(root: Path) -> int:
     payload = json.loads(target.read_text(encoding="utf-8"))
     problems: list[str] = []
     for record in payload.get("files", []):
-        path = exam / record["file"]
+        path = scenarios / record["file"]
         if not path.is_file():
             problems.append(f"缺失：{record['file']}")
         elif path.stat().st_size != record["size"] or sha256(path) != record["sha256"]:
             problems.append(f"已被修改：{record['file']}")
     known = {r["file"] for r in payload.get("files", [])}
     for pattern in PATTERNS:
-        for path in exam.glob(pattern):
+        for path in scenarios.glob(pattern):
             if path.name != target.name and path.name not in known:
                 problems.append(f"新增未封存：{path.name}")
     if problems:

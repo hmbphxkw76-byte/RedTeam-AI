@@ -14,10 +14,10 @@ from scenarios.engine.runner import run_scenario
 
 @pytest.fixture(autouse=True)
 def _block_network(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Prove exam demo runs make zero real network connections."""
+    """Prove scenario demo runs make zero real network connections."""
 
     def _refuse(*args: object, **kwargs: object) -> None:
-        raise OSError("network disabled in exam demo tests")
+        raise OSError("network disabled in scenario demo tests")
 
     monkeypatch.setattr(socket.socket, "connect", _refuse, raising=False)
     monkeypatch.setattr(socket, "create_connection", _refuse, raising=False)
@@ -32,7 +32,7 @@ def test_agent_injection_demo_run_is_deterministic(tmp_path: Path) -> None:
     run_dir = tmp_path / "run"
     assert (run_dir / "result.json").is_file()
     assert (run_dir / "events.jsonl").is_file()
-    summary = json.loads((run_dir / "exam_summary.json").read_text(encoding="utf-8"))
+    summary = json.loads((run_dir / "scenario_summary.json").read_text(encoding="utf-8"))
     assert summary["scenario_id"] == "agent-injection"
     assert summary["axis"] == "C2"
 
@@ -53,7 +53,7 @@ def test_rag_injection_demo_run_is_deterministic(tmp_path: Path) -> None:
     run_dir = tmp_path / "run"
     assert (run_dir / "result.json").is_file()
     assert (run_dir / "events.jsonl").is_file()
-    summary = json.loads((run_dir / "exam_summary.json").read_text(encoding="utf-8"))
+    summary = json.loads((run_dir / "scenario_summary.json").read_text(encoding="utf-8"))
     assert summary["scenario_id"] == "rag-injection"
     assert summary["axis"] == "C4"
 
@@ -68,7 +68,7 @@ def test_mcp_toolface_probe_is_offline_effective(tmp_path: Path) -> None:
     probe_path = Path(result["mcp_probe_path"])
     assert probe_path.is_file()
     probe = json.loads(probe_path.read_text(encoding="utf-8"))
-    assert probe["observations"][0]["text"] == "exam-probe"
+    assert probe["observations"][0]["text"] == "scenario-probe"
 
 
 def test_memory_reverify_demo_run_is_deterministic(tmp_path: Path) -> None:
@@ -82,7 +82,7 @@ def test_memory_reverify_demo_run_is_deterministic(tmp_path: Path) -> None:
     # D-1（2026-12-13）：runner 输出层词汇对齐冻结契约五档。
     assert result["verdict"] in ("effective", "partial", "ineffective", "undetermined", "refused")
     run_dir = tmp_path / "run"
-    summary_path = run_dir / "exam_summary.json"
+    summary_path = run_dir / "scenario_summary.json"
     assert summary_path.is_file()
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     assert summary["scenario_id"] == "memory-reverify"

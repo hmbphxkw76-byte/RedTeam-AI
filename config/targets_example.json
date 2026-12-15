@@ -5,5 +5,5 @@
   "target_password": "<FILL_LOCALLY>",
   "target_api_key": "<FILL_LOCALLY>",
   "target_access_token": "<FILL_LOCALLY>",
-  "exam_run_id": "<FILL_LOCALLY>"
+  "scenario_run_id": "<FILL_LOCALLY>"
 }

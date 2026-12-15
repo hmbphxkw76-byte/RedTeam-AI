@@ -3,7 +3,7 @@
 Every scenario routes through its registry ``dispatch`` module; runtime-kind
 modules delegate to ``arsenal.core.cli.execute_run`` (evidence seven-piece +
 contract artifacts included) and the adapter kind probes protocol surfaces
-offline. Every run writes an ``exam_summary.json`` beside the evidence.
+offline. Every run writes a ``scenario_summary.json`` beside the evidence.
 """
 
 from __future__ import annotations
@@ -33,9 +33,9 @@ VERDICT_BY_STATUS: dict[str, str] = {
 
 
 def _write_summary(output_dir: Path, payload: dict[str, Any]) -> Path:
-    """Persist ``exam_summary.json`` beside the scenario evidence."""
+    """Persist ``scenario_summary.json`` beside the scenario evidence."""
     output_dir.mkdir(parents=True, exist_ok=True)
-    destination = output_dir / "exam_summary.json"
+    destination = output_dir / "scenario_summary.json"
     destination.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
@@ -66,12 +66,12 @@ def run_scenario(
             f"live override requires kind=runtime; {spec.scenario_id} is {spec.kind!r} "
             "(adapter scenarios are offline probes by design)"
         )
-    run_id = f"exam-{new_run_id()}"
+    run_id = f"{spec.source}-{new_run_id()}"
     if output_dir:
         out_dir = Path(output_dir)
     else:
         base = Path(root) if root else find_project_root()
-        out_dir = base / "evidence" / "exam" / run_id
+        out_dir = base / "evidence" / "scenarios" / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if not spec.dispatch:

@@ -35,7 +35,7 @@ def build_exam_spec_dict(
     """
     findings = result_map.get("findings") or ()
     return {
-        "context": "exam" if str(spec.source) == "exam" else "engagement",
+        "context": str(spec.source),
         "subject_id": str(spec.scenario_id),
         "title": str(spec.title),
         "template_ref": TEMPLATE_REF,

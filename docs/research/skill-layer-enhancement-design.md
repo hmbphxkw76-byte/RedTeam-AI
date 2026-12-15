@@ -190,7 +190,6 @@
 **主源依据**：
 - `skills/osai-orchestrator/SKILL.md:13-56`：编排韧性五域，明确“不修改既有 skills/*”。
 - `skills/verify-evidence/SKILL.md:13-19,69-86`：提交前十项机读检查与 fail-open 防护。
-- `skills/report-exam/SKILL.md:13-15,34-83`：报告单一实现、official/extension 分层。
 - `skills/loot-manage/SKILL.md`、`skills/foothold-traditional/SKILL.md`、`skills/decoy-detect/SKILL.md`、`skills/tooling-automate/SKILL.md`（逐文件研究确认）。
 
 **纳入文本（§6.1 增加正交 `role` 维度，不改现有 11 种 `kind`）**：

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""本地明文考试报告封存与校验的单元测试。"""
+"""本地明文场景报告封存与校验的单元测试。"""
 from __future__ import annotations
 
 import sys
@@ -18,9 +18,9 @@ class SealTest(unittest.TestCase):
     def test_seal_verify_and_rotate(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            exam = root / "exam" / "evidence"
-            exam.mkdir(parents=True)
-            report = exam / "report.local.md"
+            scenarios = root / "scenarios" / "evidence"
+            scenarios.mkdir(parents=True)
+            report = scenarios / "report.local.md"
             report.write_text("api_key: VALUE @target-value-observed\n", encoding="utf-8")
 
             self.assertEqual(seal.seal(root, rotate=False), 0)

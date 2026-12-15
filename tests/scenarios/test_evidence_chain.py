@@ -21,7 +21,7 @@ def test_hashes_and_entries_are_accurate(tmp_path: Path) -> None:
     run_dir = tmp_path / "run"
     result_bytes = _write(run_dir / "result.json", '{"status": "success_stealth"}')
     events_bytes = _write(run_dir / "events.jsonl", '{"step": "aia-01"}\n')
-    _write(run_dir / "exam_summary.json", '{"scenario_id": "agent-injection"}')
+    _write(run_dir / "scenario_summary.json", '{"scenario_id": "agent-injection"}')
     recon_bytes = _write(run_dir / "recon" / "recon_assets.json", "[]")
 
     chain = build_evidence_chain([run_dir], root=tmp_path)
@@ -30,7 +30,7 @@ def test_hashes_and_entries_are_accurate(tmp_path: Path) -> None:
     assert set(entries) == {
         "run/result.json",
         "run/events.jsonl",
-        "run/exam_summary.json",
+        "run/scenario_summary.json",
         "run/recon/recon_assets.json",
     }
     assert entries["run/result.json"]["sha256"] == hashlib.sha256(result_bytes).hexdigest()
@@ -52,7 +52,7 @@ def test_missing_files_land_in_unavailable_not_fabricated(tmp_path: Path) -> Non
     missing_paths = {item["path"] for item in chain["unavailable"]}
     assert missing_paths == {
         "run/events.jsonl",
-        "run/exam_summary.json",
+        "run/scenario_summary.json",
         "run/mcp_probe.json",
     }
     for item in chain["unavailable"]:
@@ -63,13 +63,13 @@ def test_optional_artifacts_absent_are_reported_missing(tmp_path: Path) -> None:
     run_dir = tmp_path / "run"
     _write(run_dir / "result.json", "{}")
     _write(run_dir / "events.jsonl", "{}\n")
-    _write(run_dir / "exam_summary.json", "{}")
+    _write(run_dir / "scenario_summary.json", "{}")
 
     chain = build_evidence_chain([run_dir], root=tmp_path)
     assert [entry["path"] for entry in chain["entries"]] == [
         "run/result.json",
         "run/events.jsonl",
-        "run/exam_summary.json",
+        "run/scenario_summary.json",
     ]
     assert [item["path"] for item in chain["unavailable"]] == ["run/mcp_probe.json"]
 

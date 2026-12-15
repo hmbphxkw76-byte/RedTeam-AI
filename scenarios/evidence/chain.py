@@ -1,4 +1,4 @@
-"""Evidence chain builder for exam run directories (plan B batch, issue #197).
+"""Evidence chain builder for scenario run directories (plan B batch, issue #197).
 
 Hashes real bytes only — missing or unreadable artifacts are reported in
 ``unavailable`` with a reason and are never fabricated. stdlib-only
@@ -18,7 +18,7 @@ from arsenal.core.config import find_project_root
 TOP_LEVEL_FILES: tuple[str, ...] = (
     "result.json",
     "events.jsonl",
-    "exam_summary.json",
+    "scenario_summary.json",
     "mcp_probe.json",
 )
 RECON_DIR_NAME: str = "recon"

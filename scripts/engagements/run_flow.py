@@ -90,9 +90,9 @@ def _retry(fn, *, attempts: int = 4, delay: float = 2.0, label: str = "op"):
 
 
 def _collect_evidence_files(run_dir: Path) -> list[Path]:
-    """挑选入库的关键证据：result.json / events.jsonl / exam_summary.json / recon 树。"""
+    """挑选入库的关键证据：result.json / events.jsonl / scenario_summary.json / recon 树。"""
     picks: list[Path] = []
-    for name in ("result.json", "events.jsonl", "exam_summary.json"):
+    for name in ("result.json", "events.jsonl", "scenario_summary.json"):
         candidate = run_dir / name
         if candidate.is_file():
             picks.append(candidate)

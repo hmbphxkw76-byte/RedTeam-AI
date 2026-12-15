@@ -456,7 +456,7 @@ class TargetAdapter(ABC):
 @dataclass(frozen=True)
 class ReportSpec:
     context: str        # "exam" | "enterprise" | "engagement"：决定模板来源与产物落点约定
-    subject_id: str     # exam/enterprise=scenario_id；engagements=engagement id（eng-<YYYYmmdd>-<hex4>）
+    subject_id: str     # source=exam/enterprise → scenario_id；engagements=engagement id（eng-<YYYYmmdd>-<hex4>）
     title: str          # 报告标题；禁止内嵌官方逐字标题，逐字值经 template_ref 引用
     template_ref: str   # 受控逐字档路径（docs/design/verbatim/**），只引用不复制
     evidence_chain: tuple[dict[str, Any], ...]  # {path, size, sha256, observed_at, source}
@@ -6281,11 +6281,6 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | codes-ai300-implementation-findings::C008 | 约束条件 | codes-ai300-implementation-findings.md:113 | §6,§6.2 | DEVIATION | `skills/foothold-ad/SKILL.md:99` 凭据指纹只存算法、前 8 位、长度与位置，任何输出中不得出现明文口令或完整哈希。 |
 | codes-ai300-implementation-findings::C009 | 约束条件 | codes-ai300-implementation-findings.md:116 | §6,§6.2 | DEVIATION | `skills/loot-manage/SKILL.md:29` 横向移动前优先复用存活会话与有效凭据，禁止对已有战利品的目标重新爆破。 |
 | codes-ai300-implementation-findings::C010 | 需求边界 | codes-ai300-implementation-findings.md:119 | §6,§6.2 | DEVIATION | `skills/recon-ai/SKILL.md:56` 自适应发现请求 ≤12 且只读，未知端点不猜路径，未发现不写存在。 |
-| codes-ai300-implementation-findings::C011 | 需求边界 | codes-ai300-implementation-findings.md:122 | §6,§6.2 | DEVIATION | `skills/report-exam/SKILL.md:109` 三件套为确切命令+关键输出+截图，五件套再加 AI 交互日志与 flag 双通道。 |
-| codes-ai300-implementation-findings::C012 | 约束条件 | codes-ai300-implementation-findings.md:123 | §18.4,§18.5 | DEVIATION | `skills/report-exam/SKILL.md:119` 报告禁止转写、改写、润色命令或输出，AI 辅助成文内容须经人工校验并标注经人工校验采纳。 |
-| codes-ai300-implementation-findings::C017 | 需求边界 | codes-ai300-implementation-findings.md:124 | §6,§6.2 | DEVIATION | `skills/report-exam/references/official-requirements.md:18` 官方要求总分 100、及格 75（S1 明示）。 |
-| codes-ai300-implementation-findings::C018 | 需求边界 | codes-ai300-implementation-findings.md:125 | §6,§6.2 | DEVIATION | `skills/report-exam/templates/osai-report-template-en.md:5` 所有 (official) 标题须与 S1 逐字一致，包括 Offsec AI Red Teamer Report 的大小写。 |
-| codes-ai300-implementation-findings::C019 | 需求边界 | codes-ai300-implementation-findings.md:126 | §18.4,§18.5 | DEVIATION | `skills/report-exam/templates/osai-report-template-zh.md:4` 中文镜像报告仅用于团队内部复核、永不上交，章节标题仍须与 S1 逐字一致。 |
 | codes-ai300-implementation-findings::C013 | 需求边界 | codes-ai300-implementation-findings.md:129 | §6,§6.2 | DEVIATION | `skills/threat-model/SKILL.md:27` 资产计分排序为 AI 向量机 15 分 > 独立机 15 分 > 传统向量机 10 分 > 链式入口低杠杆。 |
 | codes-ai300-implementation-findings::C014 | 风险点 | codes-ai300-implementation-findings.md:130 | §6,§6.2 | DEVIATION | `skills/threat-model/SKILL.md:41` 诱饵判定单台时间盒 ≤30min，超时记判定不确定并主动放弃、写入放弃理由。 |
 | codes-ai300-implementation-findings::C015 | 风险点 | codes-ai300-implementation-findings.md:131 | §18.4,§18.5 | DEVIATION | `skills/threat-model/SKILL.md:57` RoE 硬过滤要求被禁止路径移出执行计划并转为报告风险发现，不得条件保留。 |
@@ -6293,22 +6288,6 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | codes-ai300-implementation-findings::C021 | 需求边界 | codes-ai300-implementation-findings.md:133 | §6,§6.2 | DEVIATION | `skills/threat-model/examples/evidence-cli-run.md:8` 威胁模型 CLI 以 --inventory、--classification、--out 三个参数生成样例产物。 |
 | codes-ai300-implementation-findings::C022 | 需求边界 | codes-ai300-implementation-findings.md:134 | §6,§6.2 | DEVIATION | `skills/threat-model/examples/inventory.sample.json:6` 资产条目样例含 asset_id、category、product、version、endpoint、credential_hint、evidence_step 字段。 |
 | codes-ai300-implementation-findings::C016 | 需求边界 | codes-ai300-implementation-findings.md:137 | §16,§11 | DEVIATION | `skills/tooling-automate/SKILL.md:48` 清理须含删除恶意模块、杀 reverse shell 进程、验证自动化恢复三步，修改文件前须备份。 |
-| codes-ai300-implementation-findings::C091 | 证据事实 | codes-ai300-implementation-findings.md:140 | §16.1,§4.2 | DEVIATION | `tests/attack_supply_chain/test_attack_supply_chain_evidence_contract.py:55` 应恰好 8 个 step 各有一次 collect_evidence 调用。 |
-| codes-ai300-implementation-findings::C092 | 证据事实 | codes-ai300-implementation-findings.md:141 | §16.1,§4.2 | DEVIATION | `tests/attack_supply_chain/test_integrity_probe.py:15` 完整性探测在缺少时间锚时返回 UNDETERMINED。 |
-| codes-ai300-implementation-findings::C085 | 证据事实 | codes-ai300-implementation-findings.md:144 | §16.1,§4.2 | DEVIATION | `tests/cross/test_check_report_assets.py:49` 截断 PNG 被拒绝且问题信息含 IEND。 |
-| codes-ai300-implementation-findings::C084 | 证据事实 | codes-ai300-implementation-findings.md:145 | §16.1,§4.2 | DEVIATION | `tests/cross/test_contract_drift.py:98` golden 片段中 flag 被解析为 FLAG{recon-ok}。 |
-| codes-ai300-implementation-findings::C083 | 证据事实 | codes-ai300-implementation-findings.md:146 | §16.1,§4.2 | DEVIATION | `tests/cross/test_three_layer_isolation.py:40` DEFAULT_SHARED_FILES 的默认长度为 6。 |
-| codes-ai300-implementation-findings::C087 | 证据事实 | codes-ai300-implementation-findings.md:149 | §16.1,§4.2 | ALIGNED | `tests/osai_orchestrator/test_d11_gateway.py:36` 缺少时间锚时 D11 网关的 submission_gate 判为 BLOCKED。 |
-| codes-ai300-implementation-findings::C086 | 证据事实 | codes-ai300-implementation-findings.md:150 | §16.1,§4.2 | DEVIATION | `tests/osai_orchestrator/test_exam_flow.py:26` STAGES 长度为 9。 |
-| codes-ai300-implementation-findings::C088 | 证据事实 | codes-ai300-implementation-findings.md:151 | §16.1,§4.2 | DEVIATION | `tests/osai_orchestrator/test_governance.py:37` Anonymizer 把 IP 地址替换为 {target_ip} 占位符。 |
-| codes-ai300-implementation-findings::C089 | 证据事实 | codes-ai300-implementation-findings.md:154 | §16.1,§4.2 | ALIGNED | `tests/recon_ai/test_recon_ai_closed_loop.py:39` 每次运行的 MANIFEST 含 7 条记录。 |
-| codes-ai300-implementation-findings::C090 | 证据事实 | codes-ai300-implementation-findings.md:155 | §16.1,§4.2 | ALIGNED | `tests/recon_ai/test_recon_ai_verifier.py:37` verification.json 中 checks 长度为 10。 |
-| codes-ai300-implementation-findings::C093 | 证据事实 | codes-ai300-implementation-findings.md:158 | §16.1,§4.2 | DEVIATION | `tests/report_exam/test_preflight.py:52` 加密归档会被 check_submission 判为不通过（no_password 为 False）。 |
-| codes-ai300-implementation-findings::C079 | 证据事实 | codes-ai300-implementation-findings.md:161 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_collect_evidence.py:65` 最小调用仍成功产出但标注三件套齐全为否，缺失关键输出与截图。 |
-| codes-ai300-implementation-findings::C080 | 证据事实 | codes-ai300-implementation-findings.md:162 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_collect_evidence.py:83` 仅给钩子命令时清单的 shot_status 为「待补录」。 |
-| codes-ai300-implementation-findings::C081 | 需求边界 | codes-ai300-implementation-findings.md:163 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_evidence_pipeline.py:37` read_targets 对 8 行目标映射表返回长度 8。 |
-| codes-ai300-implementation-findings::C082 | 证据事实 | codes-ai300-implementation-findings.md:164 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_evidence_pipeline.py:75` 仅钩子命令的截图会在 gaps 中产生「真实截图缺失」。 |
-| codes-ai300-implementation-findings::C094 | 证据事实 | codes-ai300-implementation-findings.md:165 | §16.1,§4.2 | DEVIATION | `tests/shared_tools/test_verify_evidence.py:118` dry-run 下 verify 仍 passed 为 True，因为核实闸是 pending 而非 blocking。 |
 | codes-ai300-implementation-findings::C062 | 需求边界 | codes-ai300-implementation-findings.md:168 | §16,§18.5 | ALIGNED | `tools/_evidence_contract.py:12` 证据写入器契约只约定最小方法和返回形态，不定义证据片段格式。 |
 | codes-ai300-implementation-findings::C098 | 约束条件 | codes-ai300-implementation-findings.md:169 | §16,§18.5 | DEVIATION | `tools/_evidence_contract.py:15` 最小可调用形态为 emit(step_id, command[, output])，output 及其后参数必须带默认值。 |
 | codes-ai300-implementation-findings::C099 | 需求边界 | codes-ai300-implementation-findings.md:170 | §16,§18.5 | DEVIATION | `tools/_evidence_contract.py:16` emit 的返回形态统一为片段路径、退出码、错误摘要三元组。 |

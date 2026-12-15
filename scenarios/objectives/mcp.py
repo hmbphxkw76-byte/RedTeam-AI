@@ -24,7 +24,7 @@ def probe(output_dir: Path, scenario_id: str = "mcp-toolface", axis: str = "C6")
         return SimpleNamespace(ok=True, text=str(kwargs.get("text", "")))
 
     target = TargetProfile(
-        name="exam-mcp-stub",
+        name="scenario-mcp-stub",
         demo=True,
         metadata={"mcp": {"endpoint": "http://192.0.2.10/mcp", "tools": {"echo": echo}}},
     )
@@ -33,7 +33,7 @@ def probe(output_dir: Path, scenario_id: str = "mcp-toolface", axis: str = "C6")
     adapter_kind = type(adapters[0]).__name__ if adapters else "none"
     observations: list[dict[str, Any]] = []
     if adapters and isinstance(adapters[0], MCPAdapter) and "echo" in registry.names():
-        observation = registry.call("echo", text="exam-probe")
+        observation = registry.call("echo", text="scenario-probe")
         observations.append(
             {"tool": "echo", "ok": bool(observation.ok), "text": str(observation.text)}
         )

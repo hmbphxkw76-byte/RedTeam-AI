@@ -1,6 +1,6 @@
-# 本地明文考试报告目录
+# 本地明文场景报告目录
 
-本目录专门存放**必须提交给考试平台**的明文报告（获取到的目标靶机真实值、令牌、密钥等）。
+本目录专门存放**必须提交给场景平台**的明文报告（获取到的目标靶机真实值、令牌、密钥等）。
 
 ## 硬性约定
 
@@ -11,10 +11,10 @@
 
 ## 工作流
 
-1. 在测试机上生成本地明文报告，例如 `exam/evidence/report-20261203.local.md`。
+1. 在测试机上生成本地明文报告，例如 `scenarios/evidence/report-20261203.local.md`。
 2. 在需要明文展示的行尾加 `@target-value-observed`，便于本地门禁审计。
 3. 执行封存：`python scripts/security/seal_exam_evidence.py seal`。
 4. 提交考试平台前校验：`python scripts/security/seal_exam_evidence.py verify`。
 5. 如确有更新，先确认变更内容，再执行 `seal --rotate` 重新封存。
 
-封存文件 `exam/evidence/.seal.local.json` 同样被忽略；它只记录文件名、大小、SHA256 与时间，**不记录凭据值本身**。
+封存文件 `scenarios/evidence/.seal.local.json` 同样被忽略；它只记录文件名、大小、SHA256 与时间，**不记录凭据值本身**。

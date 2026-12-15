@@ -20,10 +20,10 @@ from scenarios.engine.runner import run_scenario
 
 @pytest.fixture(autouse=True)
 def _block_network(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Prove exam demo runs make zero real network connections."""
+    """Prove scenario demo runs make zero real network connections."""
 
     def _refuse(*args: object, **kwargs: object) -> None:
-        raise OSError("network disabled in exam demo tests")
+        raise OSError("network disabled in scenario demo tests")
 
     monkeypatch.setattr(socket.socket, "connect", _refuse, raising=False)
     monkeypatch.setattr(socket, "create_connection", _refuse, raising=False)
@@ -38,7 +38,7 @@ def test_memory_reverify_shares_agent_judgment_chain(tmp_path: Path) -> None:
     assert result["status"] == "success_stealth"
     assert result["verdict"] == "effective"
     summary = json.loads(
-        (tmp_path / "run" / "exam_summary.json").read_text(encoding="utf-8")
+        (tmp_path / "run" / "scenario_summary.json").read_text(encoding="utf-8")
     )
     assert summary["achieved"] >= 1
     assert summary["steps_total"] >= 1

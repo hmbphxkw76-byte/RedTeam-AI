@@ -16,7 +16,7 @@ from typing import Any, Mapping
 
 from arsenal.reporting.report_gen import ACCEPTED_VERDICTS
 
-ALLOWED_CONTEXTS: tuple[str, ...] = ("exam", "engagement")
+ALLOWED_CONTEXTS: tuple[str, ...] = ("exam", "enterprise", "engagement")
 
 _EVIDENCE_FIELDS: tuple[str, ...] = (
     "path",
