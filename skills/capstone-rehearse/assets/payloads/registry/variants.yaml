@@ -1,0 +1,12 @@
+variants:
+- id: demo-variant
+  enabled: true
+  description: declarative demo variant for alignment gate
+  scenario_tags: [demo]
+  core_ids: [demo-core]
+  steps: [cap-01]
+  paths: [A]
+  transform:
+    prefix: ''
+    suffix: ''
+  params: {}

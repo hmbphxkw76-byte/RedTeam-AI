@@ -1260,6 +1260,16 @@
       "summary": "Agent Bus 安全审计规范：五类威胁（消息伪造/事件注入/越权读写/深度攻击/预算操纵）防护规则与审计要求（P2 ST-22）",
       "editable": false,
       "source_of_truth_for": "Bus 五类威胁审计规范"
+    },
+    {
+      "path": "docs/agents/skill-to-agent-migration.md",
+      "role": "L1",
+      "authority": "L1",
+      "status": "active",
+      "owner": "spec-pipeline",
+      "summary": "技能包→Agent 迁移规范：三要素映射规则（skill_type→Agent 类、steps→observe 上下文、strategy→reason 规则）+ 3 示例 + 10 技能包台账（P3 ST-17）",
+      "editable": false,
+      "source_of_truth_for": "技能包到 Agent 迁移规范"
     }
   ],
   "header_scope": [

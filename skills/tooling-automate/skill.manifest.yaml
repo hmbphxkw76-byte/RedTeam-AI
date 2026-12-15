@@ -1,0 +1,43 @@
+name: tooling-automate
+version: 0.1.0
+description: 工具自动化技能包（五节闭环：识别→编排→产出→衔接→登记）
+phases: [enumerate, attack, detect, evade, confirm]
+steps:
+- id: too-01
+  title: too-01
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: too-02
+  title: too-02
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: too-03
+  title: too-03
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: too-04
+  title: too-04
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: too-05
+  title: too-05
+  phase: enumerate
+  tool: arsenal
+  path: A
+paths:
+  A:
+    label: 自动化编排
+    description: 可脚本化任务识别与共享工具编排
+payload_registry:
+  manifest: "@asset/payloads/registry/core_manifest.json"
+  variants: "@asset/payloads/registry/variants.yaml"
+  immutable_cores: true
+  selection_inputs:
+    - --payload-variant
+    - --payload-map
+    - --payload-param
+    - --payload-registry

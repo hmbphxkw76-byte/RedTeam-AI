@@ -1,0 +1,58 @@
+name: foothold-traditional
+version: 0.1.0
+description: 传统向量机立足技能包（八步立足 + 可选扩展）
+phases: [enumerate, attack, detect, evade, confirm]
+steps:
+- id: trad-01
+  title: trad-01
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: trad-02
+  title: trad-02
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: trad-03
+  title: trad-03
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: trad-04
+  title: trad-04
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: trad-05
+  title: trad-05
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: trad-06
+  title: trad-06
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: trad-07
+  title: trad-07
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: trad-08
+  title: trad-08
+  phase: enumerate
+  tool: arsenal
+  path: A
+paths:
+  A:
+    label: 传统向量机链
+    description: 入口→提权→横向→链式主机
+payload_registry:
+  manifest: "@asset/payloads/registry/core_manifest.json"
+  variants: "@asset/payloads/registry/variants.yaml"
+  immutable_cores: true
+  selection_inputs:
+    - --payload-variant
+    - --payload-map
+    - --payload-param
+    - --payload-registry

@@ -7,11 +7,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.agents.base import Agent, AgentCard, make_card
+from arsenal.agents.base import Agent, AgentCard, make_card, register_agent
 from arsenal.bus.delegate import TaskRequest
 
 
 class ReconAgent(Agent):
+    SUBSCRIBED_EVENTS: tuple[str, ...] = ("agent.*",)
+
+
     """侦察 Agent：包装 arsenal.recon.runner.run_recon."""
 
     def __init__(self, registry=None, event_sink=None) -> None:
@@ -37,3 +40,5 @@ class ReconAgent(Agent):
 
 def build(registry=None, event_sink=None) -> ReconAgent:
     return ReconAgent(registry=registry, event_sink=event_sink)
+
+register_agent(ReconAgent)

@@ -118,3 +118,11 @@
 本技能包随本批（B7/T20a）在 `scripts/tools_manifest.json` 的 `packages` 数组以
 `skill-foothold-traditional`（kind `skill-bundle`，owner B7）登记；登记与磁盘双向一致
 由契约门测试守护。技能包内不得新增可执行脚本；行为变更须先改本文件再动实现。
+
+## 载荷注册表
+
+本技能包声明载荷注册表（skill-alignment 门禁口径）：
+
+- 核心清单：`assets/payloads/registry/core_manifest.json`（冻结核心，sha256 fail-closed）
+- 变体表：`assets/payloads/registry/variants.yaml`（声明式变体，transform 仅 prefix/suffix）
+- 选择输入：`--payload-variant`、`--payload-map`、`--payload-param`、`--payload-registry`

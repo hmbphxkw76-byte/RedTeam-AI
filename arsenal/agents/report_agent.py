@@ -7,10 +7,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.agents.base import Agent, make_card
+from arsenal.agents.base import Agent, make_card, register_agent
 
 
 class ReportAgent(Agent):
+    SUBSCRIBED_EVENTS: tuple[str, ...] = ("agent.*",)
+
+
     """报告 Agent：包装 arsenal.reporting.report_gen.generate_report."""
 
     def __init__(self, registry=None, event_sink=None) -> None:
@@ -36,3 +39,5 @@ class ReportAgent(Agent):
 
 def build(registry=None, event_sink=None) -> ReportAgent:
     return ReportAgent(registry=registry, event_sink=event_sink)
+
+register_agent(ReportAgent)

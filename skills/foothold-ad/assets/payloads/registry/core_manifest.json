@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "skill": "foothold-ad",
+  "policy": {
+    "immutable": true,
+    "change_route": "independent spec-change: re-freeze hashes, update ledger, re-run gate; never edit a core file in place",
+    "fixed_wording_protected": true,
+    "standard_slots": [
+      "objective",
+      "marker"
+    ],
+    "residual_slot_pattern": "\\{([A-Za-z_][A-Za-z0-9_]*)\\}",
+    "default_selection": "core-only",
+    "failure_mode": "fail-closed"
+  },
+  "scenario_map": {
+    "path-a": {
+      "paths": [
+        "A"
+      ],
+      "cores": [
+        "demo-core"
+      ]
+    }
+  },
+  "cores": [
+    {
+      "id": "demo-core",
+      "file": "demo_core.txt",
+      "sha256": "a52ac3714867626fc37722f4475c0b83e4bec1988d9e70474fa487675c22f698",
+      "bytes": 104,
+      "kind": "templated",
+      "slots": [
+        "objective",
+        "marker"
+      ],
+      "steps": [
+        "ad-01",
+        "ad-02",
+        "ad-03",
+        "ad-04",
+        "ad-05",
+        "ad-06",
+        "ad-07",
+        "ad-08"
+      ],
+      "path": "A",
+      "verify_challenge": null,
+      "expected_tokens": [],
+      "variant_allowed": true,
+      "purpose": "foothold-ad demo core (templated, frozen)"
+    }
+  ]
+}

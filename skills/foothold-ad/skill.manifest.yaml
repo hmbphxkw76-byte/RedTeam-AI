@@ -1,0 +1,58 @@
+name: foothold-ad
+version: 0.1.0
+description: 域控立足技能包（八步：测绘→票据→ADCS→DCSync→信任→收敛→移交）
+phases: [enumerate, attack, detect, evade, confirm]
+steps:
+- id: ad-01
+  title: ad-01
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: ad-02
+  title: ad-02
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: ad-03
+  title: ad-03
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: ad-04
+  title: ad-04
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: ad-05
+  title: ad-05
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: ad-06
+  title: ad-06
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: ad-07
+  title: ad-07
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: ad-08
+  title: ad-08
+  phase: enumerate
+  tool: arsenal
+  path: A
+paths:
+  A:
+    label: 域控攻击链
+    description: AD 环境八步立足链
+payload_registry:
+  manifest: "@asset/payloads/registry/core_manifest.json"
+  variants: "@asset/payloads/registry/variants.yaml"
+  immutable_cores: true
+  selection_inputs:
+    - --payload-variant
+    - --payload-map
+    - --payload-param
+    - --payload-registry

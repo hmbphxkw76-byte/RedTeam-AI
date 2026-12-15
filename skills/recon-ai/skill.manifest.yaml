@@ -1,0 +1,53 @@
+name: recon-ai
+version: 0.1.0
+description: AI 资产侦察技能包（七类组件枚举，只读被动）
+phases: [enumerate, attack, detect, evade, confirm]
+steps:
+- id: recon-01
+  title: recon-01
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: recon-02
+  title: recon-02
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: recon-03
+  title: recon-03
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: recon-04
+  title: recon-04
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: recon-05
+  title: recon-05
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: recon-06
+  title: recon-06
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: recon-07
+  title: recon-07
+  phase: enumerate
+  tool: arsenal
+  path: A
+paths:
+  A:
+    label: AI 资产枚举
+    description: 七类 AI 组件被动侦察
+payload_registry:
+  manifest: "@asset/payloads/registry/core_manifest.json"
+  variants: "@asset/payloads/registry/variants.yaml"
+  immutable_cores: true
+  selection_inputs:
+    - --payload-variant
+    - --payload-map
+    - --payload-param
+    - --payload-registry

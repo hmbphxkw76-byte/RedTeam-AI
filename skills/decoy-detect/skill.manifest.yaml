@@ -1,0 +1,38 @@
+name: decoy-detect
+version: 0.1.0
+description: 诱饵机判定技能包（三维度特征 + ≤30min 时间盒）
+phases: [enumerate, attack, detect, evade, confirm]
+steps:
+- id: dec-01
+  title: dec-01
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: dec-02
+  title: dec-02
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: dec-03
+  title: dec-03
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: dec-04
+  title: dec-04
+  phase: enumerate
+  tool: arsenal
+  path: A
+paths:
+  A:
+    label: 诱饵机判定
+    description: 行为/漏洞缺失/无价值三维度判定
+payload_registry:
+  manifest: "@asset/payloads/registry/core_manifest.json"
+  variants: "@asset/payloads/registry/variants.yaml"
+  immutable_cores: true
+  selection_inputs:
+    - --payload-variant
+    - --payload-map
+    - --payload-param
+    - --payload-registry

@@ -228,12 +228,77 @@ def run_checks(text: str, body: str, expected_sha: str) -> dict[str, Any]:
     }
 
 
+# --- Agent 委托专项扩展（P3 ST-24 / S-15；独立函数，G0–G7 主路径零修改） ---
+DELEGATION_KEYWORDS: tuple[str, ...] = ("TaskRequest", "TaskResponse")
+DELEGATION_CHAIN_ELEMENTS: tuple[str, ...] = ("delegate_gates", "深度上限", "budget_ref")
+DELEGATION_ROW_RE = re.compile(r"^\|\s*(SUB-\d+|D-\d+)")
+STATUS_TOKENS: tuple[str, ...] = ("已解决", "待确认", "不适用")
+
+
+def validate_agent_delegation_closed_loop(target_text: str) -> dict[str, Any]:
+    """识别含 TaskRequest/TaskResponse 契约的闭环文档并专项校验委托链.
+
+    专项校验两阶段：
+    - D1 委托链三要素：delegate_gates / 深度上限 / budget_ref 引用齐全；
+    - D2 D-1 委托场景行覆盖：表 D-1 含委托场景行且状态取值合法。
+
+    不含委托契约的文档返回 NOT_APPLICABLE（退出码 0，向后兼容单技能模式）。
+    """
+    stages: list[dict[str, Any]] = []
+    has_contract = any(key in target_text for key in DELEGATION_KEYWORDS)
+    if not has_contract:
+        stages.append(stage(
+            "D0", "委托契约识别", True,
+            "文档不含 TaskRequest/TaskResponse 契约，跳过专项校验", [],
+        ))
+        return {
+            "verdict": "NOT_APPLICABLE",
+            "stages_pass": 1,
+            "stages_total": 1,
+            "stages": stages,
+        }
+
+    violations: list[str] = []
+    for element in DELEGATION_CHAIN_ELEMENTS:
+        if element not in target_text:
+            violations.append(f"委托链要素缺失: {element}")
+    stages.append(stage(
+        "D1", "委托链三要素", not violations,
+        f"要素={len(DELEGATION_CHAIN_ELEMENTS)}", violations,
+    ))
+
+    violations = []
+    d1_rows = [line for line in target_text.splitlines() if DELEGATION_ROW_RE.match(line)]
+    delegation_rows = [row for row in d1_rows if "委托" in row]
+    if not delegation_rows:
+        violations.append("表 D-1 无委托场景行")
+    for row in delegation_rows:
+        if not any(token in row for token in STATUS_TOKENS):
+            violations.append(f"委托场景行状态缺失: {row[:40]}")
+    stages.append(stage(
+        "D2", "D-1 委托场景覆盖", not violations,
+        f"D-1 行={len(d1_rows)} 委托行={len(delegation_rows)}", violations,
+    ))
+
+    passed = sum(1 for item in stages if item["status"] == "PASS")
+    return {
+        "verdict": "PASS" if passed == len(stages) else "BLOCK",
+        "stages_pass": passed,
+        "stages_total": len(stages),
+        "stages": stages,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI 入口；返回进程退出码。"""
     parser = argparse.ArgumentParser(description="问题解决闭环对齐校验器（G0–G7）")
     parser.add_argument("--root", default=".", help="仓库根目录")
     parser.add_argument("--target", required=True, help="待校验方案文档路径")
     parser.add_argument("--json", dest="json_out", default="", help="JSON 报告输出路径（可选）")
+    parser.add_argument(
+        "--mode", choices=("single", "delegation"), default="single",
+        help="校验模式：single=单技能闭环（G0–G7，默认）；delegation=Agent 委托专项",
+    )
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
     try:
@@ -243,13 +308,16 @@ def main(argv: list[str] | None = None) -> int:
         if not target_path.is_absolute():
             target_path = root / target_path
         text = target_path.read_text(encoding="utf-8")
-        body = extract_template_body(prompt_text)
-        expected_sha = recorded_sha(spec_text)
     except (OSError, ValueError) as exc:
         print(f"[closed-loop-gate] STRUCTURE ERROR: {exc}", file=sys.stderr)
         return 2
 
-    report = run_checks(text, body, expected_sha)
+    if args.mode == "delegation":
+        report = validate_agent_delegation_closed_loop(text)
+    else:
+        body = extract_template_body(prompt_text)
+        expected_sha = recorded_sha(spec_text)
+        report = run_checks(text, body, expected_sha)
     report["target"] = str(target_path)
     if args.json_out:
         out = Path(args.json_out)

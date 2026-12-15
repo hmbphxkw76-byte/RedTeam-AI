@@ -1,0 +1,5 @@
+skill: recon-ai
+mode: demo
+objective: {objective}
+marker: {marker}
+scope: authorized lab target only

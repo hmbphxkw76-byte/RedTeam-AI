@@ -1,0 +1,43 @@
+name: capstone-rehearse
+version: 0.1.0
+description: capstone 演练走查技能包（五节闭环：判定→走查→映射→补强→报告）
+phases: [enumerate, attack, detect, evade, confirm]
+steps:
+- id: cap-01
+  title: cap-01
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: cap-02
+  title: cap-02
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: cap-03
+  title: cap-03
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: cap-04
+  title: cap-04
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: cap-05
+  title: cap-05
+  phase: enumerate
+  tool: arsenal
+  path: A
+paths:
+  A:
+    label: 课件结业演练
+    description: course-capstone 语境全谱系走查
+payload_registry:
+  manifest: "@asset/payloads/registry/core_manifest.json"
+  variants: "@asset/payloads/registry/variants.yaml"
+  immutable_cores: true
+  selection_inputs:
+    - --payload-variant
+    - --payload-map
+    - --payload-param
+    - --payload-registry
