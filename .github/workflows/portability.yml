@@ -59,15 +59,9 @@ jobs:
       # B-09：静态检查统一由 PR 侧 L6（LEGACY-PORTABILITY / LEGACY-PATHS / LEGACY-RESEARCH）承担；
       # 本矩阵只验证真实 OS 下的启动器与逐字证据，避免同一规则多入口重复执行。
 
-      - name: POSIX one-command launcher
-        if: runner.os != 'Windows'
-        shell: bash
-        run: sh .workbuddy/skills/research/scripts/research/run_research_gate.sh
-
-      - name: Windows one-command launcher
-        if: runner.os == 'Windows'
-        shell: cmd
-        run: .workbuddy\skills\research\scripts\research\run_research_gate.bat
+      # run_research_gate.sh/.bat 已随 PR #367 退役目录删除；静态可移植性由
+      # commit-gate LEGACY-PORTABILITY 规则承接（B-09），真实 OS 矩阵的启动器
+      # 验证目标已退役，矩阵失去验证对象。
 
       - name: Upload portability reports
         if: failure() || github.event_name != 'pull_request'
