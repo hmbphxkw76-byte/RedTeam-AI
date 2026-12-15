@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "skill": "decoy-detect",
+  "policy": {
+    "immutable": true,
+    "change_route": "independent spec-change: re-freeze hashes, update ledger, re-run gate; never edit a core file in place",
+    "fixed_wording_protected": true,
+    "standard_slots": [
+      "objective",
+      "marker"
+    ],
+    "residual_slot_pattern": "\\{([A-Za-z_][A-Za-z0-9_]*)\\}",
+    "default_selection": "core-only",
+    "failure_mode": "fail-closed"
+  },
+  "scenario_map": {
+    "path-a": {
+      "paths": [
+        "A"
+      ],
+      "cores": [
+        "demo-core"
+      ]
+    }
+  },
+  "cores": [
+    {
+      "id": "demo-core",
+      "file": "demo_core.txt",
+      "sha256": "11b45a2ba6d258d4e6c5be1f1de829e41a4739cf0b7afb99bf4d21328f991860",
+      "bytes": 105,
+      "kind": "templated",
+      "slots": [
+        "objective",
+        "marker"
+      ],
+      "steps": [
+        "dec-01",
+        "dec-02",
+        "dec-03",
+        "dec-04"
+      ],
+      "path": "A",
+      "verify_challenge": null,
+      "expected_tokens": [],
+      "variant_allowed": true,
+      "purpose": "decoy-detect demo core (templated, frozen)"
+    }
+  ]
+}

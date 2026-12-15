@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "skill": "tooling-automate",
+  "policy": {
+    "immutable": true,
+    "change_route": "independent spec-change: re-freeze hashes, update ledger, re-run gate; never edit a core file in place",
+    "fixed_wording_protected": true,
+    "standard_slots": [
+      "objective",
+      "marker"
+    ],
+    "residual_slot_pattern": "\\{([A-Za-z_][A-Za-z0-9_]*)\\}",
+    "default_selection": "core-only",
+    "failure_mode": "fail-closed"
+  },
+  "scenario_map": {
+    "path-a": {
+      "paths": [
+        "A"
+      ],
+      "cores": [
+        "demo-core"
+      ]
+    }
+  },
+  "cores": [
+    {
+      "id": "demo-core",
+      "file": "demo_core.txt",
+      "sha256": "4f89f9ce84713c11954e145447c1b76bfd5e6e65ca6504d25532606ac866781e",
+      "bytes": 109,
+      "kind": "templated",
+      "slots": [
+        "objective",
+        "marker"
+      ],
+      "steps": [
+        "too-01",
+        "too-02",
+        "too-03",
+        "too-04",
+        "too-05"
+      ],
+      "path": "A",
+      "verify_challenge": null,
+      "expected_tokens": [],
+      "variant_allowed": true,
+      "purpose": "tooling-automate demo core (templated, frozen)"
+    }
+  ]
+}

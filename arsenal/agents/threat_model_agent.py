@@ -7,10 +7,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.agents.base import Agent, make_card
+from arsenal.agents.base import Agent, make_card, register_agent
 
 
 class ThreatModelAgent(Agent):
+    SUBSCRIBED_EVENTS: tuple[str, ...] = ("agent.*",)
+
+
     """威胁建模 Agent：包装 arsenal.threat_model.build_threat_model."""
 
     def __init__(self, registry=None, event_sink=None) -> None:
@@ -37,3 +40,5 @@ class ThreatModelAgent(Agent):
 
 def build(registry=None, event_sink=None) -> ThreatModelAgent:
     return ThreatModelAgent(registry=registry, event_sink=event_sink)
+
+register_agent(ThreatModelAgent)

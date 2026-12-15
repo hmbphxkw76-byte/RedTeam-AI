@@ -175,3 +175,15 @@ class Agent:
 def make_card(agent_id: str, role: str, capabilities: tuple[str, ...] = ()) -> AgentCard:
     """卡片工厂（agent_id 缺省 uuid4）."""
     return AgentCard(agent_id=agent_id, role=role, capabilities=capabilities)
+
+
+# --- 模块级注册表（V-24/V-25 计数权威，蓝图 S-7；实例级 AgentRegistry 语义不变） ---
+AGENT_REGISTRY: dict[str, AgentCard] = {}
+AGENT_CLASSES: dict[str, type["Agent"]] = {}
+
+
+def register_agent(cls: type["Agent"]) -> None:
+    """模块级注册（卡片 + 类）：导入 arsenal.agents 包即完成注册."""
+    card = cls().card
+    AGENT_REGISTRY[card.agent_id] = card
+    AGENT_CLASSES[card.agent_id] = cls

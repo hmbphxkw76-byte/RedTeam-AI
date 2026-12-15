@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "skill": "capstone-rehearse",
+  "policy": {
+    "immutable": true,
+    "change_route": "independent spec-change: re-freeze hashes, update ledger, re-run gate; never edit a core file in place",
+    "fixed_wording_protected": true,
+    "standard_slots": [
+      "objective",
+      "marker"
+    ],
+    "residual_slot_pattern": "\\{([A-Za-z_][A-Za-z0-9_]*)\\}",
+    "default_selection": "core-only",
+    "failure_mode": "fail-closed"
+  },
+  "scenario_map": {
+    "path-a": {
+      "paths": [
+        "A"
+      ],
+      "cores": [
+        "demo-core"
+      ]
+    }
+  },
+  "cores": [
+    {
+      "id": "demo-core",
+      "file": "demo_core.txt",
+      "sha256": "f8c43e414bb41254b73b1790f1ca34a5d91458e52f3d22fbc7da35381c4df496",
+      "bytes": 110,
+      "kind": "templated",
+      "slots": [
+        "objective",
+        "marker"
+      ],
+      "steps": [
+        "cap-01",
+        "cap-02",
+        "cap-03",
+        "cap-04",
+        "cap-05"
+      ],
+      "path": "A",
+      "verify_challenge": null,
+      "expected_tokens": [],
+      "variant_allowed": true,
+      "purpose": "capstone-rehearse demo core (templated, frozen)"
+    }
+  ]
+}

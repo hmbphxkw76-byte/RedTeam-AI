@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "skill": "threat-model",
+  "policy": {
+    "immutable": true,
+    "change_route": "independent spec-change: re-freeze hashes, update ledger, re-run gate; never edit a core file in place",
+    "fixed_wording_protected": true,
+    "standard_slots": [
+      "objective",
+      "marker"
+    ],
+    "residual_slot_pattern": "\\{([A-Za-z_][A-Za-z0-9_]*)\\}",
+    "default_selection": "core-only",
+    "failure_mode": "fail-closed"
+  },
+  "scenario_map": {
+    "path-a": {
+      "paths": [
+        "A"
+      ],
+      "cores": [
+        "demo-core"
+      ]
+    }
+  },
+  "cores": [
+    {
+      "id": "demo-core",
+      "file": "demo_core.txt",
+      "sha256": "eee5a11c29198144e6368537924582d325db4b701a395879ab1b8288780d31bc",
+      "bytes": 105,
+      "kind": "templated",
+      "slots": [
+        "objective",
+        "marker"
+      ],
+      "steps": [
+        "tm-01",
+        "tm-02",
+        "tm-03",
+        "tm-04"
+      ],
+      "path": "A",
+      "verify_challenge": null,
+      "expected_tokens": [],
+      "variant_allowed": true,
+      "purpose": "threat-model demo core (templated, frozen)"
+    }
+  ]
+}

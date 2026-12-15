@@ -23,7 +23,7 @@
 | LLM05 | Improper Output Handling | S-3 `BusEvent.payload_ref` 引用化（禁内联大对象） | covered | delegate.validate 逐字段校验 |
 | LLM06 | Excessive Agency | S-6 `arsenal/bus/gates.py` delegate_gates 三门 + 深度上限 4 | covered | tests/bus/test_gates.py |
 | LLM07 | System Prompt Leakage | S-3 事件 TTL + 发布权限白名单（source_agent 注册表） | covered | events.validate |
-| LLM08 | Vector and Embedding Weaknesses | gapped（Agent 层暂无向量通道；登记 NEW 扩容项） | gapped | NEW-4 登记 |
+| LLM08 | Vector and Embedding Weaknesses | S-5 `arsenal/agents/vector_embedding_agent.py` act() → inversion.fingerprint.detect（嵌入指纹判定） | covered | tests/agents/test_agent_expansion.py |
 | LLM09 | Misinformation | S-7 `arsenal/orchestrator/orchestrator.py` 聚合报告引用化 | covered | orchestrator.aggregate |
 | LLM10 | Unbounded Consumption | S-6/S-7 budget_ref 双池 + `budget_policy.json` 数值权威（C-13） | covered | gates 深度/预算拦截用例 |
 
@@ -83,9 +83,9 @@
 | 阶段 | Agent 规模 | 扩容重点 | 承接票 |
 |---|---|---|---|
 | P0（已交付） | 5 | bus/agents/orchestrator 核心 + 治理 | ST-3~ST-9 |
-| P1（本批次） | 5 + 测试/治理补齐 | 测试体系、监控、评分、治理文档 | ST-10~ST-14, ST-21~ST-23 |
-| P2（后续） | 17 | +12 Agent（数据/武器/报告/治理扩展） | ST-15, ST-16 |
-| P3（后续） | 31 | +14 Agent（跨域协作） | ST-17, ST-24 |
+| P1（已交付） | 5 + 测试/治理补齐 | 测试体系、监控、评分、治理文档 | ST-10~ST-14, ST-21~ST-23 |
+| P2（已交付） | 17 | +12 Agent（a2a 双薄壳转正、weapons/supply_chain/mcp/inversion/campaign/evidence/decoy 域扩展） | ST-15 |
+| P3（已交付） | 31 | +14 Agent（GAP-01~14：向量嵌入/误导/代码执行/记忆投毒/跨 Agent 通信/级联失效/人工信任/rogue 治理/MCP 投毒面/命令注入/意图流/影子 MCP/自复制/AI-as-C2） | ST-16 |
 
 ## 7. 维护规则
 

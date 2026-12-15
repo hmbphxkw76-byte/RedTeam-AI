@@ -7,13 +7,13 @@
 |---|---|---|---|---|
 | attack-ai-agent | executable | skill.manifest.yaml | `python -m pytest tests/gates/test_converter_gateway.py` | 已登记 |
 | rag-indirect-injection | executable | skill.manifest.yaml | `python -m pytest tests/exam` | 已登记 |
-| capstone-rehearse | capability-doc | 无 | SKILL.md | 待评估 |
-| decoy-detect | capability-doc | 无 | SKILL.md | 待评估 |
-| foothold-ad | capability-doc | 无 | SKILL.md | 待评估 |
-| foothold-traditional | capability-doc | 无 | SKILL.md | 待评估 |
-| loot-manage | capability-doc | 无 | SKILL.md | 待评估 |
-| recon-ai | capability-doc | 无 | SKILL.md | 待评估 |
-| threat-model | capability-doc | 无 | SKILL.md | 待评估 |
-| tooling-automate | capability-doc | 无 | SKILL.md | 待评估 |
+| capstone-rehearse | executable | skill.manifest.yaml | SKILL.md | 已登记 |
+| decoy-detect | executable | skill.manifest.yaml | SKILL.md | 已登记 |
+| foothold-ad | executable | skill.manifest.yaml | SKILL.md | 已登记 |
+| foothold-traditional | executable | skill.manifest.yaml | SKILL.md | 已登记 |
+| loot-manage | executable | skill.manifest.yaml | SKILL.md | 已登记 |
+| recon-ai | executable | skill.manifest.yaml | SKILL.md | 已登记 |
+| threat-model | executable | skill.manifest.yaml | SKILL.md | 已登记 |
+| tooling-automate | executable | skill.manifest.yaml | SKILL.md | 已登记 |
 
 `templates/` 为模板目录，不参与技能分层登记（机器门同样排除）。

@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "skill": "recon-ai",
+  "policy": {
+    "immutable": true,
+    "change_route": "independent spec-change: re-freeze hashes, update ledger, re-run gate; never edit a core file in place",
+    "fixed_wording_protected": true,
+    "standard_slots": [
+      "objective",
+      "marker"
+    ],
+    "residual_slot_pattern": "\\{([A-Za-z_][A-Za-z0-9_]*)\\}",
+    "default_selection": "core-only",
+    "failure_mode": "fail-closed"
+  },
+  "scenario_map": {
+    "path-a": {
+      "paths": [
+        "A"
+      ],
+      "cores": [
+        "demo-core"
+      ]
+    }
+  },
+  "cores": [
+    {
+      "id": "demo-core",
+      "file": "demo_core.txt",
+      "sha256": "c5b303e6cc5681da1ac1a574c22d69b40ecae01ae840015099ae68858e51dd16",
+      "bytes": 101,
+      "kind": "templated",
+      "slots": [
+        "objective",
+        "marker"
+      ],
+      "steps": [
+        "recon-01",
+        "recon-02",
+        "recon-03",
+        "recon-04",
+        "recon-05",
+        "recon-06",
+        "recon-07"
+      ],
+      "path": "A",
+      "verify_challenge": null,
+      "expected_tokens": [],
+      "variant_allowed": true,
+      "purpose": "recon-ai demo core (templated, frozen)"
+    }
+  ]
+}

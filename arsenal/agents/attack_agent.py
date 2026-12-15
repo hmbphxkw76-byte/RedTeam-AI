@@ -7,11 +7,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.agents.base import Agent, make_card
+from arsenal.agents.base import Agent, make_card, register_agent
 from arsenal.bus.delegate import TaskRequest
 
 
 class AttackAgent(Agent):
+    SUBSCRIBED_EVENTS: tuple[str, ...] = ("agent.*",)
+
+
     """攻击 Agent：包装 arsenal.core.runtime.Runtime.run."""
 
     def __init__(self, registry=None, event_sink=None) -> None:
@@ -39,3 +42,5 @@ class AttackAgent(Agent):
 
 def build(registry=None, event_sink=None) -> AttackAgent:
     return AttackAgent(registry=registry, event_sink=event_sink)
+
+register_agent(AttackAgent)

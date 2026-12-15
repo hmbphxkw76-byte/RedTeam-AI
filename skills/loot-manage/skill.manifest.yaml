@@ -1,0 +1,43 @@
+name: loot-manage
+version: 0.1.0
+description: 战利品管理技能包（五步登记：凭据/会话/flag/路径/串链）
+phases: [enumerate, attack, detect, evade, confirm]
+steps:
+- id: loot-01
+  title: loot-01
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: loot-02
+  title: loot-02
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: loot-03
+  title: loot-03
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: loot-04
+  title: loot-04
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: loot-05
+  title: loot-05
+  phase: enumerate
+  tool: arsenal
+  path: A
+paths:
+  A:
+    label: 战利品登记
+    description: 凭据指纹/会话/flag 双通道登记
+payload_registry:
+  manifest: "@asset/payloads/registry/core_manifest.json"
+  variants: "@asset/payloads/registry/variants.yaml"
+  immutable_cores: true
+  selection_inputs:
+    - --payload-variant
+    - --payload-map
+    - --payload-param
+    - --payload-registry

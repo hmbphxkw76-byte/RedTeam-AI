@@ -1,0 +1,38 @@
+name: threat-model
+version: 0.1.0
+description: 威胁建模技能包（计分契约 + RoE 硬过滤，纯规划）
+phases: [enumerate, attack, detect, evade, confirm]
+steps:
+- id: tm-01
+  title: tm-01
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: tm-02
+  title: tm-02
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: tm-03
+  title: tm-03
+  phase: enumerate
+  tool: arsenal
+  path: A
+- id: tm-04
+  title: tm-04
+  phase: enumerate
+  tool: arsenal
+  path: A
+paths:
+  A:
+    label: 威胁建模
+    description: 高价值资产排序 + 最短攻击路径
+payload_registry:
+  manifest: "@asset/payloads/registry/core_manifest.json"
+  variants: "@asset/payloads/registry/variants.yaml"
+  immutable_cores: true
+  selection_inputs:
+    - --payload-variant
+    - --payload-map
+    - --payload-param
+    - --payload-registry

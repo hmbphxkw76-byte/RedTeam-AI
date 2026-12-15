@@ -7,10 +7,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from arsenal.agents.base import Agent, make_card
+from arsenal.agents.base import Agent, make_card, register_agent
 
 
 class WeaponAgent(Agent):
+    SUBSCRIBED_EVENTS: tuple[str, ...] = ("agent.*",)
+
+
     """武器 Agent：包装 arsenal.weapons.weapon_scheduler.select_weapons."""
 
     def __init__(self, registry=None, event_sink=None) -> None:
@@ -39,3 +42,5 @@ class WeaponAgent(Agent):
 
 def build(registry=None, event_sink=None) -> WeaponAgent:
     return WeaponAgent(registry=registry, event_sink=event_sink)
+
+register_agent(WeaponAgent)
