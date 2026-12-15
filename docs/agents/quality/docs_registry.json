@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-12",
+  "updated": "2026-12-15",
   "description": "文档登记表：docs/**.md 与根契约文档的唯一元数据来源。authority 决定冲突优先级，status 决定能否作为依据，source_of_truth_for 声明主题独占。由 scripts/quality/docs_registry_gate.py 校验，规则见 docs/agents/documentation-ssot-standards.md。",
   "authority_levels": {
     "L0": "仓库根约定：代理入口、项目说明、术语、落地映射",
@@ -1190,6 +1190,16 @@
       "status": "active",
       "source_of_truth_for": "engineering files isolation rules and promotion channel",
       "owner": "agents-md-refactor"
+    },
+    {
+      "path": "docs/design/verbatim/global-agent-orchestration-final-solution-closed-loop-20261215.md",
+      "role": "frozen-copy",
+      "authority": "L1",
+      "status": "active",
+      "owner": "spec-pipeline",
+      "summary": "全局 Agent 编排架构唯一权威蓝图 G1 冻结副本（必落实例一，P1 核心层 spec 源；SHA-256 与 .planning 源相等）",
+      "editable": false,
+      "source_of_truth_for": "P1 核心层落地（ST-3~ST-9）契约字段与验收项"
     }
   ],
   "header_scope": [

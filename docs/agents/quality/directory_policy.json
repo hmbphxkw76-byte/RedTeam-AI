@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-12",
+  "updated": "2026-12-15",
   "description": "目录结构全链路治理的机器可读策略：量化阈值、文件类型归属映射、审计豁免登记与整改 SLA。本文件是 structure_gate、directory_health_gate 与 new_path 脚手架的唯一策略来源。",
   "thresholds": {
     "max_depth": 7,
@@ -72,6 +72,18 @@
     "arsenal/threat_model": {
       "charter": "威胁建模（单一公开入口 build_threat_model，五节产出组装、类型与计分契约）",
       "owner": "architecture"
+    },
+    "arsenal/bus": {
+      "charter": "Agent Bus 双通道通信层（Command Bus TaskRequest/TaskResponse + Event Bus BusEvent + Shared State 黑板 + MessageTransport 双实现 + BusRouter 路由 + delegate_gates 三门适配）：L2 层，仅被 L1/L3 导入",
+      "owner": "bus"
+    },
+    "arsenal/agents": {
+      "charter": "子智能体层（Agent 抽象基类 observe/reason/act + AgentCard + AgentRegistry 四态状态机 + P0 五 Agent 包装 L4 执行体）：L3 层，包装调用 L4 公开入口，保留直接调用 fallback",
+      "owner": "agents"
+    },
+    "arsenal/orchestrator": {
+      "charter": "全局编排层（GlobalOrchestrator decompose/sort/select/allocate/aggregate + monitoring 只读指标）：L1 层，消费 L2/L3，编排 ScenarioSpec DAG",
+      "owner": "orchestrator"
     }
   },
   "file_ownership": [

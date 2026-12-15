@@ -44,6 +44,7 @@ def test_parser_subcommands_and_options() -> None:
     # W15 (review finding #1): verify-alignment joins the contract (issue #194).
     # Phase 3 (统一方案 §5 3.3): scan-architecture joins the contract (report-only).
     # F-09 (2026-12-12, Wave-2): recon joins the contract (mirrors arsenal.recon.cli).
+    # P1 (2026-12-15, 蓝图 ST-9): orchestrate joins the contract (全局 Agent 编排入口).
     assert set(sub_actions[0].choices) == {
         "skills",
         "run",
@@ -57,6 +58,7 @@ def test_parser_subcommands_and_options() -> None:
         "verify-alignment",
         "scan-architecture",
         "recon",
+        "orchestrate",
     }
 
     assert parser.parse_args(["skills"]).root is None
