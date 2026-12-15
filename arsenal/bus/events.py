@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
+from uuid import uuid4
 
 # 独立命名空间（蓝图 §8.2，≥7 前缀；发布权限 = source_agent 在注册表白名单）
 BUS_EVENT_TYPES: tuple[str, ...] = (
@@ -59,9 +60,9 @@ class BusEvent:
         ttl: int = 300,
         correlation_id: str = "",
     ) -> "BusEvent":
-        """工厂方法：event_id 由调用方提供（uuid4 全局唯一）."""
+        """工厂方法：event_id 自动生成（uuid4 全局唯一）."""
         return cls(
-            event_id="",
+            event_id=uuid4().hex,
             event_type=event_type,
             source_agent=source_agent,
             payload_ref=payload_ref,

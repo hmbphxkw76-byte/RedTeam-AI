@@ -465,6 +465,12 @@
       "kind": "python",
       "owner": "V2",
       "purpose": "武器工件 content_hash 唯一约定实现（canonical JSON 剔除自身；--write/--check）"
+    },
+    {
+      "path": "scripts/benchmark/bus_performance.py",
+      "kind": "benchmark",
+      "owner": "spec-pipeline",
+      "purpose": "Bus 性能基准（3 类基准，JSON 报告，P2 ST-12）"
     }
   ],
   "coverage_targets": {

@@ -1200,6 +1200,66 @@
       "summary": "全局 Agent 编排架构唯一权威蓝图 G1 冻结副本（必落实例一，P1 核心层 spec 源；SHA-256 与 .planning 源相等）",
       "editable": false,
       "source_of_truth_for": "P1 核心层落地（ST-3~ST-9）契约字段与验收项"
+    },
+    {
+      "path": "docs/agents/agent-coverage-matrix.md",
+      "role": "L1",
+      "authority": "L1",
+      "status": "active",
+      "owner": "spec-pipeline",
+      "summary": "标准覆盖映射矩阵：OWASP LLM/ASI/MCP Top 10 + MITRE ATLAS 16 战术与 bus/agents/orchestrator/governance 实现契约逐条映射（P2 ST-14）",
+      "editable": false,
+      "source_of_truth_for": "标准覆盖映射（OWASP/ATLAS ↔ 实现契约）"
+    },
+    {
+      "path": "docs/agents/agent-delegation-governance.md",
+      "role": "L1",
+      "authority": "L1",
+      "status": "active",
+      "owner": "spec-pipeline",
+      "summary": "Agent 委托治理规范：delegate_gates 三门 + TaskRequest 必填字段 + 深度上限（P2 ST-21）",
+      "editable": false,
+      "source_of_truth_for": "委托治理三门规范"
+    },
+    {
+      "path": "docs/agents/bus-event-governance.md",
+      "role": "L1",
+      "authority": "L1",
+      "status": "active",
+      "owner": "spec-pipeline",
+      "summary": "Bus 事件治理规范：发布权限白名单 + 事件 TTL + 订阅规则（P2 ST-21）",
+      "editable": false,
+      "source_of_truth_for": "事件发布权限与 TTL 规范"
+    },
+    {
+      "path": "docs/agents/shared-state-governance.md",
+      "role": "L1",
+      "authority": "L1",
+      "status": "active",
+      "owner": "spec-pipeline",
+      "summary": "共享状态治理规范：写方唯一 + 读权限分级 + 写频率阈值（P2 ST-21）",
+      "editable": false,
+      "source_of_truth_for": "共享状态写方唯一与读分级规范"
+    },
+    {
+      "path": "docs/agents/orchestrator-budget-governance.md",
+      "role": "L1",
+      "authority": "L1",
+      "status": "active",
+      "owner": "spec-pipeline",
+      "summary": "编排器预算治理规范：Agent 级分配/回收/透支检测，双池数值权威外置（P2 ST-21）",
+      "editable": false,
+      "source_of_truth_for": "编排器预算分配与透支检测规范"
+    },
+    {
+      "path": "docs/agents/bus-security-audit.md",
+      "role": "L1",
+      "authority": "L1",
+      "status": "active",
+      "owner": "spec-pipeline",
+      "summary": "Agent Bus 安全审计规范：五类威胁（消息伪造/事件注入/越权读写/深度攻击/预算操纵）防护规则与审计要求（P2 ST-22）",
+      "editable": false,
+      "source_of_truth_for": "Bus 五类威胁审计规范"
     }
   ],
   "header_scope": [
