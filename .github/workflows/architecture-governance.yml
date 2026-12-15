@@ -71,8 +71,8 @@ jobs:
       - name: Run governance nondegradation audit
         run: python scripts/quality/governance_nondegradation_audit.py --root .
 
-      - name: Verify research to design alignment
-        run: python .workbuddy/skills/research/scripts/alignment/design_alignment.py verify --root .
+      # design_alignment.py 已随 PR #367 退役目录删除；对齐校验由
+      # architecture_consistency_gate.py AC-003 规则承接。
 
       - name: Append gate summary
         if: always()
