@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "security"))
 
-import seal_exam_evidence as seal  # noqa: E402
+import seal_scenarios_evidence as seal  # noqa: E402
 
 
 class SealTest(unittest.TestCase):

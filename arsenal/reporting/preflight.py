@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """B6/T19a 提交前置校验（语义主张 C054 verify-evidence 提交前置 + impl-C110）。
 
-参考模块：report_exam/preflight.py（提交前置只读校验、探针可注入、
+（提交前置只读校验、探针可注入、
 零读取执行语义）。
 
 硬边界：正式提交仅接受真实证据目录——evidence_dir 须存在且含证据

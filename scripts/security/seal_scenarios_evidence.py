@@ -21,8 +21,8 @@ except AttributeError:
     pass
 
 ROOT = Path(__file__).resolve().parents[2]
-EXAM_DIR = ROOT / "scenarios" / "evidence"
-SEAL = EXAM_DIR / ".seal.local.json"
+SCENARIOS_DIR = ROOT / "scenarios" / "evidence"
+SEAL = SCENARIOS_DIR / ".seal.local.json"
 PATTERNS = ("*.local.md", "*.local.txt", "*.local.json")
 
 
@@ -33,7 +33,7 @@ def now_iso() -> str:
 def report_files() -> list[Path]:
     files: list[Path] = []
     for pattern in PATTERNS:
-        files.extend(p for p in EXAM_DIR.glob(pattern) if p.name != SEAL.name)
+        files.extend(p for p in SCENARIOS_DIR.glob(pattern) if p.name != SEAL.name)
     return sorted({p.resolve() for p in files})
 
 

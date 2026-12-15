@@ -230,13 +230,13 @@
         "<run_dir>",
         "&&",
         "python",
-        "scripts/security/seal_exam_evidence.py",
+        "scripts/security/seal_scenarios_evidence.py",
         "verify"
       ],
       "template": "docs/agents/quality/inspection-templates.md#11-tpl-a4-evidence",
       "mount": [
         "arsenal/reporting/preflight.py",
-        "scripts/security/seal_exam_evidence.py",
+        "scripts/security/seal_scenarios_evidence.py",
         ".githooks SEC-SECRETS"
       ],
       "blocking": "preflight REJECTED / 封存不一致 / 七件套缺件即阻断提交",

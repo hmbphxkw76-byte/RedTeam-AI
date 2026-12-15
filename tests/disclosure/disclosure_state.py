@@ -3,7 +3,7 @@
 
 Single seam: the disclosure transition decision point. ``judge_transition`` is
 a pure function -- no file IO, no network, no runtime imports (it does not
-import exam/engagements/arsenal). engagements only reuses the *format
+import scenarios/engagements/arsenal). engagements only reuses the *format
 convention* of ``arsenal.governance.approval`` receipts (``ap-<YYYYmmdd-HHMMSS>-<hex>``
 request ids and the four receipt fields), never the runtime itself.
 

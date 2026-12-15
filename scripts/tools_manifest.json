@@ -449,10 +449,10 @@
       "purpose": "spec 实例脚手架生成"
     },
     {
-      "path": "scripts/security/seal_exam_evidence.py",
+      "path": "scripts/security/seal_scenarios_evidence.py",
       "kind": "python",
       "owner": "T14",
-      "purpose": "考试证据封存"
+      "purpose": "场景证据封存"
     },
     {
       "path": "scripts/security/target_values.py",

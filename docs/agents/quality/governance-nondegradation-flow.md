@@ -77,7 +77,7 @@
 | 审批挂起 | 开发者本地 `approve` 或 `reject`；超时作废 | 86400 秒 |
 | 研究哈希漂移 | 运行重基准脚本并写审计，不改证据正文 | 当次 PR 内 |
 | 凭据被推送保护拦截 | 明文报告改走本地提交平台，不绕过远端保护 | 当次发布前 |
-| 明文报告疑似被覆盖 | `seal_exam_evidence.py verify` 拦截，确认后 `--rotate` | 提交考试平台前 |
+| 明文报告疑似被覆盖 | `seal_scenarios_evidence.py verify` 拦截，确认后 `--rotate` | 提交场景平台前 |
 | 配置与远端不一致 | `apply_remote_policy.py --apply` 后 `--check` 复核 | 配置变更当次 |
 
 ## 6. 效率预期

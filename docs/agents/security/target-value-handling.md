@@ -57,9 +57,9 @@ report_line = report_value("target_api_key", values)   # 需要 ALLOW_PLAINTEXT_
 明文报告统一放在 `scenarios/evidence/`（2026-12-06 M4 迁移，原 `evidence/scenarios/` 源文件保留至二次确认删除），使用 `.local.md` / `.local.txt` / `.local.json` 后缀（已被 `.gitignore` 排除）。
 
 ```bash
-python scripts/security/seal_exam_evidence.py seal      # 首次封存，拒绝覆盖已有封存
-python scripts/security/seal_exam_evidence.py verify    # 提交考试平台前校验
-python scripts/security/seal_exam_evidence.py seal --rotate  # 确认变更属实后重新封存
+python scripts/security/seal_scenarios_evidence.py seal      # 首次封存，拒绝覆盖已有封存
+python scripts/security/seal_scenarios_evidence.py verify    # 提交场景平台前校验
+python scripts/security/seal_scenarios_evidence.py seal --rotate  # 确认变更属实后重新封存
 ```
 
 封存文件只记录文件名、大小、SHA256 与时间，不含值本身，也不会进入版本库。它用于发现明文报告被覆盖、删改或意外新增。**禁止 `git clean -fdx`**（会删除被忽略的明文文件），清理时用 `git clean -fd`。

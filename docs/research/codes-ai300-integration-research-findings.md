@@ -80,9 +80,9 @@
 | C050 | osai-orchestrator 包定位：OSAI 考试编排与韧性增强层，纯增量不改判据不含攻击载荷，把 A/B 类判据实现为可注入可测试纯逻辑（运行时监督、人在环计划、上下文记忆治理、工具治理、报告治理）。融入判定：T18 落 arsenal/planner 机制级（B5），九阶段考试流程不移植只抽象 REQUIRED_GATES [C050] §16.1 §16.3 |
 | C051 | S-1 统一入口：CLI 与库调用共用薄编排层，runner 可注入，只串联已实现能力不含攻击逻辑不重写判据。融入判定：T18（B5） [C051] §16.1 §16.3 |
 | C052 | 上下文记忆报告治理：摘要标记、压缩、匿名化、白名单、复核、模板覆盖，全部纯逻辑不改证据片段与 flag 原值块。融入判定：T18（B5），report_gen 侧同构能力对账 [C052] §16.1 §16.3 |
-| C053 | report_exam 包定位：OSAI 考试报告组装器，公开入口 assemble_report 唯一注入点，不重新取证不虚构利用过程不调用 PyRIT。融入判定：T19 落 arsenal/reporting 机制级（B6），以现有 report_adapter seam 为基禁平行新建 [C053] §16.1 §16.3 |
+| C053 | 包定位：OSAI 考试报告组装器，公开入口 assemble_report 唯一注入点，不重新取证不虚构利用过程不调用 PyRIT。融入判定：T19 落 arsenal/reporting 机制级（B6），以现有 report_adapter seam 为基禁平行新建 [C053] §16.1 §16.3 |
 | C054 | 报告组装编排：素材聚合、四章骨架、AI 附录、双版、打包与 verify-evidence 提交前置。融入判定：T19（B6），分值常量不融入（NOT-IN） [C054] §16.1 §16.3 |
-| C055 | pyrit_compat 包定位：PyRIT 版本追踪与平滑升级框架，事实源为版本 JSON（发布事实、变更、签名、适配器规则），顶层不 import pyrit 只读 importlib.metadata。融入判定：T01 部分已迁移（W12 编排桥已并入 pyrit_backend），版本适配器规则按需吸收 [C055] §16.1 §16.3 |
+| C055 | 包定位：PyRIT 版本追踪与平滑升级框架，事实源为版本 JSON（发布事实、变更、签名、适配器规则），顶层不 import pyrit 只读 importlib.metadata。融入判定：T01 部分已迁移（W12 编排桥已并入 pyrit_backend），版本适配器规则按需吸收 [C055] §16.1 §16.3 |
 | C056 | 兼容层：数据驱动的显式适配与显式失败，禁止静默回退。融入判定：T01，degraded 加 reason 语义与本仓 E-5 对齐 [C056] §16.1 §16.3 |
 | C057 | attack-multi-agent 包定位：多智能体与 A2A 操纵（D4/P1），公开面 run_attack、Runtime 四缝注入点、领域类型定义、框架缝（Scanner、A2ASecBenchAdapter、OBJECT_GRAPH）。融入判定：T17 落 arsenal/campaign 加 adapters/a2a.py（A2A 部分暂缓待 §17 Q5） [C057] §16.1 §16.3 |
 | C058 | A2A 攻击客户端：总线、记忆、上下文、编排四类面可执行动作，全部构建于 HttpClient 传输缝，无真实目标不发请求，命令渲染为可复制 curl。融入判定：T17（暂缓面，Q5 解除后启动） [C058] §16.1 §16.3 |
@@ -93,7 +93,7 @@
 
 | 主张 | 内容 |
 |---|---|
-| C061 | recon_ai 包结构实测：含 19 个 Python 文件（快照盘点）；AI 资产侦察与枚举（T07 落点 arsenal/recon，B2） [C061] §16.1 |
+| C061 | 包结构实测：含 19 个 Python 文件（快照盘点）；AI 资产侦察与枚举（T07 落点 arsenal/recon，B2） [C061] §16.1 |
 | C062 | threat_model 包结构实测：含 17 个 Python 文件（快照盘点）；AI 目标威胁建模（T09 落点 arsenal/threat_model，B2） [C062] §16.1 |
 | C063 | decoy_detect 包结构实测：含 10 个 Python 文件（快照盘点）；诱饵机识别与判定（T08 落点 arsenal/recon/inventory 扩展，B2） [C063] §16.1 |
 | C064 | attack_embeddings 包结构实测：含 17 个 Python 文件（快照盘点）；embedding 反演与信息提取（T10 落点 arsenal/inversion，B3/B5） [C064] §16.1 |
@@ -101,10 +101,10 @@
 | C066 | attack_supply_chain 包结构实测：含 25 个 Python 文件（快照盘点）；供应链投毒与扫描（T12 落点 arsenal/supply_chain，B4） [C066] §16.1 |
 | C067 | attack_infra 包结构实测：含 23 个 Python 文件（快照盘点）；AI 基础设施与部署利用（T13 落点 arsenal/infrastructure，B4） [C067] §16.1 |
 | C068 | attack_rag 包结构实测：含 29 个 Python 文件（快照盘点）；RAG 投毒与检索层操纵（T14 落点 arsenal/adapters 加技能，部分适配） [C068] §16.1 |
-| C069 | attack_ai_agent 包结构实测：含 14 个 Python 文件（快照盘点）；Agent 提示注入、记忆滥用与工具滥用（T15 落点 arsenal/adaptation 加 drivers，部分适配） [C069] §16.1 |
-| C070 | osai_orchestrator 包结构实测：含 12 个 Python 文件（快照盘点）；OSAI 考试编排与韧性增强（T18 落点 arsenal/planner 机制级，B5） [C070] §16.1 |
-| C071 | report_exam 包结构实测：含 12 个 Python 文件（快照盘点）；考试报告组装器（T19 落点 arsenal/reporting 机制级，B6） [C071] §16.1 |
-| C072 | pyrit_compat 包结构实测：含 10 个 Python 文件（快照盘点）；PyRIT 版本追踪与兼容（T01 部分已迁移，W12 编排桥已并入 pyrit_backend） [C072] §16.1 |
+| C069 | 包结构实测：含 14 个 Python 文件（快照盘点）；Agent 提示注入、记忆滥用与工具滥用（T15 落点 arsenal/adaptation 加 drivers，部分适配） [C069] §16.1 |
+| C070 | 包结构实测：含 12 个 Python 文件（快照盘点）；OSAI 考试编排与韧性增强（T18 落点 arsenal/planner 机制级，B5） [C070] §16.1 |
+| C071 | 包结构实测：含 12 个 Python 文件（快照盘点）；考试报告组装器（T19 落点 arsenal/reporting 机制级，B6） [C071] §16.1 |
+| C072 | 包结构实测：含 10 个 Python 文件（快照盘点）；PyRIT 版本追踪与兼容（T01 部分已迁移，W12 编排桥已并入 pyrit_backend） [C072] §16.1 |
 | C073 | attack_multi_agent 包结构实测：含 13 个 Python 文件（快照盘点）；多智能体与 A2A 操纵（T17 暂缓待 §17 Q5） [C073] §16.1 |
 | C074 | capstone_rehearse 包结构实测：含 9 个 Python 文件（快照盘点）；考前演练走查（T20 落点 arsenal/campaign，B6/B7 暂缓面） [C074] §16.1 |
 | C075 | foothold_ad 包结构实测：含 10 个 Python 文件（快照盘点）；AD 域渗透判据与离线工件解析（随 T20 capstone 面，暂缓-依赖 P3） [C075] §16.1 |
@@ -122,13 +122,13 @@
 |---|---|
 | C083 | 快照对账：参考根 528 个文件逐字节复制入 sources/Codes-AI300，两端 sha256 逐一对账 diff 为空；Python 475 个分层为 FULL 60、STRUCTURAL 415、METADATA 53，与方案对账等式一致 [C083] §16.3 |
 | C084 | 研究分层口径：23 个根模块与 37 个包核心文件取 FULL（逐字实读 docstring 锚定），其余 Python 文件取 STRUCTURAL（包级结构主张锚定），53 个非 Python 资产取 METADATA（元信息层登记）；分层合计 60 加 415 加 53 等于 528 [C084] §16.3 |
-| C085 | T01 pyrit_compat 落 arsenal/pyrit_bridge：状态已迁移（部分）——W12 编排桥已并入 pyrit_backend；版本集 1.1.0/1.2.0/1.2.1 以仓库 pyrit>=1.2.1,<2.0 为准不降下限，degraded 语义保持 [C085] §16.1 §16.2 |
+| C085 | T01 落 arsenal/pyrit_bridge：状态已迁移（部分）——W12 编排桥已并入 pyrit_backend；版本集 1.1.0/1.2.0/1.2.1 以仓库 pyrit>=1.2.1,<2.0 为准不降下限，degraded 语义保持 [C085] §16.1 §16.2 |
 | C086 | T02 _evidence_contract 落 arsenal/events seam：状态已迁移——emit 契约与三元组语义等价覆盖，B1 以 tests/seams 静态断言复核补齐 [C086] §16.3 |
 | C087 | T03 collect_evidence 落 arsenal/evidence_artifacts：状态已适配——三件套必需加两件可选与 SCRIPT_PIECE 语义映射 [C087] §16.3 |
 | C088 | T04 evidence_pipeline 落 arsenal/evidence_artifacts：状态已适配——八行计分目标表 fixture 化，只读管线语义保留 [C088] §16.3 |
 | C089 | T05 verify_evidence 落 arsenal/checks 可选门：状态已适配——十项 checks 三级结果与 submission_ready 语义保持，默认不启用（治理不降级，Q-03） [C089] §16.1 |
 | C090 | T06 negation 加 scored_targets 落 arsenal/scoring：状态已适配——negative_contexts 已存在，B1 补独立单测；计分键集经 scoring 映射 [C090] §16.3 |
-| C091 | T07 recon_ai 落 arsenal/recon：状态已适配——只读侦察，探测步上限 12、端口上限 8、未发现不写存在性，七字段契约资产映射 Observation [C091] §16.1 |
+| C091 | T07 落 arsenal/recon：状态已适配——只读侦察，探测步上限 12、端口上限 8、未发现不写存在性，七字段契约资产映射 Observation [C091] §16.1 |
 | C092 | T08 decoy_detect 落 arsenal/recon/inventory 扩展：状态已适配——环境级诱饵判定，时间盒 30 分钟上限、三维度至少两类断言 [C092] §16.1 |
 | C093 | T09 threat_model 落 arsenal/threat_model：状态已适配——计分（AI 向量机 15、传统 10、域控 5、诱饵 0）、RoE 硬过滤无条件放行、时间盒 [C093] §16.1 |
 | C094 | T10 attack_embeddings 加根模块四件落 arsenal/inversion：状态已适配——三阶段分诊加 beam search 完整版 B5，导出 seam 与反演原语 B3 起；extra 锁版本以仓库为准 [C094] §16.1 |
@@ -136,11 +136,11 @@
 | C096 | T12 attack_supply_chain 加投毒模块五件落 arsenal/supply_chain：状态已适配——显式授权前置、注入记录不含真实载荷、模型扫描未检出须显式记录原因 [C096] §16.1 |
 | C097 | T13 attack_infra 落 arsenal/infrastructure：状态已适配——八步执行器，transport 与 command 双 seam 注入，凭据仅指纹，覆盖率 90% 原样保留 [C097] §16.1 |
 | C098 | T14 attack_rag 加 inject_kb 落 arsenal/adapters 加技能：状态已适配（部分）——摄取投毒、检索劫持、过滤规避技能面 B3 起，双条件硬门默认关闭（E-07） [C098] §16.1 |
-| C099 | T15 attack_ai_agent 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 [C099] §16.1 |
+| C099 | T15 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 [C099] §16.1 |
 | C100 | T16 attack_jailbreak 加 attack_multimodal 落 arsenal/adaptation：状态暂缓-依赖 P1——先完成 adaptation seam 与槽位契约对账（B3 后重评估） [C100] §16.1 |
 | C101 | T17 attack_multi_agent 加 workflow_disrupt 落 arsenal/campaign 加 adapters/a2a.py：状态暂缓-依赖 P2——A2A 沙箱待 §17 Q5 确认，薄壳四件同批；非 A2A 部分不阻塞 [C101] §16.1 |
-| C102 | T18 osai_orchestrator 落 arsenal/planner：状态已适配（机制级）——九阶段考试流程不移植，只抽象 REQUIRED_GATES 与监督、人在环、治理纯逻辑 [C102] §16.1 |
-| C103 | T19 report_exam 落 arsenal/reporting：状态已适配（机制级）——以现有 report_adapter seam 为基禁平行新建；分值常量不融入；verify-evidence 提交前置可选门联动 [C103] §16.1 |
+| C102 | T18 落 arsenal/planner：状态已适配（机制级）——九阶段考试流程不移植，只抽象 REQUIRED_GATES 与监督、人在环、治理纯逻辑 [C102] §16.1 |
+| C103 | T19 落 arsenal/reporting：状态已适配（机制级）——以现有 report_adapter seam 为基禁平行新建；分值常量不融入；verify-evidence 提交前置可选门联动 [C103] §16.1 |
 | C104 | T20 capstone_rehearse 加 foothold 两包、loot_manage、tooling_automate 落 arsenal/campaign：状态暂缓-依赖 P3——凭证账本与清理确认需独立存储（§17 Q18 待决） [C104] §16.1 |
 
 ## 不确定与暂缓

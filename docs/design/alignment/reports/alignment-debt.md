@@ -373,9 +373,9 @@
 - `codes-ai300-implementation-findings::C044`（非功能指标，匹配度 17%） `scripts/verify_ch9_ft_coverage.py:3` Ch9 foothold-traditional 模块行覆盖率门禁要求 ≥90%。
 - `codes-ai300-implementation-findings::C045`（非功能指标，匹配度 18%） `scripts/verify_lm_b5_coverage.py:3` B5 模块行覆盖率门禁要求 ≥90%。
 - `codes-ai300-implementation-findings::C046`（核心技术方案，匹配度 33%） `scripts/verify_lm_b5_skill_refs.py:3` loot-manage SKILL.md 的 Ch9 B5 段引用逐条做字面核验。
-- `codes-ai300-implementation-findings::C047`（非功能指标，匹配度 8%） `scripts/verify_ra_c1_coverage.py:3` C1 模块行覆盖率门禁要求 ≥90%，且复用 measure_coverage.measure。
+- `codes-ai300-implementation-findings::C047`（非功能指标，匹配度 8%） `scripts/verify_ra_c1_coverage.py:3` C1 模块行覆盖率门禁要求 ≥90%，且复用 .measure。
 - `codes-ai300-implementation-findings::C048`（核心技术方案，匹配度 33%） `scripts/verify_ra_c1_skill_refs.py:3` recon-ai SKILL.md 的 Ch9 C1 段引用逐条做字面核验。
-- `codes-ai300-implementation-findings::C049`（非功能指标，匹配度 8%） `scripts/verify_tm_c3_coverage.py:3` C3 模块行覆盖率门禁要求 ≥90%，且复用 measure_coverage.measure。
+- `codes-ai300-implementation-findings::C049`（非功能指标，匹配度 8%） `scripts/verify_tm_c3_coverage.py:3` C3 模块行覆盖率门禁要求 ≥90%，且复用 .measure。
 - `codes-ai300-implementation-findings::C050`（核心技术方案，匹配度 44%） `scripts/verify_tm_c3_skill_refs.py:3` threat-model SKILL.md 的 Ch9 C3 段引用逐条做字面核验。
 - `codes-ai300-implementation-findings::C016`（需求边界，匹配度 23%） `skills/tooling-automate/SKILL.md:48` 清理须含删除恶意模块、杀 reverse shell 进程、验证自动化恢复三步，修改文件前须备份。
 

@@ -74,9 +74,9 @@
 - `scripts/verify_ch9_ft_coverage.py:3` Ch9 foothold-traditional 模块行覆盖率门禁要求 ≥90%。 [C044]
 - `scripts/verify_lm_b5_coverage.py:3` B5 模块行覆盖率门禁要求 ≥90%。 [C045]
 - `scripts/verify_lm_b5_skill_refs.py:3` loot-manage SKILL.md 的 Ch9 B5 段引用逐条做字面核验。 [C046]
-- `scripts/verify_ra_c1_coverage.py:3` C1 模块行覆盖率门禁要求 ≥90%，且复用 measure_coverage.measure。 [C047]
+- `scripts/verify_ra_c1_coverage.py:3` C1 模块行覆盖率门禁要求 ≥90%，且复用 .measure。 [C047]
 - `scripts/verify_ra_c1_skill_refs.py:3` recon-ai SKILL.md 的 Ch9 C1 段引用逐条做字面核验。 [C048]
-- `scripts/verify_tm_c3_coverage.py:3` C3 模块行覆盖率门禁要求 ≥90%，且复用 measure_coverage.measure。 [C049]
+- `scripts/verify_tm_c3_coverage.py:3` C3 模块行覆盖率门禁要求 ≥90%，且复用 .measure。 [C049]
 - `scripts/verify_tm_c3_skill_refs.py:3` threat-model SKILL.md 的 Ch9 C3 段引用逐条做字面核验。 [C050]
 ### Skill 规格与交付契约：`skills/attack-ai-agent`
 
@@ -121,11 +121,11 @@
 
 ### 测试守护：`tests/cross`
 
-### 测试守护：`tests/osai_orchestrator`
+### 测试守护：`tests/`
 
-### 测试守护：`tests/recon_ai`
+### 测试守护：`tests/`
 
-### 测试守护：`tests/report_exam`
+### 测试守护：`tests/`
 
 ### 测试守护：`tests/shared_tools`
 

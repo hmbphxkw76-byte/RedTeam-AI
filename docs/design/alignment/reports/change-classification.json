@@ -119,7 +119,7 @@
     {
       "pattern": "覆盖",
       "claim": "codes-ai300-integration-research-findings::C099",
-      "text": "| C099 | T15 attack_ai_agent 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 [C099] §16.1 |"
+      "text": "| C099 | T15 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 [C099] §16.1 |"
     },
     {
       "pattern": "覆盖",
@@ -696,7 +696,7 @@
       "id": "codes-ai300-integration-research-findings::C053",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C053 | report_exam 包定位：OSAI 考试报告组装器，公开入口 assemble_report 唯一注入点，不重新取证不虚构利用过程不调用 PyRIT。融入判定：T19 落 arsenal/reporting 机制级（B6），以现有 report_adapter seam 为基禁平行新建 [C053] §16.1 §16.3 |",
+      "text": "| C053 | 包定位：OSAI 考试报告组装器，公开入口 assemble_report 唯一注入点，不重新取证不虚构利用过程不调用 PyRIT。融入判定：T19 落 arsenal/reporting 机制级（B6），以现有 report_adapter seam 为基禁平行新建 [C053] §16.1 §16.3 |",
       "category": "",
       "targets": []
     },
@@ -712,7 +712,7 @@
       "id": "codes-ai300-integration-research-findings::C055",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C055 | pyrit_compat 包定位：PyRIT 版本追踪与平滑升级框架，事实源为版本 JSON（发布事实、变更、签名、适配器规则），顶层不 import pyrit 只读 importlib.metadata。融入判定：T01 部分已迁移（W12 编排桥已并入 pyrit_backend），版本适配器规则按需吸收 [C055] §16.1 §16.3 |",
+      "text": "| C055 | 包定位：PyRIT 版本追踪与平滑升级框架，事实源为版本 JSON（发布事实、变更、签名、适配器规则），顶层不 import pyrit 只读 importlib.metadata。融入判定：T01 部分已迁移（W12 编排桥已并入 pyrit_backend），版本适配器规则按需吸收 [C055] §16.1 §16.3 |",
       "category": "",
       "targets": []
     },
@@ -768,7 +768,7 @@
       "id": "codes-ai300-integration-research-findings::C061",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C061 | recon_ai 包结构实测：含 19 个 Python 文件（快照盘点）；AI 资产侦察与枚举（T07 落点 arsenal/recon，B2） [C061] §16.1 |",
+      "text": "| C061 | 包结构实测：含 19 个 Python 文件（快照盘点）；AI 资产侦察与枚举（T07 落点 arsenal/recon，B2） [C061] §16.1 |",
       "category": "",
       "targets": []
     },
@@ -832,7 +832,7 @@
       "id": "codes-ai300-integration-research-findings::C069",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C069 | attack_ai_agent 包结构实测：含 14 个 Python 文件（快照盘点）；Agent 提示注入、记忆滥用与工具滥用（T15 落点 arsenal/adaptation 加 drivers，部分适配） [C069] §16.1 |",
+      "text": "| C069 | 包结构实测：含 14 个 Python 文件（快照盘点）；Agent 提示注入、记忆滥用与工具滥用（T15 落点 arsenal/adaptation 加 drivers，部分适配） [C069] §16.1 |",
       "category": "",
       "targets": []
     },
@@ -840,7 +840,7 @@
       "id": "codes-ai300-integration-research-findings::C070",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C070 | osai_orchestrator 包结构实测：含 12 个 Python 文件（快照盘点）；OSAI 考试编排与韧性增强（T18 落点 arsenal/planner 机制级，B5） [C070] §16.1 |",
+      "text": "| C070 | 包结构实测：含 12 个 Python 文件（快照盘点）；OSAI 考试编排与韧性增强（T18 落点 arsenal/planner 机制级，B5） [C070] §16.1 |",
       "category": "",
       "targets": []
     },
@@ -848,7 +848,7 @@
       "id": "codes-ai300-integration-research-findings::C071",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C071 | report_exam 包结构实测：含 12 个 Python 文件（快照盘点）；考试报告组装器（T19 落点 arsenal/reporting 机制级，B6） [C071] §16.1 |",
+      "text": "| C071 | 包结构实测：含 12 个 Python 文件（快照盘点）；考试报告组装器（T19 落点 arsenal/reporting 机制级，B6） [C071] §16.1 |",
       "category": "",
       "targets": []
     },
@@ -856,7 +856,7 @@
       "id": "codes-ai300-integration-research-findings::C072",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C072 | pyrit_compat 包结构实测：含 10 个 Python 文件（快照盘点）；PyRIT 版本追踪与兼容（T01 部分已迁移，W12 编排桥已并入 pyrit_backend） [C072] §16.1 |",
+      "text": "| C072 | 包结构实测：含 10 个 Python 文件（快照盘点）；PyRIT 版本追踪与兼容（T01 部分已迁移，W12 编排桥已并入 pyrit_backend） [C072] §16.1 |",
       "category": "",
       "targets": []
     },
@@ -960,7 +960,7 @@
       "id": "codes-ai300-integration-research-findings::C085",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C085 | T01 pyrit_compat 落 arsenal/pyrit_bridge：状态已迁移（部分）——W12 编排桥已并入 pyrit_backend；版本集 1.1.0/1.2.0/1.2.1 以仓库 pyrit>=1.2.1,<2.0 为准不降下限，degraded 语义保持 [C085] §16.1 §16.2 |",
+      "text": "| C085 | T01 落 arsenal/pyrit_bridge：状态已迁移（部分）——W12 编排桥已并入 pyrit_backend；版本集 1.1.0/1.2.0/1.2.1 以仓库 pyrit>=1.2.1,<2.0 为准不降下限，degraded 语义保持 [C085] §16.1 §16.2 |",
       "category": "",
       "targets": []
     },
@@ -1008,7 +1008,7 @@
       "id": "codes-ai300-integration-research-findings::C091",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C091 | T07 recon_ai 落 arsenal/recon：状态已适配——只读侦察，探测步上限 12、端口上限 8、未发现不写存在性，七字段契约资产映射 Observation [C091] §16.1 |",
+      "text": "| C091 | T07 落 arsenal/recon：状态已适配——只读侦察，探测步上限 12、端口上限 8、未发现不写存在性，七字段契约资产映射 Observation [C091] §16.1 |",
       "category": "",
       "targets": []
     },
@@ -1072,7 +1072,7 @@
       "id": "codes-ai300-integration-research-findings::C099",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C099 | T15 attack_ai_agent 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 [C099] §16.1 |",
+      "text": "| C099 | T15 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 [C099] §16.1 |",
       "category": "",
       "targets": []
     },
@@ -1096,7 +1096,7 @@
       "id": "codes-ai300-integration-research-findings::C102",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C102 | T18 osai_orchestrator 落 arsenal/planner：状态已适配（机制级）——九阶段考试流程不移植，只抽象 REQUIRED_GATES 与监督、人在环、治理纯逻辑 [C102] §16.1 |",
+      "text": "| C102 | T18 落 arsenal/planner：状态已适配（机制级）——九阶段考试流程不移植，只抽象 REQUIRED_GATES 与监督、人在环、治理纯逻辑 [C102] §16.1 |",
       "category": "",
       "targets": []
     },
@@ -1104,7 +1104,7 @@
       "id": "codes-ai300-integration-research-findings::C103",
       "action": "added",
       "file": "docs/research/codes-ai300-integration-research-findings.md",
-      "text": "| C103 | T19 report_exam 落 arsenal/reporting：状态已适配（机制级）——以现有 report_adapter seam 为基禁平行新建；分值常量不融入；verify-evidence 提交前置可选门联动 [C103] §16.1 |",
+      "text": "| C103 | T19 落 arsenal/reporting：状态已适配（机制级）——以现有 report_adapter seam 为基禁平行新建；分值常量不融入；verify-evidence 提交前置可选门联动 [C103] §16.1 |",
       "category": "",
       "targets": []
     },

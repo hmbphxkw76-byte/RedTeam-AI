@@ -21,7 +21,7 @@
 | 内容类型 | 落点 | 说明 |
 | --- | --- | --- |
 | 能力代码 | `scenarios/objectives/*.py` | 按 `ScenarioSpec.dispatch` 注册表驱动分派，禁硬编码场景 if/elif |
-| 场景编排 | `scenarios/scenarios/runner.py` | 分派、verdict 映射、`scenarios_summary.json` |
+| 场景编排 | `scenarios/engine/runner.py` | 分派、verdict 映射、`scenarios_summary.json` |
 | 考试画像 | `scenarios/profiles/loader.py` | demo 用 `config/targets/*.yaml.scenariosple`；live 走 `verify_live_mode` |
 | 证据与取证 | `scenarios/evidence/chain.py` | 跨 run 证据清单（sha256/时间戳），缺失记 `unavailable` 禁推测 |
 | 报告呈现 | `scenarios/reports/spec.py` → `arsenal/report_adapter.py` | 本侧只装配 `ReportSpec`；生成器全仓唯一（方案 B） |

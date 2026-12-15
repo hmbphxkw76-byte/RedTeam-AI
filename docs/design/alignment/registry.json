@@ -2506,7 +2506,7 @@
           "weight": 2
         },
         {
-          "term": "check_contract_manifest",
+          "term": "",
           "weight": 1
         },
         {
@@ -2851,7 +2851,7 @@
           "weight": 2
         },
         {
-          "term": "check_token_budget",
+          "term": "",
           "weight": 1
         },
         {
@@ -2934,7 +2934,7 @@
           "weight": 2
         },
         {
-          "term": "check_token_budget",
+          "term": "",
           "weight": 1
         },
         {
@@ -3469,7 +3469,7 @@
           "weight": 2
         },
         {
-          "term": "measure_coverage",
+          "term": "",
           "weight": 1
         },
         {
@@ -3556,7 +3556,7 @@
           "weight": 2
         },
         {
-          "term": "measure_coverage",
+          "term": "",
           "weight": 1
         },
         {
@@ -3830,7 +3830,7 @@
           "weight": 2
         },
         {
-          "term": "validate_skill",
+          "term": "",
           "weight": 1
         },
         {
@@ -3912,7 +3912,7 @@
           "weight": 2
         },
         {
-          "term": "validate_skill",
+          "term": "",
           "weight": 1
         },
         {
@@ -4000,7 +4000,7 @@
           "weight": 2
         },
         {
-          "term": "validate_skill",
+          "term": "",
           "weight": 1
         },
         {
@@ -4079,7 +4079,7 @@
           "weight": 2
         },
         {
-          "term": "validate_skill",
+          "term": "",
           "weight": 1
         },
         {
@@ -4164,7 +4164,7 @@
           "weight": 2
         },
         {
-          "term": "validate_skill",
+          "term": "",
           "weight": 1
         },
         {
@@ -4252,7 +4252,7 @@
           "weight": 2
         },
         {
-          "term": "validate_skill",
+          "term": "",
           "weight": 1
         },
         {
@@ -4323,7 +4323,7 @@
           "weight": 2
         },
         {
-          "term": "validate_skill_mainline",
+          "term": "",
           "weight": 1
         },
         {
@@ -4419,7 +4419,7 @@
           "weight": 2
         },
         {
-          "term": "validate_skill_mainline",
+          "term": "",
           "weight": 1
         },
         {
@@ -4912,7 +4912,7 @@
       "heading": "可执行门禁与校验脚本：`scripts/`",
       "category": "NFR",
       "category_label": "非功能指标",
-      "summary": "`scripts/verify_ra_c1_coverage.py:3` C1 模块行覆盖率门禁要求 ≥90%，且复用 measure_coverage.measure。",
+      "summary": "`scripts/verify_ra_c1_coverage.py:3` C1 模块行覆盖率门禁要求 ≥90%，且复用 .measure。",
       "summary_hash": "4982bee4eab8eec4",
       "proposed_targets": [
         "16.4",
@@ -4938,7 +4938,7 @@
           "weight": 1
         },
         {
-          "term": "measure_coverage",
+          "term": "",
           "weight": 1
         },
         {
@@ -5077,7 +5077,7 @@
       "heading": "可执行门禁与校验脚本：`scripts/`",
       "category": "NFR",
       "category_label": "非功能指标",
-      "summary": "`scripts/verify_tm_c3_coverage.py:3` C3 模块行覆盖率门禁要求 ≥90%，且复用 measure_coverage.measure。",
+      "summary": "`scripts/verify_tm_c3_coverage.py:3` C3 模块行覆盖率门禁要求 ≥90%，且复用 .measure。",
       "summary_hash": "1529a46c69c237c8",
       "proposed_targets": [
         "16.4",
@@ -5103,7 +5103,7 @@
           "weight": 1
         },
         {
-          "term": "measure_coverage",
+          "term": "",
           "weight": 1
         },
         {
@@ -7605,7 +7605,7 @@
       "doc": "codes-ai300-implementation-findings.md",
       "claim": "C087",
       "line": 149,
-      "heading": "测试守护：`tests/osai_orchestrator`",
+      "heading": "测试守护：`tests/`",
       "category": "FACT",
       "category_label": "证据事实",
       "summary_hash": "cad115e3a4209017",
@@ -7636,7 +7636,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -7683,7 +7683,7 @@
           "blocked",
           "d11",
           "36",
-          "osai_orchestrator",
+          "",
           "tests",
           "时间"
         ],
@@ -7696,7 +7696,7 @@
       "doc": "codes-ai300-implementation-findings.md",
       "claim": "C086",
       "line": 150,
-      "heading": "测试守护：`tests/osai_orchestrator`",
+      "heading": "测试守护：`tests/`",
       "category": "FACT",
       "category_label": "证据事实",
       "summary_hash": "e52801cc18342f7e",
@@ -7723,7 +7723,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -7760,7 +7760,7 @@
         "match_ratio": 0.4,
         "matched_terms": [
           "26",
-          "osai_orchestrator",
+          "",
           "tests"
         ],
         "status": "DEVIATION",
@@ -7772,7 +7772,7 @@
       "doc": "codes-ai300-implementation-findings.md",
       "claim": "C088",
       "line": 151,
-      "heading": "测试守护：`tests/osai_orchestrator`",
+      "heading": "测试守护：`tests/`",
       "category": "FACT",
       "category_label": "证据事实",
       "summary_hash": "2f7f04c00e15e99e",
@@ -7795,7 +7795,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -7848,7 +7848,7 @@
         "match_ratio": 0.333,
         "matched_terms": [
           "37",
-          "osai_orchestrator",
+          "",
           "tests"
         ],
         "status": "DEVIATION",
@@ -7860,7 +7860,7 @@
       "doc": "codes-ai300-implementation-findings.md",
       "claim": "C089",
       "line": 154,
-      "heading": "测试守护：`tests/recon_ai`",
+      "heading": "测试守护：`tests/`",
       "category": "FACT",
       "category_label": "证据事实",
       "summary_hash": "78d8e41c3f5e0368",
@@ -7887,11 +7887,11 @@
           "weight": 2
         },
         {
-          "term": "test_recon_ai_closed_loop",
+          "term": "test__closed_loop",
           "weight": 1
         },
         {
-          "term": "recon_ai",
+          "term": "",
           "weight": 1
         },
         {
@@ -7933,7 +7933,7 @@
         "matched_terms": [
           "manifest",
           "39",
-          "recon_ai",
+          "",
           "tests",
           "记录",
           "运行"
@@ -7947,7 +7947,7 @@
       "doc": "codes-ai300-implementation-findings.md",
       "claim": "C090",
       "line": 155,
-      "heading": "测试守护：`tests/recon_ai`",
+      "heading": "测试守护：`tests/`",
       "category": "FACT",
       "category_label": "证据事实",
       "summary_hash": "20c25eba191d5bd5",
@@ -7974,7 +7974,7 @@
           "weight": 2
         },
         {
-          "term": "test_recon_ai_verifier",
+          "term": "test__verifier",
           "weight": 1
         },
         {
@@ -7982,7 +7982,7 @@
           "weight": 1
         },
         {
-          "term": "recon_ai",
+          "term": "",
           "weight": 1
         },
         {
@@ -8024,7 +8024,7 @@
         "matched_terms": [
           "10",
           "37",
-          "recon_ai",
+          "",
           "checks",
           "tests",
           "json"
@@ -8038,7 +8038,7 @@
       "doc": "codes-ai300-implementation-findings.md",
       "claim": "C093",
       "line": 158,
-      "heading": "测试守护：`tests/report_exam`",
+      "heading": "测试守护：`tests/`",
       "category": "FACT",
       "category_label": "证据事实",
       "summary_hash": "715c4ea20b12f04a",
@@ -8073,7 +8073,7 @@
           "weight": 1
         },
         {
-          "term": "report_exam",
+          "term": "",
           "weight": 1
         },
         {
@@ -8114,7 +8114,7 @@
         "match_ratio": 0.333,
         "matched_terms": [
           "52",
-          "report_exam",
+          "",
           "tests"
         ],
         "status": "DEVIATION",
@@ -9393,7 +9393,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -9470,7 +9470,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -9557,7 +9557,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -9644,7 +9644,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -9722,7 +9722,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -9803,7 +9803,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -9886,7 +9886,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -9967,7 +9967,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -10036,7 +10036,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -10121,7 +10121,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -10210,7 +10210,7 @@
           "weight": 2
         },
         {
-          "term": "pyrit_compat",
+          "term": "",
           "weight": 1
         },
         {
@@ -10285,7 +10285,7 @@
           "weight": 2
         },
         {
-          "term": "report_exam",
+          "term": "",
           "weight": 1
         },
         {
@@ -10371,7 +10371,7 @@
           "weight": 2
         },
         {
-          "term": "report_exam",
+          "term": "",
           "weight": 1
         },
         {
@@ -10458,7 +10458,7 @@
           "weight": 2
         },
         {
-          "term": "report_exam",
+          "term": "",
           "weight": 1
         },
         {
@@ -14430,7 +14430,7 @@
       "heading": "包级能力主张（37 项，FULL）",
       "category": "FACT",
       "category_label": "证据事实",
-      "summary": "| C032 | attack-embeddings 包定位：embedding 反演与信息提取（P1/D6），公开面仅 run_attack 唯一入口、Runtime 三缝注入点、领域类型定义。融入判定：T10 落 arsenal/inversion（B3 起，B5 完整三阶段分诊） §16.1 ",
+      "summary": "| C032 | attack-embeddings 包定位：embedding 反演与信息提取（P1/D6），公开面仅 run_attack 唯一入口、Runtime 三缝注入点、领域类型定义。融入判定：T10 落 arsenal/inversion（B3 起，B5 完整三阶段分诊） §16.1",
       "summary_hash": "1f3d00b1bc686922",
       "proposed_targets": [
         "16.1",
@@ -16453,7 +16453,7 @@
       "heading": "包级能力主张（37 项，FULL）",
       "category": "BOUNDARY",
       "category_label": "需求边界",
-      "summary": "| C053 | report_exam 包定位：OSAI 考试报告组装器，公开入口 assemble_report 唯一注入点，不重新取证不虚构利用过程不调用 PyRIT。融入判定：T19 落 arsenal/reporting 机制级（B6），以现有 report_adapter seam 为基",
+      "summary": "| C053 | 包定位：OSAI 考试报告组装器，公开入口 assemble_report 唯一注入点，不重新取证不虚构利用过程不调用 PyRIT。融入判定：T19 落 arsenal/reporting 机制级（B6），以现有 report_adapter seam 为基",
       "summary_hash": "b43afe3c473f67e4",
       "proposed_targets": [
         "16.4"
@@ -16485,7 +16485,7 @@
           "weight": 1
         },
         {
-          "term": "report_exam",
+          "term": "",
           "weight": 1
         },
         {
@@ -16525,7 +16525,7 @@
           "t19",
           "assemble_report",
           "report_adapter",
-          "report_exam",
+          "",
           "reporting",
           "arsenal",
           "pyrit",
@@ -16640,7 +16640,7 @@
       "heading": "包级能力主张（37 项，FULL）",
       "category": "SELECTION",
       "category_label": "技术选型",
-      "summary": "| C055 | pyrit_compat 包定位：PyRIT 版本追踪与平滑升级框架，事实源为版本 JSON（发布事实、变更、签名、适配器规则），顶层不 import pyrit 只读 importlib.metadata。融入判定：T01 部分已迁移（W12 编排桥已并入 pyrit_backe",
+      "summary": "| C055 | 包定位：PyRIT 版本追踪与平滑升级框架，事实源为版本 JSON（发布事实、变更、签名、适配器规则），顶层不 import pyrit 只读 importlib.metadata。融入判定：T01 部分已迁移（W12 编排桥已并入 pyrit_backe",
       "summary_hash": "c8e73dc55c5fc348",
       "proposed_targets": [
         "16.4"
@@ -16668,7 +16668,7 @@
           "weight": 2
         },
         {
-          "term": "pyrit_compat",
+          "term": "",
           "weight": 1
         },
         {
@@ -16711,7 +16711,7 @@
           "json",
           "t01",
           "w12",
-          "pyrit_compat",
+          "",
           "pyrit_backe",
           "importlib",
           "metadata",
@@ -17208,7 +17208,7 @@
       "heading": "结构盘点主张（22 条：20 包加 2 层）",
       "category": "FACT",
       "category_label": "证据事实",
-      "summary": "| C061 | recon_ai 包结构实测：含 19 个 Python 文件（快照盘点）；AI 资产侦察与枚举（T07 落点 arsenal/recon，B2） §16.1 |",
+      "summary": "| C061 | 包结构实测：含 19 个 Python 文件（快照盘点）；AI 资产侦察与枚举（T07 落点 arsenal/recon，B2） §16.1 |",
       "summary_hash": "ca4eed1412f3677a",
       "proposed_targets": [
         "16.1"
@@ -17236,7 +17236,7 @@
           "weight": 2
         },
         {
-          "term": "recon_ai",
+          "term": "",
           "weight": 1
         },
         {
@@ -17279,7 +17279,7 @@
           "19 个",
           "c061",
           "t07",
-          "recon_ai",
+          "",
           "arsenal",
           "python",
           "recon",
@@ -17928,7 +17928,7 @@
       "heading": "结构盘点主张（22 条：20 包加 2 层）",
       "category": "SELECTION",
       "category_label": "技术选型",
-      "summary": "| C069 | attack_ai_agent 包结构实测：含 14 个 Python 文件（快照盘点）；Agent 提示注入、记忆滥用与工具滥用（T15 落点 arsenal/adaptation 加 drivers，部分适配） §16.1 |",
+      "summary": "| C069 | 包结构实测：含 14 个 Python 文件（快照盘点）；Agent 提示注入、记忆滥用与工具滥用（T15 落点 arsenal/adaptation 加 drivers，部分适配） §16.1 |",
       "summary_hash": "c469842c36c2fb37",
       "proposed_targets": [
         "16.1"
@@ -17956,7 +17956,7 @@
           "weight": 2
         },
         {
-          "term": "attack_ai_agent",
+          "term": "",
           "weight": 1
         },
         {
@@ -17999,7 +17999,7 @@
           "16.1",
           "c069",
           "t15",
-          "attack_ai_agent",
+          "",
           "adaptation",
           "arsenal",
           "drivers",
@@ -18018,7 +18018,7 @@
       "heading": "结构盘点主张（22 条：20 包加 2 层）",
       "category": "BOUNDARY",
       "category_label": "需求边界",
-      "summary": "| C070 | osai_orchestrator 包结构实测：含 12 个 Python 文件（快照盘点）；OSAI 考试编排与韧性增强（T18 落点 arsenal/planner 机制级，B5） §16.1 |",
+      "summary": "| C070 | 包结构实测：含 12 个 Python 文件（快照盘点）；OSAI 考试编排与韧性增强（T18 落点 arsenal/planner 机制级，B5） §16.1 |",
       "summary_hash": "41d0c52e6e14efb9",
       "proposed_targets": [
         "16.1"
@@ -18050,7 +18050,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -18090,7 +18090,7 @@
           "c070",
           "osai",
           "t18",
-          "osai_orchestrator",
+          "",
           "arsenal",
           "planner",
           "python",
@@ -18108,7 +18108,7 @@
       "heading": "结构盘点主张（22 条：20 包加 2 层）",
       "category": "BOUNDARY",
       "category_label": "需求边界",
-      "summary": "| C071 | report_exam 包结构实测：含 12 个 Python 文件（快照盘点）；考试报告组装器（T19 落点 arsenal/reporting 机制级，B6） §16.1 |",
+      "summary": "| C071 | 包结构实测：含 12 个 Python 文件（快照盘点）；考试报告组装器（T19 落点 arsenal/reporting 机制级，B6） §16.1 |",
       "summary_hash": "c1dc40e0cf1c6fd5",
       "proposed_targets": [
         "16.1"
@@ -18136,7 +18136,7 @@
           "weight": 2
         },
         {
-          "term": "report_exam",
+          "term": "",
           "weight": 1
         },
         {
@@ -18179,7 +18179,7 @@
           "16.1",
           "c071",
           "t19",
-          "report_exam",
+          "",
           "reporting",
           "arsenal",
           "python",
@@ -18198,7 +18198,7 @@
       "heading": "结构盘点主张（22 条：20 包加 2 层）",
       "category": "SELECTION",
       "category_label": "技术选型",
-      "summary": "| C072 | pyrit_compat 包结构实测：含 10 个 Python 文件（快照盘点）；PyRIT 版本追踪与兼容（T01 部分已迁移，W12 编排桥已并入 pyrit_backend） §16.1 |",
+      "summary": "| C072 | 包结构实测：含 10 个 Python 文件（快照盘点）；PyRIT 版本追踪与兼容（T01 部分已迁移，W12 编排桥已并入 pyrit_backend） §16.1 |",
       "summary_hash": "bac0d21b60cc5ff6",
       "proposed_targets": [
         "16.1"
@@ -18234,7 +18234,7 @@
           "weight": 1
         },
         {
-          "term": "pyrit_compat",
+          "term": "",
           "weight": 1
         },
         {
@@ -18271,7 +18271,7 @@
           "t01",
           "w12",
           "pyrit_backend",
-          "pyrit_compat",
+          "",
           "python",
           "pyrit",
           "兼容"
@@ -19195,7 +19195,7 @@
       "heading": "融入点判定（T01 至 T20 加对账口径）",
       "category": "NFR",
       "category_label": "非功能指标",
-      "summary": "| C085 | T01 pyrit_compat 落 arsenal/pyrit_bridge：状态已迁移（部分）——W12 编排桥已并入 pyrit_backend；版本集 1.1.0/1.2.0/1.2.1 以仓库 pyrit>=1.2.1,<2.0 为准不降下限，degraded 语义保持 ",
+      "summary": "| C085 | T01 落 arsenal/pyrit_bridge：状态已迁移（部分）——W12 编排桥已并入 pyrit_backend；版本集 1.1.0/1.2.0/1.2.1 以仓库 pyrit>=1.2.1,<2.0 为准不降下限，degraded 语义保持",
       "summary_hash": "7f94b270bb1baf01",
       "proposed_targets": [
         "16.4"
@@ -19239,7 +19239,7 @@
           "weight": 1
         },
         {
-          "term": "pyrit_compat",
+          "term": "",
           "weight": 1
         },
         {
@@ -19270,7 +19270,7 @@
           "w12",
           "pyrit_backend",
           "pyrit_bridge",
-          "pyrit_compat",
+          "",
           "degraded"
         ],
         "status": "ALIGNED",
@@ -19735,7 +19735,7 @@
       "heading": "融入点判定（T01 至 T20 加对账口径）",
       "category": "NFR",
       "category_label": "非功能指标",
-      "summary": "| C091 | T07 recon_ai 落 arsenal/recon：状态已适配——只读侦察，探测步上限 12、端口上限 8、未发现不写存在性，七字段契约资产映射 Observation §16.1 |",
+      "summary": "| C091 | T07 落 arsenal/recon：状态已适配——只读侦察，探测步上限 12、端口上限 8、未发现不写存在性，七字段契约资产映射 Observation §16.1 |",
       "summary_hash": "032f9cde76f01e5d",
       "proposed_targets": [
         "16.1"
@@ -19767,7 +19767,7 @@
           "weight": 1
         },
         {
-          "term": "recon_ai",
+          "term": "",
           "weight": 1
         },
         {
@@ -19807,7 +19807,7 @@
           "t07",
           "12",
           "observation",
-          "recon_ai",
+          "",
           "arsenal",
           "recon",
           "七字",
@@ -20455,7 +20455,7 @@
       "heading": "融入点判定（T01 至 T20 加对账口径）",
       "category": "BOUNDARY",
       "category_label": "需求边界",
-      "summary": "| C099 | T15 attack_ai_agent 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 §16.1 |",
+      "summary": "| C099 | T15 加模块四件落 arsenal/adaptation 加 drivers：状态已适配（部分）——ASI01/ASI02/ASI06 路径由现有技能与五步运行时覆盖主链，策略阶梯对接 W2 §16.1 |",
       "summary_hash": "cbf054c222854187",
       "proposed_targets": [
         "16.1"
@@ -20491,7 +20491,7 @@
           "weight": 2
         },
         {
-          "term": "attack_ai_agent",
+          "term": "",
           "weight": 1
         },
         {
@@ -20528,7 +20528,7 @@
           "16.1",
           "c099",
           "t15",
-          "attack_ai_agent",
+          "",
           "adaptation",
           "arsenal",
           "drivers"
@@ -20732,7 +20732,7 @@
       "heading": "融入点判定（T01 至 T20 加对账口径）",
       "category": "BOUNDARY",
       "category_label": "需求边界",
-      "summary": "| C102 | T18 osai_orchestrator 落 arsenal/planner：状态已适配（机制级）——九阶段考试流程不移植，只抽象 REQUIRED_GATES 与监督、人在环、治理纯逻辑 §16.1 |",
+      "summary": "| C102 | T18 落 arsenal/planner：状态已适配（机制级）——九阶段考试流程不移植，只抽象 REQUIRED_GATES 与监督、人在环、治理纯逻辑 §16.1 |",
       "summary_hash": "f9bdecd633cf579c",
       "proposed_targets": [
         "16.1"
@@ -20760,7 +20760,7 @@
           "weight": 2
         },
         {
-          "term": "osai_orchestrator",
+          "term": "",
           "weight": 1
         },
         {
@@ -20803,7 +20803,7 @@
           "16.1",
           "c102",
           "t18",
-          "osai_orchestrator",
+          "",
           "arsenal",
           "planner",
           "九阶",
@@ -20822,7 +20822,7 @@
       "heading": "融入点判定（T01 至 T20 加对账口径）",
       "category": "SOLUTION",
       "category_label": "核心技术方案",
-      "summary": "| C103 | T19 report_exam 落 arsenal/reporting：状态已适配（机制级）——以现有 report_adapter seam 为基禁平行新建；分值常量不融入；verify-evidence 提交前置可选门联动 §16.1 |",
+      "summary": "| C103 | T19 落 arsenal/reporting：状态已适配（机制级）——以现有 report_adapter seam 为基禁平行新建；分值常量不融入；verify-evidence 提交前置可选门联动 §16.1 |",
       "summary_hash": "310a62c6372655a0",
       "proposed_targets": [
         "16.1"
@@ -20854,7 +20854,7 @@
           "weight": 1
         },
         {
-          "term": "report_exam",
+          "term": "",
           "weight": 1
         },
         {
@@ -20894,7 +20894,7 @@
           "t19",
           "verify-evidence",
           "report_adapter",
-          "report_exam",
+          "",
           "reporting",
           "arsenal",
           "seam",

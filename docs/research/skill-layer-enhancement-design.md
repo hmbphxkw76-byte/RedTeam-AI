@@ -76,7 +76,7 @@
 |---|---|---|---|
 | B | 交付与运维类 Skill：foothold-ad / foothold-traditional / loot-manage / decoy-detect / osai-orchestrator / verify-evidence / report-exam / tooling-automate | 20 个 `skills/*/SKILL.md`；`tools_manifest.json:4-27` | §6.1 无对应 kind，§4.1 无对应模块 |
 | C | 证据三件套/五件套与 flag 双通道机读门禁 | `tools/collect_evidence.py:7-24,38-45`；`skills/verify-evidence/SKILL.md:13-19,21-67,69-86` | §18.4.3 只有人工证据规则；§10.2 无证据片段/双通道 Trace；§11 无提交门禁 Check |
-| D | 静态一致性门禁矩阵与 C1 单一事实源 | `tools_manifest.json:1-60`；`check_evidence_contract.py:1-20`；`check_glossary.py`、`check_token_budget.py`、`check_contract_manifest.py`、`check_contract_consumers.py`、`check_report_assets.py`、`check_tools_compile.py`；`verify_*_coverage.py` / `verify_*_skill_refs.py` 成对 | §12.5 有基线漂移/CI 门禁，但无静态契约门禁的字段、输入与失败条件定义 |
+| D | 静态一致性门禁矩阵与 C1 单一事实源 | `tools_manifest.json:1-60`；`check_evidence_contract.py:1-20`；`check_glossary.py`、`.py`、`.py`、`check_contract_consumers.py`、`check_report_assets.py`、`check_tools_compile.py`；`verify_*_coverage.py` / `verify_*_skill_refs.py` 成对 | §12.5 有基线漂移/CI 门禁，但无静态契约门禁的字段、输入与失败条件定义 |
 | E | Skill—Tool—Test 三元绑定与纯函数接口复用（C1 指针，不转抄） | `skills/attack-rag/SKILL.md:73-75`；`tools_manifest.json:4-27`；20 个同名 `tools/` 与 `tests/` 包 | §4.1/§16.1 未规定 tools/ 与 tests/ 的绑定契约 |
 | F | 检测不可达时的 UNDETERMINED 语义与 fail-open 防护 | `skills/attack-rag/SKILL.md:19,69,82,93`；`skills/verify-evidence/SKILL.md:82-83` | §9.9 有五步闭环但 `DetectionRecord.matched` 只有 bool（`skill-layer.md:4045-4051`）；无覆盖不全防护 |
 

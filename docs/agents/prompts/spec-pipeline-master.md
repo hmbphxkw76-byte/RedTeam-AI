@@ -142,7 +142,7 @@
 | 参数 | 默认值 | 可选范围 | 必填 |
 |---|---|---|---|
 | PYRIT_VERSION | 1.2.1 | [1.2.1, 1.2.x] | 是 |
-| PYRIT_SUPPORTED_REGISTRY | 1.1.0,1.2.0,1.2.1 | 只读参考（研究资产 `pyrit_compat/version.py`） | 是 |
+| PYRIT_SUPPORTED_REGISTRY | 1.1.0,1.2.0,1.2.1 | 只读参考（研究资产 `/version.py`） | 是 |
 | PYTHON_MIN | 3.11 | [3.11, 3.13] | 是 |
 | COVERAGE_MODULE_MIN | 85% | [80%, 100%] | 是 |
 | COVERAGE_BRANCH_JUDGE | 100% | {100%} | 是 |
@@ -427,7 +427,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | `skills/{{SKILL_ID}}/references/detection-rules.md` | 可机读规则 ID | 不写判定实现 | F-13 |
 | `scripts/tools_manifest.json` | 编译清单与覆盖率目标单一来源 | 不写实现 | D-20 门禁 0 |
 | `scripts/quality/structure_gate.py` | 目录/命名/层级门禁 | 不修改文件 | M-14 = 0 |
-| `scripts/quality/validate_skill_contract.py` | 双投影一致性与字段哈希校验 | 不生成产物 | D-19 通过 |
+| `scripts/quality/_contract.py` | 双投影一致性与字段哈希校验 | 不生成产物 | D-19 通过 |
 | `scripts/demo.ps1` | 一键离线演示 | 不访问网络 | 退出码 0 |
 | `scripts/build_success_report.py` | 成功发现过滤与报告生成 | 不计入未验证发现 | F-14 |
 
@@ -546,7 +546,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | `20261202-230638-codes-ai300/tools/_evidence_contract.py` | `EvidenceWriterContract` 三成员 `describe/fragment_path/emit`；`emit(step_id, command, output="", **options) -> (path, code, error)`；退码 0/1/2 | `arsenal/storage/evidence_writer.py`（新增 Protocol，禁改技能包内实现） |
 | `20261202-230638-codes-ai300/tools/collect_evidence.py` | `REQUIRED_PIECES = ["确切命令","关键输出","截图"]`；可选两件（AI 交互日志、flag 双通道）+ `SCRIPT_PIECE`；`shot_status ∈ {已提供,待补录,缺失}`；PNG 末 8 字节 IEND / JPEG EOI 校验 | PM-11 §M9 证据分级；PM-12 断言 |
 | `20261202-230638-codes-ai300/tools/verify_evidence.py` | `CHECKS = vrf-01..vrf-09 + proof-single`；`blocking` 阻断 / `missing` 不阻断 / `pending` 关闭 submission_ready；`submission_ready = passed and not pending and vrf-07 is True`；`MAX_ARCHIVE_BYTES = 100*1024*1024` | PM-11 §M9 三态判定；PM-12 §M9 |
-| `20261202-222300-skill-contract/scripts/{check_evidence_contract,validate_skill,check_tools_compile}.py` | 契约消费者子集断言、manifest 登记门禁、`--check-missing` | CC-8/CC-9 |
+| `20261202-222300-skill-contract/scripts/{check_evidence_contract,,check_tools_compile}.py` | 契约消费者子集断言、manifest 登记门禁、`--check-missing` | CC-8/CC-9 |
 | `<run>/skills/**/SKILL.md`（20 份） | 五值判定域、三件套/五件套、≤30min 时间盒、请求 ≤12/端口 ≤8、凭证仅存指纹前 8 位、RoE 硬过滤、proof.txt 单次提交、100 分/75 及格 | 各 PM §M9 判定口径 |
 
 ---
@@ -556,7 +556,7 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | # | 命令 | 通过判据 |
 |---|---|---|
 | 1 | `python scripts/quality/structure_gate.py --all` | 退出码 0，违规 0（M-14） |
-| 2 | `python scripts/quality/validate_skill_contract.py --root . --check-missing` | 退出码 0；`summary: 0 violations` |
+| 2 | `python scripts/quality/_contract.py --root . --check-missing` | 退出码 0；`summary: 0 violations` |
 | 3 | `python -c "import arsenal; from arsenal.cli import build_parser; build_parser()"` | 退出码 0 |
 | 4 | `python -m arsenal skills` | 列出 `attack-ai-agent`，steps=8 |
 | 5 | `python -m arsenal run --skill attack-ai-agent --demo --dry-run --paths A` | 退出码 0；`status=inconclusive`；零 CoT 事件 |
