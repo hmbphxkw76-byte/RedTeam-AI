@@ -15,17 +15,17 @@
 
 【流水线】研究→设计对齐 S0–S7 + §8 变更分流（分类 → 通知 → design_guard 审批 → 写入 → 复核），并接入提交/合并/发布节点门禁。
 
-【技能组合】design_alignment.py（sync / verify / baseline）→ classify_research_change.py（架构信号白名单）→ apply_design_sync.py（增量落笔）→ design_guard.py（submit / approve / reject / execute / enforce）→ 结构签名保护与差异报告。
+【技能组合】（2026-12-15 起工具层随 PR #367 退役：`design_alignment.py` / `classify_research_change.py` / `apply_design_sync.py` / `design_guard.py` 均已删除）对齐校验由 `architecture_consistency_gate.py` AC-003 承接；审批由原生审批系统 `docs/design/approval/` 承接。
 
 【固定入口（只读指针）】
 - 流程定义：docs/agents/research-design-alignment.md（§1–§8）
 - 校验规则：docs/design/alignment/validation-rules.md
 - 路由与策略：docs/design/alignment/routing_rules.json、policy.json、owners.json
-- 对齐工具：.workbuddy/skills/research/scripts/alignment/design_alignment.py
-- 分类器：.workbuddy/skills/research/scripts/alignment/classify_research_change.py
-- 同步执行器：.workbuddy/skills/research/scripts/alignment/apply_design_sync.py
-- 审批闸门：.workbuddy/skills/research/scripts/approval/design_guard.py
-- 一键同步：sh scripts/alignment/run_design_alignment.sh（Windows 用 .bat）
+- 对齐工具：~~`.workbuddy/skills/research/scripts/alignment/design_alignment.py`~~（已随 PR #367 退役；校验由 arch gate AC-003 承接）
+- 分类器：~~`.workbuddy/skills/research/scripts/alignment/classify_research_change.py`~~（已退役）
+- 同步执行器：~~`.workbuddy/skills/research/scripts/alignment/apply_design_sync.py`~~（已退役）
+- 审批闸门：~~`.workbuddy/skills/research/scripts/approval/design_guard.py`~~（已退役；原生审批系统 `docs/design/approval/` 为继任）
+- 一键同步：~~`sh scripts/alignment/run_design_alignment.sh`~~（已随 PR #367 删除）
 - 审批配置：docs/design/approval/config.json
 
 【执行顺序】

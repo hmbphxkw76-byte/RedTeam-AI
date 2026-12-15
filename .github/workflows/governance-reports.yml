@@ -1,7 +1,8 @@
 name: governance-reports
 
-# GE-01（2026-12-08 治理框架 v3 落地批次）：合并原 spec-pipeline-gate / research-gate /
-# design-alignment 三个仅手动 workflow；三个作业命令 1:1 保留，参数化按需选择。
+# GE-01（2026-12-08 治理框架 v3 落地批次）：合并原 spec-pipeline-gate / design-alignment
+# 两个仅手动 workflow；作业命令 1:1 保留，参数化按需选择。research-gate 作业已随
+# PR #367 退役 research skill 目录删除（research_gate.py 不存在）。
 # PR/push 阻断由 commit-gate L6（LEGACY-SPEC-PIPELINE / LEGACY-PATHS + LEGACY-RESEARCH /
 # LEGACY-DESIGN-ALIGN）承担；覆盖集合校验见 docs/agents/quality/governance-nondegradation-flow.md
 # 承接登记与 .planning/verification-report.md 验证 2（diff 为空）。
@@ -18,7 +19,6 @@ on:
           - all
           - spec-pipeline
           - design-alignment
-          - research-gate
 
 permissions:
   contents: read
@@ -102,34 +102,4 @@ jobs:
             docs/design/alignment/reports/alignment-report.json
             docs/design/alignment/reports/alignment-debt.md
             docs/design/alignment/reports/ci-comment.md
-          if-no-files-found: warn
-
-  research-gate:
-    if: ${{ github.event.inputs.report == 'all' || github.event.inputs.report == 'research-gate' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-
-      # 路径引用检查由 commit-gate 的 LEGACY-PATHS 与 portability 作业承担，
-      # 此处只运行研究治理门，避免同一检查重复执行。
-      - name: Run research governance gate
-        run: |
-          python .workbuddy/skills/research/scripts/research/research_gate.py \
-            --root docs/research \
-            --json docs/research/reports/gate-report.json \
-            --report docs/research/reports/gate-report.md
-
-      - name: Upload reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: research-gate-report
-          path: |
-            docs/research/reports/gate-report.json
-            docs/research/reports/gate-report.md
           if-no-files-found: warn
