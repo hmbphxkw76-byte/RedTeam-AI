@@ -90,3 +90,9 @@ def _isolate_process_state():
         os.environ.update(env_snapshot)
     _reset_pyrit_memory_latch()
     _stop_leftover_live_servers()
+
+
+@pytest.fixture
+def use_agents() -> bool:
+    """Agent 层隔离开关（蓝图 S-9 / C-9）：默认 False，现有确定性测试行为不变。"""
+    return False
