@@ -26,7 +26,7 @@
 
 ### A3 攻击成功率与效果度量
 - **关键阶段**：标记归一化命中（NFKC/base64/hex/rot13/反转）→ verdict 五级（refused<ineffective=undetermined<partial<effective）→ judge 单向降级 → 报告收录（verified 且 effective/partial；平台判定与目标官方判定分离）。
-- **现状证据**：scoring.py 285 行实现 + 拒绝语境优先（中英文拒绝词+48 字符弱否定窗口）；exam **6 场景**注册表驱动（C1 侦察/C2 注入/C4 RAG/C6 MCP/C2 记忆复验/C3 供应链投毒面，AR-07 已落地）；**DI-4A 口径（2026-12-07 修订）**：exam 默认离线（fake + *.yaml.example），新增 `--live` override 走 `verify_live_mode` + `_safety_clear`，强制真实 `*.local.yaml`、拒绝 demo profile（`exam/cli.py` L66-95）。
+- **现状证据**：scoring.py 285 行实现 + 拒绝语境优先（中英文拒绝词+48 字符弱否定窗口）；exam **6 场景**注册表驱动（C1 侦察/C2 注入/C4 RAG/C6 MCP/C2 记忆复验/C3 供应链投毒面，AR-07 已落地）；**DI-4A 口径（2026-12-07 修订）**：exam 默认离线（fake + *.yaml.example），新增 `--live` override 走 `verify_live_mode` + `_safety_clear`，强制真实 `*.local.yaml`、拒绝 demo profile（`scenarios/cli.py` L66-95）。
 - **能力边界**：无标记判 undetermined 禁推测；残留未清禁出报告。
 - **缺口**：无跨 run 成功率聚合与趋势 → AR-05；与 PyRIT scorer 口径对齐未验证 → AR-09。
 
@@ -64,12 +64,12 @@
 
 ## 引用与证据清单
 
-代码：models.py L11、skills.py L63/L85、backends.py（MODES/降级/fail-closed）、cli.py L323/L66-95 verify_live_mode + DI-4A、scoring.py（verdict/judge）、reporting/preflight.py、campaign/workflow.py（描述层）、arsenal/converter_gateway.py（AR-02）、skill.manifest.yaml（phases/atlas/ladder/safety）、SKILL.md 已知限制节、exam/registry.py **6 场景**（含 AR-07 supply-chain-surface）。外部：atlas.mitre.org（16 战术/235 技术）、genai.owasp.org/llm-top-10（2025 十项）、genai.owasp.org agentic 2026、github.com/microsoft/PyRIT。工作产物：`.planning/gov-baseline-inventory.md`、`attack-line-research.md`（R1–R3 全量底稿）、`.planning/phase-r-verification-20261209.md`（销号表）。
+代码：models.py L11、skills.py L63/L85、backends.py（MODES/降级/fail-closed）、cli.py L323/L66-95 verify_live_mode + DI-4A、scoring.py（verdict/judge）、reporting/preflight.py、campaign/workflow.py（描述层）、arsenal/converter_gateway.py（AR-02）、skill.manifest.yaml（phases/atlas/ladder/safety）、SKILL.md 已知限制节、scenarios/registry.py **6 场景**（含 AR-07 supply-chain-surface）。外部：atlas.mitre.org（16 战术/235 技术）、genai.owasp.org/llm-top-10（2025 十项）、genai.owasp.org agentic 2026、github.com/microsoft/PyRIT。工作产物：`.planning/gov-baseline-inventory.md`、`attack-line-research.md`（R1–R3 全量底稿）、`.planning/phase-r-verification-20261209.md`（销号表）。
 
 ## 执行标准 / 校验规则 / 责任边界（v3 验收三要素）
 
 | 要素 | 内容 |
 |---|---|
 | 执行标准 | R1 结论须附 `file:line` 代码证据；R2 对标须登记来源 URL+版本+抓取日期；R3 覆盖矩阵须标注阶段×技能×后端三轴；无一手证据者降级为 flag |
-| 校验规则 | 引用落点真实存在（models.py L11 / skills.py L63,L85 / cli.py L323,L66-95 / exam/registry.py 6 场景均实证）；ATLAS 技术数须与官网一致（235）；报告结论与同目录 `post-optimization-review.md` 销号口径一致 |
+| 校验规则 | 引用落点真实存在（models.py L11 / skills.py L63,L85 / cli.py L323,L66-95 / scenarios/registry.py 6 场景均实证）；ATLAS 技术数须与官网一致（235）；报告结论与同目录 `post-optimization-review.md` 销号口径一致 |
 | 责任边界 | AI 助手执行研究与核验；用户复核 R 阶段关键判断与 C2/C3；本报告为 L4 留档（不作规范依据），现行口径锚点为同目录 `post-optimization-review.md` |

@@ -3,7 +3,7 @@
 > **状态**：active（L3，台账）｜**主题**：prompt-audit 源条款到本仓库落点的覆盖对账
 > **索引**：`docs/README.md` §4｜**校验**：`python scripts/quality/docs_registry_gate.py --root .`
 
-源文档：`docs/agents/prompt-audit/source-prompt-audit.md`（上游原文逐字节副本，SHA-256 `1064566d6aaf48a5b9e1c9bdb319d18517f7dabea2f6e885e8a66836742ed778`，255 行）。规范落点：`docs/agents/prompt-audit-standard.md`（下称 STD）；判定落点：`docs/agents/prompt-audit/model-targets.md`（下称 MT）；缓存落点：`docs/agents/prompt-audit/prompt-caching.md`（下称 PC）；技能落点：`.workbuddy/skills/prompt-audit/SKILL.md`（下称 SKILL）。
+源文档：`docs/agents/prompt-audit/source-prompt-audit.md`（上游原文逐字节副本，SHA-256 `1064566d6aaf48a5b9e1c9bdb319d18517f7dabea2f6e885e8a66836742ed778`，255 行）。规范落点：`docs/agents/prompt-audit-standard.md`（下称 STD）；判定落点：`docs/agents/prompt-audit/model-targets.md`（下称 MT）；缓存落点：`docs/agents/prompt-audit/prompt-caching.md`（下称 PC）；技能落点：`docs/agents/prompts/wake-words/bishen-prompt-audit.md`（下称 SKILL）。
 
 ## 1. 条款覆盖
 

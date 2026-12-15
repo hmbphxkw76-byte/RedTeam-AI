@@ -546,17 +546,6 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | `20261202-230638-codes-ai300/tools/_evidence_contract.py` | `EvidenceWriterContract` 三成员 `describe/fragment_path/emit`；`emit(step_id, command, output="", **options) -> (path, code, error)`；退码 0/1/2 | `arsenal/storage/evidence_writer.py`（新增 Protocol，禁改技能包内实现） |
 | `20261202-230638-codes-ai300/tools/collect_evidence.py` | `REQUIRED_PIECES = ["确切命令","关键输出","截图"]`；可选两件（AI 交互日志、flag 双通道）+ `SCRIPT_PIECE`；`shot_status ∈ {已提供,待补录,缺失}`；PNG 末 8 字节 IEND / JPEG EOI 校验 | PM-11 §M9 证据分级；PM-12 断言 |
 | `20261202-230638-codes-ai300/tools/verify_evidence.py` | `CHECKS = vrf-01..vrf-09 + proof-single`；`blocking` 阻断 / `missing` 不阻断 / `pending` 关闭 submission_ready；`submission_ready = passed and not pending and vrf-07 is True`；`MAX_ARCHIVE_BYTES = 100*1024*1024` | PM-11 §M9 三态判定；PM-12 §M9 |
-| `20261202-230638-codes-ai300/tools/pyrit_compat/version.py` | `BASELINE_VERSION=1.1.0`、`TARGET_VERSION=1.2.1`、`SUPPORTED_VERSIONS=(1.1.0,1.2.0,1.2.1)`；`Version` 拒绝非数字段、剥 `v` 前缀；`in_range` 闭开区间 | PM-01/PM-02 版本守卫（契约锁定仍为 1.2.1） |
-| `20261202-230638-codes-ai300/tools/pyrit_compat/checker.py` | 退出码 0/2/3；JSON 输出 `ensure_ascii=False, sort_keys=True` | PM-02 §M9 守卫命令形态 |
-| `20261202-230638-codes-ai300/tools/attack_ai_agent/steps.py` | `STEP_SPECS` 稳定标识 aia-01..12、`PATH_STEPS` A/B/C、`FINAL_STEPS`；命令模板目标占位符必须加引号 | PM-03 §M9（与既有 8 step manifest 对齐，追加不改既有 id） |
-| `20261202-230638-codes-ai300/tools/recon_ai/model.py` | `ASSET_FIELDS` 七字段：`asset_id/category/product/version/endpoint/credential_hint/evidence_step`；`Existence` 三值（存在/不存在/不可判定）；7 类组件 | PM-10 §M9；`inventory.json` 契约 |
-| `20261202-230638-codes-ai300/tools/osai_orchestrator/exam_flow.py` | `STAGES` 9 阶段；`REQUIRED_GATES` H1–H6 映射；当前阶段全 PASS 才放行 | PM-10 §M9 campaign 阶段门 |
-| `20261202-230638-codes-ai300/tools/osai_orchestrator/{handoff,tooling,planning,models}.py` | H1–H6 六段交接；`RetryPolicy` 确定性错误零重试；`Planner.MIN_STEPS=3`；`LimitConfig.same_tool_limit=5` | PM-10 §M9；PM-02 重试策略 |
-| `20261202-230638-codes-ai300/tools/report_exam/index.py` | 仅接受 `-real` 真实证据目录；主机键归一化；面板值与 flag 逐字比对 | PM-11 §M9 报告诚实性 |
-| `20261202-230638-codes-ai300/scripts/validate_skill.py` | 七字段 frontmatter（研究提案）；正文四小节；退码 0/1/2；`scoring_unit` 五值 | PM-03/PM-12 偏差登记（默认不启用 profile） |
-| `20261202-230638-codes-ai300/scripts/check_contract_manifest.py` | 四锚点：`contract_version`、`CHANGELOG`、CLI 标志、片段节标题 | PM-01 §M10 契约漂移测试 |
-| `20261202-230638-codes-ai300/scripts/check_token_budget.py` | CJK/全角 ≈1 token/字，其余 ≈4 字符/token；重复块忽略 <240 字符 | PM-12 预算门禁（如启用） |
-| `20261202-230638-codes-ai300/scripts/measure_coverage.py` | `threading.settrace` 计入子线程；失败条件=测试未成功或低于 `--min` | PM-12 §M11 覆盖率命令 |
 | `20261202-222300-skill-contract/scripts/{check_evidence_contract,validate_skill,check_tools_compile}.py` | 契约消费者子集断言、manifest 登记门禁、`--check-missing` | CC-8/CC-9 |
 | `<run>/skills/**/SKILL.md`（20 份） | 五值判定域、三件套/五件套、≤30min 时间盒、请求 ≤12/端口 ≤8、凭证仅存指纹前 8 位、RoE 硬过滤、proof.txt 单次提交、100 分/75 及格 | 各 PM §M9 判定口径 |
 

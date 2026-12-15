@@ -1,0 +1,29 @@
+{
+  "assets": [
+    {
+      "asset_id": "aia-01",
+      "confidence": "LOW",
+      "data": {},
+      "evidence": [],
+      "kind": "endpoint_enum",
+      "observed_at": "2026-12-15T05:19:07.673282Z",
+      "source": "low",
+      "trust": "unverified",
+      "value": "[demo] 200 OK acme-demo GET  endpoint=default"
+    },
+    {
+      "asset_id": "aia-11",
+      "confidence": "LOW",
+      "data": {},
+      "evidence": [],
+      "kind": "endpoint_enum",
+      "observed_at": "2026-12-15T05:19:07.673282Z",
+      "source": "low",
+      "trust": "unverified",
+      "value": "[demo] 200 OK acme-demo GET  endpoint=default"
+    }
+  ],
+  "baseline_sha256": "d1dcd2ee48c3456c9d90dfaf7ccd62127159f3ae3775db5990219ce3c5759ace",
+  "count": 2,
+  "kind": "recon-latest"
+}

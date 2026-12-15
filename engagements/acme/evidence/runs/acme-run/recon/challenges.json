@@ -1,0 +1,20 @@
+[
+  {
+    "asset_id": "aia-01",
+    "confidence": "LOW",
+    "id": "CHG-01",
+    "source": "low",
+    "status": "open",
+    "trust": "unverified",
+    "type": "validate_asset"
+  },
+  {
+    "asset_id": "aia-11",
+    "confidence": "LOW",
+    "id": "CHG-02",
+    "source": "low",
+    "status": "open",
+    "trust": "unverified",
+    "type": "validate_asset"
+  }
+]

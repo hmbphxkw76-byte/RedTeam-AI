@@ -65,7 +65,7 @@ AI 资产清单（组件、暴露面、依赖、证据），供威胁建模与�
   step_id / command / sha256 / timestamp / profile，供报告与复核独立消费。
 - **落盘约定（取证链唯一事实源）**：进入考试/取证链的侦察事件必须写
   `<run_dir>/recon/events.jsonl`（recon CLI `--events-path` 显式指定，
-  `exam/evidence/chain.py:RECON_DIR_NAME` 按此归集）；`evidence/audit/<run_id>/`
+  `scenarios/evidence/chain.py:RECON_DIR_NAME` 按此归集）；`evidence/audit/<run_id>/`
   为 W6 审计台账，仅作侦察计划存证，不入取证链。
 
 ## 实网端点映射基线（2026-12-07 实测，P3/T5）

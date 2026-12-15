@@ -18,10 +18,10 @@ from pathlib import Path
 import pytest
 
 from arsenal.core.cli import main as arsenal_main
-from exam.evidence.chain import build_evidence_chain
-from exam.objectives._common import build_run_args
-from exam.registry import SCENARIOS
-from exam.scenarios.runner import run_scenario
+from scenarios.evidence.chain import build_evidence_chain
+from scenarios.objectives._common import build_run_args
+from scenarios.registry import SCENARIOS
+from scenarios.engine.runner import run_scenario
 
 
 def test_audit_glue_lands_recon_artifacts(tmp_path: Path) -> None:
@@ -85,7 +85,7 @@ def test_runner_rejects_live_for_adapter_scenarios(tmp_path: Path) -> None:
 
 
 def test_exam_cli_live_requires_target(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
-    from exam.cli import main as exam_main
+    from scenarios.cli import main as exam_main
 
     rc = exam_main(["run", "agent-injection", "--live"])
     assert rc == 2
@@ -94,7 +94,7 @@ def test_exam_cli_live_requires_target(tmp_path: Path, capsys: pytest.CaptureFix
 
 def test_exam_cli_live_demo_profile_fails_closed(tmp_path: Path) -> None:
     """The shipped *.yaml.example profile must NOT pass the live gates."""
-    from exam.cli import main as exam_main
+    from scenarios.cli import main as exam_main
 
     rc = exam_main(
         [

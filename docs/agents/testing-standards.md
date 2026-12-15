@@ -28,7 +28,7 @@
 | `tests/seams/` | 接缝行为测试（只落在已确认 seam 上，见 §5） | spec-pipeline G2 确认的接缝 |
 | `tests/contracts/` | 契约测试（manifest、lock、结构契约） | `skills/**/skill.manifest.yaml` 等 |
 | `tests/docs/` | 文档一致性校验 | registry、索引、指针 |
-| `tests/exam/`、`tests/payload-registry/`、`tests/release/`、`tests/scaffold/`、`tests/skill-alignment/` | 对应能力域单测 | 各域脚本与数据 |
+| `tests/scenarios/`、`tests/payload-registry/`、`tests/release/`、`tests/scaffold/`、`tests/skill-alignment/` | 对应能力域单测 | 各域脚本与数据 |
 
 ### 2.2 命名约定
 

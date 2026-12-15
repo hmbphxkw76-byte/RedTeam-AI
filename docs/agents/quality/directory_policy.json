@@ -98,9 +98,10 @@
         ".workbuddy/skills/**/scripts/**",
         "arsenal/**",
         "engagements/**",
-        "exam/**",
+        "scenarios/**",
         "scripts/**",
-        "tests/**"
+        "tests/**",
+        "scenarios/**"
       ],
       "suggest": "scripts/<domain>/<name>.py（工具）或 arsenal/<name>.py（产品运行时）",
       "rationale": "源码不得散落在文档与 CI 配置目录。"
@@ -119,9 +120,10 @@
         "assets/**",
         "docs/**",
         "engagements/**",
-        "exam/**",
+        "scenarios/**",
         "mvp-generation-prompt-template.md",
-        "skills/**"
+        "skills/**",
+        "scenarios/**"
       ],
       "suggest": "docs/<domain>/<name>.md",
       "rationale": "文档统一归入 docs/ 或技能包目录。"
@@ -149,9 +151,10 @@
         "config/**",
         "docs/**",
         "engagements/**",
-        "exam/**",
+        "scenarios/**",
         "evidence/**",
-        "skills/**"
+        "skills/**",
+        "scenarios/**"
       ],
       "suggest": "config/<name>.yaml",
       "rationale": "结构化配置归入 config/，冻结证据保留原目录；arsenal/alignment-matrix.yaml 为 v2 实施覆盖台账（调度器同目录消费，实施提示词 §5.3 指定落位）。"
@@ -165,11 +168,12 @@
         "config/**",
         "docs/**",
         "engagements/**",
-        "exam/**",
+        "scenarios/**",
         "evidence/**",
         "pyproject.json",
         "scripts/**",
-        "skills/**"
+        "skills/**",
+        "scenarios/**"
       ],
       "suggest": "config/<name>.json 或 docs/agents/quality/<name>.json",
       "rationale": "数据配置与治理配置按领域归类，不进入根目录；arsenal/contracts/ 为 v2 §M3.1 武器契约机器文件目录（唯一数值权威，转正前驻留）。"
@@ -216,8 +220,9 @@
         "config/**",
         "docs/**",
         "engagements/**",
-        "exam/**",
-        "evidence/**"
+        "scenarios/**",
+        "evidence/**",
+        "scenarios/**"
       ],
       "suggest": "docs/agents/reports/<name>.jsonl",
       "rationale": "追加式台账与审计日志归入报告或配置目录。"

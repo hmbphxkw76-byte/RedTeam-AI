@@ -31,7 +31,7 @@
 | L3 单测 | 触发面命中时 pytest 全绿 | 退出码 0 | ≤2min |
 | L4 安全 | SEC-SECRETS/DANGEROUS/BINARY 0 命中（@commit-gate-allow 显式放行） | 扫描日志 | ≤10s |
 | L5 提交规范 | Conventional ≤72；wip 分支；钩子已装 | commit msg | ≤5s |
-| L6 治理门 | 16 条 legacy 检查（含 EXAM-PATH-GUARD，GE-05 显式化）+ AGENTS-CHANGE-CONTROL + BOUNDARY-DIRECTIONS 全绿 | 各门 --quiet | ≤2min |
+| L6 治理门 | 16 条 legacy 检查（含 SCENARIOS-PATH-GUARD，GE-05 显式化）+ AGENTS-CHANGE-CONTROL + BOUNDARY-DIRECTIONS 全绿 | 各门 --quiet | ≤2min |
 
 豁免：仅 `skip.allowed_rules` 6 条可跳（理由 ≥8 字符，登记 commit-gate-skip.jsonl）；SEC-*/SCOPE-*/CM-*/LEGACY-* 不可跳。禁止 `--no-verify`。
 
@@ -41,7 +41,7 @@
 
 ## 4. TPL-TESTING
 
-tests/ 九包全发现全绿；改动命中 scripts//tests//arsenal//exam//config//skills//.githooks/ 必跑；新用例只落 G2 已核准 seam；boundary 方向（R1–R6）用例绿；G8 源文档未自带验证程序时按四段式出 validation_report（字段不增删）。跳过 UNIT-TESTS 须带理由登记。
+tests/ 九包全发现全绿；改动命中 scripts//tests//arsenal//scenarios//config//skills//.githooks/ 必跑；新用例只落 G2 已核准 seam；boundary 方向（R1–R6）用例绿；G8 源文档未自带验证程序时按四段式出 validation_report（字段不增删）。跳过 UNIT-TESTS 须带理由登记。
 
 ## 5. TPL-DOC-RETIREMENT
 

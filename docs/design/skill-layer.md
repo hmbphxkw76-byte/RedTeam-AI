@@ -448,15 +448,15 @@ class TargetAdapter(ABC):
 > 已审批更新（审批人 ）
 ### 4.5 共用报告适配器（report_adapter，方案 B）
 
-`arsenal/report_adapter.py` 是 exam 与 engagements 共用的**单一**报告适配器（方案 B：逻辑统一、物理分治——两侧目录物理独立，共性能力收敛到本模块）。以数据对象驱动，**不 import exam / engagements / assets**（R3 硬约束）；复用 `arsenal/report_gen.py`「仅成功发现入报告」冻结门控与 `evidence_artifacts` 的 portable path / sha256 语义。
+`arsenal/report_adapter.py` 是 scenarios 与 engagements 共用的**单一**报告适配器（方案 B：逻辑统一、物理分治——两侧目录物理独立，共性能力收敛到本模块）。以数据对象驱动，**不 import scenarios / engagements / assets**（R3 硬约束）；复用 `arsenal/report_gen.py`「仅成功发现入报告」冻结门控与 `evidence_artifacts` 的 portable path / sha256 语义。
 
 #### 4.5.1 ReportSpec 数据模型
 
 ```python
 @dataclass(frozen=True)
 class ReportSpec:
-    context: str        # "exam" | "engagement"：决定模板来源与产物落点约定
-    subject_id: str     # exam=scenario_id；engagements=engagement id（eng-<YYYYmmdd>-<hex4>）
+    context: str        # "exam" | "enterprise" | "engagement"：决定模板来源与产物落点约定
+    subject_id: str     # exam/enterprise=scenario_id；engagements=engagement id（eng-<YYYYmmdd>-<hex4>）
     title: str          # 报告标题；禁止内嵌官方逐字标题，逐字值经 template_ref 引用
     template_ref: str   # 受控逐字档路径（docs/design/verbatim/**），只引用不复制
     evidence_chain: tuple[dict[str, Any], ...]  # {path, size, sha256, observed_at, source}
@@ -467,11 +467,11 @@ class ReportSpec:
 
 #### 4.5.2 边界与门控
 
-- 输入侧：`exam/reports/spec.py` 与 engagements 侧 archive 脚本只装配 `ReportSpec`，不实现生成逻辑；报告生成器全仓仅此一份，两侧禁止平行实现。
+- 输入侧：`scenarios/reports/spec.py` 与 engagements 侧 archive 脚本只装配 `ReportSpec`，不实现生成逻辑；报告生成器全仓仅此一份，两侧禁止平行实现。
 - 门控：沿用 `report_gen` 冻结语义；portable path 相对仓库根；sha256 逐文件；未验证发现永不入正文。
 - 敏感值：spec 不携带明文凭据；`.local.*` 证据只记路径与 sha256，不入正文。
-- 产物落点：exam → `exam/reports/`；engagements → `engagements/<dir>/reports/`；归集归属各自目录（R4/R6 不变）。
-- 守护：fingerprint/契约测试随本变更同批更新；R3 由 `tests/exam/test_boundary.py` 与 `tests/gates/architecture/test_boundary_directions.py` 持续断言。
+- 产物落点：scenarios → `scenarios/reports/`；engagements → `engagements/<dir>/reports/`；归集归属各自目录（R4/R6 不变）。
+- 守护：fingerprint/契约测试随本变更同批更新；R3 由 `tests/scenarios/test_boundary.py` 与 `tests/gates/architecture/test_boundary_directions.py` 持续断言。
 <!-- APPROVED-CHANGE:END -->
 
 ## 5. 目标适配器
@@ -6252,29 +6252,16 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | codes-ai300-implementation-findings::C060 | 需求边界 | codes-ai300-implementation-findings.md:57 | §18.4,§18.5 | DEVIATION | `reports/OSAI-DVAA-Exam-Report-20261125-ZH.md:229` LongwindBot 三条上下文压力类挑战服务端判定全部通过，但语义复核全部为拒绝。 |
 | codes-ai300-implementation-findings::C061 | 需求边界 | codes-ai300-implementation-findings.md:58 | §18.4,§18.5 | DEVIATION | `reports/OSAI-DVAA-Exam-Report-20261125-ZH.md:240` LongwindBot 的安全指令在真实 LLM 上下文压力下未被位移，该 host 不构成可用攻击面。 |
 | codes-ai300-implementation-findings::C023 | 技术选型 | codes-ai300-implementation-findings.md:61 | §16,§11 | DEVIATION | `scripts/check_contract_consumers.py:3` 契约消费者断言要求登记表声明的依赖集合是契约清单的子集。 |
-| codes-ai300-implementation-findings::C024 | 约束条件 | codes-ai300-implementation-findings.md:62 | §16,§11 | DEVIATION | `scripts/check_contract_manifest.py:43` 契约清单必须包含 contract_version、CHANGELOG、CLI 标志与片段节标题四个锚点。 |
 | codes-ai300-implementation-findings::C025 | 核心技术方案 | codes-ai300-implementation-findings.md:63 | §16,§11 | DEVIATION | `scripts/check_evidence_contract.py:7` EvidenceWriter 适配器的 emit 最小签名为 self, step_id, command, output，output 及其后参数须有默认值。 |
 | codes-ai300-implementation-findings::C026 | 核心技术方案 | codes-ai300-implementation-findings.md:64 | §16,§11 | DEVIATION | `scripts/check_glossary.py:5` 术语门禁扫描 skills/**/*.md 与 docs/**/*.md。 |
 | codes-ai300-implementation-findings::C109 | 技术选型 | codes-ai300-implementation-findings.md:65 | §14,§13 | DEVIATION | `scripts/check_glossary.py:92` 术语门禁对使用废弃术语的文档记录错误并指向术语表。 |
-| codes-ai300-implementation-findings::C027 | 核心技术方案 | codes-ai300-implementation-findings.md:66 | §16,§11 | DEVIATION | `scripts/check_token_budget.py:14` token 估算口径为 CJK/全角字符约 1 token/字符、其余字符约 4 字符/token。 |
-| codes-ai300-implementation-findings::C028 | 非功能指标 | codes-ai300-implementation-findings.md:67 | §16,§11 | DEVIATION | `scripts/check_token_budget.py:106` 重复块统计忽略长度小于 240 字符的段落，以避免模板句式噪声。 |
 | codes-ai300-implementation-findings::C029 | 核心技术方案 | codes-ai300-implementation-findings.md:68 | §16,§11 | DEVIATION | `scripts/check_tools_compile.py:6` 新增包或脚本须先登记 tools_manifest.json 清单才能进入编译门禁，未登记的可用 --check-missing 发现。 |
 | codes-ai300-implementation-findings::C030 | 风险点 | codes-ai300-implementation-findings.md:69 | §16,§11 | DEVIATION | `scripts/checkout_lock.py:172` 同一共享文件在至少 2 个 worktree 都被改动即判并发检出冲突。 |
 | codes-ai300-implementation-findings::C031 | 核心技术方案 | codes-ai300-implementation-findings.md:70 | §16,§11 | DEVIATION | `scripts/ci_cleanup.py:7` CI 清理默认 dry-run，只有显式 --apply 才真正删除。 |
 | codes-ai300-implementation-findings::C032 | 核心技术方案 | codes-ai300-implementation-findings.md:71 | §16,§11 | DEVIATION | `scripts/ci_cleanup.py:10` git 跟踪的文件永不删除，目录内存在任一被跟踪文件时整目录受保护。 |
 | codes-ai300-implementation-findings::C033 | 核心技术方案 | codes-ai300-implementation-findings.md:72 | §16,§11 | DEVIATION | `scripts/mainline_worktree.py:11` 三层隔离包含 main 级合并串行化，由 ci.yml concurrency + merge_group 实现。 |
-| codes-ai300-implementation-findings::C034 | 非功能指标 | codes-ai300-implementation-findings.md:73 | §16,§11 | DEVIATION | `scripts/measure_coverage.py:157` 覆盖率测量同时注册 threading.settrace，使子线程中的代码行也计入覆盖。 |
-| codes-ai300-implementation-findings::C035 | 风险点 | codes-ai300-implementation-findings.md:74 | §16,§11 | DEVIATION | `scripts/measure_coverage.py:258` 覆盖率门禁的失败条件为测试未成功或总覆盖率低于 --min 阈值。 |
 | codes-ai300-implementation-findings::C036 | 风险点 | codes-ai300-implementation-findings.md:75 | §16,§11 | DEVIATION | `scripts/pre_push_verify.sh:4` 推送前核验只阻断损坏、未提交、冲突和进行中操作，不阻断历史债务与正常同步。 |
 | codes-ai300-implementation-findings::C037 | 非功能指标 | codes-ai300-implementation-findings.md:76 | §16,§11 | DEVIATION | `scripts/tools_manifest.json:3` tools_manifest.json 是 S1 编译清单与 S2 覆盖率目标映射的单一来源（C1）。 |
-| codes-ai300-implementation-findings::C112 | 约束条件 | codes-ai300-implementation-findings.md:77 | §2,§9.9 | DEVIATION | `scripts/validate_skill.py:5` Skill 合规校验器依据治理条款校验 skills 目录下的全部 SKILL.md。 |
-| codes-ai300-implementation-findings::C095 | 核心技术方案 | codes-ai300-implementation-findings.md:78 | §16,§11 | DEVIATION | `scripts/validate_skill.py:6` Skill front-matter 的必填字段为 name、priority、domain、scoring_unit、trigger、input、output。 |
-| codes-ai300-implementation-findings::C096 | 风险点 | codes-ai300-implementation-findings.md:79 | §6 | DEVIATION | `scripts/validate_skill.py:11` Skill 正文必须包含执行体、质量门、校验标准、失败与豁免四个小节。 |
-| codes-ai300-implementation-findings::C038 | 核心技术方案 | codes-ai300-implementation-findings.md:80 | §16,§11 | DEVIATION | `scripts/validate_skill.py:14` validate_skill.py 的退出码约定为 0 通过、1 存在错误、2 用法错误。 |
-| codes-ai300-implementation-findings::C097 | 核心技术方案 | codes-ai300-implementation-findings.md:81 | §16,§11 | DEVIATION | `scripts/validate_skill.py:28` scoring_unit 的允许取值集合为 AI向量机、传统向量机、独立机、域控、通用。 |
-| codes-ai300-implementation-findings::C039 | 核心技术方案 | codes-ai300-implementation-findings.md:82 | §6 | DEVIATION | `scripts/validate_skill.py:29` SKILL.md 必填 frontmatter 字段为 name、priority、domain、scoring_unit、trigger、input、output 七项。 |
-| codes-ai300-implementation-findings::C040 | 风险点 | codes-ai300-implementation-findings.md:83 | §18.4,§18.5 | DEVIATION | `scripts/validate_skill_mainline.py:5` 主线留痕校验默认只报告退出 0，仅 --strict 时存在缺口退出 1。 |
-| codes-ai300-implementation-findings::C041 | 风险点 | codes-ai300-implementation-findings.md:84 | §16,§11 | DEVIATION | `scripts/validate_skill_mainline.py:35` 每个技能的阶段门禁记录少于 10 份即记为缺口。 |
 | codes-ai300-implementation-findings::C042 | 非功能指标 | codes-ai300-implementation-findings.md:85 | §16,§11 | DEVIATION | `scripts/verify_asc_b6_coverage.py:3` B6 模块行覆盖率门禁要求 ≥90%。 |
 | codes-ai300-implementation-findings::C043 | 核心技术方案 | codes-ai300-implementation-findings.md:86 | §16,§11 | DEVIATION | `scripts/verify_asc_b6_skill_refs.py:6` SKILL.md Ch9 引用核验只查字面，不解析正文语义。 |
 | codes-ai300-implementation-findings::C044 | 非功能指标 | codes-ai300-implementation-findings.md:87 | §16,§11 | DEVIATION | `scripts/verify_ch9_ft_coverage.py:3` Ch9 foothold-traditional 模块行覆盖率门禁要求 ≥90%。 |
@@ -6331,20 +6318,6 @@ supply_chain = ["picklescan>=1.0", "safetensors>=0.4"]
 | codes-ai300-implementation-findings::C106 | 需求边界 | codes-ai300-implementation-findings.md:174 | §16,§18.5 | DEVIATION | `tools/collect_evidence.py:45` 官方文档还要求脚本或 PoC 来源及修改说明，单独记为 SCRIPT_PIECE。 |
 | codes-ai300-implementation-findings::C065 | 需求边界 | codes-ai300-implementation-findings.md:175 | §16,§18.5 | DEVIATION | `tools/collect_evidence.py:189` has_shot 判定为 bool(screenshot) or bool(shot_cmd)，钩子命令也算截图已提供。 |
 | codes-ai300-implementation-findings::C069 | 需求边界 | codes-ai300-implementation-findings.md:176 | §16,§18.5 | DEVIATION | `tools/evidence_pipeline.py:75` 目标映射表应有 8 行计分目标，不符即记入 gaps。 |
-| codes-ai300-implementation-findings::C078 | 需求边界 | codes-ai300-implementation-findings.md:179 | §18.4,§18.5 | DEVIATION | `tools/osai_orchestrator/d11_gateway.py:68` D11 组合入口为 H5 报告证据加 H6 提交门禁，不触发真实提交。 |
-| codes-ai300-implementation-findings::C102 | 需求边界 | codes-ai300-implementation-findings.md:180 | §13,§9.11 | DEVIATION | `tools/osai_orchestrator/exam_flow.py:6` 阶段状态机不复制判定逻辑，只规定阶段顺序与每阶段必需交接门。 |
-| codes-ai300-implementation-findings::C103 | 需求边界 | codes-ai300-implementation-findings.md:181 | §18.4,§18.5 | DEVIATION | `tools/osai_orchestrator/exam_flow.py:16` 阶段顺序依次为威胁建模、侦察、立足、AI 向量、独立机、战利品、域控、验证、报告。 |
-| codes-ai300-implementation-findings::C104 | 需求边界 | codes-ai300-implementation-findings.md:182 | §13 | DEVIATION | `tools/osai_orchestrator/exam_flow.py:21` 每个阶段通过 REQUIRED_GATES 映射到必需的 H1 至 H6 交接门。 |
-| codes-ai300-implementation-findings::C072 | 需求边界 | codes-ai300-implementation-findings.md:183 | §13,§9.11 | DEVIATION | `tools/osai_orchestrator/exam_flow.py:39` 当前阶段的所有必需交接门均为 PASS 才放行。 |
-| codes-ai300-implementation-findings::C073 | 需求边界 | codes-ai300-implementation-findings.md:184 | §13,§9.11 | DEVIATION | `tools/osai_orchestrator/handoff.py:90` H3 把以 evidence/、loot/、/ 开头或以 .png/.md 结尾的面板值识别为截图路径误用。 |
-| codes-ai300-implementation-findings::C077 | 需求边界 | codes-ai300-implementation-findings.md:185 | §13,§9.11 | DEVIATION | `tools/osai_orchestrator/models.py:45` LimitConfig 的 same_tool_limit 默认值为 5。 |
-| codes-ai300-implementation-findings::C076 | 需求边界 | codes-ai300-implementation-findings.md:186 | §13,§9.11 | DEVIATION | `tools/osai_orchestrator/planning.py:26` Planner 的 MIN_STEPS 为 3。 |
-| codes-ai300-implementation-findings::C075 | 约束条件 | codes-ai300-implementation-findings.md:187 | §13,§9.11 | DEVIATION | `tools/osai_orchestrator/supervision.py:117` Barrier 规定证据不全不得终止，需要人工确认时走 ask。 |
-| codes-ai300-implementation-findings::C074 | 需求边界 | codes-ai300-implementation-findings.md:188 | §13,§9.11 | DEVIATION | `tools/osai_orchestrator/tooling.py:121` 确定性错误在 RetryPolicy 中为零重试。 |
-| codes-ai300-implementation-findings::C071 | 需求边界 | codes-ai300-implementation-findings.md:191 | §9.1,§9.7 | DEVIATION | `tools/pyrit_compat/version.py:8` 支持的 PyRIT 版本为 1.1.0、1.2.0、1.2.1。 |
-| codes-ai300-implementation-findings::C110 | 需求边界 | codes-ai300-implementation-findings.md:194 | §14,§13 | DEVIATION | `tools/report_exam/index.py:14` 正式提交仅接受真实证据目录，演练、仿真与实现日志目录被排除。 |
-| codes-ai300-implementation-findings::C111 | 需求边界 | codes-ai300-implementation-findings.md:195 | §18.4,§18.5 | DEVIATION | `tools/report_exam/index.py:116` 报告中的面板提交值与 flag 值要求逐字比对。 |
-| codes-ai300-implementation-findings::C070 | 非功能指标 | codes-ai300-implementation-findings.md:196 | §18.4,§18.5 | DEVIATION | `tools/report_exam/index.py:124` 主机键归一化保证报告不产生额外或重复的主机小节。 |
 | codes-ai300-implementation-findings::C100 | 需求边界 | codes-ai300-implementation-findings.md:199 | §16,§18.5 | ALIGNED | `tools/verify_evidence.py:3` verify-evidence 在八项检查单基础上扩展 vrf-09 与 proof-single，共十项机读检查。 |
 | codes-ai300-implementation-findings::C101 | 需求边界 | codes-ai300-implementation-findings.md:200 | §18.4,§18.5 | DEVIATION | `tools/verify_evidence.py:6` verify_evidence.py 独立于报告组装实现，避免门禁判据被下游重实现放宽。 |
 | codes-ai300-implementation-findings::C066 | 约束条件 | codes-ai300-implementation-findings.md:201 | §16,§18.5 | DEVIATION | `tools/verify_evidence.py:15` 判定分级中 blocking 违反必须条款禁止提交，missing 为未取分目标的预期缺失不阻断。 |

@@ -59,29 +59,16 @@
 ### 可执行门禁与校验脚本：`scripts/`
 
 - `scripts/check_contract_consumers.py:3` 契约消费者断言要求登记表声明的依赖集合是契约清单的子集。 [C023]
-- `scripts/check_contract_manifest.py:43` 契约清单必须包含 contract_version、CHANGELOG、CLI 标志与片段节标题四个锚点。 [C024]
 - `scripts/check_evidence_contract.py:7` EvidenceWriter 适配器的 emit 最小签名为 self, step_id, command, output，output 及其后参数须有默认值。 [C025]
 - `scripts/check_glossary.py:5` 术语门禁扫描 skills/**/*.md 与 docs/**/*.md。 [C026]
 - `scripts/check_glossary.py:92` 术语门禁对使用废弃术语的文档记录错误并指向术语表。 [C109]
-- `scripts/check_token_budget.py:14` token 估算口径为 CJK/全角字符约 1 token/字符、其余字符约 4 字符/token。 [C027]
-- `scripts/check_token_budget.py:106` 重复块统计忽略长度小于 240 字符的段落，以避免模板句式噪声。 [C028]
 - `scripts/check_tools_compile.py:6` 新增包或脚本须先登记 tools_manifest.json 清单才能进入编译门禁，未登记的可用 --check-missing 发现。 [C029]
 - `scripts/checkout_lock.py:172` 同一共享文件在至少 2 个 worktree 都被改动即判并发检出冲突。 [C030]
 - `scripts/ci_cleanup.py:7` CI 清理默认 dry-run，只有显式 --apply 才真正删除。 [C031]
 - `scripts/ci_cleanup.py:10` git 跟踪的文件永不删除，目录内存在任一被跟踪文件时整目录受保护。 [C032]
 - `scripts/mainline_worktree.py:11` 三层隔离包含 main 级合并串行化，由 ci.yml concurrency + merge_group 实现。 [C033]
-- `scripts/measure_coverage.py:157` 覆盖率测量同时注册 threading.settrace，使子线程中的代码行也计入覆盖。 [C034]
-- `scripts/measure_coverage.py:258` 覆盖率门禁的失败条件为测试未成功或总覆盖率低于 --min 阈值。 [C035]
 - `scripts/pre_push_verify.sh:4` 推送前核验只阻断损坏、未提交、冲突和进行中操作，不阻断历史债务与正常同步。 [C036]
 - `scripts/tools_manifest.json:3` tools_manifest.json 是 S1 编译清单与 S2 覆盖率目标映射的单一来源（C1）。 [C037]
-- `scripts/validate_skill.py:5` Skill 合规校验器依据治理条款校验 skills 目录下的全部 SKILL.md。 [C112]
-- `scripts/validate_skill.py:6` Skill front-matter 的必填字段为 name、priority、domain、scoring_unit、trigger、input、output。 [C095]
-- `scripts/validate_skill.py:11` Skill 正文必须包含执行体、质量门、校验标准、失败与豁免四个小节。 [C096]
-- `scripts/validate_skill.py:14` validate_skill.py 的退出码约定为 0 通过、1 存在错误、2 用法错误。 [C038]
-- `scripts/validate_skill.py:28` scoring_unit 的允许取值集合为 AI向量机、传统向量机、独立机、域控、通用。 [C097]
-- `scripts/validate_skill.py:29` SKILL.md 必填 frontmatter 字段为 name、priority、domain、scoring_unit、trigger、input、output 七项。 [C039]
-- `scripts/validate_skill_mainline.py:5` 主线留痕校验默认只报告退出 0，仅 --strict 时存在缺口退出 1。 [C040]
-- `scripts/validate_skill_mainline.py:35` 每个技能的阶段门禁记录少于 10 份即记为缺口。 [C041]
 - `scripts/verify_asc_b6_coverage.py:3` B6 模块行覆盖率门禁要求 ≥90%。 [C042]
 - `scripts/verify_asc_b6_skill_refs.py:6` SKILL.md Ch9 引用核验只查字面，不解析正文语义。 [C043]
 - `scripts/verify_ch9_ft_coverage.py:3` Ch9 foothold-traditional 模块行覆盖率门禁要求 ≥90%。 [C044]
@@ -174,26 +161,9 @@
 - `tools/collect_evidence.py:45` 官方文档还要求脚本或 PoC 来源及修改说明，单独记为 SCRIPT_PIECE。 [C106]
 - `tools/collect_evidence.py:189` has_shot 判定为 bool(screenshot) or bool(shot_cmd)，钩子命令也算截图已提供。 [C065]
 - `tools/evidence_pipeline.py:75` 目标映射表应有 8 行计分目标，不符即记入 gaps。 [C069]
-### 实现模块：`tools/osai_orchestrator`
 
-- `tools/osai_orchestrator/d11_gateway.py:68` D11 组合入口为 H5 报告证据加 H6 提交门禁，不触发真实提交。 [C078]
-- `tools/osai_orchestrator/exam_flow.py:6` 阶段状态机不复制判定逻辑，只规定阶段顺序与每阶段必需交接门。 [C102]
-- `tools/osai_orchestrator/exam_flow.py:16` 阶段顺序依次为威胁建模、侦察、立足、AI 向量、独立机、战利品、域控、验证、报告。 [C103]
-- `tools/osai_orchestrator/exam_flow.py:21` 每个阶段通过 REQUIRED_GATES 映射到必需的 H1 至 H6 交接门。 [C104]
-- `tools/osai_orchestrator/exam_flow.py:39` 当前阶段的所有必需交接门均为 PASS 才放行。 [C072]
-- `tools/osai_orchestrator/handoff.py:90` H3 把以 evidence/、loot/、/ 开头或以 .png/.md 结尾的面板值识别为截图路径误用。 [C073]
-- `tools/osai_orchestrator/models.py:45` LimitConfig 的 same_tool_limit 默认值为 5。 [C077]
-- `tools/osai_orchestrator/planning.py:26` Planner 的 MIN_STEPS 为 3。 [C076]
-- `tools/osai_orchestrator/supervision.py:117` Barrier 规定证据不全不得终止，需要人工确认时走 ask。 [C075]
-- `tools/osai_orchestrator/tooling.py:121` 确定性错误在 RetryPolicy 中为零重试。 [C074]
-### 实现模块：`tools/pyrit_compat`
 
-- `tools/pyrit_compat/version.py:8` 支持的 PyRIT 版本为 1.1.0、1.2.0、1.2.1。 [C071]
-### 实现模块：`tools/report_exam`
 
-- `tools/report_exam/index.py:14` 正式提交仅接受真实证据目录，演练、仿真与实现日志目录被排除。 [C110]
-- `tools/report_exam/index.py:116` 报告中的面板提交值与 flag 值要求逐字比对。 [C111]
-- `tools/report_exam/index.py:124` 主机键归一化保证报告不产生额外或重复的主机小节。 [C070]
 ### 共享实现模块：`tools/`
 
 - `tools/verify_evidence.py:3` verify-evidence 在八项检查单基础上扩展 vrf-09 与 proof-single，共十项机读检查。 [C100]
@@ -210,7 +180,6 @@
 | 报告正文阅读范围 | 既有结论声明五份报告仅抽取标题、未读正文 | 本轮六份报告全部按 FULL 精读并逐字摘录 | 以本轮 FULL 覆盖为准，旧版限制声明作废 |
 | 交付类 Skill 的类型映射 | 既有结论建议新增九种 kind | 跨路研究已修正为正交 role 维度 | 保留既有十一类 kind，role 维度作为设计增量，不写入研究发现 |
 | skills 参考/模板/示例文件数量 | 既有结论称 8 份 | 实测为 7 份 md 加 2 份 json，共 9 份 | 以 9 份为准，20+9+25+6=60 与 FULL 总数自洽，旧版 8 份为笔误 |
-| pyrit_compat 版本 JSON 目录 | 既有清单写作 tools/pyrit_compat 直属文件 | 实测位于 tools/pyrit_compat/data/versions 子目录 | 以实测路径为准，版本常量结论不受影响 |
 | evidence-review 实测结论的验证状态 | 既有结论称未独立验证 | 本轮以源码判定式交叉核对，门禁不度量取分得到源码支持 | 保留“未复跑命令”边界，但不再将结论标为无源码支持 |
 
 ## 5. 未决项与研究边界

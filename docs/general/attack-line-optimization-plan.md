@@ -57,7 +57,7 @@ GE-01 三手动 workflow 合并（覆盖 diff=∅ 前置）；GE-02 登记单点
 
 1. **治理三项**：通道 D 固定开销实测 ≤52.5 min（基线 75 min，降幅 ≥30%；静态预估 ≈43 min）；覆盖集合 diff = ∅（GE-05 为 +1 显式化）；P0 门禁依赖抽查 ≥5 条有对应控制点。
 2. **攻击线指标**：AR-01 映射解析一致；AR-02 复现性（3 次重跑 verdict 一致）+ evade 语义执行；AR-03 dispatch 通过 + 哈希登记；AR-05 聚合对账一致；AR-06/09 验证报告。
-3. **测试方法**：既有 pytest 分包（gates/seams/contracts/skill-alignment/exam/boundary/docs）+ 新用例仅落 G2 核准接缝；CI required 5 检查绿为合并前置；离线 demo 全绿为出证前置。
+3. **测试方法**：既有 pytest 分包（gates/seams/contracts/skill-alignment/scenarios/boundary/docs）+ 新用例仅落 G2 核准接缝；CI required 5 检查绿为合并前置；离线 demo 全绿为出证前置。
 4. **回退规则**：任一验证不过回产生缺项阶段修复重验，禁止带病前进（HF 规则同源）。
 
 ## 7. 风险控制与合规边界
@@ -73,7 +73,7 @@ GE-01 三手动 workflow 合并（覆盖 diff=∅ 前置）；GE-02 登记单点
 
 - **授权边界**：engagements UNSIGNED 零攻击零探测；研究/验证阶段仅离线 fake 后端 + *.yaml.example；live 仅限已签署授权目标且过 verify_live_mode 三重门。
 - **数据边界**：靶机实测值脱敏 + @target-value-observed 放行审计；考试明文禁令（SHA256 封存不属密文）；SEC-SECRETS 全量；.local.* 不入库。
-- **隔离红线**：BOUNDARY-DIRECTIONS R1–R6（arsenal/exam/engagements 方向与客户隔离）；EXAM-PATH-GUARD R1–R4 归集。
+- **隔离红线**：BOUNDARY-DIRECTIONS R1–R6（arsenal/scenarios/engagements 方向与客户隔离）；EXAM-PATH-GUARD R1–R4 归集。
 - **治理红线**：不删 LEGACY-* 规则与确认点；新增检验走覆盖集合不变式；确认前产物停留 .planning/。
 - **技术风险**：AR-02 网关须保持 demo 确定性（禁引入随机性）；AR-06 桥接失败降级路径已由 backends.py fail-loud 语义兜底。
 

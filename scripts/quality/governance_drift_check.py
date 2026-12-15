@@ -35,12 +35,12 @@ REQUIRED_TRIGGER_PATHS = (
     "scripts/",
     "tests/",
     "arsenal/",
-    "exam/",
+    "scenarios/",
     "config/",
     "skills/",
     ".githooks/",
 )
-REQUIRED_FO02_ALLOWED = ("arsenal/**", "engagements/**", "exam/**")
+REQUIRED_FO02_ALLOWED = ("arsenal/**", "engagements/**", "scenarios/**")
 DIR_WHITELIST = {".git", ".planning", ".reports", ".venv", ".workbuddy", "evidence", ".idea"}
 EXT_WHITELIST = {
     ".txt", ".tmpl", ".toml", ".ps1", ".html", ".gitkeep",
@@ -121,10 +121,10 @@ def check_da(root: Path, cg: dict[str, Any], dp: dict[str, Any], sp: dict[str, A
         if path_ not in fo02:
             f.append(f"D-A FO-02.allowed 缺少 {path_}")
     for fo_id, needed in (
-        ("FO-03", ("engagements/**", "exam/**")),
-        ("FO-05", ("assets/**", "engagements/**", "exam/**")),
-        ("FO-06", ("engagements/**", "exam/**")),
-        ("FO-10", ("engagements/**", "exam/**")),
+        ("FO-03", ("engagements/**", "scenarios/**")),
+        ("FO-05", ("assets/**", "engagements/**", "scenarios/**")),
+        ("FO-06", ("engagements/**", "scenarios/**")),
+        ("FO-10", ("engagements/**", "scenarios/**")),
     ):
         allowed = set(fo.get(fo_id, {}).get("allowed", []))
         for path_ in needed:

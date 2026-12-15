@@ -33,7 +33,7 @@
 
 | 类型 | 覆盖 | 允许处置 | 禁止处置 |
 |---|---|---|---|
-| T0 常青根契约/导航/术语表 | AGENTS.md、README.md、GLOSSARY.md、docs/README.md、evidence/exam/README.md | —（仅随独立 ADR 整体重构） | 全部 |
+| T0 常青根契约/导航/术语表 | AGENTS.md、README.md、GLOSSARY.md、docs/README.md、evidence/scenarios/README.md | —（仅随独立 ADR 整体重构） | 全部 |
 | T0b 豁免组 | 根级 MVP 模板（L1 SSOT）、prompt-audit 冻结原文 | —（随源同批处置） | 独立处置 |
 | T1 ADR | docs/adr/ | 废弃、归档 | 清理（永久） |
 | T2 治理规范/标准/手册 | docs/agents/ | 废弃 → 归档 → 清理 | — |

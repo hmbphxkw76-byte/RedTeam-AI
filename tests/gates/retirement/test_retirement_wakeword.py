@@ -57,6 +57,6 @@ def test_readme_s4_has_bitui_rows():
     assert "retirement-coverage-ledger.md" in readme, "docs/README.md §4 缺少退役台账路径"
 
 
-def test_full_prompt_and_thin_wrapper_exist():
+def test_full_prompt_and_authority_exist():
     assert (REPO_ROOT / "docs/agents/prompts/wake-words/bitui-retirement-pipeline.md").is_file()
-    assert (REPO_ROOT / ".workbuddy/skills/bitui/SKILL.md").is_file()
+    assert (REPO_ROOT / "docs/agents/document-retirement-policy.md").is_file()

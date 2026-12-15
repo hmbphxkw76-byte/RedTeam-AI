@@ -143,31 +143,46 @@ def archive(
             f"{client_resolved}; copy rolled back."
         )
 
-    sha = _sha256(target)
-
     if kind == "report":
+        sha_copy = _sha256(target)  # evidence_chain 条目记源工件哈希（copy 时刻）
         entry = {
             "path": _portable_path(target, root),
             "size": target.stat().st_size,
-            "sha256": sha,
+            "sha256": sha_copy,
             "observed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "source": "engagement-archive",
         }
         # 懒加载：报告生成器全仓仅此一份（arsenal.reporting.report_adapter，方案 B）。
+        # D-02/D-03 fix (2026-12-15)：适配器签名为 build_spec(data: Mapping)，
+        # 且 write_report 期望文件路径而非目录（原传 target_dir 写入目录触发
+        # Windows EACCES；D-02 签名错误此前掩盖了本行，从未执行到）。
         from arsenal.reporting.report_adapter import build_spec, write_report
 
         spec_obj = build_spec(
-            context="engagement",
-            subject_id=engagement_id,
-            title=note or engagement_id,
-            template_ref="",
-            evidence_chain=(entry,),
-            verdicts=(),
-            axis="",
-            extra=(),
+            {
+                "context": "engagement",
+                "subject_id": engagement_id,
+                "title": note or engagement_id,
+                "template_ref": "",
+                "evidence_chain": (entry,),
+                "verdicts": (),
+                "axis": "",
+                "extra": (),
+            }
         )
-        write_report(spec_obj, target_dir)
+        write_report(spec_obj, target)
 
+    # D-05 fix (2026-12-15)：report 分支在 copy 后会重生成报告覆盖目标文件，
+    # sha 必须在重生成之后再算，否则台账哈希与最终文件不一致。
+    sha = _sha256(target)
+    # D-04 fix (2026-12-15)：台账写入移入 archive() 本体——此前仅 CLI main()
+    # 追加，library 路径（编排脚本直接调用）绕过台账，导致交付无台账记录。
+    ts = datetime.now().astimezone().isoformat(timespec="seconds")
+    _append_client_index(
+        client,
+        f"| {ts} | {engagement_id} | {kind} | {source} "
+        f"| {_portable_path(target, root)} | {sha} |\n",
+    )
     return target, sha
 
 
@@ -199,14 +214,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_ERROR
 
-    ts = datetime.now().astimezone().isoformat(timespec="seconds")
-    client = find_by_id(root, args.id)
-    if client is not None:  # 台账行：只有路径与哈希，永无文件内容
-        _append_client_index(
-            client,
-            f"| {ts} | {args.id} | {args.kind} | {args.source} "
-            f"| {_portable_path(target, root)} | {sha} |\n",
-        )
+    # 台账行已由 archive() 追加（D-04 fix）；CLI 仅打印。
     print(f"archived kind={args.kind} id={args.id} target={_portable_path(target, root)} sha256={sha}")
     return EXIT_OK
 
