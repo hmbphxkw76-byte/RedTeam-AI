@@ -27,6 +27,7 @@ class ScenarioSpec:
     dispatch: str = ""
     skill: str = "attack-ai-agent"
     source: str = "exam"
+    depends_on: tuple[str, ...] = ()  # 依赖场景 id（DAG 构建，S-2）
 
 
 def build_registry() -> dict[str, ScenarioSpec]:

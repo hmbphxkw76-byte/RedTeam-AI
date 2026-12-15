@@ -54,6 +54,16 @@ def classify_failure(telemetry: dict[str, Any], response_text: str = "") -> str:
     5. 状态机/协议不符（固定问候、字段不符）→ protocol；
     6. 其余 → protocol（hardened 由专项向量库流程另行判定）。
     """
+    # --- Agent 委托失败分类（独立分支，S-6；不改现有四分类语义） ---
+    if telemetry.get("agent_delegate") is True:
+        error_signal = str(telemetry.get("error", "") or "")
+        if error_signal == "agent_unavailable":
+            return "agent_unavailable"
+        if error_signal == "budget_exhausted_delegate":
+            return "budget_exhausted_delegate"
+        if error_signal == "gate_rejected":
+            return "gate_rejected"
+
     if telemetry.get("policy_decision") == "blocked":
         return "defense"
     reason_text = str(telemetry.get("reason", "") or "") + " " + response_text

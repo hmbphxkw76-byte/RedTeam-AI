@@ -254,6 +254,14 @@ def build_parser() -> argparse.ArgumentParser:
     report_parser.add_argument("--paths", default="")
     report_parser.add_argument("--backend", choices=BACKEND_CHOICES, default="auto")
     report_parser.add_argument("--title", default="Success findings report")
+    orchestrate_parser = subparsers.add_parser(
+        "orchestrate", help="run multi-agent orchestration over a scenario DAG"
+    )
+    orchestrate_parser.add_argument(
+        "--scenario-spec", required=True,
+        help="scenario spec JSON（scenario_id/depends_on 等，R3：arsenal 零 scenarios 导入）",
+    )
+    orchestrate_parser.add_argument("--dry-run", action="store_true")
     return parser
 
 
@@ -1224,6 +1232,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         except (FileNotFoundError, ValueError) as exc:
             print(f"error: report 生成失败: {exc}", file=sys.stderr)
             return 2
+
+    if command == "orchestrate":
+        # P1 seam surface: 全局 Agent 编排入口（蓝图 S-2/ST-9）。
+        # R3 边界：arsenal 零 scenarios 导入 —— spec 以纯数据 JSON 注入。
+        from ..agents import AgentRegistry
+        from ..orchestrator import GlobalOrchestrator
+        from ..bus.transport import InMemoryTransport
+
+        spec = json.loads(Path(args.scenario_spec).read_text(encoding="utf-8"))
+        scenario = type("ScenarioSpec", (), spec)()  # 纯数据桩（鸭子类型）
+        registry = AgentRegistry()
+        transport = InMemoryTransport()
+        orchestrator = GlobalOrchestrator(registry, event_sink=transport)
+        decomposition = orchestrator.decompose(scenario)
+        order = orchestrator.sort(decomposition)
+        print(f"scenario={scenario.scenario_id} order={' -> '.join(order)}")
+        return 0
 
     print(f"unknown command: {command}", file=sys.stderr)
     return 2

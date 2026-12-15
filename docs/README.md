@@ -62,6 +62,7 @@
 |---|---|---|---|
 | 架构设计（Skill 层、四层边界、Trace、判定 DSL） | `design/skill-layer.md` | 输入：`research/*-findings.md`、`research/skill-layer-enhancement-design.md`；派生：`design/alignment/reports/**`、`skill-layer.md` §20 托管区块 | §20 是生成区块，禁止手改；研究主张经 `registry.json` 映射 |
 | MVP 生成规范（D/F/M/BC/B 条款） | `mvp-generation-prompt-template.md`（仓库根，2026-12-04 F1 迁根） | 冻结：`design/verbatim/` 同名副本；台账：`agents/quality/mvp-template-coverage-ledger.md` | 条款变更须走独立 spec-change 并重冻结 |
+| 全局 Agent 编排架构（P1 核心层落地） | `design/verbatim/global-agent-orchestration-final-solution-closed-loop-20261215.md`（G1 冻结副本，权威源在 `.planning/`） | 流水线：`agents/spec-implementation-pipeline.md` G0–G9；台账：`agents/quality/` 五联台账 | ST-3~ST-9 契约字段与验收项以冻结副本为准；tracker issue #382 |
 | 文档 → 代码落地流水线（G0–G9） | `agents/spec-implementation-pipeline.md` | 运行手册：`agents/quality/spec-pipeline-implementation-manual.md`；提示词：`agents/prompts/spec-pipeline-master.md` 等；校验：`…-verification-checklist.md`；门禁配置：`agents/quality/spec_pipeline_policy.json` | 运行手册是同一流水线的操作视图，编号 S0–S11，不得与 G 编号并用 |
 | 研究 → 设计对齐与变更分流 | `agents/research-design-alignment.md` | 规则：`design/alignment/validation-rules.md`；配置：`design/alignment/{routing_rules,policy,owners}.json`；变更分类报告：`design/alignment/reports/change-classification.*` | 原同步工作流存根已并入本文 §8（2026-12-04 F2 删除） |
 | 唤醒词：必研（研究 G1–G5） | `agents/prompts/wake-words/biyan-research-pipeline.md` | 权威：`agents/prompts/wake-words/biyan-research-pipeline.md` | 全文粘贴到会话首位即可跨 IDE 使用 |

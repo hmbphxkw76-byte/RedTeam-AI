@@ -32,6 +32,11 @@ RUN_EVENT_TYPES: tuple[str, ...] = (
     "cleanup",
 )
 
+# BUS 事件命名空间引用（蓝图 S-3；独立常量，不进 CoT 管道，C-10）
+BUS_EVENT_TYPES: tuple[str, ...] = (
+    "agent", "delegate", "budget", "asset", "evasion", "defense", "task",
+)
+
 _SENSITIVE_KEY_PARTS: tuple[str, ...] = (
     "token",
     "secret",
