@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""封存并校验本地明文考试报告，防止被意外覆盖。
+"""封存并校验本地明文场景报告，防止被意外覆盖。
 
 封存文件只含文件名、大小、SHA256 与时间，不含凭据值本身；且被 .gitignore 排除。
 默认拒绝覆盖已有封存，必须显式 --rotate 才可重新封存。
@@ -21,7 +21,7 @@ except AttributeError:
     pass
 
 ROOT = Path(__file__).resolve().parents[2]
-EXAM_DIR = ROOT / "exam" / "evidence"
+EXAM_DIR = ROOT / "scenarios" / "evidence"
 SEAL = EXAM_DIR / ".seal.local.json"
 PATTERNS = ("*.local.md", "*.local.txt", "*.local.json")
 
@@ -46,15 +46,15 @@ def sha256(path: Path) -> str:
 
 
 def seal(root: Path, rotate: bool) -> int:
-    exam = root / "exam" / "evidence"
-    target = exam / ".seal.local.json"
+    scenarios = root / "scenarios" / "evidence"
+    target = scenarios / ".seal.local.json"
     if target.exists() and not rotate:
         print(f"[seal] 已有封存文件，拒绝覆盖：{target.relative_to(root).as_posix()}")
         print("[seal] 确认变更内容后使用 --rotate 重新封存")
         return 1
     files: list[Path] = []
     for pattern in PATTERNS:
-        files.extend(p for p in exam.glob(pattern) if p.name != target.name)
+        files.extend(p for p in scenarios.glob(pattern) if p.name != target.name)
     records = []
     for path in sorted(set(files)):
         if not path.is_file():
@@ -71,8 +71,8 @@ def seal(root: Path, rotate: bool) -> int:
 
 
 def verify(root: Path) -> int:
-    exam = root / "exam" / "evidence"
-    target = exam / ".seal.local.json"
+    scenarios = root / "scenarios" / "evidence"
+    target = scenarios / ".seal.local.json"
     if not target.exists():
         print("[seal] 未找到封存文件，请先执行 seal")
         return 1
