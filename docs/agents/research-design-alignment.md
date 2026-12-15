@@ -17,7 +17,7 @@
 |---|---|
 | 研究执行者 | 产出带 `[Cnnn]` 台账标记的研究文档；维护运行包与 manifest.outputs 登记 |
 | 架构负责人 | 审核 `routing_rules.json` 的章节路由；确认设计章节是否充分表达研究结论；审批基线变更 |
-| 工具（design_alignment.py） | 抽取条目、生成 registry、物化追溯矩阵、逐项校验、生成差异报告 |
+| 工具（原 design_alignment.py，已随 PR #367 退役） | 抽取条目、生成 registry、物化追溯矩阵、逐项校验、生成差异报告（职责由 arch gate AC-003 承接） |
 | CI 门 | 在提交/合并/发布节点执行非破坏性 `verify`，非零退出即阻断 |
 
 ## 3. 输入与输出契约
@@ -45,7 +45,7 @@
 
 ### S0 — 研究输入冻结
 
-- 前置：`research_gate.py` 终判 PASS；研究文档已在 manifest.outputs 登记或显式豁免。
+- 前置：研究治理门终判 PASS（原 `research_gate.py` 已随 PR #367 退役，覆盖校验由 commit-gate L6 的 LEGACY-RESEARCH 规则承担）；研究文档已在 manifest.outputs 登记或显式豁免。
 - 判定：未通过则停止，不进入架构设计。
 - 说明：`skill-layer-enhancement-design.md` 当前为 `unmanaged`，校验器给出 `DOC-UNREGISTERED` 提示，不阻断；架构负责人应在下次运行包中登记。
 
@@ -117,23 +117,21 @@
 - [ ] 差异报告（HTML）已生成并随提交归档；新增偏差均已在目标章节落地或经评审写入基线。
 - [ ] CI 的必需检查 `commit-gate / verify` 为通过状态（含 `LEGACY-DESIGN-ALIGN`）。
 
-研究资料变更后的分流、审批与 design 更新机制见本文 §8：CI 只做分类与通知，所有更新均由开发者在本地经 `design_guard` 审批后执行。
+研究资料变更后的分流、审批与 design 更新机制见本文 §8：CI 只做分类与通知，所有更新均由开发者在本地经原生审批系统（`docs/design/approval/`，原 `design_guard.py` 已随 PR #367 退役）审批后执行。
 
 ## 6. 标准命令
 
+> **工具退役说明（2026-12-15）**：原一键同步与校验工具（`design_alignment.py`、
+> `run_design_alignment.sh/.bat`）随 PR #367（`aa05260`）退役 `.workbuddy/skills/research/`
+> 目录一并删除，原命令全部失效。对齐校验职责由 `architecture_consistency_gate.py`
+> 的 AC-003 规则与 commit-gate 的 L6 路径门禁在 CI 与本地提交链路承接；本节历史命令
+> 仅作流程口径记录，不可再执行。
+
 ```bash
-# 一键同步 + 校验（研究变更后必跑）
-sh scripts/alignment/run_design_alignment.sh
-scripts\run_design_alignment.bat
-
-# 仅校验（CI 与 pre-commit 使用，非破坏性）
-python .workbuddy/skills/research/scripts/alignment/design_alignment.py verify --root .
-
-# 严格校验（忽略基线，要求 100% 覆盖）
-sh scripts/alignment/run_design_alignment.sh --strict
-
-# 评审后重建基线
-python .workbuddy/skills/research/scripts/alignment/design_alignment.py baseline --root .
+# 以下命令已随 PR #367 退役，仅保留流程口径：
+# sh scripts/alignment/run_design_alignment.sh          # 一键同步 + 校验
+# python .workbuddy/skills/research/scripts/alignment/design_alignment.py verify --root .
+# python .workbuddy/skills/research/scripts/alignment/design_alignment.py baseline --root .
 ```
 
 ## 7. 当前状态（2026-12-02）
@@ -148,6 +146,12 @@ python .workbuddy/skills/research/scripts/alignment/design_alignment.py baseline
 写到哪里。原文已并入本节，原文件转为重定向存根。
 
 ### 8.1 触发与分流
+
+> **工作流退役说明（2026-12-15）**：原触发本节的 `research-to-design-sync.yml`
+> workflow 已随 PR #367（`aa05260`）删除——其 classify 步骤引用的
+> `classify_research_change.py` 已退役，链路全断。本节保留分流与审批规则作为
+> 流程口径；`docs/research/**` 变更的覆盖校验由 commit-gate L6（LEGACY-RESEARCH）
+> 与 directory gate 承接。
 
 - **触发**：`docs/research/**` 发生 push 或 pull request；CI 计算自基线提交以来的 unified diff。
 - **分流**：`classify_research_change.py` 识别变更类型，输出可审计的分类报告。

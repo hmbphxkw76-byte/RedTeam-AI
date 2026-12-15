@@ -89,18 +89,6 @@
   ],
   "scripts": [
     {
-      "path": "scripts/alignment/run_design_alignment.bat",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "Windows 对齐门入口"
-    },
-    {
-      "path": "scripts/alignment/run_design_alignment.sh",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "POSIX 对齐门入口"
-    },
-    {
       "path": "scripts/branching/apply_remote_policy.py",
       "kind": "python",
       "owner": "T14",
@@ -435,18 +423,6 @@
       "kind": "python",
       "owner": "T15",
       "purpose": "发布说明生成"
-    },
-    {
-      "path": "scripts/research/run_research_design_sync.bat",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "Windows 研究同步入口"
-    },
-    {
-      "path": "scripts/research/run_research_design_sync.sh",
-      "kind": "launcher",
-      "owner": "T14",
-      "purpose": "POSIX 研究同步入口"
     },
     {
       "path": "scripts/scaffold/new_path.py",

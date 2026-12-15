@@ -399,10 +399,9 @@ arsenal report --skill X --target X --objective X --output X
 | 10 | `python scripts/quality/spec_pipeline_gate.py --root . --quiet` | 终判 PASS，退出码 0 |
 | 11 | `python scripts/quality/commit_gate.py run --range <BASE>..HEAD`（无提交改动用 `run --stage pre-commit`） | 退出码 0；BLOCK=0；跳过有理由与审计 |
 | 12 | `python scripts/quality/architecture_consistency_gate.py --root . --quiet` | 退出码 0；阻断=0；外部登记项说明有效 |
-| 13 | `sh scripts/alignment/run_design_alignment.sh` | 退出码 0；`policy.json` 十项 blocking_rules 命中=0 |
-| 14 | `python -m arsenal run --skill attack-ai-agent --demo --paths A --payload-variant <已注册键> --payload-param <键=值> --output <tmp>/run-V` | 退出码 0；产物带 core/variant/rendered 哈希；未注册键/固定载荷变体 fail-closed |
-| 15 | `python -m arsenal skills --root .` | 退出码 0；列出 `attack-ai-agent`，steps=8；无 `aic-02` 笔误 id |
-| 16 | `python -m arsenal report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 退出码 0；只写入既有 run 目录；报告含 path/size/hash 表且发现数=已验证数 |
+| 13 | `python -m arsenal run --skill attack-ai-agent --demo --paths A --payload-variant <已注册键> --payload-param <键=值> --output <tmp>/run-V` | 退出码 0；产物带 core/variant/rendered 哈希；未注册键/固定载荷变体 fail-closed |
+| 14 | `python -m arsenal skills --root .` | 退出码 0；列出 `attack-ai-agent`，steps=8；无 `aic-02` 笔误 id |
+| 15 | `python -m arsenal report --skill attack-ai-agent --target config/targets/lab-aivp.yaml.example --objective "验证注入标记可达" --backend fake --output <既有 run 目录>` | 退出码 0；只写入既有 run 目录；报告含 path/size/hash 表且发现数=已验证数 |
 
 > 命令 8 的「AST 空实现扫描」无独立脚本时，以 `python -m compileall -q arsenal` + `tests/seams/test_compiler_seam.py` / `tests/test_payload-registry/` 中对公共函数非空行为的断言等价覆盖；不得只写「已检查 AST」。
 

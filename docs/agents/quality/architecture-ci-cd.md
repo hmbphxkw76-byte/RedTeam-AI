@@ -10,8 +10,7 @@
 | `commit-gate.yml` | PR 四类事件、全分支 push | `verify`（L0–L6 门禁） | `contents: read` | 是：`commit-gate / verify` |
 | `branch-guard.yml` | PR、全分支 push、`v*` 标签 | `branch-name`、`commit-format`、`merge-conflict`、`tag-integrity` | `contents: read` | 前三项是 |
 | `architecture-governance.yml` | `docs/design/**` 等路径 push/PR；每周定时；手动 | `consistency`、`alert`、`directory_health`、`policy_audit`（+`policy_alert`）、`coverage_baseline`（report-only）、`supply_chain_audit`（warn-only） | 顶层 `contents: read`、`issues: write`；`alert`/`policy_alert` 额外 `issues: write` | 否（判定由 `commit-gate` 承担） |
-| `research-to-design-sync.yml` | `docs/research/**` push | `classify`、`notify`（创建 Issue） | `contents: read`、`issues: write` | 否 |
-| `governance-reports.yml` | 仅手动（`report` 参数：all / spec-pipeline / design-alignment / research-gate） | 三个参数化报告作业（spec 对齐门+单测 / design_alignment verify / research gate），命令与原三个独立 workflow 1:1 | `contents: read` | 否 |
+| `governance-reports.yml` | 仅手动（`report` 参数：all / spec-pipeline / design-alignment） | 两个参数化报告作业（spec 对齐门+单测 / design-alignment 报告），命令与原独立 workflow 1:1 | `contents: read` | 否 |
 | `structure-gate.yml` | PR 四类事件、全分支 push、手动 | `verify`（结构门禁） | `contents: read` | 是：`directory-structure / verify` |
 | `portability.yml` | 平台敏感路径 PR/push、每周、手动 | 三 OS 矩阵 + `alert`（schedule/manual 失败建 Issue） | 顶层 `contents: read`；`alert` 额外 `issues: write` | 否 |
 | `skill-alignment-gate.yml` | `skills/**` 等技能路径 PR/push、手动 | `verify`（技能架构对齐 + 契约测试） | `contents: read` | 否（阻断由路径触发的作业失败与 `commit-gate` 的 `LEGACY-SKILL-ALIGNMENT` 承担） |
@@ -26,9 +25,9 @@
 
 1. 路径触发覆盖 `docs/design/**`、治理规则文档、`docs/agents/quality/architecture*`、一致性门禁脚本、该工作流自身与 `.github/CODEOWNERS`。
 2. 定时触发为每周一次；时区以 GitHub Actions 的 UTC 语义为准，报告中记录实际 ISO 时间。
-3. `consistency` 作业依次执行：架构一致性门（带 `--alerts`）、`design_alignment.py verify`、写入 Job Summary、上传报告产物。
+3. `consistency` 作业依次执行：架构一致性门（带 `--alerts`；原 `design_alignment.py verify` 步骤已随 PR #367 退役脚本删除，职责由本门 AC-003 规则承接）、写入 Job Summary、上传报告产物。
 4. `alert` 作业仅在定时或手动运行失败时执行：按标题查找开放的 `architecture-drift` Issue，存在则评论去重，不存在则新建。
-5. 工作流不写仓库、不推送、不创建审批请求；审批仍由本地 `design_guard` 单一入口完成。
+5. 工作流不写仓库、不推送、不创建审批请求；审批由原生审批系统（`docs/design/approval/`）单一入口完成（原 `design_guard.py` 已随 PR #367 退役）。
 
 ## 3. 门禁串联关系
 
@@ -53,7 +52,6 @@ python scripts/quality/architecture_consistency_gate.py --root .
 python scripts/quality/architecture_consistency_gate.py --root . --alerts docs/agents/reports/architecture-drift-alerts.jsonl
 
 # 同链路其他门
-python .workbuddy/skills/research/scripts/alignment/design_alignment.py verify --root .
 python scripts/quality/spec_pipeline_gate.py --root . --quiet
 python scripts/quality/commit_gate.py run --range origin/main..HEAD
 python -m pytest
@@ -62,7 +60,7 @@ python -m pytest
 ## 5. 通知与同步
 
 - 通知对象登记在 `docs/design/alignment/owners.json`；告警 Issue 使用 `architecture-drift` 标签。
-- 研究变更通知由 `research-to-design-sync.yml` 创建 Issue，只分类不写设计文档。
+- 研究变更通知：原 `research-to-design-sync.yml` 已随 PR #367 删除（分类脚本退役，链路全断）；`docs/research/**` 变更的覆盖校验由 commit-gate L6 承接。
 - 架构偏差告警由 `architecture-governance.yml` 的 `alert` 作业创建；同标题 Issue 只追加评论。
 - 所有通知均不包含明文凭据；证据通过 Actions 产物下载。
 

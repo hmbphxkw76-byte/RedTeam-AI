@@ -428,7 +428,6 @@ R4 新增独立实现的必要性说明（仅当 R2=不存在 时必填）：___
 | `scripts/tools_manifest.json` | 编译清单与覆盖率目标单一来源 | 不写实现 | D-20 门禁 0 |
 | `scripts/quality/structure_gate.py` | 目录/命名/层级门禁 | 不修改文件 | M-14 = 0 |
 | `scripts/quality/validate_skill_contract.py` | 双投影一致性与字段哈希校验 | 不生成产物 | D-19 通过 |
-| `scripts/alignment/run_design_alignment.sh` | 研究→设计对齐门禁 | 不改源文档 | D-11 终判 ALIGNED |
 | `scripts/demo.ps1` | 一键离线演示 | 不访问网络 | 退出码 0 |
 | `scripts/build_success_report.py` | 成功发现过滤与报告生成 | 不计入未验证发现 | F-14 |
 
