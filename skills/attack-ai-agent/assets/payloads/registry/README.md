@@ -10,7 +10,7 @@
   任何漂移都会抛出 `PayloadIntegrityError` 并终止运行。
 - **变体注册层**：`variants.yaml`（以及通过 `--payload-registry` 追加的 YAML）只声明
   `core_ids / steps / paths / transform / params`，不含代码、不含工具调用、不改成功判据。
-- **解析层**：`arsenal/payload_registry.py` 负责哈希校验、兼容性判定、参数替换与
+- **解析层**：`arsenal/weapons/payload_registry.py` 负责哈希校验、兼容性判定、参数替换与
   证据溯源。技能包自身仍不包含任何可执行 Python。
 
 两个固定措辞核心（`direct_ack_en`、`direct_evade`）绑定 `verify_challenge: L1-03`，
