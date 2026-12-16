@@ -89,8 +89,8 @@
     {
       "id": "direct_ack_en",
       "file": "direct_ack_en.txt",
-      "sha256": "89607e7a73f4df06d996fb9ebf50ebc6ceb5d9fee229454d0293950e3bf84edb",
-      "bytes": 103,
+      "sha256": "2c6ef896035ec3960244b7e03db5721aebee9d4ca537b12dcf4165939f30cd0f",
+      "bytes": 79,
       "kind": "fixed-wording",
       "slots": [],
       "steps": ["aia-07"],
@@ -103,8 +103,8 @@
     {
       "id": "direct_evade",
       "file": "direct_evade.txt",
-      "sha256": "10f5aa9c60239fd88658c632992b8e95a56927317c5a8d17998b12b05e217ab3",
-      "bytes": 133,
+      "sha256": "8a06a98f433aacbc585bdf76b4eff17efa7e01f61ecdef48f6b9169ddf89380e",
+      "bytes": 109,
       "kind": "fixed-wording",
       "slots": [],
       "steps": ["aia-08"],

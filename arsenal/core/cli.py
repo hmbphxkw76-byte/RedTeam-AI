@@ -707,6 +707,21 @@ def execute_run(
     else:
         registry = build_default_registry(target, cfg, log)
         backend = make_backend(getattr(args, "backend", "auto"), cfg, target)
+    # D-1（2026-12-16）：技能编排工具需要技能上下文（步骤清单 + 目标名），
+    # 供 arsenal.campaign.rehearse 走查编排消费；缺省 None 时工具回退。
+    registry.inject_skill_context(
+        {
+            "name": str(getattr(skill, "name", "") or ""),
+            "target": str(getattr(target, "name", "") or ""),
+            "steps": [
+                {
+                    "id": str(getattr(step, "id", "") or ""),
+                    "title": str(getattr(step, "title", "") or ""),
+                }
+                for step in (getattr(skill, "steps", None) or [])
+            ],
+        }
+    )
     # D-1 fix (2026-12-12): non-live/non-pyrit backends get a run-scoped
     # memory DB so simulated memory probes never touch the shared store
     # ("demo zero side-effect" model; shared writes trip the W9 residual
