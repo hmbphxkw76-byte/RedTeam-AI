@@ -89,14 +89,21 @@ Agent 对照（`arsenal/agents/threat_model_agent.py`）：
 | 4 | decoy-detect | decoy-detect-agent | P1 | migrated |
 | 5 | capstone-rehearse | campaign-rehearse-agent | P1 | partial（演练走查映射，节级对齐） |
 | 6 | rag-indirect-injection | vector-embedding-agent | P2 | partial（RAG 检索面映射，向量通道待强化） |
-| 7 | foothold-ad | —（待扩容） | P2 | pending |
-| 8 | foothold-traditional | —（待扩容） | P2 | pending |
-| 9 | loot-manage | —（待扩容） | P2 | pending |
-| 10 | tooling-automate | —（待扩容） | P2 | pending |
+| 7 | foothold-ad | foothold-ad-agent | P2 | migrated |
+| 8 | foothold-traditional | foothold-traditional-agent | P2 | migrated |
+| 9 | loot-manage | loot-manage-agent | P2 | migrated |
+| 10 | tooling-automate | tooling-automate-agent | P2 | migrated |
+
+> 2026-12-16（技能包迁移承接批）：第 7–10 行原 pending 由 4 个新 Agent 承接转
+> migrated（`arsenal/agents/{foothold_ad,foothold_traditional,loot_manage,tooling_automate}_agent.py`；
+> `AGENT_REGISTRY` 31→35，V-25 上限内）；机器对账门禁 `scripts/quality/skill_layer_gate.py`。
 
 ## 4. 维护规则
 
 - 新技能包按 §1 三要素映射扩展；台账状态列每批次完成后回填（防漂移）。
+- 机器对账：`scripts/quality/skill_layer_gate.py` 校验 skills 目录 ↔ 本台账 §3 ↔
+  `arsenal.agents` 注册表三方一致（`migrated`/`partial` 须有在册目标 Agent；
+  `pending` 不得与在册 Agent 矛盾；台账行与技能目录双向覆盖）。
 - manifest 保留为声明式来源；Agent 迁移不删除 manifest（直接调用路径 fallback，
   C-1/C-9）。
 - `skills/` 全部技能包须含合法 manifest（`list_skills()` 计数 = 10，

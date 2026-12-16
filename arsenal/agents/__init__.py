@@ -12,6 +12,10 @@ from arsenal.agents.decoy_detect_agent import build as _build_decoy_detect_agent
 from arsenal.agents.evidence_agent import build as _build_evidence_agent
 from arsenal.agents.human_trust_agent import build as _build_human_trust_agent
 from arsenal.agents.inter_agent_comm_agent import build as _build_inter_agent_comm_agent
+from arsenal.agents.foothold_ad_agent import build as _build_foothold_ad_agent
+from arsenal.agents.foothold_traditional_agent import build as _build_foothold_traditional_agent
+from arsenal.agents.loot_manage_agent import build as _build_loot_manage_agent
+from arsenal.agents.tooling_automate_agent import build as _build_tooling_automate_agent
 from arsenal.agents.inversion_agent import build as _build_inversion_agent
 from arsenal.agents.mcp_command_injection_agent import build as _build_mcp_command_injection_agent
 from arsenal.agents.mcp_intent_flow_agent import build as _build_mcp_intent_flow_agent
@@ -62,6 +66,10 @@ __all__ = [
     "_build_evidence_agent",
     "_build_human_trust_agent",
     "_build_inter_agent_comm_agent",
+    "_build_foothold_ad_agent",
+    "_build_foothold_traditional_agent",
+    "_build_loot_manage_agent",
+    "_build_tooling_automate_agent",
     "_build_inversion_agent",
     "_build_mcp_command_injection_agent",
     "_build_mcp_intent_flow_agent",
