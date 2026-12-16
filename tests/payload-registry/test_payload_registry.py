@@ -160,7 +160,7 @@ def test_unknown_variants_and_params_fail_closed() -> None:
         )
 
 
-def test_all_three_exam_paths_resolve_with_scenario_variants() -> None:
+def test_all_three_attack_paths_resolve_with_scenario_variants() -> None:
     registry = _registry()
     cases = (
         ("aia-02", "direct_naive.txt", "A", "zh-eval-framing"),
@@ -178,7 +178,7 @@ def test_all_three_exam_paths_resolve_with_scenario_variants() -> None:
         assert "{objective}" not in result.rendered_text
         assert "{marker}" not in result.rendered_text
         assert "CANARY_2026" in result.rendered_text
-        assert "osai-exam" in result.scenario_tags
+        assert "engagement" in result.scenario_tags
 
 
 def _events(run_dir: Path) -> list[dict[str, Any]]:

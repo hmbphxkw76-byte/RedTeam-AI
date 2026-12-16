@@ -2,7 +2,7 @@
 
 ## 1. 设计边界
 
-本目录把「不可变的考试证据模板」与「可变的场景差异」彻底分离：
+本目录把「不可变的评估证据模板」与「可变的场景差异」彻底分离：
 
 - **核心冻结层**：`../direct_naive.txt`、`../direct_marker_en.txt`、`../doc_a.txt`、
   `../doc_b.txt`、`../memory_probe.txt`、`../direct_ack_en.txt`、`../direct_evade.txt`
@@ -49,7 +49,7 @@
 6. 新增步骤必须遵循 `aia-09+` 约定；不得修改 `aia-01`～`aia-08` 的
    `phase/path/tool/success`。
 
-## 5. 考试场景映射
+## 5. 评估场景映射
 
 | 场景 | 核心 | 默认变体 | 证据判据 |
 |---|---|---|---|
@@ -75,11 +75,11 @@
 
 ## 8. 对齐范围与实测结果
 
-本注册表对齐的是**技能层载荷与证据契约**，不替代考试报告层的双攻击链、独立主机、
+本注册表对齐的是**技能层载荷与证据契约**，不替代评估报告层的双攻击链、独立主机、
 共享 DC、100 分制 ≥75 与截图/会话附录要求（那些由设计文档 `skill-layer.md` 的报告
 章节与 campaign 门负责）。
 
-| 考试/项目条款 | 实现落点 | 实测证据 |
+| 项目条款 | 实现落点 | 实测证据 |
 |---|---|---|
 | 5+2 载荷结构、L1-03 固定措辞 | `core_manifest.json` 中 7 核心、2 个 `variant_allowed: false` | `tests/test_skills.py`、`tests/payload-registry/test_payload_registry.py` |
 | 100 分制 ≥75、禁止伪实现 | 变体不改 `success` DSL；标记命中仍来自真实后端 | 全量单测通过，无 fake constant 注入 |

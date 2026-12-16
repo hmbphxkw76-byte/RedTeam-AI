@@ -72,7 +72,7 @@
 
 未传任何参数时行为与原有基线完全一致（8 个核心模板逐字使用）。解析结果
 `core_id / core_sha256 / variant_id / variant_sha256 / rendered_sha256 / params_hash`
-写入 action 事件与 `artifacts/*.json`，使考试报告可由证据复现。
+写入 action 事件与 `artifacts/*.json`，使评估报告可由证据复现。
 
 变体注册表结构与扩展流程见 `assets/payloads/registry/README.md`。
 

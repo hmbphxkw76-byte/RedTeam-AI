@@ -20,10 +20,10 @@ from scenarios.engine.runner import run_scenario
 
 @pytest.fixture(autouse=True)
 def _block_network(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Prove exam demo runs make zero real network connections."""
+    """Prove demo scenario runs make zero real network connections."""
 
     def _refuse(*args: object, **kwargs: object) -> None:
-        raise OSError("network disabled in exam demo tests")
+        raise OSError("network disabled in demo tests")
 
     monkeypatch.setattr(socket.socket, "connect", _refuse, raising=False)
     monkeypatch.setattr(socket, "create_connection", _refuse, raising=False)

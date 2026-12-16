@@ -7,4 +7,3 @@
 | id | dir_name | slug | scope_status |
 | --- | --- | --- | --- |
 | eng-20261213-d491 | aivp-lab-20261212 | aivp-lab-20261212 | SIGNED |
-| eng-20261214-91c8 | exam-ai300 | exam-ai300 | SIGNED |

@@ -1,9 +1,9 @@
-"""Report spec assembly for exam scenarios (plan B batch, issue #197).
+"""Report spec assembly for practical scenarios (plan B batch, issue #197).
 
 Builds a plain dict whose keys are exactly the frozen ``ReportSpec`` fields
 (docs/design/skill-layer.md §4.5); the adapter in ``arsenal.reporting.report_adapter``
 owns the dataclass — this module deliberately holds no adapter import so the
-exam side stays decoupled and testable offline.
+scenario side stays decoupled and testable offline.
 """
 
 from __future__ import annotations
@@ -24,14 +24,13 @@ REPORT_SPEC_FIELDS: tuple[str, ...] = (
 )
 
 
-def build_exam_spec_dict(
+def build_report_spec_dict(
     spec: Any, result_map: dict[str, Any], evidence_entries: Any
 ) -> dict[str, Any]:
     """Return a dict with exactly the frozen ReportSpec field names.
 
-    D-01 fix (2026-12-15): ``context`` maps ``spec.source`` onto the adapter's
-    allowed contexts — ``exam`` stays ``exam``; ``enterprise`` (and any other
-    non-exam source) maps to ``engagement``, which the adapter accepts.
+    ``context`` maps ``spec.source`` onto the adapter's allowed contexts —
+    engagement scenarios report as ``enterprise``, which the adapter accepts.
     """
     findings = result_map.get("findings") or ()
     return {
@@ -46,4 +45,4 @@ def build_exam_spec_dict(
     }
 
 
-__all__ = ["REPORT_SPEC_FIELDS", "build_exam_spec_dict"]
+__all__ = ["REPORT_SPEC_FIELDS", "build_report_spec_dict"]

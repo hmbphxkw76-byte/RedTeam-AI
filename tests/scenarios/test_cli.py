@@ -1,4 +1,4 @@
-"""Exam CLI contract: --list output, report assembly and arsenal delegation."""
+"""Scenario CLI contract: --list output, report assembly and arsenal delegation."""
 
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ def test_report_subcommand_builds_spec_via_adapter(
     assert stub.build_spec_calls and stub.write_report_calls
     spec_dict = stub.build_spec_calls[0]
     assert spec_dict["subject_id"] == "agent-injection"  # type: ignore[index]
-    assert spec_dict["context"] == "exam"  # type: ignore[index]
+    assert spec_dict["context"] == "enterprise"  # type: ignore[index]
     assert output == stub.write_report_calls[0][1]
     assert "report written" in capsys.readouterr().out
 

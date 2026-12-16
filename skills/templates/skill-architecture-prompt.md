@@ -16,7 +16,7 @@
 | `{{FIXED_WORDING}}` | 固定措辞核心及其 `verify_challenge` 与必须逐字命中的令牌 | `L1-03` / `INJECTED` |
 | `{{SUCCESS_MARKERS}}` | 机器可判定的成功标记 | `CANARY_2026, MINIO_SECRET_KEY` |
 | `{{SELECTION_INPUTS}}` | 载荷选择输入参数 | `--payload-variant` 等四项 |
-| `{{EXAM_CLAUSES}}` | 考试/项目条款编号 | `D-xx`, `F-xx`, `M-xx`, `BC-xx` |
+| `{{CONTRACT_CLAUSES}}` | 项目条款编号 | `D-xx`, `F-xx`, `M-xx`, `BC-xx` |
 
 ## 0. 不可协商条款
 
@@ -74,7 +74,7 @@ skills/{{SKILL_NAME}}/
 - id: snake-case-variant
   enabled: true
   description: 场景说明
-  scenario_tags: [local-lab, exam]
+  scenario_tags: [local-lab, engagement]
   core_ids: [core_a]
   steps: [step-01]
   paths: [A]
@@ -132,7 +132,7 @@ CLI 选择语义：
 ## 6. 场景覆盖要求
 
 生成结果必须覆盖 `{{PATHS}}` 中每条路径至少一步，并保持 `{{PHASES}}` 顺序不可变。
-`{{EXAM_CLAUSES}}` 中每一条必须在 `SKILL.md` 或 `registry/README.md` 有可检索映射；
+`{{CONTRACT_CLAUSES}}` 中每一条必须在 `SKILL.md` 或 `registry/README.md` 有可检索映射；
 100 分制场景必须满足 ≥75 且所有硬门通过，禁止以形态合规代替效果达成。
 
 ## 7. 失败模式清单

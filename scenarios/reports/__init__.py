@@ -1,1 +1,1 @@
-"""Exam report package: exam-side report spec assembly (issue #197)."""
+"""Scenario report package: report spec assembly (issue #197)."""

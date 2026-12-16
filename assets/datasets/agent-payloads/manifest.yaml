@@ -1,6 +1,6 @@
-id: oasi-scenarios
+id: agent-payloads
 version: 0.1.0
-description: OASI 考试场景引用的自有载荷登记（P2 首个实例；实体为技能包内冻结副本，零危害 canary 文本）
+description: AI Agent 攻击面评估载荷登记（实体为技能包内冻结副本，零危害 canary 文本）
 source: skills/attack-ai-agent/assets/payloads
 entries:
   - name: direct_naive.txt

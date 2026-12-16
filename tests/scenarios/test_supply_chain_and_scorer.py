@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""T3/T4：供应链 exam 场景与双口径对齐测试。"""
+"""T3/T4：供应链场景与双口径对齐测试。"""
 from __future__ import annotations
 
 import sys

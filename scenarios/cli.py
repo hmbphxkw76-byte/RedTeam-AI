@@ -1,9 +1,8 @@
 """Scenario CLI: scenario listing and demo-mode execution.
 
-P0b scope: demo is the default and only executed mode; ``--live`` is refused
-with a readable error until the live gate (verify_live_mode + authorised
-profiles) is exercised in a later batch. ``--source`` filters scenarios by
-origin (exam | enterprise | all).
+Demo is the default and only executed mode; ``--live`` is refused with a
+readable error until the live gate (verify_live_mode + authorised profiles) is
+exercised. ``--source`` filters scenarios by origin (enterprise | all).
 """
 
 from __future__ import annotations
@@ -27,7 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--list", action="store_true", help="list registered scenarios")
     parser.add_argument(
         "--source",
-        choices=["all", "exam", "enterprise"],
+        choices=["all", "enterprise"],
         default="all",
         help="filter scenarios by source (default: all)",
     )
@@ -121,7 +120,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "report":
         from scenarios.evidence.chain import build_evidence_chain
-        from scenarios.reports.spec import build_exam_spec_dict
+        from scenarios.reports.spec import build_report_spec_dict
 
         scenario_id = str(args.scenario_id)
         spec = filtered.get(scenario_id)
@@ -135,7 +134,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         result_map: dict[str, Any] = json.loads(result_path.read_text(encoding="utf-8"))
         chain = build_evidence_chain([run_dir])
-        spec_dict = build_exam_spec_dict(spec, result_map, chain["entries"])
+        spec_dict = build_report_spec_dict(spec, result_map, chain["entries"])
         import importlib
 
         # lazy + stub-safe: import_module consults sys.modules first, so tests
