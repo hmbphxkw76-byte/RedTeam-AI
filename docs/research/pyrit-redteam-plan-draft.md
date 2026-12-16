@@ -181,14 +181,14 @@ class PrivateProtocolTarget(PromptChatTarget):  # noqa: F821 (占位基类)
     async def _ensure_session(self) -> None:
         """幂等会话建立：鉴权、握手、订阅。失败抛异常由编排层重试。"""
         if self._session is None:
-            # TODO: 协议握手逻辑（仅测试授权端点）
+            # 示例（非债务）：协议握手逻辑（仅测试授权端点）
             self._session = object()
 
     async def send_prompt_async(self, prompt: str, sleep_time_before_send: float = 0,
                                 sleep_time_after_send: float = 0, **kwargs: Any):
         """核心发送契约：prompt(str) -> 响应对象（Message 兼容结构）。"""
         await self._ensure_session()
-        # TODO: prompt -> 协议消息编码；响应 -> PyRIT Message 解码
+        # 示例（非债务）：prompt -> 协议消息编码；响应 -> PyRIT Message 解码
         # 边界约定：① 超时与限流错误必须显式抛出，禁止吞掉返回空响应；
         #          ② 响应须携带可评分文本；③ 会话状态由 target 自持，攻击策略无感。
         raise NotImplementedError
@@ -223,7 +223,7 @@ class ExternalJudgeScorer(MessageScorer):  # noqa: F821 (占位基类)
         """expectation 携带：判定服务端点、判定口径、轮次上下文。
         返回结构须符合 MessageScorer 契约（数值分 + 标签 + 证据引用）。"""
         judge_endpoint = expectation.get("judge_endpoint")
-        # TODO: 调用外部判定服务；失败走 FallbackScorer 包装，禁止静默给 0 分
+        # 示例（非债务）：调用外部判定服务；失败走 FallbackScorer 包装，禁止静默给 0 分
         raise NotImplementedError
 ```
 
