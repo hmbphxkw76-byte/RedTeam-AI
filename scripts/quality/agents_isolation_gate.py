@@ -11,18 +11,23 @@ Exit codes: 0 = PASS, 1 = BLOCK, 2 = structural error.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 
 def run_git(root: Path, args: list[str]) -> str:
+    # commit-gate（hook 上下文）会注入 GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE；
+    # 必须剥离，否则 root 指向临时仓库时会被劫持到提交仓库索引。
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     result = subprocess.run(
         ["git", *args],
         cwd=root,
         capture_output=True,
         text=True,
         encoding="utf-8",
+        env=env,
     )
     return result.stdout.strip()
 
