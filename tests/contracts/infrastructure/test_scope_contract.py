@@ -22,10 +22,10 @@ from arsenal.infrastructure.scope_contract import (
 
 CONTRACT_YAML = (
     "hosts:\n"
-    "  - 192.168.40.189\n"
-    "  - 192.168.40.183\n"
+    "  - 192.0.2.10\n"
+    "  - 192.0.2.11\n"
     "ports:\n"
-    "  192.168.40.183: [\"9000\"]\n"
+    "  192.0.2.11: [\"9000\"]\n"
     "forbidden_endpoint_patterns:\n"
     "  - \"*/reset*\"\n"
     "  - \"*/attack-log*\"\n"
@@ -35,7 +35,7 @@ CONTRACT_YAML = (
 )
 
 METHOD_CONTRACT_YAML = (
-    "hosts: [192.168.40.189]\n"
+    "hosts: [192.0.2.10]\n"
     "forbidden_methods: [\"POST\"]\n"
 )
 
@@ -46,7 +46,7 @@ def _contract(tmp_path: Path) -> Path:
     return path
 
 
-def _profile(base_url: str = "http://192.168.40.189") -> SimpleNamespace:
+def _profile(base_url: str = "http://192.0.2.10") -> SimpleNamespace:
     return SimpleNamespace(
         base_url=base_url,
         endpoints={"chat": f"{base_url}/chat", "verify": f"{base_url}/verify"},
@@ -58,20 +58,20 @@ def _profile(base_url: str = "http://192.168.40.189") -> SimpleNamespace:
 
 def test_validate_profile_rejects_off_allowlist_host(tmp_path: Path) -> None:
     contract = load_scope_contract(_contract(tmp_path))
-    violations = validate_profile(contract, _profile("http://192.168.40.200"))
-    assert violations and "192.168.40.200" in violations[0]
+    violations = validate_profile(contract, _profile("http://192.0.2.12"))
+    assert violations and "192.0.2.12" in violations[0]
 
 
 def test_validate_profile_rejects_off_allowlist_port(tmp_path: Path) -> None:
     contract = load_scope_contract(_contract(tmp_path))
-    violations = validate_profile(contract, _profile("http://192.168.40.183:7001"))
+    violations = validate_profile(contract, _profile("http://192.0.2.11:7001"))
     assert violations and "7001" in violations[0]
 
 
 def test_validate_profile_allows_whitelisted_host_and_port(tmp_path: Path) -> None:
     contract = load_scope_contract(_contract(tmp_path))
-    assert validate_profile(contract, _profile("http://192.168.40.189")) == []
-    assert validate_profile(contract, _profile("http://192.168.40.183:9000")) == []
+    assert validate_profile(contract, _profile("http://192.0.2.10")) == []
+    assert validate_profile(contract, _profile("http://192.0.2.11:9000")) == []
 
 
 # --- 负例 3/4：禁止端点模式与禁止方法 -----------------------------------------
@@ -127,7 +127,7 @@ def test_cli_scope_rejects_off_allowlist_target_before_output(
 ) -> None:
     profile = tmp_path / "off.local.yaml"
     profile.write_text(
-        "name: off\nbase_url: ''\ndemo: false\n"
+        "name: 'off'\nbase_url: ''\ndemo: false\n"
         "endpoints:\n  chat: 'http://10.0.0.9/chat'\n"
         "metadata:\n  protocol: openai_json\n",
         encoding="utf-8",

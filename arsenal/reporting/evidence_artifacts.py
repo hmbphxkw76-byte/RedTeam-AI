@@ -1113,7 +1113,9 @@ def write_contract_artifacts(
     )
     target_info = _mapping_of(target) or {}
     target_label = str(
-        _scrub(target_info.get("name") or target_info.get("id") or "<unspecified-target>")
+        # 配置化重构 S4：清单 id 优先于展示名（溯源到 config/targets 条目）。
+        _scrub(target_info.get("id") or target_info.get("name")
+               or "<unspecified-target>")
     )
     run_id = str(result_map.get("run_id") or directory.name)
 

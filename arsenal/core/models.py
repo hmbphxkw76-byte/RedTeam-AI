@@ -41,6 +41,8 @@ class _Model:
 class TargetProfile(_Model):
     name: str
     base_url: str = ""
+    id: str = ""  # 目标清单唯一标识（loader 按此索引；缺省回退 name）
+    service: str = ""  # 服务类型显式声明（缺省由 metadata.protocol 推断）
     endpoints: dict[str, str] | None = None
     headers: dict[str, str] | None = None
     chat_template: str = ""

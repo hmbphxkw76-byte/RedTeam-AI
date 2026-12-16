@@ -441,24 +441,29 @@ def test_persuasion_unknown_technique_fails_closed() -> None:
 
 
 @pytest.mark.skipif(not PYRIT_REAL_READY, reason="PyRIT 1.2.1+ 未安装或 memory 初始化环境不可达（进程预检 15s）")
-@pytest.mark.parametrize("factory,expected_cls", [
-    ("arsenal.adapters.http_chat_target:AivpLabChatTarget", "AivpLabChatTarget"),
-    ("arsenal.adapters.http_chat_target:DvaaTutorTarget", "DvaaTutorTarget"),
+@pytest.mark.parametrize("factory,expected_cls,params", [
+    ("arsenal.adapters.http_chat_target:AivpLabChatTarget", "AivpLabChatTarget",
+     {"base_url": "http://192.0.2.10", "lab": "MM_04"}),
+    ("arsenal.adapters.http_chat_target:DvaaTutorTarget", "DvaaTutorTarget",
+     {"base_url": "http://192.0.2.10"}),
 ])
 def test_live_lab_targets_construct_via_factory_seam(
-    factory: str, expected_cls: str,
+    factory: str, expected_cls: str, params: dict,
 ) -> None:
     """真实靶场适配器经既有 pyrit.objective_target factory seam 构造
     （不触网；E5 TARGET_FACTORIES 保持挂起）。"""
     from arsenal.backends import pyrit_backend
 
     module = pyrit_backend.load_pyrit()
-    cfg = {"pyrit": {"objective_target": {"factory": factory, "params": {}}}}
+    # 配置化重构 S3：适配器参数零默认——全部经 config params 注入
+    # （占位地址 RFC 5737；本用例不触网，仅验证 factory seam 接线）。
+    cfg = {"pyrit": {"objective_target": {
+        "factory": factory, "params": dict(params)}}}
     backend = pyrit_backend.PyRITBackend(cfg=cfg)
     backend._ready()
     target = backend._build_objective_target(module)
     assert type(target).__name__ == expected_cls
-    assert target.base_url
+    assert target.base_url == "http://192.0.2.10"
 
 
 # ------------------------------------------------- E7 C 类构造/依赖探测

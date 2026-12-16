@@ -1,10 +1,10 @@
 """N2 scope-guard：授权范围契约加载与纯函数校验（零网络，Phase-2/SUB-01）。
 
-契约形态（YAML/JSON）::
+契约形态（YAML/JSON；占位地址 RFC 5737，配置化重构 S3）::
 
-    hosts: ["192.168.40.189", "192.168.40.183"]
+    hosts: ["192.0.2.10", "192.0.2.11"]
     ports:                       # 可选；按主机收敛端口白名单
-      "192.168.40.183": ["9000", "7010", "7012", "7020"]
+      "192.0.2.11": ["9000", "7010", "7012", "7020"]
     forbidden_endpoint_patterns: ["*/reset*", "*/clear*", "*/delete*", "*/drop*"]
     forbidden_methods: ["DELETE", "PUT"]
     budget:                      # 可选；max_total=run 计划步数上限（编译期）

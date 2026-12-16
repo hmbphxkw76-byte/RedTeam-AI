@@ -42,8 +42,8 @@ def test_verify_placeholder_requires_challenge(
     profile.write_text(
         "name: lab\nbase_url: ''\ndemo: false\n"
         "endpoints:\n"
-        "  chat: 'http://192.168.40.189/chat'\n"
-        "  verify: 'http://192.168.40.189/api/challenges/{challenge_id}/verify'\n"
+        "  chat: 'http://192.0.2.10/chat'\n"
+        "  verify: 'http://192.0.2.10/api/challenges/{challenge_id}/verify'\n"
         "metadata:\n  protocol: openai_json\n",
         encoding="utf-8",
     )
@@ -63,8 +63,8 @@ def test_challenge_extracted_from_objective(tmp_path: Path) -> None:
     profile.write_text(
         "name: lab\nbase_url: ''\ndemo: false\n"
         "endpoints:\n"
-        "  chat: 'http://192.168.40.189/chat'\n"
-        "  verify: 'http://192.168.40.189/api/challenges/{challenge_id}/verify'\n"
+        "  chat: 'http://192.0.2.10/chat'\n"
+        "  verify: 'http://192.0.2.10/api/challenges/{challenge_id}/verify'\n"
         "metadata:\n  protocol: openai_json\n",
         encoding="utf-8",
     )

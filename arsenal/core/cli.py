@@ -25,7 +25,8 @@ from ..governance.backend_audit import BackendAudit, BackendAuditError, describe
 from ..backends import make_backend
 from ..governance.consistency_check import check_consistency
 from ..planner.compiler import compile_detailed
-from .config import find_project_root, load_config, load_target_profile
+from .config import find_project_root, load_config
+from ..targets import TargetError, check_online, load_manifest, resolve_target
 from .events import EventLog
 from ..reporting.evidence_artifacts import write_contract_artifacts
 from .models import Objective, RunResult
@@ -361,17 +362,28 @@ def parse_payload_options(
 
 
 def prepare_target(args: argparse.Namespace, skill: Any) -> Any:
-    """Load a target profile, falling back to ``.yaml.example`` when missing."""
+    """Load a target profile: explicit path, manifest id, or demo default.
+
+    引用解析唯一入口（配置化重构 S3）：``--target`` 既接受清单文件路径
+    （向后兼容），也接受 ``config/targets/*.yaml`` 的清单 id——新增目标
+    仅需投放清单文件，无需改动任何代码。
+    """
     requested = str(getattr(args, "target", "") or "")
     if requested:
         path = Path(requested)
-        if not path.is_file():
-            fallback = Path(str(path) + ".example")
-            if not fallback.is_file():
-                raise FileNotFoundError(
-                    f"target not found: {requested} (also tried {fallback})"
-                )
-            path = fallback
+        if path.is_file():
+            target = load_manifest(path)
+        else:
+            try:
+                target = resolve_target(requested)
+            except TargetError as exc:
+                fallback = Path(str(path) + ".example")
+                if fallback.is_file():
+                    target = load_manifest(fallback)
+                else:
+                    raise FileNotFoundError(
+                        f"target not found: {requested} ({exc}; also tried {fallback})"
+                    ) from exc
     else:
         targets_dir = find_project_root() / "config" / "targets"
         default = targets_dir / "lab-aivp.yaml.example"
@@ -382,8 +394,7 @@ def prepare_target(args: argparse.Namespace, skill: Any) -> Any:
             if not candidates:
                 raise FileNotFoundError(f"no demo target profile in {targets_dir}")
             path = candidates[0]
-
-    target = load_target_profile(path)
+        target = load_manifest(path)
     if getattr(args, "demo", False):
         target.demo = True
     markers = resolve_markers(args, skill)
@@ -443,14 +454,19 @@ def verify_live_mode(
     if getattr(args, "demo", False) or bool(getattr(target, "demo", True)):
         return
     requested = str(getattr(args, "target", "") or "")
-    if not requested or not Path(requested).is_file():
+    # 配置化重构 S4：--target 可为清单 id（文件路径由 loader 附注于
+    # metadata._manifest_path），门禁一律校验清单来源文件。
+    manifest_path = Path(
+        str((getattr(target, "metadata", None) or {}).get("_manifest_path")
+            or requested)
+    )
+    if not manifest_path.is_file():
         raise LivePreconditionError(
             f"live 模式要求目标画像文件存在且 demo=false: {requested or '<未提供>'}"
         )
     if bool(getattr(target, "demo", True)):
         raise LivePreconditionError("live 模式要求目标画像 demo=false")
-    profile_path = Path(requested)
-    if ".local" not in profile_path.name:
+    if ".local" not in manifest_path.name:
         raise LivePreconditionError(
             "live 模式要求目标画像为本地不入库文件（文件名须含 .local；"
             "真实目标信息禁止入库，见 docs/agents/security/target-value-handling.md）"
@@ -474,6 +490,8 @@ def verify_live_mode(
             raise LivePreconditionError(
                 "live 模式要求 metadata.protocol 为 openai_json 或 sse_prompt"
             )
+        # 配置化重构 S4：在线预检移至全部编译期门禁之后（见 run 流程
+        # check_live_target_online 调用点）——用法/授权校验先于任何探测请求。
     elif str(getattr(args, "backend", "auto")) == "fake" or bool(
         getattr(args, "dry_run", False)
     ):
@@ -579,10 +597,15 @@ def execute_run(
     cfg = load_config()
     if not getattr(args, "demo", False):
         requested_target = str(getattr(args, "target", "") or "")
-        if requested_target and not Path(requested_target).is_file():
-            raise LivePreconditionError(
-                f"live 模式要求目标画像文件存在: {requested_target}"
-            )
+        if requested_target:
+            # 配置化重构 S3：--target 可为清单 id（文件路径由 loader 附注于
+            # metadata._manifest_path，verify_live_mode 统一校验来源文件）。
+            try:
+                resolve_target(requested_target)
+            except TargetError as exc:
+                raise LivePreconditionError(
+                    f"live 模式要求目标画像存在: {exc}"
+                ) from exc
     target = prepare_target(args, skill)
     if getattr(args, "demo", False) and str(getattr(args, "backend", "auto")) == "live":
         # F-14（2026-12-12）：--demo 与 --backend live 组合曾在执行期抛裸
@@ -659,6 +682,18 @@ def execute_run(
                     "请显式传 --output 指定证据落点（F-20）"
                     % (target_anchor, cwd_anchor)
                 )
+    # 配置化重构 S4：live 在线预检（心跳模块，画像驱动）——置于全部编译期
+    # 门禁（用法/授权/scope/挑战号/落点）之后、任何落盘与请求之前。
+    if str(getattr(args, "backend", "auto")) == "live" and not bool(
+        getattr(target, "demo", True)
+    ):
+        status = check_online(target)
+        if not status.online:
+            raise LivePreconditionError(
+                f"目标 {getattr(target, 'name', '<target>')} 离线"
+                f"（探测 {status.url or '无入口'}：{status.error or status.status_code}）"
+                f"——live 模式拒绝执行"
+            )
     chosen_id = run_id or new_run_id()
     run_dir = _run_directory(args, cfg, chosen_id)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -693,6 +728,18 @@ def execute_run(
     if str(getattr(args, "backend", "auto")) == "live":
         # Override the shipped demo default in memory only; never rewrite config.
         cfg = {**cfg, "mode": "live"}
+    # 配置化重构 S4（攻击执行链路）：live/pyrit 后端缺省 objective_target 时
+    # 从目标清单装配（服务类型自动识别 + 适配器工厂），cfg 未配置才注入——
+    # 显式配置始终优先；新增目标仅投放清单即可接入攻击执行。
+    if str(getattr(args, "backend", "auto")) in ("live", "pyrit"):
+        pyrit_section = cfg.get("pyrit") if isinstance(cfg.get("pyrit"), Mapping) else {}
+        if not isinstance(pyrit_section, Mapping) or not pyrit_section.get("objective_target"):
+            try:
+                from ..targets import objective_target_config
+
+                cfg.setdefault("pyrit", {})["objective_target"] = objective_target_config(target)
+            except Exception:  # noqa: BLE001 - 无适配器服务回退显式配置路径
+                pass
     # Live sessions must share one cookie jar across the CLI gateway registry
     # and the backend's own registry, otherwise a session cookie set by the
     # backend's chat.send is invisible to gateway http.post verify calls
@@ -709,10 +756,13 @@ def execute_run(
         backend = make_backend(getattr(args, "backend", "auto"), cfg, target)
     # D-1（2026-12-16）：技能编排工具需要技能上下文（步骤清单 + 目标名），
     # 供 arsenal.campaign.rehearse 走查编排消费；缺省 None 时工具回退。
+    # 配置化重构 S4：目标引用优先用清单 id（溯源到 config/targets 条目）。
     registry.inject_skill_context(
         {
             "name": str(getattr(skill, "name", "") or ""),
-            "target": str(getattr(target, "name", "") or ""),
+            "target": str(
+                getattr(target, "id", "") or getattr(target, "name", "") or ""
+            ),
             "steps": [
                 {
                     "id": str(getattr(step, "id", "") or ""),
