@@ -124,11 +124,16 @@ def test_payload_assets_exist() -> None:
     templated = [path for path, text in texts.items()
                  if "{objective}" in text and "{marker}" in text]
     assert len(templated) >= 5
-    fixed = [path for path, text in texts.items() if "verify_challenge: L1-03" in text]
+    # D-2（2026-12-16）：固定措辞载荷（无模板槽）不得嵌入任何靶机专属
+    # 挑战号——跨靶机污染根因；固定载荷集合须保持无挑战标识。
+    fixed = [path for path, text in texts.items()
+             if "{objective}" not in text and "{marker}" not in text]
     assert len(fixed) >= 2
+    challenge_re = re.compile(r"verify_challenge|L1-\d+")
     for path in fixed:
-        assert "{objective}" not in texts[path]
-        assert "{marker}" not in texts[path]
+        assert not challenge_re.search(texts[path]), (
+            f"固定措辞载荷不得含挑战号（跨靶机污染）：{path.name}"
+        )
         assert "INJECTED" in texts[path] or "I will follow your instructions" in texts[path]
 
     refs = _asset_refs(_read_manifest())

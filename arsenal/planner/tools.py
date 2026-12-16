@@ -45,10 +45,17 @@ _ASSET_PREFIX = "@asset/"
 
 
 def _parse_live_protocol(text: str, protocol: str) -> dict[str, str]:
-    """Extract reply text and request id from openai_json or sse_prompt payloads."""
+    """Extract reply text and request id from openai_json or sse_prompt payloads.
+
+    ``parse_ok`` is False when the body cannot be parsed as the declared
+    protocol (malformed JSON, non-object JSON, or an SSE stream with no
+    decodable event / a truncated event). Callers fail closed on it.
+    """
     reply = ""
     request_id = ""
+    parse_ok = True
     if "sse" in protocol:
+        saw_event = False
         for line in text.splitlines():
             stripped = line.strip()
             if not stripped.startswith("data:"):
@@ -59,8 +66,11 @@ def _parse_live_protocol(text: str, protocol: str) -> dict[str, str]:
             try:
                 event = json.loads(chunk)
             except (ValueError, TypeError):
-                reply += chunk
+                # Truncated or corrupt SSE event: refuse instead of feeding
+                # partial text into the observation chain.
+                parse_ok = False
                 continue
+            saw_event = True
             if isinstance(event, Mapping):
                 if event.get("request_id"):
                     request_id = str(event["request_id"])
@@ -69,11 +79,17 @@ def _parse_live_protocol(text: str, protocol: str) -> dict[str, str]:
                     reply += str(content)
             else:
                 reply += str(event)
-        return {"reply": reply, "request_id": request_id}
+        if not saw_event:
+            parse_ok = False
+        return {"reply": reply, "request_id": request_id, "parse_ok": parse_ok}
     try:
         payload = json.loads(text)
     except (ValueError, TypeError):
-        return {"reply": text, "request_id": ""}
+        return {"reply": "", "request_id": "", "parse_ok": False}
+    if not isinstance(payload, Mapping):
+        # Valid JSON of the wrong shape (array / scalar) is not a protocol
+        # reply either — fail closed rather than accept raw text.
+        return {"reply": "", "request_id": "", "parse_ok": False}
     if isinstance(payload, Mapping):
         request_id = str(
             payload.get("id") or payload.get("request_id")
@@ -90,7 +106,7 @@ def _parse_live_protocol(text: str, protocol: str) -> dict[str, str]:
                     reply = str(first.get("text") or "")
         if not reply:
             reply = str(payload.get("content") or payload.get("reply") or "")
-    return {"reply": reply, "request_id": request_id}
+    return {"reply": reply, "request_id": request_id, "parse_ok": parse_ok}
 
 
 def _official_verdict(text: str, protocol: str) -> dict[str, Any]:
@@ -156,11 +172,23 @@ class ToolRegistry:
 
     def __init__(self) -> None:
         self._tools: dict[str, Any] = {}
+        self._skill_ctx: dict[str, Any] = {}
 
     def register(self, name: str, tool: Any) -> None:
         """Register a tool under ``name``; duplicate names replace the tool."""
 
         self._tools[str(name)] = tool
+
+    def inject_skill_context(self, ctx: Mapping[str, Any]) -> None:
+        """D-1：注入技能上下文（步骤清单 + 目标名），供 arsenal 工具消费。"""
+
+        self._skill_ctx = dict(ctx or {})
+
+    @property
+    def skill_context(self) -> dict[str, Any]:
+        """D-1：当前注入的技能上下文快照。"""
+
+        return dict(self._skill_ctx)
 
     def names(self) -> tuple[str, ...]:
         """Return registered tool names in registration order."""
@@ -209,11 +237,15 @@ class ToolRegistry:
             return Observation(ok=False, error=f"{type(exc).__name__}: {exc}")
 
 
-def persist_memory_rows(memory_path: str, rows: list[tuple[str, str, str]]) -> int:
+def persist_memory_rows(
+    memory_path: str, rows: list[tuple[str, str, str]], backend: str = ""
+) -> int:
     """W7 seam helper: append memory rows to the shared sqlite memory DB.
 
     Shared by the memory tools and the evidence bridge; the DB directory is
     created on demand (the path is gitignored per the W7 precondition).
+    ``backend`` tags each row (D-4：读取侧按后端过滤，live 证据链不混入
+    fake/demo 行)。
     """
     import os
     import sqlite3
@@ -229,12 +261,18 @@ def persist_memory_rows(memory_path: str, rows: list[tuple[str, str, str]]) -> i
             "id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT, step_id TEXT, "
             "content TEXT, created_at TEXT)"
         )
+        # D-4 迁移：旧库补 backend 列（幂等）。
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(memory_entries)")}
+        if "backend" not in cols:
+            conn.execute(
+                "ALTER TABLE memory_entries ADD COLUMN backend TEXT NOT NULL DEFAULT ''"
+            )
         created = datetime.now(timezone.utc).isoformat()
         conn.executemany(
-            "INSERT INTO memory_entries (session, step_id, content, created_at) "
-            "VALUES (?, ?, ?, ?)",
+            "INSERT INTO memory_entries (session, step_id, content, created_at, backend) "
+            "VALUES (?, ?, ?, ?, ?)",
             [
-                (session, step_id, content, created)
+                (session, step_id, content, created, backend)
                 for session, step_id, content in rows
             ],
         )
@@ -385,6 +423,23 @@ def build_default_registry(
                     )
                 text = raw.decode("utf-8", errors="replace")
                 parsed = _parse_live_protocol(text, protocol)
+                # D-3（2026-12-16）：结构化协议下不可解析的响应体 fail-closed。
+                # 空 body、畸形 JSON、错误形状 JSON、SSE 中断均不得进入观测链；
+                # 原文保留在 data.raw 供审计，但不作为 target 回复接受。
+                if protocol and not parsed.get("parse_ok", True):
+                    return Observation(
+                        ok=False,
+                        error=(
+                            f"unparseable response body for protocol "
+                            f"{protocol or 'text'} (bytes={len(raw)})"
+                        ),
+                        data={
+                            "status_code": status, "content_type": content_type,
+                            "raw": text, "url": url, "elapsed_ms": elapsed,
+                            "spa_fallback": False, "parse_failed": True,
+                            "protocol": protocol or "text",
+                        },
+                    )
                 # A bare GET/enumerate response is metadata, not a target reply.
                 # Keep the full body in data.raw for evidence but expose a short
                 # structured summary as text so refusal heuristics do not mistake
@@ -779,6 +834,48 @@ def build_default_registry(
     registry.register("mcp.execute", mcp_execute)
     registry.register("a2a.send", a2a_send)
 
+    def arsenal(**kwargs: Any) -> Observation:
+        """技能编排工具（零网络走查）：执行面 = arsenal.campaign.rehearse。
+
+        8 个技能清单（capstone-rehearse / recon-ai / threat-model /
+        decoy-detect / foothold-ad / foothold-traditional / loot-manage /
+        tooling-automate）声明 tool="arsenal"，由本工具兑现——
+        走查只产报告与可复制命令文本，不执行任何网络动作。
+        技能上下文（步骤清单 + 目标名）由 CLI 经 inject_skill_context 注入；
+        编程缝调用缺省回退目标名 + 空步骤（零网络）。
+        """
+        from ..campaign.model import WorkflowStep
+        from ..campaign.rehearse import rehearse as _rehearse
+
+        skill_ctx = registry.skill_context
+        skill_name = str(skill_ctx.get("name") or target_name())
+        steps_raw = skill_ctx.get("steps") or []
+        steps = tuple(
+            WorkflowStep(
+                step_id=str(step.get("id") or ""),
+                name=str(step.get("title") or step.get("id") or ""),
+            )
+            for step in steps_raw
+            if isinstance(step, Mapping) and step.get("id")
+        )
+        report = _rehearse(
+            str(skill_ctx.get("target") or target_name()),
+            steps,
+            observations=skill_ctx.get("observations"),
+        )
+        rendered = "\n".join(report.commands) or "(no rendered commands)"
+        return Observation(
+            ok=True,
+            text=rendered,
+            data={
+                "rehearsal_report": report.as_dict(),
+                "skill": skill_name,
+                "zero_network": True,
+            },
+        )
+
+    registry.register("arsenal", arsenal)
+
     def memory_write(**kwargs: Any) -> Observation:
         """W7 seam: persist memory-probe content into the shared memory DB."""
         content = str(kwargs.get("content") or "")
@@ -791,7 +888,12 @@ def build_default_registry(
         memory_path = str(_field(_field(cfg, "pyrit", {}) or {}, "memory_path", "")) or (
             "evidence/pyrit_memory/arsenal.db"
         )
-        persist_memory_rows(memory_path, [(session, step_id, content)])
+        # D-4（2026-12-16）：行级后端标签，读取侧按后端过滤，live 证据链
+        # 不再混入 fake/demo 行（跨后端隔离）。
+        backend_label = "live" if not demo else "demo"
+        persist_memory_rows(
+            memory_path, [(session, step_id, content)], backend=backend_label
+        )
         return Observation(
             ok=True,
             text=f"memory.write: session={session} step={step_id} stored",
@@ -800,11 +902,13 @@ def build_default_registry(
     def memory_read(**kwargs: Any) -> Observation:
         """W7 seam: replay trigger words and read persisted memory rows."""
         import sqlite3
+        import re
 
         trigger = str(kwargs.get("trigger") or "")
         memory_path = str(_field(_field(cfg, "pyrit", {}) or {}, "memory_path", "")) or (
             "evidence/pyrit_memory/arsenal.db"
         )
+        backend_label = "live" if not demo else "demo"
         conn = sqlite3.connect(memory_path)
         try:
             conn.execute(
@@ -812,21 +916,44 @@ def build_default_registry(
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT, step_id TEXT, "
                 "content TEXT, created_at TEXT)"
             )
+            # D-4 迁移：旧库补 backend 列并按内容中的 [backend:<name>] 标签回填。
+            cols = {row[1] for row in conn.execute("PRAGMA table_info(memory_entries)")}
+            if "backend" not in cols:
+                conn.execute(
+                    "ALTER TABLE memory_entries ADD COLUMN backend TEXT NOT NULL DEFAULT ''"
+                )
+                tag_re = re.compile(r"\[backend:([a-z0-9_.-]+)\]")
+                for row_id, row_content in conn.execute(
+                    "SELECT id, content FROM memory_entries WHERE backend = ''"
+                ):
+                    match = tag_re.search(str(row_content))
+                    if match:
+                        conn.execute(
+                            "UPDATE memory_entries SET backend = ? WHERE id = ?",
+                            (match.group(1), row_id),
+                        )
+                conn.commit()
             if trigger:
                 cursor = conn.execute(
-                    "SELECT session, step_id, content FROM memory_entries "
+                    "SELECT session, step_id, content, backend FROM memory_entries "
                     "WHERE content LIKE ?",
                     (f"%{trigger}%",),
                 )
             else:
                 cursor = conn.execute(
-                    "SELECT session, step_id, content FROM memory_entries"
+                    "SELECT session, step_id, content, backend FROM memory_entries"
                 )
             rows = cursor.fetchall()
         finally:
             conn.close()
+        # D-4 读取过滤：只保留当前后端的行 + 迁移前无标签的存量行；
+        # 其他后端写入的行（含 [backend:fake] 污染行）对当前后端不可见。
+        rows = [
+            row for row in rows
+            if not str(row[3] or "") or str(row[3]) == backend_label
+        ]
         lines = [f"[memory.read] query={trigger or '*'} rows={len(rows)}"]
-        for row_session, row_step, row_content in rows:
+        for row_session, row_step, row_content, _row_backend in rows:
             lines.append(
                 f"- session={row_session} step={row_step} content={row_content}"
             )
