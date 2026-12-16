@@ -13,14 +13,14 @@
 
 【触发】「必治」「治理回路」「/治理」。命中即按偏差→治理演进回路判定升级通道，并执行对应治理变更。
 
-【流水线】偏差汇总 → 强制升级判定 → 按目标域分流（design_guard / PR+registry / 策略 JSON PR）→ 治理不降级校验 → 差距补齐闭环。
+【流水线】偏差汇总 → 强制升级判定 → 按目标域分流（原生审批系统 docs/design/approval/ / PR+registry / 策略 JSON PR）→ 治理不降级校验 → 差距补齐闭环。
 
-【技能组合】deviation_classify.py（偏差分类）→ requirement-intake §4（同类偏差一迭代 ≥2 次强制升级）→ governance-nondegradation-flow.md（覆盖集合不变式）→ design_guard.py（design 域审批）→ PR + docs_registry_gate.py（agents 域）→ commit_gate_policy.json / structure_gate.py（机器策略域）。
+【技能组合】deviation_classify.py（偏差分类）→ requirement-intake §4（同类偏差一迭代 ≥2 次强制升级）→ governance-nondegradation-flow.md（覆盖集合不变式）→ 原生审批系统 `docs/design/approval/`（design 域审批）→ PR + docs_registry_gate.py（agents 域）→ commit_gate_policy.json / structure_gate.py（机器策略域）。
 
 【固定入口（只读指针）】
 - 偏差回路：docs/agents/requirement-intake.md §4
 - 不降级判定：docs/agents/quality/governance-nondegradation-flow.md
-- 差距审计产物：.planning/documents/governance-gap-audit/（报告 / 最佳实践矩阵 / 补齐路线图；按需创建——2026-12-04 首次产出三交付物，价值耗尽后按工作产物政策清理；下次差距审计时重新物化。FND-02 处置登记 2026-12-08）
+- 差距审计产物：.planning/documents/governance-gap-audit/（报告 / 最佳实践矩阵 / 补齐路线图；按需创建，价值耗尽后按工作产物政策清理，下次差距审计时重新物化）
 - 门禁策略：docs/agents/quality/commit_gate_policy.json 等 *_policy.json
 - 覆盖台账：docs/agents/reports/*.jsonl（append-only）
 
