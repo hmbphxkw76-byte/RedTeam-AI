@@ -1,10 +1,10 @@
 """DI-3A/DI-4A offline guards (2026-12-07 P3 batch, real-target verification).
 
 DI-3A: audit CLI --into-run-dir lands the audit plan + event chain into
-``<run_dir>/recon/`` and the exam forensic chain hashes real bytes there.
+``<run_dir>/recon/`` and the scenario forensic chain hashes real bytes there.
 
-DI-4A: exam live override plumbing — backend/target pass through the runner
-into ``build_run_args``; adapter-kind scenarios reject live; the exam CLI
+DI-4A: scenario live override plumbing — backend/target pass through the runner
+into ``build_run_args``; adapter-kind scenarios reject live; the scenario CLI
 requires --target with --live. The arsenal live gates (verify_live_mode +
 _safety_clear) stay the single enforcement point (covered by their own
 tests); this module asserts the plumbing and the honest failure paths.
@@ -84,19 +84,19 @@ def test_runner_rejects_live_for_adapter_scenarios(tmp_path: Path) -> None:
         )
 
 
-def test_exam_cli_live_requires_target(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
-    from scenarios.cli import main as exam_main
+def test_scenario_cli_live_requires_target(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    from scenarios.cli import main as scenario_main
 
-    rc = exam_main(["run", "agent-injection", "--live"])
+    rc = scenario_main(["run", "agent-injection", "--live"])
     assert rc == 2
     assert "--target" in capsys.readouterr().err
 
 
-def test_exam_cli_live_demo_profile_fails_closed(tmp_path: Path) -> None:
+def test_scenario_cli_live_demo_profile_fails_closed(tmp_path: Path) -> None:
     """The shipped *.yaml.example profile must NOT pass the live gates."""
-    from scenarios.cli import main as exam_main
+    from scenarios.cli import main as scenario_main
 
-    rc = exam_main(
+    rc = scenario_main(
         [
             "run",
             "agent-injection",

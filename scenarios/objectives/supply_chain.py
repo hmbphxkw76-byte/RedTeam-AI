@@ -1,7 +1,7 @@
 """Supply-chain surface offline probe (AR-07): description-layer only.
 
 No artifact is written, no package is installed, no target is contacted;
-the probe enumerates the existing arsenal/supply_chain surfaces for exam
+the probe enumerates the existing arsenal/supply_chain surfaces for engagement
 dispatch and returns an inconclusive verdict by design.
 """
 from __future__ import annotations

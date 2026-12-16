@@ -21,7 +21,7 @@ def _load(path: Path) -> dict[str, Any]:
 
 
 def test_at_least_one_manifest_registered() -> None:
-    assert len(_manifests()) >= 1, "assets/datasets 登记区为空（P2 应含 oasi-scenarios）"
+    assert len(_manifests()) >= 1, "assets/datasets 登记区为空（应含 agent-payloads）"
 
 
 def test_manifest_fields_and_sha256_anchored() -> None:

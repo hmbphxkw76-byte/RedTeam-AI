@@ -4,8 +4,8 @@
 
 ## 边界规则（全量机器检查见 `tests/gates/test_boundary_directions.py`）
 
-1. 本目录只依赖 `arsenal` / `assets` / `config` 原语，禁止 import `exam`（R2）；
-2. `exam` 禁止 import 本目录（R1）；`arsenal` 禁止 import 本目录（R3）；
+1. 本目录只依赖 `arsenal` / `assets` / `config` 原语，禁止 import `scenarios`（R2）；
+2. `scenarios` 禁止 import 本目录（R1）；`arsenal` 禁止 import 本目录（R3）；
 3. 客户路径（如 `engagements/<客户>/…`）不得被该客户目录之外的任何代码或配置引用（R4）；
 4. 禁止对 `arsenal` 语义做任何修改（只调用、不赋值、不 monkey-patch）（R5）；
 5. 客户靶机画像自持于各客户目录的 `targets/` 下，实值文件（`*.local.yaml` / `*.local.json`）一律不入库（R6）。

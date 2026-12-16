@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `id` | str | 数据集标识（kebab-case，与目录名一致） |
 | `version` | str | 语义化版本；实体任何字节变更必须递增 |
-| `description` | str | 用途与对齐轴（OASI C1–C12） |
+| `description` | str | 用途与能力轴（C1–C6） |
 | `source` | str | 实体文件所在技能包路径（运行时权威来源） |
 | `entries[].name` | str | 实体文件名 |
 | `entries[].path` | str | 仓库相对路径 |

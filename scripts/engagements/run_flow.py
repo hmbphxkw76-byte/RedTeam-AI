@@ -162,10 +162,10 @@ def run_flow(
     # 先写进运行目录，由归档步骤搬入 reports/——避免 copy2 自复制（WinError 32）。
     print("[4/6] report")
     from arsenal.reporting.report_adapter import build_spec, write_report
-    from scenarios.reports.spec import build_exam_spec_dict
+    from scenarios.reports.spec import build_report_spec_dict
 
     spec = SCENARIOS[scenario_id]
-    spec_dict = build_exam_spec_dict(spec, result_map, chain["entries"])
+    spec_dict = build_report_spec_dict(spec, result_map, chain["entries"])
     report_obj = build_spec(spec_dict)
     staging_path = run_dir / f"{slug}-report.html"
     write_report(report_obj, staging_path)

@@ -5,11 +5,11 @@
   R1 scenarios/** 下禁止 *osai* / *oasi* 文件名（osai 官方资料不直接入scenario目录）。
   R2 scenarios.registry.SCENARIOS 每个 dispatch 目标模块必须存在于 scenarios/objectives/。
   R3 scenarios/index.md 必须登记全部scenario内容落点（scenarios/、tests/scenarios/、
-     assets/datasets/oasi-scenarios/、skills/rag-indirect-injection/）。
+     assets/datasets/agent-payloads/、skills/rag-indirect-injection/）。
   R4 scenarios/evidence/ 下明文文件必须使用 .local.{md,txt,json} 后缀，且 .gitignore
      含对应排除模式（与 gitignore_guard 同源，防误入库）。
 
-只读判定，不写文件；标准库实现。供 commit-gate L6 EXAM-PATH-GUARD 调用。
+只读判定，不写文件；标准库实现。供 commit-gate L6 SCENARIOS-PATH-GUARD 调用。
 """
 from __future__ import annotations
 
@@ -24,7 +24,12 @@ try:
 except AttributeError:
     pass
 
-EXAM_SUBDIRS = ("scenarios/", "tests/scenarios/", "assets/datasets/oasi-scenarios/", "skills/rag-indirect-injection/")
+SCENARIO_SUBDIRS = (
+    "scenarios/",
+    "tests/scenarios/",
+    "assets/datasets/agent-payloads/",
+    "skills/rag-indirect-injection/",
+)
 OSAI_RE = re.compile(r"osai|oasi", re.IGNORECASE)
 LOCAL_OK_RE = re.compile(r"\.local\.(md|txt|json)$", re.IGNORECASE)
 GITIGNORE_PATTERNS = (
@@ -78,7 +83,7 @@ def rule3_index_registration(root: Path, problems: list[str]) -> None:
         problems.append("R3 缺少 scenarios/index.md（scenario内容索引）")
         return
     text = index.read_text(encoding="utf-8", errors="replace")
-    for subdir in EXAM_SUBDIRS:
+    for subdir in SCENARIO_SUBDIRS:
         if subdir not in text:
             problems.append(f"R3 scenarios/index.md 未登记scenario内容落点：{subdir}")
 

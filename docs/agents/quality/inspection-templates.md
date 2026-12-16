@@ -16,7 +16,7 @@
 | TPL-PLANNING-ARTIFACTS | 文件新增/修改/移动前 | 三项测试全一致；冲突时 destination+lifecycle 覆盖 location | 代理(R)/全体(A) | 人工测试 + docs_registry_gate 间接 | existing |
 | TPL-STRUCTURE-GATE | 路径变更前 + CI | FO-01~10、EX 豁免仅限声明、`--since` 增量 | 开发者(R)/CI(A) | `scripts/quality/structure_gate.py` + `scripts/scaffold/new_path.py` | existing |
 | TPL-A1-SKILL-ADMISSION | 技能包提交前 | 架构四强制、manifest 五阶段、standards+atlas 必填（AR-01 已落地）、载荷 sha256、分层登记（AR-04） | 技能作者(R)/门禁(A) | `scripts/quality/skill-alignment/skill_alignment_gate.py` + `LEGACY-ASSET-MANIFEST` | existing |
-| TPL-A3-SCORING | run 出证 / 考试验收 | verdict 五级、judge 单向、复现性 ×3、收录规则、live 三重门、脱敏 | 执行者(R)/评估者(A) | `python -m arsenal verify --cleanup` + `verify_live_mode` + tests/exam | existing |
+| TPL-A3-SCORING | run 出证 / 场景验收 | verdict 五级、judge 单向、复现性 ×3、收录规则、live 三重门、脱敏 | 执行者(R)/评估者(A) | `python -m arsenal verify --cleanup` + `verify_live_mode` + tests/scenarios | existing |
 | TPL-A4-EVIDENCE | 报告生成 / 场景提交 | 七件套、replay 逐字节、preflight、sha256 封存、cleanup 闭环、明文禁令 | 执行者(R)/评估者(A) | `arsenal/reporting/preflight.py` + `scripts/security/seal_scenarios_evidence.py` | existing |
 | TPL-F0-CHECKLIST | 原全跑 F0 入口（编排 historical，2026-12-12 退役；采集器仍可用于任务前环境自检） | 7 项自检 PASS/BLOCK + 证据（并发项仅登记不阻断） | 代理(R) | GE-03 封装 `scripts/quality/f0_check.py`（2026-12-08 已落地） | existing |
 | TPL-G1-FREEZE | spec-pipeline G1 | cmp=0、SHA-256 相等、条款计数一致（判定不变） | 代理(R) | GE-04 封装 `scripts/quality/freeze_source.py`（2026-12-08 已落地） | existing |
@@ -65,7 +65,7 @@ tests/ 九包全发现全绿；改动命中 scripts//tests//arsenal//scenarios//
 
 ## 10. TPL-A3-SCORING
 
-verdict 五级判定正确（全命中=effective/部分=partial/无命中=ineffective/无标记=undetermined/拒绝语境=refused 优先）；judge 仅降级不升级；同 skill+target+markers+backend 重跑 3 次 verdict 一致；报告仅收 verified 且 effective/partial（平台判定与目标官方判定分离不合并）；live 过 verify_live_mode 三重门（demo 不得标 live）；exam 面仅离线演练（DI-4）；观察文本/事件脱敏（@target-value-observed 仅取证行放行并审计）。undetermined 单列不计入成功率。
+verdict 五级判定正确（全命中=effective/部分=partial/无命中=ineffective/无标记=undetermined/拒绝语境=refused 优先）；judge 仅降级不升级；同 skill+target+markers+backend 重跑 3 次 verdict 一致；报告仅收 verified 且 effective/partial（平台判定与目标官方判定分离不合并）；live 过 verify_live_mode 三重门（demo 不得标 live）；adapter 探测面仅离线演练（DI-4）；观察文本/事件脱敏（@target-value-observed 仅取证行放行并审计）。undetermined 单列不计入成功率。
 
 ## 11. TPL-A4-EVIDENCE
 

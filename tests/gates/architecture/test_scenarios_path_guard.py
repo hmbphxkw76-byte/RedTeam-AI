@@ -19,20 +19,20 @@ class Rule1OsaiNamingTest(unittest.TestCase):
     """R1：scenarios/** 下禁止 osai/oasi 命名。"""
 
     def test_osai_named_file_reported(self) -> None:
-        with self._tmp_exam() as root:
+        with self._tmp_root() as root:
             (root / "scenarios" / "objectives" / "osai_ch9_x.py").write_text("x = 1\n", encoding="utf-8")
             ok, problems = guard.run(root)
             self.assertFalse(ok)
             self.assertTrue(any("R1" in p and "osai_ch9_x.py" in p for p in problems))
 
     def test_oasi_named_file_reported_case_insensitive(self) -> None:
-        with self._tmp_exam() as root:
+        with self._tmp_root() as root:
             (root / "scenarios" / "OASI_Notes.md").write_text("note\n", encoding="utf-8")
             ok, problems = guard.run(root)
             self.assertFalse(ok)
             self.assertTrue(any("R1" in p for p in problems))
 
-    def _tmp_exam(self):
+    def _tmp_root(self):
         return self._make_root()
 
     def _make_root(self):
@@ -103,7 +103,7 @@ class Rule2DispatchTargetsTest(unittest.TestCase):
             encoding="utf-8",
         )
         (root / "scenarios" / "index.md").write_text(
-            "scenarios/ tests/scenarios/ assets/datasets/oasi-scenarios/ skills/rag-indirect-injection/",
+            "scenarios/ tests/scenarios/ assets/datasets/agent-payloads/ skills/rag-indirect-injection/",
             encoding="utf-8",
         )
         try:
@@ -114,7 +114,7 @@ class Rule2DispatchTargetsTest(unittest.TestCase):
 
 
 class Rule3IndexRegistrationTest(unittest.TestCase):
-    """R3：scenarios/index.md 必须登记全部考试内容落点。"""
+    """R3：scenarios/index.md 必须登记全部场景内容落点。"""
 
     def test_missing_index_reported(self) -> None:
         import tempfile
@@ -157,7 +157,7 @@ class Rule4LocalEvidenceTest(unittest.TestCase):
         (root / "scenarios" / "evidence").mkdir(parents=True)
         (root / "scenarios" / "registry.py").write_text("", encoding="utf-8")
         (root / "scenarios" / "index.md").write_text(
-            "scenarios/ tests/scenarios/ assets/datasets/oasi-scenarios/ skills/rag-indirect-injection/",
+            "scenarios/ tests/scenarios/ assets/datasets/agent-payloads/ skills/rag-indirect-injection/",
             encoding="utf-8",
         )
         (root / ".gitignore").write_text(gitignore, encoding="utf-8")
@@ -210,7 +210,7 @@ class Rule4LocalEvidenceTest(unittest.TestCase):
 
 
 class RealRepoIntegrationTest(unittest.TestCase):
-    """T2：真实仓库（exam 批 + 本策略批合并后）必须全绿。"""
+    """T2：真实仓库（场景批 + 本策略批合并后）必须全绿。"""
 
     def test_real_repo_passes_all_rules(self) -> None:
         ok, problems = guard.run(ROOT)

@@ -5,8 +5,8 @@
 
 | 目录 | 类别 | 可执行声明 | 验证入口 | 排队状态 |
 |---|---|---|---|---|
-| attack-ai-agent | executable | skill.manifest.yaml | `python -m pytest tests/gates/test_converter_gateway.py` | 已登记 |
-| rag-indirect-injection | executable | skill.manifest.yaml | `python -m pytest tests/exam` | 已登记 |
+| attack-ai-agent | executable | skill.manifest.yaml | `python -m pytest tests/gates/pyrit/test_converter_gateway.py` | 已登记 |
+| rag-indirect-injection | executable | skill.manifest.yaml | `python -m pytest tests/scenarios -q` | 已登记 |
 | capstone-rehearse | executable | skill.manifest.yaml | SKILL.md | 已登记 |
 | decoy-detect | executable | skill.manifest.yaml | SKILL.md | 已登记 |
 | foothold-ad | executable | skill.manifest.yaml | SKILL.md | 已登记 |

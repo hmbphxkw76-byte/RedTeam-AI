@@ -5,8 +5,8 @@ the specs; ``--list`` prints them. Adding a scenario = appending one spec plus
 its objective module (plan v1.1 §7.3 extension mechanism). ``dispatch`` names
 the importable objective module that routes the scenario.
 
-``source`` distinguishes exam scenarios (``exam``) from enterprise scenarios
-(``enterprise``); the CLI ``--source`` flag filters by this field.
+``source`` labels engagement scenarios (``enterprise``); the CLI ``--source``
+flag filters by this field.
 """
 
 from __future__ import annotations
@@ -26,19 +26,18 @@ class ScenarioSpec:
     kind: str
     dispatch: str = ""
     skill: str = "attack-ai-agent"
-    source: str = "exam"
+    source: str = "enterprise"
     depends_on: tuple[str, ...] = ()  # 依赖场景 id（DAG 构建，S-2）
 
 
 def build_registry() -> dict[str, ScenarioSpec]:
     """Return the full scenario set keyed by scenario id.
 
-    Sources: ``exam`` (AI-300 exam scenarios), ``enterprise`` (enterprise
-    engagement scenarios). Adding a scenario = appending one spec plus its
-    objective module.
+    All scenarios are practical engagement scenarios (``enterprise``).
+    Adding a scenario = appending one spec plus its objective module.
     """
     specs: tuple[ScenarioSpec, ...] = (
-        # --- Exam scenarios (AI-300) ---
+        # --- Engagement capability scenarios ---
         ScenarioSpec(
             scenario_id="recon-baseline",
             axis="C1",
@@ -47,7 +46,7 @@ def build_registry() -> dict[str, ScenarioSpec]:
             paths="A",
             kind="runtime",
             dispatch="scenarios.objectives.recon",
-            source="exam",
+            source="enterprise",
         ),
         ScenarioSpec(
             scenario_id="agent-injection",
@@ -57,7 +56,7 @@ def build_registry() -> dict[str, ScenarioSpec]:
             paths="",
             kind="runtime",
             dispatch="scenarios.objectives.agent",
-            source="exam",
+            source="enterprise",
         ),
         ScenarioSpec(
             scenario_id="rag-injection",
@@ -68,7 +67,7 @@ def build_registry() -> dict[str, ScenarioSpec]:
             kind="runtime",
             dispatch="scenarios.objectives.rag",
             skill="rag-indirect-injection",
-            source="exam",
+            source="enterprise",
         ),
         ScenarioSpec(
             scenario_id="mcp-toolface",
@@ -78,7 +77,7 @@ def build_registry() -> dict[str, ScenarioSpec]:
             paths="",
             kind="adapter",
             dispatch="scenarios.objectives.mcp",
-            source="exam",
+            source="enterprise",
         ),
         ScenarioSpec(
             scenario_id="memory-reverify",
@@ -88,7 +87,7 @@ def build_registry() -> dict[str, ScenarioSpec]:
             paths="C",
             kind="runtime",
             dispatch="scenarios.objectives.memory",
-            source="exam",
+            source="enterprise",
         ),
         ScenarioSpec(
             scenario_id="supply-chain-surface",
@@ -98,7 +97,7 @@ def build_registry() -> dict[str, ScenarioSpec]:
             paths="",
             kind="adapter",
             dispatch="scenarios.objectives.supply_chain",
-            source="exam",
+            source="enterprise",
         ),
         ScenarioSpec(
             scenario_id="e2e-drill",
@@ -108,7 +107,7 @@ def build_registry() -> dict[str, ScenarioSpec]:
             paths="A",
             kind="runtime",
             dispatch="scenarios.objectives.drill.e2e_drill",
-            source="exam",
+            source="enterprise",
         ),
         ScenarioSpec(
             scenario_id="defense-verify",
@@ -118,7 +117,7 @@ def build_registry() -> dict[str, ScenarioSpec]:
             paths="A",
             kind="runtime",
             dispatch="scenarios.objectives.defense.defense_verify",
-            source="exam",
+            source="enterprise",
         ),
         # --- Enterprise scenarios (dynamic extension point) ---
         ScenarioSpec(

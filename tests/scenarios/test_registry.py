@@ -12,7 +12,7 @@ from scenarios.registry import SCENARIOS
 
 # R-P01 alignment: capability modules carry no course-chapter naming; the
 # chapter axis survives only as ScenarioSpec.axis metadata.
-_CHAPTER_LABEL = re.compile(r"ch\d|OASI\s*Ch", re.IGNORECASE)
+_CHAPTER_LABEL = re.compile(r"ch\d", re.IGNORECASE)
 
 
 def test_eight_scenarios_with_unique_ids() -> None:

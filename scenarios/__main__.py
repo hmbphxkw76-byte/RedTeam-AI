@@ -1,4 +1,4 @@
-"""``python -m exam`` entry point; no business logic lives here."""
+"""``python -m scenarios`` entry point; no business logic lives here."""
 
 from __future__ import annotations
 
