@@ -87,8 +87,8 @@ Agent 对照（`arsenal/agents/threat_model_agent.py`）：
 | 2 | recon-ai | recon-agent | P0 | migrated |
 | 3 | threat-model | threat-model-agent | P0 | migrated |
 | 4 | decoy-detect | decoy-detect-agent | P1 | migrated |
-| 5 | capstone-rehearse | campaign-rehearse-agent | P1 | partial（演练走查映射，节级对齐） |
-| 6 | rag-indirect-injection | vector-embedding-agent | P2 | partial（RAG 检索面映射，向量通道待强化） |
+| 5 | capstone-rehearse | campaign-rehearse-agent | P1 | migrated |
+| 6 | rag-indirect-injection | vector-embedding-agent | P2 | migrated |
 | 7 | foothold-ad | foothold-ad-agent | P2 | migrated |
 | 8 | foothold-traditional | foothold-traditional-agent | P2 | migrated |
 | 9 | loot-manage | loot-manage-agent | P2 | migrated |
@@ -97,6 +97,11 @@ Agent 对照（`arsenal/agents/threat_model_agent.py`）：
 > 2026-12-16（技能包迁移承接批）：第 7–10 行原 pending 由 4 个新 Agent 承接转
 > migrated（`arsenal/agents/{foothold_ad,foothold_traditional,loot_manage,tooling_automate}_agent.py`；
 > `AGENT_REGISTRY` 31→35，V-25 上限内）；机器对账门禁 `scripts/quality/skill_layer_gate.py`。
+
+> 2026-12-16（节级对齐批）：第 5–6 行原 partial 由 observe() 补齐 manifest steps
+> 观测清单（payload_ref 引用化）与 reason() strategy 映射（naive 单路径）转
+> migrated（`campaign_rehearse_agent.py` / `vector_embedding_agent.py`）；
+> 台账 10 行全部 migrated，partial=0；机器对账门禁 `scripts/quality/skill_layer_gate.py`。
 
 ## 4. 维护规则
 

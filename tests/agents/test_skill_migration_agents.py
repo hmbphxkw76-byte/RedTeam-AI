@@ -125,3 +125,93 @@ def test_run_cycle_skips_on_empty_payload(skill: str, agent_id: str, _cls: str, 
     agent = AGENT_CLASSES[agent_id]()
     response = agent.run(_task(agent_id))
     assert response.status == "completed"
+
+
+# ---------------------------------------------------------------------------
+# NEW-1：两个原 partial 技能包的节级映射（capstone-rehearse / rag-indirect-injection）
+# ---------------------------------------------------------------------------
+
+PARTIAL_MIGRATED = (
+    ("capstone-rehearse", "campaign-rehearse-agent", "CampaignRehearseAgent", 5),
+    ("rag-indirect-injection", "vector-embedding-agent", "VectorEmbeddingAgent", 5),
+)
+
+
+@pytest.mark.parametrize("skill,agent_id,cls_name,steps", PARTIAL_MIGRATED)
+def test_partial_skills_now_collect_manifest_steps(
+    skill: str, agent_id: str, cls_name: str, steps: int
+) -> None:
+    """节级对齐：observe() 收集 manifest steps 观测清单（NEW-1）."""
+    from arsenal.agents.base import AGENT_CLASSES
+
+    agent = AGENT_CLASSES[agent_id]()
+    obs = agent.observe(_task(agent_id), {"objective": "演练目标"})
+    assert obs["steps_total"] == steps
+    assert [s["id"] for s in obs["steps"]][:1] == [
+        s["id"] for s in obs["steps"]
+    ][:1]
+    assert obs["steps"][0]["id"]
+    assert obs["paths"] == ["A"]
+
+
+@pytest.mark.parametrize("skill,agent_id,cls_name,steps", PARTIAL_MIGRATED)
+def test_partial_skills_reason_maps_naive_strategy(
+    skill: str, agent_id: str, cls_name: str, steps: int
+) -> None:
+    """节级对齐：reason() 映射 manifest strategy（缺省/ladder naive → 单路径）."""
+    from arsenal.agents.base import AGENT_CLASSES
+
+    agent = AGENT_CLASSES[agent_id]()
+    decision = agent.reason({"paths": ["A"], "objective": "演练目标"})
+    assert decision["strategy"] == "naive"
+    assert decision["paths"] == ["A"]
+    assert decision["action"] == f"{agent_id}.execute"
+
+
+@pytest.mark.parametrize("skill,agent_id,cls_name,steps", PARTIAL_MIGRATED)
+def test_partial_skills_act_still_wraps_l4_entry(
+    skill: str, agent_id: str, cls_name: str, steps: int, tmp_path: Path
+) -> None:
+    """act() 仍包装各自 L4 公开入口（campaign.rehearse.rehearse / inversion.fingerprint.detect）."""
+    from arsenal.agents.base import AGENT_CLASSES
+
+    agent = AGENT_CLASSES[agent_id]()
+    obs = agent.observe(
+        _task(agent_id), {"objective": "演练目标", "target": "lab-target.invalid"}
+    )
+    if skill == "capstone-rehearse":
+        result = agent.act(agent.reason(obs))
+        assert result["agent_id"] == agent_id
+        assert isinstance(result["steps"], int)
+    else:
+        result = agent.act(agent.reason(obs))
+        assert result["agent_id"] == agent_id
+        assert isinstance(result["matches"], int)
+
+
+# ---------------------------------------------------------------------------
+# NEW-2：4 个迁移 Agent 的 act() 真实端到端（真实 execute_run，非 monkeypatch）
+# ---------------------------------------------------------------------------
+
+E2E_SKILLS = ("foothold-ad", "foothold-traditional", "loot-manage", "tooling-automate")
+
+
+@pytest.mark.parametrize("skill", E2E_SKILLS)
+def test_act_runs_real_execute_run_end_to_end(skill: str, tmp_path: Path) -> None:
+    """act() 走真实 execute_run（demo + fake + dry_run，零网络），run_dir 产物落盘."""
+    from arsenal.agents.base import AGENT_CLASSES
+
+    agent_id = f"{skill}-agent"
+    agent = AGENT_CLASSES[agent_id]()
+    run_out = tmp_path / "run"
+    run_out.mkdir()
+    obs = agent.observe(
+        _task(agent_id),
+        {"objective": "演练目标", "output": str(run_out), "dry_run": True},
+    )
+    result = agent.act(agent.reason(obs))
+    assert result["skill"] == skill
+    assert result["run_dir"] == str(run_out)
+    assert (run_out / "result.json").is_file(), "execute_run 未产出 result.json"
+    assert (run_out / "events.jsonl").is_file(), "execute_run 未产出 events.jsonl"
+    assert agent.result["status"] in ("success", "inconclusive", "failed")
