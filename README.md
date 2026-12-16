@@ -192,6 +192,29 @@ Check the registry and its gate before adding any document:
 python scripts/quality/docs_registry_gate.py --root .
 ```
 
+## Four-layer architecture (global agent orchestration)
+
+The runtime is organized into four layers with strict single-direction imports
+(L1 → L2 → L3 → L4). No layer imports upward.
+
+| Layer | Package | Responsibility |
+|---|---|---|
+| **L1 Orchestrator** | `arsenal/orchestrator/` | Scenario graph, cycle detection, budget enforcement, degradation, monitoring |
+| **L2 Bus** | `arsenal/bus/` | Event bus, delegate (TaskRequest/TaskResponse), shared state, transport, router, gates |
+| **L3 Agents** | `arsenal/agents/` | 31 Agent cards (observe→reason→act); registry, state machine, event subscription |
+| **L4 Execution base** | `arsenal/{weapons,supply_chain,mcp,inversion,campaign,recon,reporting,threat_model,governance}/` | Skill execution, payload registry, converters, evidence rendering |
+
+The orchestrator receives a scenario spec (JSON), decomposes it into a DAG of
+agent delegations, routes them through the bus, and aggregates responses into a
+final report. Agents subscribe to bus events via `SUBSCRIBED_EVENTS` and act on
+their `act()` method. Contracts are frozen dataclasses: `TaskRequest` (9 fields),
+`TaskResponse` (6), `BusEvent` (7), `SharedEntry` (6).
+
+See [`docs/agents/agent-coverage-matrix.md`](docs/agents/agent-coverage-matrix.md)
+for the OWASP LLM/ASI/MCP + ATLAS coverage mapping and
+[`docs/agents/skill-to-agent-migration.md`](docs/agents/skill-to-agent-migration.md)
+for the skill-bundle → Agent migration rules.
+
 ## Security boundary
 
 - Demo mode and the `fake` backend never open a socket; shell execution is disabled

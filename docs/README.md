@@ -47,6 +47,9 @@
 | `docs/specs/`（按需重建） | L2-P | 流水线 G2 产出的 7 段式 spec（2026-12-04 F2 清空；下次落地按 Part C 流程 3 登记实例后重建） | 规范正文（只能引用） |
 | `docs/agents/` | L1 | 工程治理规范：分支、目录、提交、流水线、研究对齐 | 架构设计正文 |
 | `docs/agents/quality/` | L1/L3 | 门禁策略 JSON、覆盖台账、校验清单 | 一次性报告已出库 `.reports/`（F2） |
+| `arsenal/bus/`（代码，L2） | — | Agent 总线层：事件/委托/共享状态/路由/门 | 规范正文在 `docs/agents/`，代码路径仅索引 |
+| `arsenal/agents/`（代码，L3） | — | Agent 层：31 Agent 卡片与注册表 | 覆盖矩阵 `docs/agents/agent-coverage-matrix.md` 为 SSOT |
+| `arsenal/orchestrator/`（代码，L1） | — | 编排层：场景图/环检测/降级/监控 | 入口 `cli.py --scenario-spec`，监控 `monitoring.py` |
 | `docs/agents/prompts/` | L2-P | 可复用提示词（主控 / 代码约束 / 同步清理等长效模板） | 规范正文 |
 | `docs/agents/reports/` | L3 | 4 份 append-only 台账（报告已出库 `.reports/`，不入库） | 规范、任务书 |
 | `docs/research/` | L2 | 研究成果与运行包证据 | 规范、实施指令 |
