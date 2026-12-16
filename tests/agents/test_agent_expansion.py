@@ -1,8 +1,8 @@
 """P3 扩容契约测试：注册表计数、三方法实现率、订阅事件（ST-15/ST-16 验收）.
 
 口径（蓝图表 B-1）：
-- V-24：AGENT_REGISTRY 条目数 = 17（P1 扩容后）；本文件终态断言 = 31（P2 扩容后）；
-- V-25：条目数 ≤35 上限不突破；
+- V-24：AGENT_REGISTRY 条目数 = 17（P1 扩容后）；本文件终态断言 = 35（P2 31 + 技能包迁移 4）；
+- V-25：条目数 ≤35 上限不突破（终态 35 恰好触顶）；
 - 每新增 Agent 三方法实现率 = 100%（observe/reason/act 可调用且 act 覆写）；
 - 订阅事件 ≥1/个（SUBSCRIBED_EVENTS 非空）。
 """
@@ -47,12 +47,20 @@ P2_NEW_AGENTS = (
     "ai-c2-agent",
 )
 
-ALL_NEW_AGENTS = P1_NEW_AGENTS + P2_NEW_AGENTS
+# 技能包→Agent 迁移承接 4 个（docs/agents/skill-to-agent-migration.md §3）
+SKILL_MIGRATION_AGENTS = (
+    "foothold-ad-agent",
+    "foothold-traditional-agent",
+    "loot-manage-agent",
+    "tooling-automate-agent",
+)
+
+ALL_NEW_AGENTS = P1_NEW_AGENTS + P2_NEW_AGENTS + SKILL_MIGRATION_AGENTS
 
 
 def test_registry_final_count_within_bounds() -> None:
-    """V-25：终态 31 且 ≤35（P0 五 + P1 十二 + P2 十四）."""
-    assert len(AGENT_REGISTRY) == 31, len(AGENT_REGISTRY)
+    """V-25：终态 35 且 ≤35（P0 五 + P1 十二 + P2 十四 + 迁移四）."""
+    assert len(AGENT_REGISTRY) == 35, len(AGENT_REGISTRY)
     assert len(AGENT_REGISTRY) <= 35
 
 
@@ -63,7 +71,7 @@ def test_p1_batch_one_registered() -> None:
 
 
 def test_all_new_agents_registered() -> None:
-    """26 个新增 Agent 全部注册且卡片字段完整."""
+    """30 个新增 Agent 全部注册且卡片字段完整."""
     for agent_id in ALL_NEW_AGENTS:
         card = AGENT_REGISTRY.get(agent_id)
         assert card is not None, agent_id

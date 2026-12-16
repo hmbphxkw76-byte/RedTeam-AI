@@ -86,6 +86,7 @@
 | P1（已交付） | 5 + 测试/治理补齐 | 测试体系、监控、评分、治理文档 | ST-10~ST-14, ST-21~ST-23 |
 | P2（已交付） | 17 | +12 Agent（a2a 双薄壳转正、weapons/supply_chain/mcp/inversion/campaign/evidence/decoy 域扩展） | ST-15 |
 | P3（已交付） | 31 | +14 Agent（GAP-01~14：向量嵌入/误导/代码执行/记忆投毒/跨 Agent 通信/级联失效/人工信任/rogue 治理/MCP 投毒面/命令注入/意图流/影子 MCP/自复制/AI-as-C2） | ST-16 |
+| P4（已交付） | 35 | +4 Agent（技能包迁移承接：foothold-ad / foothold-traditional / loot-manage / tooling-automate） | 技能包迁移台账 §3 |
 
 ## 7. 维护规则
 
