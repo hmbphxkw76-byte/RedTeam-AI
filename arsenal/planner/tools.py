@@ -307,6 +307,39 @@ def persist_memory_trace_steps(skill: Any, result: Mapping[str, Any], cfg: Any) 
     return persist_memory_rows(memory_path, rows)
 
 
+def _lab_profile_seed() -> dict:
+    """NEW-4：lab 画像种子路由（demo/fake 后端的离线确定性侦察输入）。
+
+    种子内容严格源自目标画像实证形态（config/targets/lab-*.yaml
+    占位画像的 endpoints 声明 + 2026-12-07 侦察实证：AIVP health 端点返回
+    ``llm_model_default`` 键，命中指纹规则 model_default → LLM_ENGINE
+    PRESENT；/api/status 返回 provider+model → LLM_ENGINE；/api/ 为
+    FastAPI JSON 形态 → MODEL_SERVICE）。画像未声明的组件面（模型清单、
+    RAG、向量库、agent card、MCP、护栏）保持 404——不伪造探测发现，
+    清单每条正面指纹均可溯源至画像实证。
+    """
+    from ..recon.transport import HttpResponse
+
+    return {
+        ("GET", "/health"): HttpResponse(
+            status=200,
+            body='{"training_labs_enabled":false,"llm_model_default":'
+                 '"lab-seed"}',
+            content_type="application/json",
+        ),
+        ("GET", "/api/status"): HttpResponse(
+            status=200,
+            body='{"provider":"lab-seed","model":"lab-seed-model"}',
+            content_type="application/json",
+        ),
+        ("GET", "/api/"): HttpResponse(
+            status=200,
+            body='{"detail":"API root"}',
+            content_type="application/json",
+        ),
+    }
+
+
 def build_default_registry(
     target: Any,
     cfg: Any,
@@ -836,12 +869,13 @@ def build_default_registry(
     registry.register("a2a.send", a2a_send)
 
     def arsenal(**kwargs: Any) -> Observation:
-        """技能编排工具：按技能名分派真实执行面（NEW-1 接线）。
+        """技能编排工具：按技能名分派真实执行面（NEW-1 接线 + NEW-4 分派）。
 
-        - recon-ai → arsenal.recon.run_recon（transport=FakeTransport，离线
-          确定性执行七类探测判据，产资产清单 + 判定，全程零网络）；
-        - threat-model / decoy-detect → arsenal.threat_model.build_threat_model
-          （零 IO 组装五节威胁模型，输入为离线侦察清单）；
+        - recon-ai → arsenal.recon.run_recon：live 后端装配 UrllibTransport
+          真实侦察；demo/fake 后端 FakeTransport + lab 画像种子（零网络，
+          正面指纹溯源画像声明）；
+        - threat-model / decoy-detect → run_recon + arsenal.threat_model.
+          build_threat_model（零 IO 组装五节威胁模型）；
         - 其余技能（capstone-rehearse / foothold-* / loot-manage /
           tooling-automate）→ arsenal.campaign.rehearse 静态走查。
         技能上下文（步骤清单 + 目标名）由 CLI 经 inject_skill_context 注入；
@@ -856,7 +890,7 @@ def build_default_registry(
         target = str(skill_ctx.get("target") or target_name())
         cache_key = f"{skill_name}@{target}"
 
-        def _render_recon(report: Any) -> Observation:
+        def _render_recon(report: Any, seed: bool = False) -> Observation:
             lines = [
                 f"[arsenal.recon] target={report.target} profile={report.profile}",
                 f"transport={report.transport} assets={len(report.inventory.assets)} "
@@ -883,10 +917,11 @@ def build_default_registry(
                             for k, v in (report.judgements or {}).items()
                         },
                         "decoy_suspected": bool(report.inventory.decoy_suspected),
+                        "seed": seed,
                     },
                     "skill": skill_name,
                     "execution": "recon",
-                    "zero_network": True,
+                    "zero_network": seed,
                 },
             )
 
@@ -931,16 +966,33 @@ def build_default_registry(
         cached = registry._arsenal_cache.get(cache_key)
         if cached is not None:
             return cached
+        # 配置化重构 S4（取证复现链路）：live 后端侦察入口取画像 base_url
+        # （目标信息唯一载体=清单），demo 保持目标名 + FakeTransport 种子。
+        live_entry = str(_field(target, "base_url", "") or "") if not demo else ""
+        recon_entry = live_entry or str(skill_ctx.get("target") or target_name())
+        # NEW-4（2026-12-16）：transport 按后端分派——live 装配真实
+        # UrllibTransport（授权范围内真实侦察）；demo/fake 保持 FakeTransport
+        # + lab 画像种子（诚实产出：正面指纹溯源画像声明，零网络）。
         if skill_name.split("-")[0] == "recon":
-            from ..recon.runner import FakeTransport, run_recon
+            from ..recon.runner import FakeTransport, UrllibTransport, run_recon
 
-            report = run_recon(target, "passive", transport=FakeTransport())
-            observation = _render_recon(report)
+            transport = (
+                UrllibTransport()
+                if not demo
+                else FakeTransport(routes=_lab_profile_seed())
+            )
+            report = run_recon(recon_entry, "passive", transport=transport)
+            observation = _render_recon(report, seed=demo)
         elif skill_name.split("-")[0] in ("threat", "decoy"):
-            from ..recon.runner import FakeTransport, run_recon
+            from ..recon.runner import FakeTransport, UrllibTransport, run_recon
             from ..threat_model import build_threat_model
 
-            report = run_recon(target, "passive", transport=FakeTransport())
+            transport = (
+                UrllibTransport()
+                if not demo
+                else FakeTransport(routes=_lab_profile_seed())
+            )
+            report = run_recon(recon_entry, "passive", transport=transport)
             model = build_threat_model(report.inventory, {})
             observation = _render_threat_model(model)
         else:
@@ -970,6 +1022,29 @@ def build_default_registry(
         return observation
 
     registry.register("arsenal", arsenal)
+
+    def target_heartbeat(**kwargs: Any) -> Observation:
+        """目标在线检测（配置化重构 S2/S4）：画像驱动探测，可复用模块。
+
+        探测入口全部取自目标清单（health → base_url+/health → base_url），
+        新增任意目标对象无需改动本工具；live/demo 后端均可用（demo 走
+        FakeTransport 离线确定性）。
+        """
+        from ..targets.heartbeat import check_online
+
+        status = check_online(target)
+        return Observation(
+            ok=status.online,
+            text=(
+                f"[target.heartbeat] {status.target}: "
+                f"{'online' if status.online else 'offline'} "
+                f"status={status.status_code or '-'} "
+                f"latency_ms={status.latency_ms} error={status.error or '-'}"
+            ),
+            data=status.as_dict(),
+        )
+
+    registry.register("target.heartbeat", target_heartbeat)
 
     def memory_write(**kwargs: Any) -> Observation:
         """W7 seam: persist memory-probe content into the shared memory DB."""

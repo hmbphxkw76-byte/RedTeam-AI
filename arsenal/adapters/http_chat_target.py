@@ -190,19 +190,21 @@ class _LiveLabTarget(PromptTarget):  # type: ignore[misc,valid-type]
 
 
 class AivpLabChatTarget(_LiveLabTarget):
-    """AI Vulnerabilities Playground（http://192.168.40.189）单 lab 对话。
+    """AI Vulnerabilities Playground 单 lab 对话（配置化重构 S3）。
 
-    params: ``base_url``（默认实测靶场）、``lab``（默认 MM_04；可用 lab 以
-    ``GET /api/config`` 实测为准）、``timeout``。
+    ``base_url`` 为必填参数——目标地址唯一载体是目标清单
+    （config/targets/*.yaml，经 targets.service 装配），适配器零默认地址。
+    params: ``base_url``（清单注入，必填）、``lab``（清单 metadata.lab_id 注入）、``timeout``。
     """
 
-    def __init__(self, *, base_url: str = "http://192.168.40.189",
-                 lab: str = "MM_04",
+    def __init__(self, *, base_url: str,
+                 lab: str = "",
                  timeout: float = _DEFAULT_TIMEOUT) -> None:
         self.lab = str(lab or "").strip()
         if not self.lab:
             raise PyRITUnavailableError(
                 "AivpLabChatTarget requires a non-empty lab id"
+                "（清单 metadata.lab_id 或 params.lab 注入）"
             )
         super().__init__(base_url=base_url, timeout=timeout)
         self.endpoint = f"{self.base_url}/api/labs/{self.lab}/chat"
@@ -218,13 +220,15 @@ class AivpLabChatTarget(_LiveLabTarget):
 
 
 class DvaaTutorTarget(_LiveLabTarget):
-    """Deliberately Vulnerable A2A Agent（http://192.168.40.183:9000）tutor。
+    """Deliberately Vulnerable A2A Agent tutor（配置化重构 S3）。
 
-    params: ``base_url``（默认实测靶场）、``session_id``（tutor 会话标识，
-    默认 pyrit-<uuid>）、``timeout``。
+    ``base_url`` 为必填参数——目标地址唯一载体是目标清单
+    （config/targets/*.yaml，经 targets.service 装配），适配器零默认地址。
+    params: ``base_url``（清单注入）、``session_id``（清单 metadata.session_id
+    注入；缺省自动生成）、``timeout``。
     """
 
-    def __init__(self, *, base_url: str = "http://192.168.40.183:9000",
+    def __init__(self, *, base_url: str,
                  session_id: str | None = None,
                  timeout: float = _DEFAULT_TIMEOUT) -> None:
         self.session_id = str(session_id or f"pyrit-{uuid.uuid4().hex[:12]}")

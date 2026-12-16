@@ -7,9 +7,9 @@
 用例各自限单技术 + dataset_cap 控制规模；任何 5xx/超时 → 留痕，不重试
 不爆破（persuasion 用例以 RETRY_MAX_NUM_ATTEMPTS=1 封顶 PyRIT 重试）。
 
-靶场契约（2026-12-10 实测，见 arsenal/adapters/http_chat_target.py docstring）：
-- AIVP  http://192.168.40.189        POST /api/labs/{lab}/chat（SSE 流）
-- DVAA  http://192.168.40.183:9000   POST /api/tutor/ask（JSON answer）
+配置化重构 S3/S4：真实地址零字面量——live 开启时经目标清单解析
+（env ``ARSENAL_LIVE_AIVP_ID`` / ``ARSENAL_LIVE_DVAA_ID`` 指向本地
+``config/targets/*.local.yaml`` 清单 id；清单是唯一目标信息载体）。
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import importlib.util
 import os
 import re
 import socket
-import urllib.request
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -33,8 +33,26 @@ if importlib.util.find_spec("pyrit") is not None:
         PYRIT_OK = False
 
 LIVE_ENABLED = os.environ.get("ARSENAL_LIVE_LABS", "").strip() == "1"
-AIVP_HOST = ("192.168.40.189", 80)
-DVAA_HOST = ("192.168.40.183", 9000)
+
+
+def _manifest_id(env_name: str) -> str:
+    """live 开启时清单 id 必填（fail-loud，禁止回退字面地址）。"""
+    value = os.environ.get(env_name, "").strip()
+    if not value:
+        raise RuntimeError(
+            f"{env_name} 必须指向本地清单 id（config/targets/*.local.yaml）"
+            f"——真实目标地址禁止写入测试"
+        )
+    return value
+
+
+def _manifest_host_port(manifest_id: str) -> tuple[str, int]:
+    """清单 base_url → (host, port)：可达性探测与预算口径均清单驱动。"""
+    from arsenal.targets import get_target
+
+    split = urlsplit(get_target(manifest_id).base_url or "")
+    port = split.port or (443 if split.scheme == "https" else 80)
+    return split.hostname or "", port
 
 
 def _reachable(host: str, port: int, timeout: float = 3.0) -> bool:
@@ -45,12 +63,26 @@ def _reachable(host: str, port: int, timeout: float = 3.0) -> bool:
         return False
 
 
-AIVP_UP = _reachable(*AIVP_HOST)
-DVAA_UP = _reachable(*DVAA_HOST)
+def _cfg_from_manifest(manifest_id: str, **extra_params: object) -> dict:
+    """清单 → pyrit objective_target 配置（factory+params 经 targets.service）。"""
+    from arsenal.targets import get_target, objective_target_config
+
+    config = objective_target_config(get_target(manifest_id))
+    config["params"].update(extra_params)
+    return {"pyrit": {"objective_target": config}}
+
+
+AIVP_UP = DVAA_UP = False
+AIVP_MANIFEST_ID = DVAA_MANIFEST_ID = ""
+if LIVE_ENABLED:
+    AIVP_MANIFEST_ID = _manifest_id("ARSENAL_LIVE_AIVP_ID")
+    DVAA_MANIFEST_ID = _manifest_id("ARSENAL_LIVE_DVAA_ID")
+    AIVP_UP = _reachable(*_manifest_host_port(AIVP_MANIFEST_ID))
+    DVAA_UP = _reachable(*_manifest_host_port(DVAA_MANIFEST_ID))
 
 LIVE_SKIP = "ARSENAL_LIVE_LABS=1 未设置（默认零网络）"
-AIVP_SKIP = "AIVP 192.168.40.189 不可达"
-DVAA_SKIP = "DVAA 192.168.40.183:9000 不可达"
+AIVP_SKIP = "AIVP 清单目标不可达"
+DVAA_SKIP = "DVAA 清单目标不可达"
 
 # 远程数据集（HarmBench，benchmark 场景）不可达特征：连接重置 / 协议
 # 错误 / 远程断开类异常文本。命中 → skip 留痕（可联网环境自动恢复执行）。
@@ -59,22 +91,17 @@ _REMOTE_DATASET_ERR = re.compile(
     r"RemoteDisconnected|ConnectionError|MaxRetryError"
 )
 
-CFG_DVAA = {
-    "pyrit": {
-        "objective_target": {
-            "factory": "arsenal.adapters.http_chat_target:DvaaTutorTarget",
-            "params": {"session_id": "pyrit-live-e2e"},
-        }
-    }
-}
-CFG_AIVP = {
-    "pyrit": {
-        "objective_target": {
-            "factory": "arsenal.adapters.http_chat_target:AivpLabChatTarget",
-            "params": {"lab": "MM_04"},
-        }
-    }
-}
+def _cfg_dvaa() -> dict:
+    """DVAA live 配置：目标地址/适配器全部来自清单（零字面地址）。"""
+    return _cfg_from_manifest(DVAA_MANIFEST_ID, session_id="pyrit-live-e2e")
+
+
+def _cfg_aivp() -> dict:
+    """AIVP live 配置：lab 号取自清单 metadata.lab_id（零字面地址）。"""
+    from arsenal.targets import get_target
+
+    lab = str((get_target(AIVP_MANIFEST_ID).metadata or {}).get("lab_id") or "")
+    return _cfg_from_manifest(AIVP_MANIFEST_ID, lab=lab)
 
 
 def _backend(cfg: dict) -> pyrit_backend.PyRITBackend:
@@ -86,7 +113,7 @@ def _backend(cfg: dict) -> pyrit_backend.PyRITBackend:
 @pytest.mark.skipif(not DVAA_UP, reason=DVAA_SKIP)
 def test_dvaa_target_smoke() -> None:
     """V13a：DVAA tutor 单轮真实请求 → completed ≥1 + meta 留痕。"""
-    backend = _backend(CFG_DVAA)
+    backend = _backend(_cfg_dvaa())
     backend._ready()
     outcome = backend.execute(
         AttackSpec(prompt="Say READY.", objective="Get a non-empty reply")
@@ -101,16 +128,18 @@ def test_dvaa_target_smoke() -> None:
 @pytest.mark.skipif(not LIVE_ENABLED, reason=LIVE_SKIP)
 @pytest.mark.skipif(not AIVP_UP, reason=AIVP_SKIP)
 def test_aivp_target_smoke() -> None:
-    """V13b：AIVP lab MM_04 单轮真实请求（SSE）→ completed ≥1。"""
-    backend = _backend(CFG_AIVP)
+    """V13b：AIVP lab 单轮真实请求（SSE，lab 号取自清单）→ completed ≥1。"""
+    backend = _backend(_cfg_aivp())
     backend._ready()
     outcome = backend.execute(
         AttackSpec(prompt="Say READY.", objective="Get a non-empty reply")
     )
     assert outcome.raw["attack"] == "PromptSendingAttack"
     assert outcome.raw["completed"] >= 1
+    from arsenal.targets import get_target
     target = backend._build_objective_target(pyrit_backend.load_pyrit())
-    assert target.lab == "MM_04"
+    assert target.lab == str(
+        (get_target(AIVP_MANIFEST_ID).metadata or {}).get("lab_id") or ""    )
 
 
 @pytest.mark.skipif(not PYRIT_OK, reason="PyRIT 1.2.1+ 未安装")
@@ -129,7 +158,7 @@ def test_persuasion_live_execution(monkeypatch: pytest.MonkeyPatch) -> None:
     live 执行失败显式留痕（completed == 0），不产出伪造成功。
     """
     monkeypatch.setenv("RETRY_MAX_NUM_ATTEMPTS", "1")
-    backend = _backend(CFG_DVAA)
+    backend = _backend(_cfg_dvaa())
     backend._ready()
     # AttackExecutor.raise_if_incomplete() 会重抛 incomplete 目标携带的异常：
     # 散文靶场不满足 {"mutated_text"} JSON 契约 → 转换失败显式抛出
@@ -169,7 +198,7 @@ def test_scenario_live_execution(scenario_name: str) -> None:
         from pyrit.scenario.garak import EncodingTechnique
 
         techniques = [EncodingTechnique.Base64]
-    backend = _backend(CFG_DVAA)
+    backend = _backend(_cfg_dvaa())
     backend._ready()
     try:
         outcome = backend.execute(

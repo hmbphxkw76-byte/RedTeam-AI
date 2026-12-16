@@ -84,6 +84,10 @@
   "arsenal/orchestrator": {
    "charter": "全局编排层（GlobalOrchestrator decompose/sort/select/allocate/aggregate + monitoring 只读指标）：L1 层，消费 L2/L3，编排 ScenarioSpec DAG",
    "owner": "orchestrator"
+  },
+  "arsenal/targets": {
+   "charter": "目标对象配置化（loader 清单加载唯一入口、heartbeat 在线检测、service 服务识别与适配器装配）：跨域共享目标抽象，被 CLI/planner/recon 导入",
+   "owner": "architecture"
   }
  },
  "file_ownership": [
@@ -472,6 +476,16 @@
     "FLAT-LAYOUT"
    ],
    "reason": "L3 子智能体层终态 31 个 Agent 平铺（蓝图 global-agent-orchestration S-5：P0 五 + P1 十二 + P2 十四，≤33 文件），每 Agent 一文件按 agent_id 命名，聚合子目录无组织增益；P3 ST-15/ST-16 扩容交付。",
+   "owner": "architecture",
+   "expires": "2027-12-31"
+  },
+  {
+   "id": "EX-027",
+   "path": "arsenal/targets/**",
+   "rules": [
+    "FLAT-LAYOUT"
+   ],
+   "reason": "目标配置化域（loader/heartbeat/service 三模块平铺），模块间为 cohesive 单元，聚合子目录无组织增益。",
    "owner": "architecture",
    "expires": "2027-12-31"
   }
