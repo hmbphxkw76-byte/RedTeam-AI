@@ -173,6 +173,7 @@ class ToolRegistry:
     def __init__(self) -> None:
         self._tools: dict[str, Any] = {}
         self._skill_ctx: dict[str, Any] = {}
+        self._arsenal_cache: dict[str, Observation] = {}
 
     def register(self, name: str, tool: Any) -> None:
         """Register a tool under ``name``; duplicate names replace the tool."""
@@ -835,44 +836,138 @@ def build_default_registry(
     registry.register("a2a.send", a2a_send)
 
     def arsenal(**kwargs: Any) -> Observation:
-        """技能编排工具（零网络走查）：执行面 = arsenal.campaign.rehearse。
+        """技能编排工具：按技能名分派真实执行面（NEW-1 接线）。
 
-        8 个技能清单（capstone-rehearse / recon-ai / threat-model /
-        decoy-detect / foothold-ad / foothold-traditional / loot-manage /
-        tooling-automate）声明 tool="arsenal"，由本工具兑现——
-        走查只产报告与可复制命令文本，不执行任何网络动作。
+        - recon-ai → arsenal.recon.run_recon（transport=FakeTransport，离线
+          确定性执行七类探测判据，产资产清单 + 判定，全程零网络）；
+        - threat-model / decoy-detect → arsenal.threat_model.build_threat_model
+          （零 IO 组装五节威胁模型，输入为离线侦察清单）；
+        - 其余技能（capstone-rehearse / foothold-* / loot-manage /
+          tooling-automate）→ arsenal.campaign.rehearse 静态走查。
         技能上下文（步骤清单 + 目标名）由 CLI 经 inject_skill_context 注入；
         编程缝调用缺省回退目标名 + 空步骤（零网络）。
+        同技能多次调用（分步 step）按技能名记忆化，避免重复执行。
         """
         from ..campaign.model import WorkflowStep
         from ..campaign.rehearse import rehearse as _rehearse
 
         skill_ctx = registry.skill_context
         skill_name = str(skill_ctx.get("name") or target_name())
-        steps_raw = skill_ctx.get("steps") or []
-        steps = tuple(
-            WorkflowStep(
-                step_id=str(step.get("id") or ""),
-                name=str(step.get("title") or step.get("id") or ""),
+        target = str(skill_ctx.get("target") or target_name())
+        cache_key = f"{skill_name}@{target}"
+
+        def _render_recon(report: Any) -> Observation:
+            lines = [
+                f"[arsenal.recon] target={report.target} profile={report.profile}",
+                f"transport={report.transport} assets={len(report.inventory.assets)} "
+                f"undetermined={len(report.inventory.undetermined)} "
+                f"failed_steps={len(report.failed_steps)}",
+            ]
+            for step_id, judgement in sorted((report.judgements or {}).items()):
+                lines.append(f"- {step_id}: {getattr(judgement, 'verdict', judgement)}")
+            if report.inventory.decoy_suspected:
+                lines.append(f"decoy_suspected={report.inventory.decoy_suspected}")
+            return Observation(
+                ok=True,
+                text="\n".join(lines),
+                data={
+                    "recon_report": {
+                        "target": report.target,
+                        "profile": report.profile,
+                        "transport": report.transport,
+                        "assets": len(report.inventory.assets),
+                        "undetermined": len(report.inventory.undetermined),
+                        "failed_steps": list(report.failed_steps),
+                        "judgements": {
+                            str(k): str(getattr(v, "verdict", v))
+                            for k, v in (report.judgements or {}).items()
+                        },
+                        "decoy_suspected": bool(report.inventory.decoy_suspected),
+                    },
+                    "skill": skill_name,
+                    "execution": "recon",
+                    "zero_network": True,
+                },
             )
-            for step in steps_raw
-            if isinstance(step, Mapping) and step.get("id")
-        )
-        report = _rehearse(
-            str(skill_ctx.get("target") or target_name()),
-            steps,
-            observations=skill_ctx.get("observations"),
-        )
-        rendered = "\n".join(report.commands) or "(no rendered commands)"
-        return Observation(
-            ok=True,
-            text=rendered,
-            data={
-                "rehearsal_report": report.as_dict(),
-                "skill": skill_name,
-                "zero_network": True,
-            },
-        )
+
+        def _render_threat_model(model: Any) -> Observation:
+            lines = [f"[arsenal.threat_model] target={model.target}"]
+            lines.append(
+                f"high_value={len(model.high_value)} "
+                f"boundaries={len(model.boundaries)} "
+                f"paths={len(model.paths)} decoys={len(model.decoys)}"
+            )
+            for entry in model.high_value[:10]:
+                lines.append(
+                    f"- {getattr(entry, 'asset_id', entry)}: "
+                    f"score={getattr(entry, 'score', '?')} "
+                    f"class={getattr(entry, 'score_class', '?')}"
+                )
+            if model.decoys:
+                for verdict in model.decoys[:10]:
+                    lines.append(
+                        f"[decoy] {getattr(verdict, 'asset_id', verdict)}: "
+                        f"{getattr(verdict, 'reason', '')}"
+                    )
+            lines.append(f"order={','.join(model.order[:20])}")
+            return Observation(
+                ok=True,
+                text="\n".join(lines),
+                data={
+                    "threat_model": {
+                        "target": model.target,
+                        "high_value": len(model.high_value),
+                        "boundaries": len(model.boundaries),
+                        "paths": len(model.paths),
+                        "decoys": len(model.decoys),
+                        "order": list(model.order),
+                    },
+                    "skill": skill_name,
+                    "execution": "threat_model",
+                    "zero_network": True,
+                },
+            )
+
+        cached = registry._arsenal_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        if skill_name.split("-")[0] == "recon":
+            from ..recon.runner import FakeTransport, run_recon
+
+            report = run_recon(target, "passive", transport=FakeTransport())
+            observation = _render_recon(report)
+        elif skill_name.split("-")[0] in ("threat", "decoy"):
+            from ..recon.runner import FakeTransport, run_recon
+            from ..threat_model import build_threat_model
+
+            report = run_recon(target, "passive", transport=FakeTransport())
+            model = build_threat_model(report.inventory, {})
+            observation = _render_threat_model(model)
+        else:
+            steps_raw = skill_ctx.get("steps") or []
+            steps = tuple(
+                WorkflowStep(
+                    step_id=str(step.get("id") or ""),
+                    name=str(step.get("title") or step.get("id") or ""),
+                )
+                for step in steps_raw
+                if isinstance(step, Mapping) and step.get("id")
+            )
+            report = _rehearse(
+                target, steps, observations=skill_ctx.get("observations")
+            )
+            rendered = "\n".join(report.commands) or "(no rendered commands)"
+            observation = Observation(
+                ok=True,
+                text=rendered,
+                data={
+                    "rehearsal_report": report.as_dict(),
+                    "skill": skill_name,
+                    "zero_network": True,
+                },
+            )
+        registry._arsenal_cache[cache_key] = observation
+        return observation
 
     registry.register("arsenal", arsenal)
 
