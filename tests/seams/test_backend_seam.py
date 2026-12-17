@@ -127,6 +127,7 @@ def test_fake_backend_execute_is_deterministic() -> None:
 # --- lazy import and version validation -------------------------------------
 
 
+@pytest.mark.slow  # 新鲜进程 sys.modules 探针（子进程语义必需）
 def test_module_toplevel_does_not_import_pyrit_subprocess() -> None:
     code = (
         "import sys\n"

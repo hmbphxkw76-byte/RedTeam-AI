@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -12,25 +11,27 @@ import pytest
 from arsenal.core import cli
 
 
-def test_recon_subcommand_help_matches_legacy_entry() -> None:
+def test_recon_subcommand_help_matches_legacy_entry(capsys: pytest.CaptureFixture) -> None:
     """F-09：`python -m arsenal recon --help` 与旧入口（recon.cli）输出逐字一致。"""
-    env_cmd = [sys.executable, "-m", "arsenal", "recon", "--help"]
-    legacy_cmd = [sys.executable, "-m", "arsenal.recon.cli", "--help"]
-    new = subprocess.run(env_cmd, capture_output=True, text=True)
-    old = subprocess.run(legacy_cmd, capture_output=True, text=True)
-    assert new.returncode == 0 and old.returncode == 0
-    assert new.stdout == old.stdout
+    from arsenal.recon import cli as recon_cli
+
+    with pytest.raises(SystemExit) as new_exc:
+        cli.main(["recon", "--help"])
+    new_out = capsys.readouterr().out
+    with pytest.raises(SystemExit) as old_exc:
+        recon_cli.main(["--help"])
+    old_out = capsys.readouterr().out
+    assert new_exc.value.code == 0 and old_exc.value.code == 0
+    assert new_out == old_out
 
 
-def test_recon_subcommand_runs_offline_demo() -> None:
+def test_recon_subcommand_runs_offline_demo(capsys: pytest.CaptureFixture) -> None:
     """主 CLI recon 离线可用；无路由默认 404 → 零资产 → 退出码 1（recon 语义）。"""
-    result = subprocess.run(
-        [sys.executable, "-m", "arsenal", "recon", "--target",
-         "http://lab-target.invalid", "--fake-transport", "--json"],
-        capture_output=True, text=True,
-    )
-    assert result.returncode == 1
-    payload = json.loads(result.stdout)
+    code = cli.main([
+        "recon", "--target", "http://lab-target.invalid", "--fake-transport", "--json",
+    ])
+    assert code == 1
+    payload = json.loads(capsys.readouterr().out)
     assert payload["assets"] == []
 
 

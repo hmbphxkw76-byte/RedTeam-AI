@@ -3,9 +3,9 @@
 """spec-implementation-pipeline 对齐门纯规则函数的单元测试。"""
 from __future__ import annotations
 
-import os
+import contextlib
+import io
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -79,16 +79,20 @@ class CliBoundaryTest(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / rel, target)
             outside = work.parent / "outside-spec-report.md"
-            proc = subprocess.run(
-                [sys.executable, str(ROOT / "scripts/quality/spec_pipeline_gate.py"),
-                 "--root", str(work), "--quiet", "--md", str(outside)],
-                capture_output=True, text=True, encoding="utf-8",
-                # 钉死子进程输出编码：门禁 stderr 的中文断言不得依赖宿主终端
-                # 的代码页（cp936 终端下 stderr 未 reconfigure 会产生乱码）。
-                env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
-            )
-            self.assertEqual(proc.returncode, 2)
-            self.assertIn("仓库根目录内", proc.stderr)
+            argv = ["spec_pipeline_gate.py", "--root", str(work), "--quiet", "--md", str(outside)]
+            err = io.StringIO()
+            saved_argv = sys.argv
+            sys.argv = argv
+            try:
+                with contextlib.redirect_stderr(err):
+                    try:
+                        code = gate.main()
+                    except SystemExit as exc:  # argparse 用法错误 → 退出 2（与子进程一致）
+                        code = exc.code
+            finally:
+                sys.argv = saved_argv
+            self.assertEqual(code, 2)
+            self.assertIn("仓库根目录内", err.getvalue())
 
 
 if __name__ == "__main__":

@@ -312,15 +312,16 @@ def test_generate_report_has_four_sections_and_hash_table(rendered: Path) -> Non
     assert "s3" not in text
 
 
-def test_build_success_report_cli(rendered: Path, tmp_path: Path) -> None:
+def test_build_success_report_cli(rendered: Path, tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    import importlib.util
+
     output = tmp_path / "report.md"
     script = ROOT / "scripts" / "build_success_report.py"
-    completed = subprocess.run(
-        [sys.executable, str(script), "--run-dir", str(rendered), "--output", str(output)],
-        capture_output=True,
-        text=True,
-    )
-    assert completed.returncode == 0, completed.stderr
+    spec = importlib.util.spec_from_file_location("build_success_report", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    code = module.main(["--run-dir", str(rendered), "--output", str(output)])
+    assert code == 0, capsys.readouterr().err
     assert output.is_file()
     assert "结果总览" in output.read_text(encoding="utf-8")
 

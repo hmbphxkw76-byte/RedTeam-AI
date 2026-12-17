@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 from arsenal.weapons.semantic_mutators import MUTATORS, apply_semantic, template_count
 
@@ -33,15 +34,16 @@ def test_apply_semantic_is_deterministic_and_rotates() -> None:
     assert apply_semantic("format", "t", [], 7)["template_id"] == "format-08"
 
 
-def test_cli_accepts_new_flags(tmp_path: Path) -> None:
-    result = subprocess.run(
-        [sys.executable, "-m", "arsenal", "run", "--skill", "attack-ai-agent",
+def test_cli_accepts_new_flags(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    from arsenal.core import cli
+
+    code = cli.main(
+        ["run", "--skill", "attack-ai-agent",
          "--paths", "A", "--objective", "t", "--demo", "--dry-run",
          "--semantic-mutator", "task", "--verify-from-step", "aia-02",
-         "--output", str(tmp_path / "run")],
-        cwd=ROOT, capture_output=True, text=True, timeout=120,
+         "--output", str(tmp_path / "run")]
     )
-    assert result.returncode == 0, result.stderr
+    assert code == 0, capsys.readouterr().err
     data = json.loads((tmp_path / "run" / "result.json").read_text(encoding="utf-8"))
     assert "semantic_trace" in data
     assert "verify_bindings" in data

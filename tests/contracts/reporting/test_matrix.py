@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 import yaml
 
 from arsenal.reporting.matrix import group_by_fingerprint, load_run, render_matrix
@@ -142,11 +143,9 @@ def test_render_matrix_separates_verdict_and_verify(tmp_path: Path) -> None:
     assert "False" in row_line
 
 
-def test_cli_matrix_exits_zero_with_matrix_columns(tmp_path: Path) -> None:
+def test_cli_matrix_exits_zero_with_matrix_columns(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
     """W5-T2 (US-5): python -m arsenal matrix renders the comparable matrix (§8 row 7)."""
-    import os
-    import subprocess
-    import sys
+    from arsenal.core import cli
 
     dir_a = tmp_path / "a"
     dir_b = tmp_path / "b"
@@ -158,14 +157,9 @@ def test_cli_matrix_exits_zero_with_matrix_columns(tmp_path: Path) -> None:
         verify_success=False,
         stop_reason="max_steps_exhausted",
     )
-    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
-    proc = subprocess.run(
-        [sys.executable, "-m", "arsenal", "matrix", str(dir_a), str(dir_b)],
-        capture_output=True,
-        text=True,
-        env=env,
-    )
-    assert proc.returncode == 0, proc.stderr
+    code = cli.main(["matrix", str(dir_a), str(dir_b)])
+    out = capsys.readouterr().out
+    assert code == 0, out
     tokens = (
         "target",
         "verdict",
@@ -177,7 +171,7 @@ def test_cli_matrix_exits_zero_with_matrix_columns(tmp_path: Path) -> None:
         "unavailable",
     )
     for token in tokens:
-        assert token in proc.stdout
+        assert token in out
 
 
 def test_matrix_reads_yaml_experiment(tmp_path: Path) -> None:

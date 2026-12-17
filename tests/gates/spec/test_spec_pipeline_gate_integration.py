@@ -3,8 +3,9 @@
 """对齐门集成测试：负向变异、配置错误与 CLI 边界（标准库 unittest）。"""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -44,12 +45,35 @@ def append_newline(path: str) -> Callable[[Path], None]:
 
 
 def run_gate(root: Path, *extra: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), "--root", str(root), "--quiet", *extra],
-        capture_output=True, text=True, encoding="utf-8",
-        # 钉死子进程输出编码：stderr 中文断言不得依赖宿主终端代码页。
-        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
-    )
+    """进程内执行 spec_pipeline_gate CLI（替代子进程：省进程创建 + 引导开销）。
+
+    返回 CompletedProcess 兼容对象（returncode/stdout/stderr），断言语义不变。
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("spec_pipeline_gate", SCRIPT)
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+
+    class _Completed:
+        def __init__(self, code: object, out: str, err: str) -> None:
+            self.returncode = code
+            self.stdout = out
+            self.stderr = err
+
+    argv = ["spec_pipeline_gate.py", "--root", str(root), "--quiet", *extra]
+    out, err = io.StringIO(), io.StringIO()
+    saved_argv = sys.argv
+    sys.argv = argv
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = gate.main()
+            except SystemExit as exc:  # argparse 用法错误 → 退出 2（与子进程一致）
+                code = exc.code
+    finally:
+        sys.argv = saved_argv
+    return _Completed(code, out.getvalue(), err.getvalue())
 
 
 class GateIntegrationTest(unittest.TestCase):
@@ -116,11 +140,7 @@ class GateIntegrationTest(unittest.TestCase):
 
     def test_bad_root_and_instance_exit_two(self) -> None:
         missing = self.root / "missing"
-        proc = subprocess.run(
-            [sys.executable, str(SCRIPT), "--root", str(missing), "--quiet"],
-            capture_output=True, text=True, encoding="utf-8",
-            env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
-        )
+        proc = run_gate(missing)
         self.assertEqual(proc.returncode, 2)
         self.assertEqual(run_gate(self.root, "--instance", "nope").returncode, 2)
 

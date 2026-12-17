@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import http.server
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -102,6 +103,11 @@ def _isolate_process_state():
     """每用例隔离基线：sys.path / 环境变量快照恢复 + 全局状态重置。"""
     path_snapshot = list(sys.path)
     env_snapshot = dict(os.environ)
+    # 并行测试隔离：将 evidence_dir 指向临时目录，消除共享 evidence/ 目录
+    # 的残留竞态（audit demo 等 CLI 写入 evidence/audit/ 的文件会在并发
+    # 用例的 residual 快照中被检出为残留）。
+    _evidence_tmp = Path(tempfile.mkdtemp(prefix="evidence-"))
+    os.environ["RT_EVIDENCE_DIR"] = str(_evidence_tmp)
     yield
     if sys.path != path_snapshot:
         sys.path[:] = path_snapshot
@@ -110,6 +116,7 @@ def _isolate_process_state():
         os.environ.update(env_snapshot)
     _reset_pyrit_memory_latch()
     _stop_leftover_live_servers()
+    shutil.rmtree(_evidence_tmp, ignore_errors=True)
 
 
 @pytest.fixture

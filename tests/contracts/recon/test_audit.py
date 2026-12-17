@@ -108,38 +108,25 @@ def test_scrub_uses_commit_gate_secret_patterns(tmp_path: Path) -> None:
     assert "AKIA1234567890ABCDEF12" not in clean
 
 
-def test_cli_audit_demo_exits_zero_and_live_denied(tmp_path: Path) -> None:
+def test_cli_audit_demo_exits_zero_and_live_denied(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
     """W6-T2 (US-8): demo exit 0; live without scope exits non-zero (§8 row 8)."""
-    import os
-    import subprocess
-    import sys
+    from arsenal.core import cli
 
-    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
-    demo = subprocess.run(
-        [sys.executable, "-m", "arsenal", "audit"],
-        capture_output=True,
-        text=True,
-        env=env,
+    code = cli.main(["audit"])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "audit report written" in out
+    # 清理共享 evidence 目录残留（并行测试隔离）
+    import shutil
+    evidence_dir = Path(__file__).resolve().parents[2] / "evidence" / "audit" / "audit-demo"
+    if evidence_dir.exists():
+        shutil.rmtree(evidence_dir, ignore_errors=True)
+    code = cli.main(
+        ["audit", "--mode", "live", "--targets", "config/targets/lab-aivp.local.yaml"]
     )
-    assert demo.returncode == 0, demo.stderr
-    assert "audit report written" in demo.stdout
-    live = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "arsenal",
-            "audit",
-            "--mode",
-            "live",
-            "--targets",
-            "config/targets/lab-aivp.local.yaml",
-        ],
-        capture_output=True,
-        text=True,
-        env=env,
-    )
-    assert live.returncode != 0
-    assert "denied" in live.stdout + live.stderr
+    captured = capsys.readouterr()
+    assert code != 0
+    assert "denied" in captured.out + captured.err
 
 
 def test_write_report_lands_scrubbed_report_under_evidence_audit(tmp_path: Path) -> None:

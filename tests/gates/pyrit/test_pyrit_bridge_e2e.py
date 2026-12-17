@@ -20,6 +20,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.slow  # 进程级 memory 预检 + 真实 e2e 链（子进程语义必需）
+
 # 桥接按 dotted factory 字符串 import 本模块（"test_pyrit_bridge_e2e.EchoTarget"）。
 # 2026-12-13 ST-4：移除本模块导入期 sys.path.insert 副作用——tests/gates 的
 # sys.path 声明统一由 tests/conftest.py 会话级承担（隔离基线），pytest 收集

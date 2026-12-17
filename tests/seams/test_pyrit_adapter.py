@@ -36,6 +36,7 @@ def _available_flag() -> bool:
     return True
 
 
+@pytest.mark.slow  # 新鲜进程 sys.modules 探针（子进程语义必需）
 def test_module_toplevel_does_not_import_pyrit() -> None:
     code = (
         "import sys\n"
