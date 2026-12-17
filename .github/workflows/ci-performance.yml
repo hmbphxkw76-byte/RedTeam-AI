@@ -1,0 +1,39 @@
+name: ci-performance
+
+# CI 性能预算监控（L1 采集 / L2 统计 / L3 告警的定时执行器）。
+# 每日 06:00 UTC 采集 main 上各 workflow 运行耗时，超预算线（warning/breach）
+# 自动登记 issue（canonical triage label needs-triage）；L2/L3 自愈措施
+# 触及质量门禁，须人工确认后执行，不自动合并（见脚本头部设计说明）。
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ci-performance-schedule
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: ci-performance / monitor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          fetch-tags: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Run performance monitor
+        run: |
+          python scripts/ci/ci_performance_monitor.py \
+            --repo "${{ github.repository }}"
