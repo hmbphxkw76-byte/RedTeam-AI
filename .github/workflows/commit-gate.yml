@@ -37,7 +37,7 @@ jobs:
       # M1（修订）：uv 安装器 + uv 依赖缓存。同一 requirements + constraints 锁定，
       # 仅安装执行器不同（R-03 语义不变）；setup-uv 版本钉死，cache miss 自动回退全量。
       - name: Install uv (pinned)
-        uses: astral-actions/setup-uv@v4
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: '0.5'
       - name: Restore uv dependency cache
