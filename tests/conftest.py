@@ -20,6 +20,7 @@ from __future__ import annotations
 import http.server
 import os
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -75,6 +76,23 @@ def _stop_leftover_live_servers() -> None:
             server.server_close()
         except Exception:
             pass
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _ensure_temp_root_exists():
+    """会话级防御：确保 pytest 临时基目录存在（2026-12-17 必治 CHG-1）。
+
+    背景：2026-12-16 全量回归曾 3 次出现 628×ERROR at setup（环境伪影；
+    根因未最终确立——PYTEST_DEBUG_TEMPROOT 在仓库代码与已装插件中均无
+    消费方）。临时基目录缺失会令依赖临时目录的用例在 setup 阶段即失败。
+    本 fixture 在会话启动时确保基目录存在，属纯增量防御，不改变任何
+    测试语义；基目录不可建时不吞没，交由 pytest 自身报错。
+    """
+    try:
+        Path(tempfile.gettempdir()).mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    yield
 
 
 @pytest.fixture(autouse=True)
