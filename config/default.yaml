@@ -1,10 +1,10 @@
 project: arsenal
 mode: demo
-evidence_dir: evidence
+evidence_dir: ${RT_EVIDENCE_DIR:-evidence}
 pyrit:
   version: "1.2.1"
   memory_db_type: SQLite
-  memory_path: evidence/pyrit_memory/arsenal.db
+  memory_path: ${RT_PYRIT_MEMORY_PATH:-evidence/pyrit_memory/arsenal.db}
 model_env:
   chat_api_key: OPENAI_CHAT_API_KEY
   chat_endpoint: OPENAI_CHAT_ENDPOINT
