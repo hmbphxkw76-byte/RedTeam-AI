@@ -20,6 +20,7 @@ from __future__ import annotations
 import http.server
 import os
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -75,6 +76,25 @@ def _stop_leftover_live_servers() -> None:
             server.server_close()
         except Exception:
             pass
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _ensure_temp_root_exists():
+    """会话级防御：确保 pytest tmpdir 插件使用的临时根目录存在（2026-12-17 必治 CHG-1）。
+
+    背景：2026-12-16 全量回归 3 次 628×ERROR at setup，根因确立为 pytest 内建
+    环境变量 PYTEST_DEBUG_TEMPROOT（_pytest/tmpdir.py:155）指向的目录未预先
+    存在 → tmp_path fixture 全体 setup 失败。测量命令设置该变量而未建目录即
+    触发。本 fixture 在会话启动时确保该目录（或未设置时的系统 temp）存在，
+    属纯增量防御，不改变任何测试语义；目录不可建时不吞没，交由 pytest 报错。
+    """
+    try:
+        from_env = os.environ.get("PYTEST_DEBUG_TEMPROOT", "").strip()
+        target = Path(from_env) if from_env else Path(tempfile.gettempdir())
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    yield
 
 
 @pytest.fixture(autouse=True)
