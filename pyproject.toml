@@ -28,6 +28,17 @@ include = ["arsenal*", "scenarios*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# CI/CD 测试基线 SSOT（docs/agents/quality/ci-test-baseline.md，2026-12-17 必解效率优化）：
+# - markers：分层回归（日常 `-m "not slow"`，发布前全量）
+# - timeout：单用例 300s 上限（pytest-timeout），挂起变显式失败
+# - 并行：CI canonical 命令为 `pytest -n auto --dist=loadfile`（xdist），
+#   不写入 addopts——本地开发者按需启用，避免默认改变本地行为。
+markers = [
+    "slow: CLI/集成/进程语义类慢用例（进程内化改造后剩余的真实进程成本）",
+    "integration: 全链路集成测试（orchestrator DAG 五 Agent 链路）",
+]
+timeout = 300
+timeout_method = "thread"
 # Pin the event-loop scope for async fixtures explicitly: pytest-asyncio >= 1
 # emits a PytestDeprecationWarning when this is unset and will change the
 # default in a future release. "function" keeps the current behaviour.

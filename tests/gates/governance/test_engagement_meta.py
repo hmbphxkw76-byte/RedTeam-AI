@@ -27,6 +27,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.engagements import archive as archive_mod  # noqa: E402
+from scripts.engagements import list as list_mod  # noqa: E402
 from scripts.engagements import meta as meta_mod  # noqa: E402
 from scripts.engagements import new as new_mod  # noqa: E402
 from scripts.engagements import rename as rename_mod  # noqa: E402
@@ -199,21 +200,19 @@ def test_no_client_name_literals_in_engagements_scripts() -> None:
 # archive E-06 合规门
 # ---------------------------------------------------------------------------
 
-def test_archive_refuses_unsigned_report_and_copies_nothing(tmp_path: Path) -> None:
+def test_archive_refuses_unsigned_report_and_copies_nothing(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
     root = tmp_path / "repo"
     (root / "engagements").mkdir(parents=True)
     _write_client(root, "unsig", "eng-20261206-abc1", status="UNSIGNED")
     src = tmp_path / "evidence.txt"
     src.write_text("payload", encoding="utf-8")
 
-    result = subprocess.run(
-        [sys.executable, str(SCRIPTS_ENGAGEMENTS_DIR / "archive.py"),
-         "--id", "eng-20261206-abc1", "--kind", "report",
+    code = archive_mod.main(
+        ["--id", "eng-20261206-abc1", "--kind", "report",
          "--source", str(src), "--root", str(root)],
-        capture_output=True, text=True,
     )
-    assert result.returncode == 3
-    assert "E-06" in result.stderr
+    assert code == 3
+    assert "E-06" in capsys.readouterr().err
     client = root / "engagements" / "unsig"
     assert not (client / "reports").exists()
     assert not (client / "evidence").exists()
@@ -223,13 +222,11 @@ def test_archive_refuses_unsigned_report_and_copies_nothing(tmp_path: Path) -> N
 def test_archive_unknown_id_exits_2(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     (root / "engagements").mkdir(parents=True)
-    result = subprocess.run(
-        [sys.executable, str(SCRIPTS_ENGAGEMENTS_DIR / "archive.py"),
-         "--id", "eng-99999999-ffff", "--kind", "evidence",
+    code = archive_mod.main(
+        ["--id", "eng-99999999-ffff", "--kind", "evidence",
          "--source", str(tmp_path / "nope.txt"), "--root", str(root)],
-        capture_output=True, text=True,
     )
-    assert result.returncode == 2
+    assert code == 2
 
 
 def test_archive_demo_allowed_for_unsigned_and_writes_client_index(tmp_path: Path) -> None:
@@ -239,13 +236,11 @@ def test_archive_demo_allowed_for_unsigned_and_writes_client_index(tmp_path: Pat
     src = tmp_path / "walkthrough.txt"
     src.write_text("demo payload", encoding="utf-8")
 
-    result = subprocess.run(
-        [sys.executable, str(SCRIPTS_ENGAGEMENTS_DIR / "archive.py"),
-         "--id", "eng-20261206-abc2", "--kind", "demo",
+    code = archive_mod.main(
+        ["--id", "eng-20261206-abc2", "--kind", "demo",
          "--source", str(src), "--root", str(root)],
-        capture_output=True, text=True,
     )
-    assert result.returncode == 0
+    assert code == 0
     target = root / "engagements" / "demo-only" / "evidence" / "walkthrough.txt"
     assert target.is_file()
     index = (root / "engagements" / "demo-only" / "index.md").read_text(encoding="utf-8")
@@ -313,12 +308,11 @@ def _make_tmp_template(root: Path) -> None:
 def test_new_rejects_reserved_and_invalid_slugs(tmp_path: Path) -> None:
     _make_tmp_template(tmp_path)
     for bad in ("template", "Bad Slug", "UPPER", "-lead", "trail-"):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPTS_ENGAGEMENTS_DIR / "new.py"),
-             "--slug", bad, "--root", str(tmp_path)],
-            capture_output=True, text=True,
-        )
-        assert result.returncode == 2, bad
+        try:
+            code = new_mod.main(["--slug", bad, "--root", str(tmp_path)])
+        except SystemExit as exc:  # 前导短横线被 argparse 视作选项 → 用法退出 2
+            code = exc.code
+        assert code == 2, bad
     assert not (tmp_path / "engagements" / "template").exists() or \
         (tmp_path / "engagements" / "template" / "scope.md").is_file()
 
@@ -326,27 +320,19 @@ def test_new_rejects_reserved_and_invalid_slugs(tmp_path: Path) -> None:
 def test_new_rejects_existing_dir(tmp_path: Path) -> None:
     _make_tmp_template(tmp_path)
     _write_client(tmp_path, "taken", "eng-20261206-abc4")
-    result = subprocess.run(
-        [sys.executable, str(SCRIPTS_ENGAGEMENTS_DIR / "new.py"),
-         "--slug", "taken", "--root", str(tmp_path)],
-        capture_output=True, text=True,
-    )
-    assert result.returncode == 2
+    code = new_mod.main(["--slug", "taken", "--root", str(tmp_path)])
+    assert code == 2
     meta = yaml.safe_load(
         (tmp_path / "engagements" / "taken" / "engagement.yaml").read_text(encoding="utf-8")
     )
     assert meta["metadata"]["id"] == "eng-20261206-abc4"
 
 
-def test_new_creates_dir_and_yaml_with_generated_id(tmp_path: Path) -> None:
+def test_new_creates_dir_and_yaml_with_generated_id(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
     _make_tmp_template(tmp_path)
-    result = subprocess.run(
-        [sys.executable, str(SCRIPTS_ENGAGEMENTS_DIR / "new.py"),
-         "--slug", "gamma-9", "--root", str(tmp_path)],
-        capture_output=True, text=True,
-    )
-    assert result.returncode == 0
-    engagement_id = result.stdout.strip()
+    code = new_mod.main(["--slug", "gamma-9", "--root", str(tmp_path)])
+    assert code == 0
+    engagement_id = capsys.readouterr().out.strip()
     assert ID_RE.match(engagement_id)
 
     target = tmp_path / "engagements" / "gamma-9"
@@ -375,14 +361,14 @@ def test_new_id_format() -> None:
 # list.py 真实仓库输出与 INDEX 回写
 # ---------------------------------------------------------------------------
 
-def test_list_py_prints_registered_clients_for_repo_root() -> None:
+def test_list_py_prints_registered_clients_for_repo_root(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
     """list.py 输出行数 = 登记客户数（2026-12-12 起为 3 行：a/aivp-lab-20261212/b）。"""
-    result = subprocess.run(
-        [sys.executable, str(SCRIPTS_ENGAGEMENTS_DIR / "list.py")],
-        capture_output=True, text=True, cwd=str(REPO_ROOT),
-    )
-    assert result.returncode == 0
-    lines = result.stdout.strip().splitlines()
+    monkeypatch.chdir(REPO_ROOT)
+    code = list_mod.main([])
+    assert code == 0
+    lines = capsys.readouterr().out.strip().splitlines()
     registered = _registered_dir_names_from_index()
     assert len(lines) == len(registered)
     assert all(len(line.split("\t")) == 4 for line in lines)
@@ -392,12 +378,8 @@ def test_list_py_prints_registered_clients_for_repo_root() -> None:
 def test_list_py_write_updates_index_rows_only(tmp_path: Path) -> None:
     _make_tmp_template(tmp_path)
     _write_client(tmp_path, "sig", "eng-20261206-abc5", status="SIGNED")
-    result = subprocess.run(
-        [sys.executable, str(SCRIPTS_ENGAGEMENTS_DIR / "list.py"),
-         "--write", "--root", str(tmp_path)],
-        capture_output=True, text=True,
-    )
-    assert result.returncode == 0
+    code = list_mod.main(["--write", "--root", str(tmp_path)])
+    assert code == 0
     index = (tmp_path / "engagements" / "index.md").read_text(encoding="utf-8")
     assert "| eng-20261206-abc5 | sig | sig | SIGNED |" in index
     assert "list.py --write" in index  # 表头与说明保留

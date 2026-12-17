@@ -1281,6 +1281,16 @@
       "summary": "技能包→Agent 迁移规范：三要素映射规则（skill_type→Agent 类、steps→observe 上下文、strategy→reason 规则）+ 3 示例 + 10 技能包台账（P3 ST-17）",
       "editable": false,
       "source_of_truth_for": "技能包到 Agent 迁移规范"
+    },
+    {
+      "path": "docs/agents/quality/ci-test-baseline.md",
+      "role": "engineering-standard",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "CI/CD 测试基线规范：canonical 命令表（C1–C4）、markers 分层（slow/integration）、三层固化机制与变更程序",
+      "editable": true,
+      "source_of_truth_for": "CI/CD 测试基线（canonical 命令与分层策略）"
     }
   ],
   "header_scope": [

@@ -10,8 +10,6 @@
 from __future__ import annotations
 
 import json
-import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -122,7 +120,7 @@ def test_manifest_live_mode_requires_matches_runtime_contract() -> None:
     assert "OPENAI_CHAT_*" not in manifest
 
 
-def test_report_is_idempotent(tmp_path: Path) -> None:
+def test_report_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """F-22：report 幂等——同输入重复执行，report.md 逐字节一致。"""
     run_dir = tmp_path / "run-idem"
     run_dir.mkdir(parents=True)
@@ -147,24 +145,15 @@ def test_report_is_idempotent(tmp_path: Path) -> None:
         "--objective", "目标", "--markers", "CANARY", "--paths", "A",
         "--backend", "fake", "--output", str(run_dir),
     ]
-    repo_root = Path(__file__).resolve().parents[2]
-    env = {**os.environ, "PYTHONPATH": str(repo_root)}
     (tmp_path / "profile.local.yaml").write_text(
         "name: lab\ndemo: false\n", encoding="utf-8",
     )
-    first = None
-
-    def _run() -> subprocess.CompletedProcess:
-        return subprocess.run(
-            [sys.executable, "-m", "arsenal", *argv],
-            capture_output=True, text=True, cwd=str(tmp_path), env=env,
-        )
-
-    first = _run()
-    assert first.returncode == 0, first.stderr
+    monkeypatch.chdir(tmp_path)
+    first_code = cli.main(list(argv))
+    assert first_code == 0
     report = run_dir / "report.md"
     assert report.is_file()
     first_bytes = report.read_bytes()
-    second = _run()
-    assert second.returncode == 0, second.stderr
+    second_code = cli.main(list(argv))
+    assert second_code == 0
     assert report.read_bytes() == first_bytes

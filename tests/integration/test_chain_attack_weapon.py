@@ -5,6 +5,10 @@
 
 from __future__ import annotations
 
+import pytest
+
+pytestmark = [pytest.mark.integration, pytest.mark.slow]
+
 from arsenal.agents.attack_agent import AttackAgent
 from arsenal.agents.weapon_agent import WeaponAgent
 from arsenal.bus.delegate import TaskRequest

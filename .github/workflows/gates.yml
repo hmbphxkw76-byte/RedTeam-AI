@@ -170,6 +170,21 @@ jobs:
             .reports/structure-report.md
           if-no-files-found: error
 
+  ci-test-baseline:
+    name: ci-test-baseline / verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: CI/CD 测试基线校验门（G1–G6）
+        shell: bash
+        # ci-test-baseline.md §4：canonical 命令 / markers / 登记 / 依赖声明
+        # 常驻校验；非分支保护必需检查（遵守本文件分支保护上下文零变更约束）。
+        run: python scripts/quality/ci_test_baseline_gate.py --root .
+
   directory-structure:
     name: directory-structure / verify
     runs-on: ubuntu-latest

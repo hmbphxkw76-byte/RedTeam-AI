@@ -12,3 +12,6 @@ jsonschema>=4.18,<5
 pyrit>=1.2.1,<2.0
 pytest>=8,<10
 pytest-asyncio>=0.23
+# CI/CD 测试基线（ci-test-baseline.md §4 G4）：并行 + 单用例超时护栏
+pytest-xdist>=3.5,<4
+pytest-timeout>=2.3,<3

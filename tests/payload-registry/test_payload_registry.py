@@ -189,6 +189,7 @@ def _events(run_dir: Path) -> list[dict[str, Any]]:
     ]
 
 
+@pytest.mark.slow  # 完整 CLI run 演示（共享 evidence 目录残留检查，并行下敏感）
 def test_cli_variant_is_recorded_in_event_and_artifact(tmp_path: Path) -> None:
     from arsenal.core import cli
 
@@ -218,6 +219,7 @@ def test_cli_variant_is_recorded_in_event_and_artifact(tmp_path: Path) -> None:
     assert recorded["rendered_sha256"] == provenance["rendered_sha256"]
 
 
+@pytest.mark.slow  # 完整 CLI run 演示（共享 evidence 目录残留检查，并行下敏感）
 def test_cli_variant_param_override_reaches_artifact(tmp_path: Path) -> None:
     from arsenal.core import cli
 

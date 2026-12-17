@@ -50,7 +50,8 @@ jobs:
 
       - name: Run unit and integration tests
         shell: bash
-        run: python -m pytest
+        # CI/CD 测试基线 C2（ci-test-baseline.md §2）：日常回归排除 slow
+        run: python -m pytest -m "not slow"
 
       - name: Append gate summary
         if: always()

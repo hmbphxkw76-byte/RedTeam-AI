@@ -471,6 +471,12 @@
       "kind": "benchmark",
       "owner": "spec-pipeline",
       "purpose": "Bus 性能基准（3 类基准，JSON 报告，P2 ST-12）"
+    },
+    {
+      "path": "scripts/quality/ci_test_baseline_gate.py",
+      "kind": "gate",
+      "owner": "CI-TEST-BASELINE",
+      "purpose": "CI/CD 测试基线 G1–G6 校验门（gates.yml 常驻 job）"
     }
   ],
   "coverage_targets": {

@@ -156,54 +156,30 @@ def test_alignment_detects_evidence_pointer_on_uncovered(tmp_path: Path) -> None
     assert any("P-23" in failure for failure in report["failures"])
 
 
-def test_cli_verify_alignment_end_to_end(tmp_path: Path) -> None:
+def test_cli_verify_alignment_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
     """W15-T2 (US-7/§8#13): positive 0 / negative non-0 with localization."""
-    import os
-    import subprocess
-    import sys
+    from arsenal.core import cli
 
-    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
     solution, matrix = _synthetic_tables(tmp_path / "positive")
-    positive = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "arsenal",
-            "verify-alignment",
-            "--principle-table",
-            str(solution),
-            "--matrix",
-            str(matrix),
-        ],
-        capture_output=True,
-        text=True,
-        env=env,
-    )
-    assert positive.returncode == 0, positive.stderr
-    assert "rows=48 alignment=PASS" in positive.stdout
+    code = cli.main([
+        "verify-alignment", "--principle-table", str(solution), "--matrix", str(matrix),
+    ])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "rows=48 alignment=PASS" in out
 
     negative_solution, negative_matrix = _synthetic_tables(tmp_path / "negative")
     replacement = negative_matrix.read_text(encoding="utf-8").replace(
         "| P-07 |", "| P-06 |", 1
     )
     negative_matrix.write_text(replacement, encoding="utf-8")
-    negative = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "arsenal",
-            "verify-alignment",
-            "--principle-table",
-            str(negative_solution),
-            "--matrix",
-            str(negative_matrix),
-        ],
-        capture_output=True,
-        text=True,
-        env=env,
-    )
-    assert negative.returncode != 0
-    assert "row=" in negative.stdout
+    code = cli.main([
+        "verify-alignment", "--principle-table", str(negative_solution),
+        "--matrix", str(negative_matrix),
+    ])
+    captured = capsys.readouterr()
+    assert code != 0
+    assert "row=" in captured.out
 
 
 def test_original_documents_never_mutated(tmp_path: Path) -> None:

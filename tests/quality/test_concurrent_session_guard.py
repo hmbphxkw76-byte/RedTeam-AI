@@ -45,10 +45,37 @@ def repo(tmp_path: Path) -> Path:
 
 
 def run_guard(root: Path, *extra: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), "--root", str(root), *extra],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", env=sanitized_env(),
-    )
+    """进程内执行 concurrent_session_guard CLI（替代子进程：省进程创建开销）。
+
+    git fixture 仍走子进程（真实 git 进程语义）；脚本部分进程内化。
+    """
+    import contextlib
+    import importlib.util
+    import io
+
+    spec = importlib.util.spec_from_file_location("concurrent_session_guard", SCRIPT)
+    guard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guard)
+
+    class _Completed:
+        def __init__(self, code: object, out: str, err: str) -> None:
+            self.returncode = code
+            self.stdout = out
+            self.stderr = err
+
+    argv = ["concurrent_session_guard.py", "--root", str(root), *extra]
+    out, err = io.StringIO(), io.StringIO()
+    saved_argv = sys.argv
+    sys.argv = argv
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = guard.main()
+            except SystemExit as exc:  # argparse 用法错误 → 退出 2（与子进程一致）
+                code = exc.code
+    finally:
+        sys.argv = saved_argv
+    return _Completed(code, out.getvalue(), err.getvalue())
 
 
 def test_clean_environment(repo: Path) -> None:

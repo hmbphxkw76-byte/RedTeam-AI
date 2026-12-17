@@ -8,6 +8,10 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
+pytestmark = [pytest.mark.integration, pytest.mark.slow]
+
 from arsenal.agents import AgentRegistry
 from arsenal.agents.attack_agent import AttackAgent
 from arsenal.agents.recon_agent import ReconAgent

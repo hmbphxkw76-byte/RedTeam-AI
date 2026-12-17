@@ -95,6 +95,7 @@
 | 提交门禁 | `agents/quality/commit-gate.md` | 策略：`commit_gate_policy.json`；推广：`commit-gate-rollout.md`；报告：`.reports/commit-gate-report.*`（本地出库） | 报告是生成物 |
 | 分支隔离 | `agents/branching/branch-management.md` | 规则矩阵：`branch-guard-rules.md`；策略：`branch_policy.json` | |
 | CI/CD 现状 | `agents/quality/architecture-ci-cd.md` | 现行配置以工作流文件 + 策略 JSON 为准，文档只解释 | 评估快照与优化记录已随 2026-12-04 F2 退役（详见 §6 D-13） |
+| CI/CD 测试基线（canonical 命令与分层） | `agents/quality/ci-test-baseline.md` | 配置 SSOT：`pyproject.toml` `[tool.pytest.ini_options]`；校验门：`scripts/quality/ci_test_baseline_gate.py`（gates.yml 常驻 job） | C1–C4 canonical 命令表；slow/integration 分层；基线偏离即 CI 红 |
 | 术语 | `GLOSSARY.md`（根） | 参考实现的术语规范不在本仓库 | |
 | 落地映射与偏差 | `CONTRACT_NOTES.md`（根） | 偏差声明内嵌正文；配套模块台账已随 F2 退役 | 只登记落点，不重述条款 |
 | 文档体系维护（登记、状态、准入） | `agents/documentation-ssot-standards.md` | 机器登记：`agents/quality/docs_registry.json`；门禁：`scripts/quality/docs_registry_gate.py` | 未登记即无效；冲突裁决见 §2 |

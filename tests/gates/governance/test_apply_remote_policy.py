@@ -3,8 +3,9 @@
 """远端保护策略审计的单元测试（标准库 unittest，无外部依赖、不访问网络）。"""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -162,10 +163,26 @@ class FixtureModeTest(unittest.TestCase):
             json.dumps(POLICY, ensure_ascii=False), encoding="utf-8")
         fixture_path = tmp / "fixture.json"
         fixture_path.write_text(json.dumps(fixture, ensure_ascii=False), encoding="utf-8")
-        cmd = [sys.executable, str(SCRIPT), "--root", str(tmp),
-               "--fixture", str(fixture_path)] + list(extra or [])
-        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                              errors="replace")
+        argv = ["apply_remote_policy.py", "--root", str(tmp),
+                "--fixture", str(fixture_path)] + list(extra or [])
+        out, err = io.StringIO(), io.StringIO()
+        saved_argv = sys.argv
+        sys.argv = argv
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                try:
+                    code = arp.main()
+                except SystemExit as exc:  # argparse 冲突/用法错误 → 退出 2（与子进程一致）
+                    code = exc.code
+        finally:
+            sys.argv = saved_argv
+
+        class _Completed:
+            returncode = code
+            stdout = out.getvalue()
+            stderr = err.getvalue()
+
+        return _Completed()
 
     def _conforming_fixture(self) -> dict:
         return {
@@ -200,10 +217,23 @@ class FixtureModeTest(unittest.TestCase):
         fixture_path = tmp_root / "fixture.json"
         fixture_path.write_text(json.dumps(self._conforming_fixture(), ensure_ascii=False),
                                 encoding="utf-8")
-        proc = subprocess.run(
-            [sys.executable, str(SCRIPT), "--root", str(tmp_root),
-             "--fixture", str(fixture_path)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        argv = ["apply_remote_policy.py", "--root", str(tmp_root),
+                "--fixture", str(fixture_path)]
+        out, err = io.StringIO(), io.StringIO()
+        saved_argv = sys.argv
+        sys.argv = argv
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = arp.main()
+        finally:
+            sys.argv = saved_argv
+
+        class _Completed:
+            returncode = code
+            stdout = out.getvalue()
+            stderr = err.getvalue()
+
+        proc = _Completed()
         report = tmp_root / ".reports" / "remote-policy-report.json"
         self.assertTrue(report.is_file(), proc.stderr + proc.stdout)
         self.assertEqual(json.loads(report.read_text(encoding="utf-8"))["verdict"], "PASS")
@@ -217,10 +247,23 @@ class FixtureModeTest(unittest.TestCase):
         (tmp / "docs" / "agents" / "branching").mkdir(parents=True)
         (tmp / "docs" / "agents" / "branching" / "branch_policy.json").write_text(
             json.dumps(POLICY, ensure_ascii=False), encoding="utf-8")
-        proc = subprocess.run(
-            [sys.executable, str(SCRIPT), "--root", str(tmp),
-             "--fixture", str(tmp / "absent.json")],
-            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        argv = ["apply_remote_policy.py", "--root", str(tmp),
+                "--fixture", str(tmp / "absent.json")]
+        out, err = io.StringIO(), io.StringIO()
+        saved_argv = sys.argv
+        sys.argv = argv
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = arp.main()
+        finally:
+            sys.argv = saved_argv
+
+        class _Completed:
+            returncode = code
+            stdout = out.getvalue()
+            stderr = err.getvalue()
+
+        proc = _Completed()
         self.assertEqual(proc.returncode, 2, proc.stderr + proc.stdout)
 
 

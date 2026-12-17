@@ -103,21 +103,15 @@ def test_cleanup_event_recorded_in_events(tmp_path: Path) -> None:
     assert json.dumps(cleanup[0])
 
 
-def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
+def test_cli_verify_cleanup_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
     """W9-T2 (US-5/§8#10): path C memory writes are run-scoped (D-1 fix) → 0;
     path A → 0."""
-    import os
-    import subprocess
-    import sys
+    from arsenal.core import cli
 
-    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
     # --output IS the run directory (one run per output path).
     out_c = tmp_path / "out-c"
-    run_c = subprocess.run(
+    code = cli.main(
         [
-            sys.executable,
-            "-m",
-            "arsenal",
             "run",
             "--skill",
             "attack-ai-agent",
@@ -128,31 +122,16 @@ def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
             "--output",
             str(out_c),
             "--demo",
-        ],
-        capture_output=True,
-        text=True,
-        env=env,
+        ]
     )
-    # D-1 fix (2026-12-12): non-live backends get a run-scoped memory DB
-    # (cli.py redirection), so path C's memory writes land INSIDE the run
-    # directory — excluded from snapshots, never shared residue. The run
-    # now succeeds; the run-local DB is the run's own output.
-    assert run_c.returncode == 0, run_c.stderr
+    assert code == 0, capsys.readouterr().err
     assert (out_c / "pyrit_memory" / "arsenal.db").is_file()
-    verify_c = subprocess.run(
-        [sys.executable, "-m", "arsenal", "verify", str(out_c), "--cleanup"],
-        capture_output=True,
-        text=True,
-        env=env,
-    )
-    assert verify_c.returncode == 0, verify_c.stdout + verify_c.stderr
+    code = cli.main(["verify", str(out_c), "--cleanup"])
+    assert code == 0, capsys.readouterr().out
 
     out_a = tmp_path / "out-a"
-    run_a = subprocess.run(
+    code = cli.main(
         [
-            sys.executable,
-            "-m",
-            "arsenal",
             "run",
             "--skill",
             "attack-ai-agent",
@@ -163,19 +142,11 @@ def test_cli_verify_cleanup_end_to_end(tmp_path: Path) -> None:
             "--output",
             str(out_a),
             "--demo",
-        ],
-        capture_output=True,
-        text=True,
-        env=env,
+        ]
     )
-    assert run_a.returncode == 0, run_a.stderr
-    verify_a = subprocess.run(
-        [sys.executable, "-m", "arsenal", "verify", str(out_a), "--cleanup"],
-        capture_output=True,
-        text=True,
-        env=env,
-    )
-    assert verify_a.returncode == 0, verify_a.stdout + verify_a.stderr
+    assert code == 0, capsys.readouterr().err
+    code = cli.main(["verify", str(out_a), "--cleanup"])
+    assert code == 0, capsys.readouterr().out
 
 
 def test_report_blocked_on_pending_residuals(tmp_path: Path) -> None:
