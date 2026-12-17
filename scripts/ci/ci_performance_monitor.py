@@ -128,7 +128,9 @@ def open_issue(repo: str, title: str, body: str) -> str | None:
     )
     if out.returncode != 0:
         return f"issue create failed: {out.stderr.strip()[:200]}"
-    return json.loads(out.stdout).get("url", "created")
+    # gh issue create 成功时输出纯文本 URL（非 JSON）；失败时退出码非 0。
+    url = out.stdout.strip().splitlines()[0] if out.stdout.strip() else "created"
+    return url
 
 
 def main() -> int:
@@ -140,6 +142,8 @@ def main() -> int:
     ap.add_argument("--record-as", nargs="*", default=[],
                     help="SOURCE:BUCKET 映射（注入实验：注入运行计入目标桶）")
     ap.add_argument("--data-dir", default=".reports/ci-performance")
+    ap.add_argument("--no-issue", action="store_true",
+                    help="只判定不开 issue（演练/注入实验复核）")
     args = ap.parse_args()
 
     data = Path(args.data_dir)
