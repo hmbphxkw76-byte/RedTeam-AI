@@ -10,6 +10,12 @@
 
 你现在执行 **同清**。必须完整、严格、按顺序执行以下 9 步；每一步完成后立即验证结果，发现异常立即终止并报告，不得跳过、简化或自行降低要求。
 
+### 0. 前置断言（仓库健康检查，2026-12-17 必解 U-1 落地）
+
+- 执行 `git rev-parse --is-bare-repository`：输出必须为 `false`；输出 `true` 或命令失败即判定仓库处于 bare 状态（`.git/config` `core.bare=true`，GV-2/U-1 跨会话配置污染），**立即终止**并报告，修复方式：`git config --local core.bare false` 后重跑。
+- 执行 `git rev-parse --is-inside-work-tree`：输出必须为 `true`，否则同样终止。
+- 本断言为只读检查，不修改任何状态；通过后进入第 1 步。
+
 ### 1. 状态检查与变更提交
 
 - 执行 `git status`（含 `git status --porcelain=v1`）全面扫描：已暂存、未暂存、新增、修改、删除、未跟踪文件，以及 `git stash list`。
