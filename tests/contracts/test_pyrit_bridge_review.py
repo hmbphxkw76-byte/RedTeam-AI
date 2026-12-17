@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""B3/T01 contract tests: pyrit bridge migration review + extra lock version.
+"""B3/T01 contract tests: pyrit bridge migration review + dependency lock version.
 
-语义主张 C085：对 W12 编排桥并入后的 ``arsenal.backends.pyrit_backend`` 做复核登记——
-①pyproject extra 锁版本 ``pyrit>=1.2.1,<2.0``（不降下限）；②degraded 结构化
+语义主张 C085（对 W12 编排桥并入后的 ``arsenal.backends.pyrit_backend`` 做复核登记）——
+①pyproject default dependencies 锁版本 ``pyrit>=1.2.1,<2.0``（不降下限；2026-12-17
+D4 修订：冗余 extra 移除，断言迁移至 default dependencies）；②degraded 结构化
 降级语义（from/to/reason，仅两转移触发）在位；③编排桥无包外第二实现。
 零网络；版本门测试仅用注入桩，不真实导入 pyrit 发行版。
 """
@@ -45,12 +46,18 @@ def _top_level_defs(module_path: pathlib.Path) -> set[str]:
     return names
 
 
-def test_pyproject_locks_pyrit_extra_version_range() -> None:
-    """The pyrit extra must pin >=1.2.1,<2.0: floor never lowered, ceiling set."""
+def test_pyproject_locks_pyrit_default_dependency_version_range() -> None:
+    """The pyrit default dependency must pin >=1.2.1,<2.0: floor never lowered, ceiling set.
+
+    C085 修订（2026-12-17，技术债务审计 D4）：pyrit 已并入 default dependencies，
+    冗余 extra 移除；版本下限约束迁移至此断言，旧 ``pip install -e ".[pyrit]``
+    兼容入口作废（主入口为 scripts/env/setup.py）。
+    """
     data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    pinned = [str(spec) for spec in data["project"]["optional-dependencies"]["pyrit"]]
-    assert pinned == ["pyrit>=1.2.1,<2.0"]
-    assert "1.2.1" in pinned[0] and "<2.0" in pinned[0]
+    pinned = [str(spec) for spec in data["project"]["dependencies"]]
+    pyrit_spec = next(spec for spec in pinned if spec.startswith("pyrit"))
+    assert pyrit_spec == "pyrit>=1.2.1,<2.0"
+    assert "1.2.1" in pyrit_spec and "<2.0" in pyrit_spec
 
 
 def test_bridge_version_gate_is_exact_and_fail_closed(

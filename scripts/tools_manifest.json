@@ -314,7 +314,7 @@
       "path": "scripts/quality/f0_check.py",
       "kind": "python",
       "owner": "GE-03",
-      "purpose": "F0 环境自检一键采集（治理框架 v3）"
+      "purpose": "F0 环境自检一键采集（治理框架 v3；独立环境自检工具，F0 onboarding 用，刻意保留）"
     },
     {
       "path": "scripts/quality/freeze_source.py",
