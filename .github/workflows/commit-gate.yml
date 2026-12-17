@@ -34,18 +34,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-          # M1：pip 依赖缓存，cache key 按 requirements + constraints 哈希生成；
-          # 锁定版本语义不变（R-03），cache miss 自动回退全量安装。
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            config/requirements.constraints
+      # M1（修订）：uv 安装器 + uv 依赖缓存。同一 requirements + constraints 锁定，
+      # 仅安装执行器不同（R-03 语义不变）；setup-uv 版本钉死，cache miss 自动回退全量。
+      - name: Install uv (pinned)
+        uses: astral-actions/setup-uv@v4
+        with:
+          version: '0.5'
+      - name: Restore uv dependency cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ runner.arch }}-py3.13-${{ hashFiles('requirements.txt', 'config/requirements.constraints') }}
       - name: Install test dependencies in an isolated CI environment
         shell: bash
         run: |
-          python -m pip install --upgrade pip
           # R-03：以 constraints 锁定实测版本，保证构建可复现（config/requirements.constraints）。
-          python -m pip install -r requirements.txt -c config/requirements.constraints
+          uv pip install --system -r requirements.txt -c config/requirements.constraints
       - name: Document registry self-check
         shell: bash
         # 不以改动路径为前提：只改 scripts/ 时 LEGACY-DOCS-REGISTRY 不会触发，
