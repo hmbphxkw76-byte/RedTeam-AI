@@ -25,7 +25,17 @@ class NondegradationAuditTest(unittest.TestCase):
         failures = [c for c in checks if c["status"] == "FAIL"]
         self.assertEqual(failures, [], f"现行仓库不应有失败项: {failures}")
         self.assertGreaterEqual(len(checks), 30)
-        self.assertIn("commit-gate.yml", evidence["workflows"])
+        # M3：三个门禁工作流已合并为 gates.yml；5 项必需检查 job 名由审计
+        # 脚本的 WF-REQUIRED-CHECK 规则校验存在性（checks 中无 FAIL 即通过）。
+        self.assertIn("gates.yml", evidence["workflows"])
+        required_names = {
+            c["detail"] for c in checks
+            if c["rule"] == "WF-REQUIRED-CHECK" and c["status"] == "PASS"
+        }
+        self.assertTrue(
+            any("commit-gate / verify" in d for d in required_names),
+            "必需检查 commit-gate / verify 未被审计覆盖",
+        )
 
     def test_negative_missing_required_check_is_caught(self):
         """负向：删去 workflow 中 required check 名后应被拦截。"""
