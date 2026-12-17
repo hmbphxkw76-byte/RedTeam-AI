@@ -21,7 +21,7 @@
 | 纯值对象 | 需要不可变 + 可哈希/可比较的实现类用 `__slots__` + `functools.total_ordering`（如版本号） | 研究 `/version.py` |
 | 模块 docstring | 每个文件头三引号写「职责 + 不做什么」（如「只依赖标准库」「事件只追加」） | models.py/events.py/evidence_artifacts.py |
 | 语言 | 代码标识符英文；注释/docstring 中文为主；报告面向中文 | 仓库现状 |
-| 依赖引入 | 新包先登记 `scripts/tools_manifest.json`；直依赖仅 `PyYAML>=6,<7` + `Jinja2>=3.1,<4`，`pytest/pytest-asyncio` 在 `[test]` extra、`pyrit>=1.2.1` 在 `[pyrit]` extra；**无 Pydantic/rich 直依赖，不得为契约新增** | D-20、CC-8.3 |
+| 依赖引入 | 新包先登记 `scripts/tools_manifest.json`；直依赖仅 `PyYAML>=6,<7` + `Jinja2>=3.1,<4`，`pytest/pytest-asyncio` 在 `[test]` extra、`pyrit>=1.2.1` 在 default dependencies（2026-12-17 D4 清理：冗余 `[pyrit]` extra 已移除，旧 extra 安装命令作废，主入口 `scripts/env/setup.py`）；**无 Pydantic/rich 直依赖，不得为契约新增** | D-20、CC-8.3 |
 | 导入顺序 | 标准库 → 第三方 → 本包相对导入（`.models`）；bridge 层例外允许惰性 pyrit | scoring.py |
 | JSON 序列化 | 统一 `json.dumps(..., ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)`；不得用 `indent=2` 生成参与哈希的文本 | events.canonical_json、compiler.canonical_json |
 | 哈希 | 一律 `hashlib.sha256(text.encode("utf-8")).hexdigest()`；禁止 md5/sha1；禁止对 `dict` 直接哈希（先 canonical_json） | events.py、compiler.py |

@@ -39,7 +39,7 @@
 - **阶段与凭证编号**：`G1–G5`、`S0–S7`、`G0–G9`、`S0–S11`、`F0–F7`、`C1–C3`、`HF-01–HF-06`、`Steps 0–7`、`E-1~E-7`、`L0–L4`。
 - **门禁标识**：`EVID-CONTRACT`、`LEGACY-DOC-RETIREMENT`、`LEGACY-SKILL-ALIGNMENT`、`LEGACY-DOCS-REGISTRY`、`directory-structure / verify`。
 - **路径与文件**：`.planning/`、`.planning/documents/`、`.planning/README.md`、`docs/**`、`docs/design/**`、`docs/README.md` §4、`docs/README.md` §8、`docs_registry.json`、`GLOSSARY.md`、`docs/adr/`、`.venv`、`.gitignore`、`.githooks/pre-commit`、`skills/`、`docs/agents/prompts/{wake-words/biyan-research-pipeline,wake-words/bishe-design-pipeline,wake-words/biluo-spec-pipeline,wake-words/bishen-prompt-audit,wake-words/bizhi-governance-loop,repo-sync-clean}.md`、`.github/workflows/governance-reports.yml`、`.github/workflows/skill-alignment-gate.yml`、`docs/agents/prompts/wake-words/prompt-polishing-protocol.md`。
-- **脚本与命令**：`python -m venv .venv`、`python -m pip install -e ".[test]"`、`python -m pip install -e ".[pyrit]"`、`pyrit>=1.2.1`、`apply --plan ... --apply`、`python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`、`--apply`、`scripts/quality/document_retirement.py`、`scripts/scaffold/new_spec_instance.py`、`scripts/quality/skill-alignment/skill_alignment_gate.py`、`scripts/quality/architecture_consistency_gate.py`、`scripts/quality/docs_registry_gate.py`、`scripts/quality/directory/health_gate.py`。
+- **脚本与命令**：`python -m venv .venv`、`python -m pip install -e ".[test]"`、`pyrit>=1.2.1`、`apply --plan ... --apply`、`python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`、`--apply`、`scripts/quality/document_retirement.py`、`scripts/scaffold/new_spec_instance.py`、`scripts/quality/skill-alignment/skill_alignment_gate.py`、`scripts/quality/architecture_consistency_gate.py`、`scripts/quality/docs_registry_gate.py`、`scripts/quality/directory/health_gate.py`。
 - **注册字段与状态标记**：`path`/`role`/`authority`/`status`/`source_of_truth_for`、`> STATUS: migration pending`、`auto`、`fake`、`gh`、`hmbphxkw76-byte/RedTeam-AI`、`scan`。
 - **章节引用**：`§2 exemptions`、`docs/README.md` §4、`docs/README.md` §8。
 - **必解闭环（2026-12-12 新增）**：`必解`、`docs/agents/prompts/wake-words/bixie-closed-loop.md`、`docs/agents/closed-loop-problem-solving.md`、`docs/agents/closed-loop-coverage-ledger.md`、`scripts/quality/closed_loop_gate.py`。
@@ -103,7 +103,7 @@
 | 48 | `docs/agents/prompts/wake-words/prompt-polishing-protocol.md` | 2 |
 | 49 | `python -m venv .venv` | 3 |
 | 50 | `python -m pip install -e ".[test]"` | 3 |
-| 51 | `python -m pip install -e ".[pyrit]"` | 2 |
+| 51 | `python -m pip install -e ".[pyrit]"` | 0（2026-12-17 D4 清理：extra 移除，字面命令退役，count 归零） |
 | 52 | `pyrit>=1.2.1` | 4 |
 | 53 | `apply --plan ... --apply` | 3 |
 | 54 | `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>` | 2 |
