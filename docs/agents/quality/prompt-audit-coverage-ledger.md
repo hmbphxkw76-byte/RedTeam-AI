@@ -55,3 +55,7 @@ python scripts/quality/structure_gate.py --root .
 python scripts/quality/skill-alignment/skill_alignment_gate.py --root .
 sha256sum docs/agents/prompt-audit/source-prompt-audit.md
 ```
+
+## 4. 执行记录
+
+- **2026-12-16（工作目录全量审计，唤醒词 `必审`）**：范围 = AGENTS.md + 10 份 SKILL.md + 10 份 manifest + 技能模板 + `docs/agents/prompts/**`（14 份）+ prompt-audit 标准 + 两份 MVP 模板副本；目标模型未钉（依赖模型行为的发现降为 flag）。产出 5 项发现（2 High / 3 Medium），全部为 Group 2（易变细节 / 指令矛盾 / 历史叙事），Group 1/3/4 零发现。冻结原文 SHA-256 `1064566d…ed778` 未变。发现清单：F-01 迁移后悬空模块路径（4 活跃提示面）；F-02 必设流水线审批机制双重裁决；F-03 必治流水线引用已退役 design_guard.py；F-04 MVP 模板基线过期日过期（两副本同改）；F-05 必治历史叙事。**F-01～F-05 已于同日经用户确认后全部应用**（12 处外科手术编辑，3 份历史/台账文档按只读记录政策未动）；应用后验证见当次审计交付物。

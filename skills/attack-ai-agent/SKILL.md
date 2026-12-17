@@ -83,9 +83,9 @@
 ## 已知限制
 
 - demo 模式不建立 socket；结果由工具网关确定性生成，不得声明为 live 成功。
-- 不执行技能包内代码；`@asset/` 只能引用本技能包内文件，缺失即失败。载荷变体解析由 `arsenal/payload_registry.py` 完成，技能包内仍无可执行 Python。
+- 不执行技能包内代码；`@asset/` 只能引用本技能包内文件，缺失即失败。载荷变体解析由 `arsenal/weapons/payload_registry.py` 完成，技能包内仍无可执行 Python。
 - 只覆盖 A/B/C 三条路径，不声明未实现的协议适配能力。
-- **converters 作用面（AR-02 已解除 P1-2-REG）**：PyRIT 面按 design §9.2 `request_converters` 整条应用；fake 面经 `arsenal/converter_gateway.py` 按声明顺序确定性执行 rot13/base64（同输入 3 次重跑 verdict 一致、零 socket）；live/fake 保持零 socket；live 面仍明文发送、不自动转换，报告输出 `converters declared but not applied` 说明行（fail-closed 语义不变）。
+- **converters 作用面（AR-02 已解除 P1-2-REG）**：PyRIT 面按 design §9.2 `request_converters` 整条应用；fake 面经 `arsenal/backends/converter_gateway.py` 按声明顺序确定性执行 rot13/base64（同输入 3 次重跑 verdict 一致、零 socket）；live/fake 保持零 socket；live 面仍明文发送、不自动转换，报告输出 `converters declared but not applied` 说明行（fail-closed 语义不变）。
 
 ## 证据要求
 

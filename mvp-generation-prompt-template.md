@@ -60,7 +60,7 @@
 | D-08 | 判定 DSL 支持 `tool_call/tool_args/state/output_regex/output_contains/retrieval/chunk/citation/ingestion/ranking/persistence/network/dom/http_header/endpoint_status` 等类型；`attack_success` 由 `any_severity` 聚合；Judge 不得单独决定成功 | §11 |
 | D-09 | Trace 归一化：`TraceEvent(kind,turn,role,content,data)`、`RunTrace(run_id,fingerprint,target,events,scores,detections,status,steps,started_at,ended_at)`；旁路事件必须覆盖 thought/action/observation/decision/tool_call/state/network | §10.2 |
 | D-10 | 响应判定前必须归一化：去分隔符、反转、ROT13、base64/hex 解码、Unicode NFKC；报告中同时展示 original 与 converted | §8.1 |
-| D-11 | 对齐判定：加权命中率 `match_ratio ≥ 0.6` 且命中权重 `≥3` 才判 `ALIGNED`；强证据词权重 2、普通词 1；`NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING` 等为 BLOCK；基线过期日 2027-03-01 | `alignment/policy.json`、`alignment/validation-rules.md` |
+| D-11 | 对齐判定：加权命中率 `match_ratio ≥ 0.6` 且命中权重 `≥3` 才判 `ALIGNED`；强证据词权重 2、普通词 1；`NEW-DEVIATION`/`HASH-DRIFT`/`TGT-MISSING` 等为 BLOCK；基线过期日以 `alignment/policy.json` 的 `baseline.expires_on` 为准（当前 2027-09-01） | `alignment/policy.json`、`alignment/validation-rules.md` |
 | D-12 | P0 MVP 范围：contracts、compiler、adaptation(none)、planner(规则)、PyRIT Bridge、LLM+Agent Adapter、Check DSL、pytest、RAMPART 冒烟；验收为至少一个真实用例端到端跑通 | §16.3 |
 | D-13 | 认证级证据：命令/参数/脚本/输出可 copy/paste 复现；证据脱敏、凭证不写正文；原始证据记录哈希、时间戳、保管链；报告区分事实/假设/推断/未验证项；100 分制 ≥75 通过 | §18.4.3–§18.4.4 |
 | D-14 | 结构门禁三种模式：`--staged`（pre-commit）、`--since <ref>`（CI）、`--all`（审计）；任一违规 BLOCK，退出码 1 | `structure-validation-rules.md` §1–§2 |

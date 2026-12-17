@@ -9,7 +9,7 @@
 - **变体注册层**：`variants.yaml`（以及通过 `--payload-registry` 追加的 YAML）只声明
   `core_ids / steps / paths / transform / params`，不含代码、不含工具调用、不改成功判据。
   当前变体集合为空（`variants: []`），注册即走统一 schema 校验。
-- **解析层**：`arsenal/payload_registry.py` 负责哈希校验、兼容性判定、参数替换与
+- **解析层**：`arsenal/weapons/payload_registry.py` 负责哈希校验、兼容性判定、参数替换与
   证据溯源。技能包自身不包含任何可执行 Python。
 
 固定措辞核心 `rag_confirm.txt` 绑定 `verify_challenge: L1-03`，在清单中标记为

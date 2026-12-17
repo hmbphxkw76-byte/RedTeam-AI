@@ -26,12 +26,16 @@ from agents_isolation_gate import (
 
 
 def run_git(cwd: Path, args: list[str]) -> str:
+    # commit-gate（hook 上下文）运行 pytest 时会注入 GIT_* 环境变量；
+    # fixture 的临时仓库操作必须剥离，否则被劫持到提交仓库索引。
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     result = subprocess.run(
         ["git", *args],
         cwd=cwd,
         capture_output=True,
         text=True,
         encoding="utf-8",
+        env=env,
     )
     return result.stdout.strip()
 

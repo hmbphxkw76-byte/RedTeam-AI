@@ -33,7 +33,7 @@
 2. S1 抽取 [Cnnn] 主张；S2 按 routing_rules 逐项路由到设计章节；S3 物化 registry 与设计文档 §20 托管矩阵。
 3. S4 verify：目标章节存在且证据词加权命中率 ≥0.6 判 ALIGNED，否则 DEVIATION / TGT-MISSING。
 4. S5 基线处置：新增偏差、已对齐退化、基线到期均阻断；豁免只改原因与整改计划，不得删条目。
-5. §8 分流：命中架构信号（structure/contract/trust_boundary/decision_model/replacement/删除既有主张）→ design_guard submit，由项目开发者本人 approve 后才 execute；纯增强类自动放行。
+5. §8 分流：命中架构信号（structure/contract/trust_boundary/decision_model/replacement/删除既有主张）→ 经原生审批系统 `docs/design/approval/` 提交，由项目开发者本人 approve 后才 execute；纯增强类自动放行。
 6. 写入后重新 sync + verify，并核对非托管区块标题签名不变。
 
 【完成判据】registry 条目数 = 研究文档 [Cnnn] 去重数；§20 托管矩阵无孤儿行与陈旧行；verify 终判 PASS 且阻塞 0；架构类附 approve 凭证；结构签名不变；差异报告已生成。
