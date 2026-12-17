@@ -143,6 +143,12 @@
       "purpose": "成功发现过滤与报告生成"
     },
     {
+      "path": "scripts/ci/ci_performance_monitor.py",
+      "kind": "python",
+      "owner": "T14",
+      "purpose": "CI 性能预算监控（SLI 采集、滚动基线统计与偏差判定）"
+    },
+    {
       "path": "scripts/demo.ps1",
       "kind": "launcher",
       "owner": "T10",
