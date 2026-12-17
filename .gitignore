@@ -41,7 +41,6 @@ evidence/*
 !evidence/pyrit_memory/
 evidence/pyrit_memory/*
 !evidence/pyrit_memory/.gitkeep
-!evidence/pyrit_memory/.gitkeep
 
 # 证据与报告的入库范围（规则见 docs/agents/documentation-ssot-standards.md）
 # 审批通知是可由 CLI 重放的副产物；请求、凭证与 approval.jsonl 才是审计链本体

@@ -359,12 +359,6 @@
       "purpose": "门禁规则命中计数追加台账（append-only）"
     },
     {
-      "path": "scripts/quality/run_mvp_validation.py",
-      "kind": "python",
-      "owner": "T15",
-      "purpose": "G8 A/B/C/D validation driver and machine-readable evidence"
-    },
-    {
       "path": "scripts/quality/run_spec_pipeline_gate.bat",
       "kind": "launcher",
       "owner": "T14",
