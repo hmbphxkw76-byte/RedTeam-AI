@@ -104,6 +104,12 @@ def start(root: Path, policy: dict, task: str, base: str | None, adopt: bool) ->
         print("[flow] 任务分支名非法：" + "；".join(errors or ["必须使用 <type>/<slug> 任务前缀"]),
               file=sys.stderr)
         return 1
+    if subprocess.run(["git", "-C", str(root), "rev-parse", "--is-bare-repository"],
+                     capture_output=True, text=True).stdout.strip() != "false":
+        print("[flow] 仓库处于 bare 状态（.git/config core.bare=true）——疑似跨会话配置污染"
+              "（GV-2/U-1），已终止。修复：git config --local core.bare false",
+              file=sys.stderr)
+        return 1
     if not clean(root) and not adopt:
         print("[flow] 工作区不干净；请先提交/暂存，或使用 adopt 迁移未提交改动", file=sys.stderr)
         return 1

@@ -79,6 +79,7 @@
 | 唤醒词：必解（问题解决完整闭环） | `agents/prompts/wake-words/bixie-closed-loop.md` | 权威：`agents/prompts/wake-words/bixie-closed-loop.md`；规范：`agents/closed-loop-problem-solving.md`；校验器：`scripts/quality/closed_loop_gate.py` | 命中即执行 A→B→C→D 闭环，退出码 1 不得交付为闭环成立 |
 | 问题解决闭环规则与对齐验证流程 | `agents/closed-loop-problem-solving.md` | 可复制正文：`agents/prompts/wake-words/bixie-closed-loop.md`；覆盖台账：`agents/closed-loop-coverage-ledger.md` | 正文 SHA-256 锚定；所有问题解决方案输出均须对齐 |
 | 闭环对齐校验覆盖台账 | `agents/closed-loop-coverage-ledger.md` | 规范：`agents/closed-loop-problem-solving.md` §5；装置：`tests/gates/structure/test_closed_loop_gate.py` | G0–G7 阶段—条款—夹具映射；负向夹具检出率 100% |
+| 全量回归测量证据命名规程 | `agents/quality/measurement-evidence-naming.md` | 来源：2026-12-17 必治 CHG-2 转正（GV-4 证据覆盖事件驱动）；配套：`prompts/repo-sync-clean.md` 第 7 步证据链 | 批次序号命名、禁止同名覆盖、失败证据先行落盘；GV-5 测量环境约束（不设 `PYTEST_DEBUG_TEMPROOT`） |
 | 唤醒词：必退（文档退役流水线） | `agents/prompts/wake-words/bitui-retirement-pipeline.md` | 权威：`agents/prompts/wake-words/bitui-retirement-pipeline.md`；规范：`agents/document-retirement-policy.md` | S0–S6 退役流水线，命中即执行 |
 | 文档退役流水线覆盖台账 | `agents/retirement-coverage-ledger.md` | 规范：`agents/document-retirement-policy.md`；装置：`tests/gates/retirement/test_retirement_wakeword.py` | S0–S6 阶段—策略条款—检查点覆盖台账 |
 | 交互协议全文（跨 IDE 可复制） | `agents/prompts/wake-words/prompt-polishing-protocol.md` | 协议正文：`AGENTS.md` §1–4；全文逐字收录，L2-P 不构成新规范源 | 任一侧修改须同步另一侧与用户级记忆 |

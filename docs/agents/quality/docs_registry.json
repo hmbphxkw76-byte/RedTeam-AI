@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-15",
+  "updated": "2026-12-17",
   "description": "文档登记表：docs/**.md 与根契约文档的唯一元数据来源。authority 决定冲突优先级，status 决定能否作为依据，source_of_truth_for 声明主题独占。由 scripts/quality/docs_registry_gate.py 校验，规则见 docs/agents/documentation-ssot-standards.md。",
   "authority_levels": {
     "L0": "仓库根约定：代理入口、项目说明、术语、落地映射",
@@ -490,6 +490,17 @@
       "summary": "分模块 S8/S9 逐项校验清单（AL/SP 等维度）",
       "editable": true,
       "source_of_truth_for": ""
+    },
+    {
+      "path": "docs/agents/quality/measurement-evidence-naming.md",
+      "role": "measurement-procedure",
+      "authority": "L1",
+      "status": "active",
+      "owner": "architecture",
+      "summary": "全量回归证据命名规程：批次序号命名、禁止同名覆盖、失败证据先行落盘、GV-5 测量环境约束",
+      "editable": true,
+      "source_of_truth_for": "测量证据命名与覆盖防护",
+      "note": "2026-12-17 由必治 CHG-2 工作产物转正（GV-4 证据覆盖事件驱动）"
     },
     {
       "path": "docs/agents/quality/spec_pipeline_policy.json",
