@@ -38,17 +38,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          fetch-tags: false
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
 
+      # M1（修订）：uv 安装器 + uv 依赖缓存。同一 requirements + constraints 锁定，
+      # 仅安装执行器不同（R-03 语义不变）；setup-uv 版本钉死，cache miss 自动回退全量。
+      - name: Install uv (pinned)
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.5'
+      - name: Restore uv dependency cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ runner.arch }}-py3.13-${{ hashFiles('requirements.txt', 'config/requirements.constraints') }}
+
       - name: Install dependencies in an isolated CI environment
         shell: bash
         run: |
-          python -m pip install --upgrade pip
           # R-03：以 constraints 锁定实测版本，保证构建可复现（config/requirements.constraints）。
-          python -m pip install -r requirements.txt -c config/requirements.constraints
+          uv pip install --system -r requirements.txt -c config/requirements.constraints
 
       - name: Verify skill architecture alignment
         shell: bash
