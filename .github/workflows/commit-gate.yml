@@ -30,9 +30,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          fetch-tags: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+          # M1：pip 依赖缓存，cache key 按 requirements + constraints 哈希生成；
+          # 锁定版本语义不变（R-03），cache miss 自动回退全量安装。
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            config/requirements.constraints
       - name: Install test dependencies in an isolated CI environment
         shell: bash
         run: |
