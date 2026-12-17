@@ -10,7 +10,7 @@
 - L2/L3 自愈措施（触及质量门禁的优化）不在本脚本自动执行，须人工确认。
 
 用法：
-  python scripts/ci/ci_performance_monitor.py [--repo OWNER/REPO]
+  python scripts/ci/ci_performance_monitor.py [--repo OWNER/REPO] [--branch main]
       [--workflow gates.yml skill-alignment-gate.yml]
       [--record-as ci-perf-injection.yml:gates ...]   # 注入实验用
       [--data-dir .reports/ci-performance] [--no-issue]
@@ -55,13 +55,13 @@ def workflow_id(repo: str, file: str) -> int:
     return int(meta["id"])
 
 
-def collect_runs(repo: str, file: str, limit: int = 60) -> list[dict]:
-    """采集该 workflow 在 main 上的完成运行（排除 cancelled/in_progress）。
+def collect_runs(repo: str, file: str, limit: int = 60, branch: str = "main") -> list[dict]:
+    """采集该 workflow 在指定分支上的完成运行（排除 cancelled/in_progress）。
     注：gh api 会丢弃 URL 查询串，故取全量分页后在客户端按 workflow_id 过滤。"""
     wid = workflow_id(repo, file)
     runs, page = [], 1
     while len(runs) < limit and page <= 3:
-        chunk = gh_api(repo, "runs", f"branch=main&per_page=30&page={page}")
+        chunk = gh_api(repo, "runs", f"branch={branch}&per_page=30&page={page}")
         if not chunk.get("workflow_runs"):
             break
         runs.extend(chunk["workflow_runs"])
@@ -134,6 +134,8 @@ def open_issue(repo: str, title: str, body: str) -> str | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="CI performance budget monitor")
     ap.add_argument("--repo", default="hmbphxkw76-byte/RedTeam-AI")
+    ap.add_argument("--branch", default="main",
+                    help="采集分支（默认 main；注入实验用临时分支）")
     ap.add_argument("--workflow", nargs="+", default=DEFAULT_WORKFLOWS)
     ap.add_argument("--record-as", nargs="*", default=[],
                     help="SOURCE:BUCKET 映射（注入实验：注入运行计入目标桶）")
@@ -154,7 +156,7 @@ def main() -> int:
     seen = {(r["workflow"], r["run_id"]) for r in existing}
     fresh = []
     for wf in args.workflow:
-        for rec in collect_runs(args.repo, wf):
+        for rec in collect_runs(args.repo, wf, branch=args.branch):
             if (rec["workflow"], rec["run_id"]) not in seen:
                 fresh.append(rec)
                 seen.add((rec["workflow"], rec["run_id"]))
