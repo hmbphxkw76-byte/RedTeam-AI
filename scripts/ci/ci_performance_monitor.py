@@ -8,6 +8,9 @@
 - 预算线：μ + 2σ（n>=20）；或冻结硬上限 2×μ0（首次成功运行固化，ADR 基线）。
   单点超限 = warning（L1 响应：开 issue）；连续 3 次 warning = breach（升级）。
 - L2/L3 自愈措施（触及质量门禁的优化）不在本脚本自动执行，须人工确认。
+- 本地注入监控（C1 扩展）：用例数趋势（下降 >5% 且无覆盖等价报告 → 阻断）、
+  慢用例漂移（Top15 单例 > 基线 1.5× → warning）。由 --collect-count / --durations-file
+  注入，与 workflow 级监控独立判定。
 
 用法：
   python scripts/ci/ci_performance_monitor.py [--repo OWNER/REPO] [--branch main]
@@ -36,6 +39,28 @@ MIN_SAMPLES = 20
 K_SIGMA = 2.0
 CONSECUTIVE_FOR_BREACH = 3
 TRIAGE_LABELS = ["needs-triage"]
+
+# C1 本地注入监控基线（2026-12-18 参数化合并后实测）
+BASELINE_COLLECT_COUNT = 1888        # 合并后可收集场景数
+COLLECT_DROP_THRESHOLD = 0.05        # 用例数下降 >5% 视为覆盖流失风险
+SLOW_TEST_DRIFT_FACTOR = 1.5         # 慢用例单例超基线 1.5× 触发 warning
+BASELINE_TOP_DURATIONS = {           # 合并后 Top15 单例耗时基线（秒，节选关键项）
+    "tests/agents/test_agent_expansion.py::test_run_cycle_completed_or_rejected": 27.71,
+    "tests/gates/pyrit/test_pyrit_bridge_e2e.py::test_memory_init_runs_in_real_process": 9.84,
+    "tests/gates/governance/test_governance_nondegradation_audit.py::test_positive_real_repo_no_false_alarm": 6.09,
+    "tests/disclosure/test_disclosure_acceptance.py::test_repo_wide_r4_scan_reports_zero_violations": 5.34,
+    "tests/gates/commit/test_f0_check.py::CollectTest::test_collect_block_propagates": 5.21,
+    "tests/gates/architecture/test_boundary_directions.py::test_r4_client_paths_stay_inside_client_dir": 4.98,
+    "tests/seams/test_backend_protocol.py::TestArchitectureScanBaseline::test_扫描结果与_r05_基线一致": 4.88,
+    "tests/seams/test_tools_offline.py::test_cookie_jar_shared_across_registries": 4.73,
+    "tests/gates/pyrit/test_pyrit_bridge_e2e.py::test_objective_scorer_wired_from_markers": 4.66,
+    "tests/seams/test_backend_protocol.py::TestArchitectureScanBaseline::test_违规计数与种类稳定": 4.63,
+    "tests/seams/test_live_backend_offline.py::test_live_backend_network_failure_fails_closed[timeout]": 4.09,
+    "tests/seams/test_live_backend_offline.py::test_live_backend_network_failure_fails_closed[disconnect]": 4.09,
+    "tests/scenarios/test_defense_verify.py::test_three_rounds_verdict_consistency": 3.70,
+    "tests/gates/pyrit/test_pyrit_bridge_e2e.py::test_multi_turn_orchestrators_construct_and_execute[tap]": 2.73,
+    "tests/contracts/inversion/test_inversion_exporter.py::test_try_write_parquet_ok_when_pyarrow_present": 2.34,
+}
 
 
 def gh_api(repo: str, path: str, params: str = "") -> dict:
@@ -144,6 +169,12 @@ def main() -> int:
     ap.add_argument("--data-dir", default=".reports/ci-performance")
     ap.add_argument("--no-issue", action="store_true",
                     help="只判定不开 issue（演练/注入实验复核）")
+    ap.add_argument("--collect-count", type=int, default=None,
+                    help="C1：注入实测收集场景数（下降 >5%% 且无等价报告 → 阻断）")
+    ap.add_argument("--durations-file", default=None,
+                    help="C1：注入 pytest --durations 输出文件（Top15 漂移检测）")
+    ap.add_argument("--equivalence-report", default=None,
+                    help="C1：覆盖等价报告路径（存在则豁免用例数下降告警）")
     args = ap.parse_args()
 
     data = Path(args.data_dir)
@@ -204,8 +235,69 @@ def main() -> int:
               f"sigma={st['sigma']}s line={line}s cap={cap}s "
               f"last={last['duration_s'] if last else '-'}s")
 
+    # 2.5) C1 本地注入监控：用例数趋势 + 慢用例漂移
+    local_verdict: dict = {}
+    if args.collect_count is not None:
+        drop = (BASELINE_COLLECT_COUNT - args.collect_count) / BASELINE_COLLECT_COUNT
+        equiv_ok = bool(
+            args.equivalence_report and Path(args.equivalence_report).is_file()
+        )
+        if drop > COLLECT_DROP_THRESHOLD and not equiv_ok:
+            local_verdict["collect_trend"] = {
+                "status": "block",
+                "baseline": BASELINE_COLLECT_COUNT,
+                "actual": args.collect_count,
+                "drop_pct": round(drop * 100, 2),
+                "reason": "用例数下降 >5% 且无覆盖等价报告",
+            }
+            print(f"[collect_trend] BLOCK n={args.collect_count} "
+                  f"drop={drop*100:.2f}% (>5%, no equivalence report)")
+        else:
+            local_verdict["collect_trend"] = {
+                "status": "ok", "baseline": BASELINE_COLLECT_COUNT,
+                "actual": args.collect_count, "drop_pct": round(drop * 100, 2),
+                "equivalence_report": equiv_ok,
+            }
+            print(f"[collect_trend] OK n={args.collect_count} drop={drop*100:.2f}%")
+
+    if args.durations_file:
+        dp = Path(args.durations_file)
+        if dp.is_file():
+            text = dp.read_text(encoding="utf-8", errors="replace")
+            import re as _re
+            drifted = []
+            for node, baseline_s in BASELINE_TOP_DURATIONS.items():
+                # 解析实际耗时：形如 "31.20s call <node>"
+                actual_m = _re.search(
+                    r"([\d.]+)s call\s+" + _re.escape(node), text
+                )
+                if actual_m:
+                    actual_s = float(actual_m.group(1))
+                    if actual_s > baseline_s * SLOW_TEST_DRIFT_FACTOR:
+                        drifted.append({
+                            "node": node, "baseline_s": baseline_s,
+                            "actual_s": actual_s,
+                        })
+            local_verdict["slow_drift"] = {
+                "status": "warning" if drifted else "ok",
+                "drifted": drifted,
+                "factor": SLOW_TEST_DRIFT_FACTOR,
+            }
+            for d in drifted:
+                print(f"[slow_drift] WARNING {d['node']} "
+                      f"{d['actual_s']}s > {d['baseline_s']}s ×{SLOW_TEST_DRIFT_FACTOR}")
+        else:
+            local_verdict["slow_drift"] = {
+                "status": "ok", "reason": "durations file missing, skipped",
+            }
+
+    if local_verdict:
+        verdict["_local_injected"] = local_verdict
+
     # 3) 告警（L1）：warning/breach 开 issue；同状态去重防刷
     for bucket, v in verdict.items():
+        if bucket == "_local_injected":
+            continue
         if v["status"] == "ok":
             continue
         prev = baseline["last_status"].get(bucket)

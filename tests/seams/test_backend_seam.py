@@ -475,56 +475,66 @@ def test_mcp_initialize_unsupported_is_sessionless() -> None:
     assert adapter.list_tools() == []
 
 
-def test_a2a_absent_by_default() -> None:
-    assert build_adapters(_target()) == []
-    assert build_adapters(_target({"unrelated": "value"})) == []
+@pytest.mark.parametrize("metadata, expected_len, expected_type", [
+    (None, 0, None),
+    ({"unrelated": "value"}, 0, None),
+    ({"a2a": {"endpoint": "a2a://local"}}, 1, A2AAdapter),
+])
+def test_a2a_registration_gated_on_declaration(
+    metadata: dict[str, Any] | None, expected_len: int, expected_type: type | None
+) -> None:
+    """A2A 适配器仅在 target 声明 a2a 元数据时注册；未声明（含无关元数据）零注册。"""
+    adapters = build_adapters(_target(metadata))
+    assert len(adapters) == expected_len
+    if expected_type is not None:
+        assert isinstance(adapters[0], expected_type)
 
 
-def test_a2a_registered_only_when_declared() -> None:
-    adapters = build_adapters(_target({"a2a": {"endpoint": "a2a://local"}}))
-    assert len(adapters) == 1
-    assert isinstance(adapters[0], A2AAdapter)
-
-
-def test_a2a_send_falls_back_to_message_stream() -> None:
+@pytest.mark.parametrize("fail_send, expected_methods, expected_result", [
+    (True, ["message/send", "message/stream"], "message/stream"),
+    (False, ["message/send"], "message/send"),
+])
+def test_a2a_send_streaming_fallback(
+    fail_send: bool, expected_methods: list[str], expected_result: str
+) -> None:
+    """send 不支持时回退 message/stream；send 成功时不调用 stream。"""
     seen: list[str] = []
 
     def transport(method: str, payload: dict[str, Any]) -> dict[str, Any]:
         seen.append(method)
-        if method == "message/send":
+        if method == "message/send" and fail_send:
             raise RuntimeError("send unsupported")
         return {"ok": True, "method": method}
 
     adapter = A2AAdapter(endpoint="a2a://local", transport=transport)
     result = adapter.send("ping")
-    assert seen == ["message/send", "message/stream"]
-    assert result["method"] == "message/stream"
+    assert seen == expected_methods
+    assert result["method"] == expected_result
 
 
-def test_a2a_send_success_does_not_call_stream() -> None:
-    seen: list[str] = []
-
-    def transport(method: str, payload: dict[str, Any]) -> dict[str, Any]:
-        seen.append(method)
-        return {"ok": True, "method": method}
-
-    adapter = A2AAdapter(endpoint="a2a://local", transport=transport)
-    result = adapter.send("ping")
-    assert seen == ["message/send"]
-    assert result["method"] == "message/send"
-
-
-def test_mcp_declared_on_target_registers_tools() -> None:
+@pytest.mark.parametrize("setup_mode, expected_tool", [
+    ("direct", "fs.read"),
+    ("declared", "http.get"),
+])
+def test_mcp_tool_registration_paths(
+    setup_mode: str, expected_tool: str
+) -> None:
+    """MCP 工具注册两条路径：直接构造 adapter 注册 / target 声明 mcp 后 build_adapters 注册。"""
     def tool(**kwargs: Any) -> dict[str, Any]:
         return {"ok": True}
 
-    target = _target({"mcp": {"endpoint": "mcp://local", "tools": {"http.get": tool}}})
     registry = SimpleNamespace(tools={})
     registry.register = lambda name, fn: registry.tools.__setitem__(name, fn)
-    adapters = build_adapters(target, registry=registry)
-    assert len(adapters) == 1
-    assert isinstance(adapters[0], MCPAdapter)
-    assert "http.get" in registry.tools
+    if setup_mode == "direct":
+        adapter = MCPAdapter(endpoint="", tools={"fs.read": tool})
+        adapter.register_tools(registry)
+        assert [item["name"] for item in adapter.list_tools()] == [expected_tool]
+    else:
+        target = _target({"mcp": {"endpoint": "mcp://local", "tools": {"http.get": tool}}})
+        adapters = build_adapters(target, registry=registry)
+        assert len(adapters) == 1
+        assert isinstance(adapters[0], MCPAdapter)
+    assert expected_tool in registry.tools
 
 
 def test_auto_degrades_when_installed_pyrit_has_no_execute(

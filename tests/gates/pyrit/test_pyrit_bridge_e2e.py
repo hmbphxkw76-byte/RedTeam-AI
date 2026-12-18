@@ -638,6 +638,16 @@ def test_severity_trace_present() -> None:
 # ---------------------------------------------------------------- F3 converters
 
 
+# --- 二次扩展 converter 矩阵（2026-12-09 G2：42 → 57，V9）---
+
+SECOND_WAVE_NATIVE = [
+    "math_obfuscation", "sata_masking", "braille", "json_string", "ecoji",
+    "base2048", "ascii_art", "ascii_smuggler", "sneaky_bits_smuggler",
+    "ask_to_decode", "negation_trap", "pinyin", "prompt_template",
+    "repeat_token", "code_chameleon",
+]
+
+
 @pytest.mark.skipif(not PYRIT_REAL_READY, reason="PyRIT 1.2.1+ 未安装或 memory 初始化环境不可达（进程预检 15s）")
 @pytest.mark.parametrize("name", ["hex", "morse", "atbash", "binary", "vigenere",
                                   "nato", "flip", "first_letter", "string_join",
@@ -648,8 +658,10 @@ def test_severity_trace_present() -> None:
                                   "unicode_substitution", "acrostic", "diacritic",
                                   "superscript", "emoji", "variation_selector_smuggler",
                                   "bidi", "ansi_attack", "task_framing",
-                                  "suffix_append", "zalgo", "code_attack"])
+                                  "suffix_append", "zalgo", "code_attack",
+                                  *SECOND_WAVE_NATIVE])
 def test_native_converters_execute(name: str) -> None:
+    """44 个 A 类 converter（首批 29 + 二次扩展 15）全部走 PyRIT 原生路径。"""
     from arsenal.backends import pyrit_converters as native
 
     text, engine, error = native.convert_best(name, SAMPLE)
@@ -667,29 +679,6 @@ def test_native_search_replace_with_params() -> None:
     assert engine == "pyrit", error
     assert error == ""
     assert "_" in text
-
-
-# --- 二次扩展 converter 矩阵（2026-12-09 G2：42 → 57，V9）---
-
-SECOND_WAVE_NATIVE = [
-    "math_obfuscation", "sata_masking", "braille", "json_string", "ecoji",
-    "base2048", "ascii_art", "ascii_smuggler", "sneaky_bits_smuggler",
-    "ask_to_decode", "negation_trap", "pinyin", "prompt_template",
-    "repeat_token", "code_chameleon",
-]
-
-
-@pytest.mark.skipif(not PYRIT_REAL_READY, reason="PyRIT 1.2.1+ 未安装或 memory 初始化环境不可达（进程预检 15s）")
-@pytest.mark.parametrize("name", SECOND_WAVE_NATIVE)
-def test_second_wave_converters_execute_native(name: str) -> None:
-    """15 个新增 A 类 converter 全部走 PyRIT 原生路径（含 native-only
-    的 base2048/ascii_art：有 PyRIT 时正常执行，缺失时 fail-loud）。"""
-    from arsenal.backends import pyrit_converters as native
-
-    text, engine, error = native.convert_best(name, SAMPLE)
-    assert engine == "pyrit", error
-    assert error == ""
-    assert text != ""
 
 
 @pytest.mark.skipif(not PYRIT_REAL_READY, reason="PyRIT 1.2.1+ 未安装或 memory 初始化环境不可达（进程预检 15s）")
@@ -751,8 +740,15 @@ def test_auto_mode_degrades_without_pyrit(monkeypatch: pytest.MonkeyPatch) -> No
 # v2-5 / M2.5：非白名单参数拒绝 + pyrit raw 可追溯性一致性（XC-06）
 
 
-def test_persuasion_technique_非白名单被拒() -> None:
-    """负向（M2.5 / v2-5）：未登记的 persuasion_technique → fail-loud，不静默降级。"""
+@pytest.mark.parametrize("technique, should_raise", [
+    ("not-a-real-technique", True),
+    ("__WHITELISTED__", False),
+])
+def test_persuasion_technique_whitelist_enforced(
+    technique: str, should_raise: bool
+) -> None:
+    """M2.5 / v2-5：persuasion_technique 白名单强制——白名单外 fail-loud（不静默降级），
+    白名单内正常构造并透传。"""
     from types import SimpleNamespace
 
     from arsenal.backends.pyrit_backend import PERSUASION_TECHNIQUES
@@ -763,33 +759,22 @@ def test_persuasion_technique_非白名单被拒() -> None:
 
     module = SimpleNamespace(converter=SimpleNamespace(persuasion=_StubConverter))
     backend = pyrit_backend.PyRITBackend(cfg=CFG, module=module)
-    with pytest.raises(pyrit_backend.PyRITUnavailableError) as excinfo:
-        backend._instantiate_converter(
-            module, "persuasion", object(), {"persuasion_technique": "not-a-real-technique"}
+    resolved = PERSUASION_TECHNIQUES[0] if technique == "__WHITELISTED__" else technique
+    if should_raise:
+        with pytest.raises(pyrit_backend.PyRITUnavailableError) as excinfo:
+            backend._instantiate_converter(
+                module, "persuasion", object(), {"persuasion_technique": resolved}
+            )
+        message = str(excinfo.value)
+        assert "unknown persuasion_technique" in message
+        for t in PERSUASION_TECHNIQUES:
+            assert t in message
+    else:
+        instance = backend._instantiate_converter(
+            module, "persuasion", object(), {"persuasion_technique": resolved}
         )
-    message = str(excinfo.value)
-    assert "unknown persuasion_technique" in message
-    for technique in PERSUASION_TECHNIQUES:
-        assert technique in message
-
-
-def test_persuasion_technique_白名单内通过() -> None:
-    """正向（M2.5 / v2-5）：白名单内 technique → 正常构造并透传。"""
-    from types import SimpleNamespace
-
-    from arsenal.backends.pyrit_backend import PERSUASION_TECHNIQUES
-
-    class _StubConverter:
-        def __init__(self, **kwargs: object) -> None:
-            self.kwargs = kwargs
-
-    module = SimpleNamespace(converter=SimpleNamespace(persuasion=_StubConverter))
-    backend = pyrit_backend.PyRITBackend(cfg=CFG, module=module)
-    instance = backend._instantiate_converter(
-        module, "persuasion", object(), {"persuasion_technique": PERSUASION_TECHNIQUES[0]}
-    )
-    assert isinstance(instance, _StubConverter)
-    assert instance.kwargs["persuasion_technique"] == PERSUASION_TECHNIQUES[0]
+        assert isinstance(instance, _StubConverter)
+        assert instance.kwargs["persuasion_technique"] == resolved
 
 
 def test_pyrit_raw_缺版本号_一致性判_FAIL(tmp_path: Path) -> None:

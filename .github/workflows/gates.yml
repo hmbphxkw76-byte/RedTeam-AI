@@ -179,11 +179,36 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: CI/CD 测试基线校验门（G1–G6）
+      - name: Install uv (pinned)
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.5'
+      - name: Restore uv dependency cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ runner.arch }}-py3.13-${{ hashFiles('requirements.txt', 'config/requirements.constraints') }}
+      - name: Install test dependencies
         shell: bash
-        # ci-test-baseline.md §4：canonical 命令 / markers / 登记 / 依赖声明
-        # 常驻校验；非分支保护必需检查（遵守本文件分支保护上下文零变更约束）。
-        run: python scripts/quality/ci_test_baseline_gate.py --root .
+        # 与其他 job 复用同一 uv 缓存 + constraints 锁定（R-03 语义不变）。
+        run: uv pip install --system -r requirements.txt -c config/requirements.constraints
+
+      - name: Collect scenario count for G7
+        shell: bash
+        # ci-test-baseline.md §6.2：收集场景数作为 G7 覆盖等价实测输入。
+        # --collect-only 不执行用例，约 5s，远低于 job 5min 预算。
+        run: |
+          COUNT=$(python -m pytest --collect-only -q | awk -F': ' '{sum+=$2} END{print sum+0}')
+          echo "COLLECT_COUNT=$COUNT" >> "$GITHUB_ENV"
+          echo "Collected scenarios: $COUNT"
+
+      - name: CI/CD 测试基线校验门（G1–G8）
+        shell: bash
+        # ci-test-baseline.md §4/§6：canonical 命令 / markers / 登记 / 依赖声明 +
+        # 合并覆盖等价（G7 注入 collect-count）/ 性能预算装置就绪（G8）。
+        # 覆盖率 JSON 需全量 coverage，超出本 job 5min 预算，由 release.yml 侧承担。
+        # 非分支保护必需检查（遵守本文件分支保护上下文零变更约束）。
+        run: python scripts/quality/ci_test_baseline_gate.py --root . --collect-count "$COLLECT_COUNT"
 
   directory-structure:
     name: directory-structure / verify

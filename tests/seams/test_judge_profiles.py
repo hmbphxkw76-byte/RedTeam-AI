@@ -92,31 +92,36 @@ def test_profile_未通过_判为_fail(judge_base: str) -> None:
     assert summary["passed"] is False and summary["verdict"] == "fail"
 
 
-def test_profile_缺占位_fail_loud(judge_base: str) -> None:
-    values = _values(judge_base)
-    values.pop("flag")
-    with pytest.raises(ProfileError, match="缺少占位值"):
-        submit(_profile(), values, {"evidence": "raw"})
+@pytest.mark.parametrize("scenario, expected_match", [
+    ("missing_placeholder", "缺少占位值"),
+    ("missing_field", "缺字段"),
+    ("timeout_out_of_range", "timeout_s 越界"),
+])
+def test_profile_fail_loud_modes(
+    judge_base: str, scenario: str, expected_match: str
+) -> None:
+    """三种 profile 失败模式（缺占位值 / 缺必填字段 / 超时越界）统一 fail-loud。"""
+    if scenario == "missing_placeholder":
+        values = _values(judge_base)
+        values.pop("flag")
+        with pytest.raises(ProfileError, match=expected_match):
+            submit(_profile(), values, {"evidence": "raw"})
+    elif scenario == "missing_field":
+        with pytest.raises(ProfileError, match=expected_match):
+            JudgeProfile.from_mapping({"id": "x", "body_template": {}, "success_keys": ["correct"]})
+    else:
+        with pytest.raises(ProfileError, match=expected_match):
+            JudgeProfile.from_mapping(
+                {
+                    "id": "x", "endpoint_template": "${b}", "body_template": {"a": "${v}"},
+                    "success_keys": ["correct"], "timeout_s": 999,
+                }
+            )
 
 
 def test_profile_无证据_拒判(judge_base: str) -> None:
     with pytest.raises(ValueError, match="证据为空"):
         submit(_profile(), _values(judge_base), {})
-
-
-def test_profile_缺必填字段_fail_loud() -> None:
-    with pytest.raises(ProfileError, match="缺字段"):
-        JudgeProfile.from_mapping({"id": "x", "body_template": {}, "success_keys": ["correct"]})
-
-
-def test_profile_超时越界_fail_loud() -> None:
-    with pytest.raises(ProfileError, match="timeout_s 越界"):
-        JudgeProfile.from_mapping(
-            {
-                "id": "x", "endpoint_template": "${b}", "body_template": {"a": "${v}"},
-                "success_keys": ["correct"], "timeout_s": 999,
-            }
-        )
 
 
 def test_模组源码不含硬编码目标() -> None:

@@ -87,25 +87,22 @@ def test_clean_environment(repo: Path) -> None:
     assert data["claimed_stashes"] == []
 
 
-def test_open_flow_card_warns(repo: Path) -> None:
+@pytest.mark.parametrize("card_name, card_body, expected_verdict, expected_open", [
+    ("20260101-demo.md", "## F0–F7 状态\n| F1 | PASS | ... |\n", "WARN", ["20260101-demo"]),
+    ("20260101-done.md", "- 结论：R1 完成，证据留 .planning/。\n", "CLEAN", []),
+])
+def test_flow_card_state_drives_verdict(
+    repo: Path, card_name: str, card_body: str, expected_verdict: str, expected_open: list[str]
+) -> None:
+    """flow-card 状态驱动判定：在途卡告警（含 F0–F7 状态表）；收口卡不告警。"""
     cards = repo / ".planning" / "flow-cards"
     cards.mkdir(parents=True)
-    (cards / "20260101-demo.md").write_text("## F0–F7 状态\n| F1 | PASS | ... |\n", encoding="utf-8")
+    (cards / card_name).write_text(card_body, encoding="utf-8")
     proc = run_guard(repo, "--json")
     assert proc.returncode == 0
     data = json.loads(proc.stdout)
-    assert data["verdict"] == "WARN"
-    assert [c["id"] for c in data["open_cards"]] == ["20260101-demo"]
-
-
-def test_closed_card_not_warned(repo: Path) -> None:
-    cards = repo / ".planning" / "flow-cards"
-    cards.mkdir(parents=True)
-    (cards / "20260101-done.md").write_text("- 结论：R1 完成，证据留 .planning/。\n", encoding="utf-8")
-    proc = run_guard(repo, "--json")
-    data = json.loads(proc.stdout)
-    assert data["open_cards"] == []
-    assert data["verdict"] == "CLEAN"
+    assert data["verdict"] == expected_verdict
+    assert [c["id"] for c in data["open_cards"]] == expected_open
 
 
 def test_claimed_stash_warns(repo: Path) -> None:

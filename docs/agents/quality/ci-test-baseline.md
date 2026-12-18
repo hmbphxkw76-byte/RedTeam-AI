@@ -40,7 +40,7 @@
 
 1. **配置 SSOT**：markers / timeout / loop scope 收敛 `pyproject.toml` `[tool.pytest.ini_options]`。
 2. **规范 SSOT**：本文档 + registry 登记（`docs_registry.json`）+ `docs/README.md` §4 主题表。
-3. **机器校验门**：`scripts/quality/ci_test_baseline_gate.py` 六项校验，挂入 `.github/workflows/gates.yml` 常驻 job `ci-test-baseline`（**不加入分支保护 required checks**——遵守 gates.yml 分支保护零变更约束）。
+3. **机器校验门**：`scripts/quality/ci_test_baseline_gate.py` 八项校验（G1–G8），挂入 `.github/workflows/gates.yml` 常驻 job `ci-test-baseline`（**不加入分支保护 required checks**——遵守 gates.yml 分支保护零变更约束）。
 
 校验项（任何一项失败即 exit 1）：
 - **G1** 全部 workflow 的 pytest 调用与 §2 canonical 表一致；
@@ -48,8 +48,51 @@
 - **G3** 本文档已登记（registry + `docs/README.md` §4）且 `docs_registry_gate.py` PASS；
 - **G4** `requirements.txt` 与 `config/requirements.constraints` 均声明 pytest-xdist / pytest-timeout；
 - **G5** 本文档存在；
-- **G6** 校验器自身可执行（自检）。
+- **G6** 校验器自身可执行（自检）；
+- **G7** 合并用例覆盖等价（见 §6）：文档声明合并规程 + 覆盖等价；注入实测时比对场景数漂移 ≤5、语句/分支覆盖率漂移 ≤0.5pp；
+- **G8** 性能预算线（见 §6）：全量 ≤60s、日常 ≤180s，注入实测超线即红。
 
 ## 5. 变更程序
 
-基线变更（改 canonical 命令、增删 marker、改分层）须：① 本规范正文修订并升版本注记；② 同步 `pyproject.toml`；③ 同步受影响 workflow；④ 运行 `ci_test_baseline_gate.py --root .` 确认六项全 PASS；⑤ 同提交更新 registry 与 §4 表。工作产物（方案、对比稿）仅存 `.planning/`，不得直接修改 `docs/**`。
+基线变更（改 canonical 命令、增删 marker、改分层、改合并基线）须：① 本规范正文修订并升版本注记；② 同步 `pyproject.toml`；③ 同步受影响 workflow；④ 运行 `ci_test_baseline_gate.py --root .` 确认八项（G1–G8）全 PASS；⑤ 同提交更新 registry 与 §4 表。工作产物（方案、对比稿）仅存 `.planning/`，不得直接修改 `docs/**`。
+
+## 6. 用例合并规程与覆盖等价
+
+### 6.1 合并操作规范
+
+同构断言组优先参数化合并（`@pytest.mark.parametrize`），禁止删除场景。合并仅针对**断言结构同构、仅输入/期望值不同**的用例组；异质断言（不同异常类型、不同副作用验证）保持独立，避免可读性退化。
+
+跨模块 re-export 约束：`tests/contracts/test_boundary_negative.py` 通过 BC 机制 re-export 部分测试函数（BC-01～BC-14）；被合并的函数须在原文件保留**薄包装别名**（委托参数化用例，无重复断言），确保 collect 成功。
+
+### 6.2 覆盖等价性口径
+
+| 指标 | 合并前基线 | 合并后基线 | 容差 |
+|------|-----------|-----------|------|
+| 函数定义数 | 1639 | 1596 | —（下降为目标） |
+| 收集场景数（`--collect-only`） | 1886 | 1888 | ±5（BC 兼容别名可增） |
+| 语句覆盖率 | 87.7352% | 87.7352% | ≤0.5pp |
+| 分支覆盖率 | 75.7642% | 75.7642% | ≤0.5pp |
+
+> 口径说明：参数化合并将 N 个函数转为 1 函数 + N 场景，故「函数定义数」下降而「可收集场景数」不变——这是覆盖等价性的体现，而非覆盖流失。
+
+### 6.3 性能预算线
+
+| 场景 | canonical 命令 | 预算 | 超限处理 |
+|------|---------------|------|---------|
+| 全量并行回归 | C1 | ≤60s | G8 注入实测超线即红 |
+| 日常子集回归 | C2 | ≤180s | G8 注入实测超线即红 |
+
+### 6.4 G7/G8 注入用法
+
+CI 可选传入实测值启用严格校验（不传时仅校验装置就绪）：
+
+```bash
+python scripts/quality/ci_test_baseline_gate.py --root . \
+  --collect-count 1888 \
+  --coverage-json .planning/merge-verify/coverage-after.json \
+  --full-suite-seconds 39 --daily-seconds 97
+```
+
+### 6.5 回滚机制
+
+合并后若覆盖率漂移 >0.5pp、收集场景数漂移 >5 或乱序×并行 3 轮任一失败，`git revert` 合并 commit 并按 §5 走变更控制。

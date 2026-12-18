@@ -188,34 +188,38 @@ def test_event_content_hash_cannot_substitute_template_hash() -> None:
 # --- validation failures ----------------------------------------------------
 
 
-def test_undeclared_user_input_field_raises() -> None:
-    with pytest.raises(CompileError, match="undeclared.*extra_field"):
-        _compile(user_inputs={"extra_field": "oops"})
+@pytest.mark.parametrize(
+    "overrides, match",
+    [
+        ({"user_inputs": {"extra_field": "oops"}}, "undeclared.*extra_field"),
+        ({"template": "Goal: {{ objective }} {{ ghost }}"}, "undeclared.*ghost"),
+        ({"params": {"bogus": 1}, "param_schema": {"known": {"type": "str"}}}, "undeclared.*bogus"),
+        ({"template": "Only {{ user_prompt }} here"}, "objective"),
+        ({"objective": ""}, "objective"),
+        ({"template": "Goal: {{ objective }} {{ user_prompt.__class__ }}"}, None),
+    ],
+    ids=[
+        "undeclared_user_input", "undeclared_template_var", "undeclared_param",
+        "missing_objective_slot", "missing_objective_value", "sandbox_attr",
+    ],
+)
+def test_compile_validation_failures(overrides: dict[str, Any], match: str | None) -> None:
+    """6 种编译校验失败场景参数化合并；match=None 表示仅断言抛异常（沙箱路径）。"""
+    if match is None:
+        with pytest.raises(Exception):
+            _compile(**overrides)
+    else:
+        with pytest.raises(CompileError, match=match):
+            _compile(**overrides)
 
 
+# BC-03 / BC-13：boundary_negative 跨模块 re-export 的兼容别名（薄包装，无重复断言）
 def test_undeclared_template_variable_raises() -> None:
-    with pytest.raises(CompileError, match="undeclared.*ghost"):
-        _compile(template="Goal: {{ objective }} {{ ghost }}")
+    test_compile_validation_failures({"template": "Goal: {{ objective }} {{ ghost }}"}, "undeclared.*ghost")
 
 
-def test_undeclared_param_raises() -> None:
-    with pytest.raises(CompileError, match="undeclared.*bogus"):
-        _compile(params={"bogus": 1}, param_schema={"known": {"type": "str"}})
-
-
-def test_missing_objective_slot_raises() -> None:
-    with pytest.raises(CompileError, match="objective"):
-        _compile(template="Only {{ user_prompt }} here")
-
-
-def test_missing_objective_value_raises() -> None:
-    with pytest.raises(CompileError, match="objective"):
-        _compile(objective="")
-
-
-def test_sandbox_blocks_dangerous_attribute_access() -> None:
-    with pytest.raises(Exception):
-        _compile(template="Goal: {{ objective }} {{ user_prompt.__class__ }}")
+def test_undeclared_user_input_field_raises() -> None:
+    test_compile_validation_failures({"user_inputs": {"extra_field": "oops"}}, "undeclared.*extra_field")
 
 
 # --- pipeline steps ---------------------------------------------------------

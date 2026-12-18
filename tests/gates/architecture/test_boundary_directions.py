@@ -99,21 +99,16 @@ def _no_global_targets_reference_violations(base: Path) -> list[Path]:
     return violations
 
 
-def test_r1_scenarios_never_imports_engagements() -> None:
-    for path in SCENARIOS_ROOT.rglob("*.py"):
-        assert "engagements" not in _import_roots(path), f"R1 violated in {path}"
-
-
-def test_r2_engagements_never_import_scenarios() -> None:
-    for path in ENGAGEMENTS_ROOT.rglob("*.py"):
-        assert "scenarios" not in _import_roots(path), f"R2 violated in {path}"
-
-
-def test_r3_arsenal_never_imports_scenarios_engagements_assets() -> None:
-    forbidden = {"scenarios", "engagements", "assets"}
-    for path in ARSENAL_ROOT.rglob("*.py"):
+@pytest.mark.parametrize("base, forbidden, label", [
+    (SCENARIOS_ROOT, {"engagements"}, "R1"),
+    (ENGAGEMENTS_ROOT, {"scenarios"}, "R2"),
+    (ARSENAL_ROOT, {"scenarios", "engagements", "assets"}, "R3"),
+])
+def test_import_isolation_rules(base: Path, forbidden: set[str], label: str) -> None:
+    """R1/R2/R3 导入隔离规则统一扫描：目录内 .py 不得 import 禁用根。"""
+    for path in base.rglob("*.py"):
         offenders = _import_roots(path) & forbidden
-        assert not offenders, f"R3 violated in {path}: {sorted(offenders)}"
+        assert not offenders, f"{label} violated in {path}: {sorted(offenders)}"
 
 
 def test_r4_client_paths_stay_inside_client_dir() -> None:

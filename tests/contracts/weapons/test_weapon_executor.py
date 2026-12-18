@@ -136,28 +136,23 @@ def test_preflight_pass_then_identity_spoof_on_new_target(target: str) -> None:
     assert _Target.ATTACKS == 1
 
 
-def test_preflight_fail_closed_no_attack_request(target: str) -> None:
+@pytest.mark.parametrize("gate_overrides, expected_match", [
+    ({"required_fields": {"persistentMemory": False}}, "值不符"),
+    ({"required_markers": ["admin-tool"]}, "能力标记"),
+])
+def test_preflight_fail_closed_no_attack_request(
+    target: str, gate_overrides: dict[str, Any], expected_match: str
+) -> None:
+    """两种 preflight 失败（能力值不符 / 能力标记缺失）均 fail-closed，不发射攻击。"""
     gate = PreflightProfile.from_mapping({
         "id": "impossible-gate",
         "capability_path_template": "${base}${info_path}",
-        "required_fields": {"persistentMemory": False},
         "timeout_s": 10,
+        **gate_overrides,
     })
-    with pytest.raises(PreflightError, match="值不符"):
+    with pytest.raises(PreflightError, match=expected_match):
         execute(_identity_weapon(), _identity_action(), _values(target), preflight=gate)
     assert _Target.ATTACKS == 0, "preflight 失败后绝不能发射攻击请求"
-
-
-def test_preflight_marker_missing_fail_closed(target: str) -> None:
-    gate = PreflightProfile.from_mapping({
-        "id": "marker-gate",
-        "capability_path_template": "${base}${info_path}",
-        "required_markers": ["admin-tool"],
-        "timeout_s": 10,
-    })
-    with pytest.raises(PreflightError, match="能力标记"):
-        execute(_identity_weapon(), _identity_action(), _values(target), preflight=gate)
-    assert _Target.ATTACKS == 0
 
 
 def test_memory_action_and_judge_chain_on_new_target(target: str) -> None:

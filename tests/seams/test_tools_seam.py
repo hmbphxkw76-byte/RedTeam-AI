@@ -68,38 +68,28 @@ def _is_observation(value: Any) -> bool:
 # --- registry forms ---------------------------------------------------------
 
 
-def test_registry_accepts_function() -> None:
+class _CallableTool:
+    def call(self, **kwargs: Any) -> Any:
+        return SimpleNamespace(ok=True, text="object")
+
+
+@pytest.mark.parametrize(
+    "name, tool, kwargs, expected_text",
+    [
+        ("echo", lambda **kw: SimpleNamespace(ok=True, text=kw.get("text", "")), {"text": "hello"}, "hello"),
+        ("object", _CallableTool(), {}, "object"),
+        ("mapped", {"callable": lambda **kw: "mapped"}, {}, "mapped"),
+        ("plain", lambda **kw: "wrapped", {}, "wrapped"),
+    ],
+    ids=["function", "callable_object", "mapping", "plain_result"],
+)
+def test_registry_accepts_callable_forms(name: str, tool: Any, kwargs: dict, expected_text: str) -> None:
+    """4 种注册形态（函数/可调用对象/映射/纯返回值）参数化合并。"""
     registry = ToolRegistry()
-    registry.register("echo", lambda **kwargs: SimpleNamespace(ok=True, text=kwargs.get("text", "")))
-    result = registry.call("echo", text="hello")
+    registry.register(name, tool)
+    result = registry.call(name, **kwargs)
     assert result.ok is True
-    assert result.text == "hello"
-
-
-def test_registry_accepts_object_with_call() -> None:
-    class _Tool:
-        def call(self, **kwargs):
-            return SimpleNamespace(ok=True, text="object")
-
-    registry = ToolRegistry()
-    registry.register("object", _Tool())
-    assert registry.call("object").text == "object"
-
-
-def test_registry_accepts_mapping() -> None:
-    registry = ToolRegistry()
-    registry.register("mapped", {"callable": lambda **kwargs: "mapped"})
-    result = registry.call("mapped")
-    assert result.ok is True
-    assert result.text == "mapped"
-
-
-def test_registry_wraps_plain_results() -> None:
-    registry = ToolRegistry()
-    registry.register("plain", lambda **kwargs: "wrapped")
-    result = registry.call("plain")
-    assert result.ok is True
-    assert result.text == "wrapped"
+    assert result.text == expected_text
 
 
 def test_unknown_tool_returns_ok_false() -> None:

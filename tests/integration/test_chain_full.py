@@ -33,19 +33,25 @@ def _spec(scenario_id: str, depends_on: tuple[str, ...] = ()) -> Any:
     return Spec()
 
 
-def test_chain_orchestrator_recon_report() -> None:
-    """编排器分解 → recon → report 汇聚链路."""
-    registry = AgentRegistry()
-    registry.register(ReconAgent().card)
-    transport = InMemoryTransport()
-    orchestrator = GlobalOrchestrator(registry, event_sink=transport)
+def test_chain_full_lifecycle() -> None:
+    """端到端 lifecycle：编排分解 → recon → attack → report 汇聚 + 五 Agent 分配（只读）.
+
+    合并自原 test_chain_orchestrator_recon_report 与 test_chain_full_lifecycle：
+    两段断言（recon/report 汇聚决策 + 五 Agent 心跳/分配）全部保留，单用例覆盖
+    recon → attack → report 三阶段链路语义。
+    """
+    # --- 阶段 1：编排器分解 + recon → report 汇聚（原 chain-orch） ---
+    orch_registry = AgentRegistry()
+    orch_registry.register(ReconAgent().card)
+    orch_transport = InMemoryTransport()
+    orch = GlobalOrchestrator(orch_registry, event_sink=orch_transport)
 
     spec = _spec("chain-orch", depends_on=())
-    decomposition = orchestrator.decompose(spec)
-    order = orchestrator.sort(decomposition)
+    decomposition = orch.decompose(spec)
+    order = orch.sort(decomposition)
     assert order  # 排序产出执行序
 
-    selected = orchestrator.select("recon", "recon")
+    selected = orch.select("recon", "recon")
     assert selected is not None  # 选择命中 recon AgentCard
 
     recon = ReconAgent()
@@ -72,9 +78,7 @@ def test_chain_orchestrator_recon_report() -> None:
     decision = report.reason({"recon_observation": observation, **report_obs})
     assert decision["action"] == "report.execute"
 
-
-def test_chain_full_lifecycle() -> None:
-    """full-chain：五 Agent 注册 → 分解 → 全链路数据流（只读）."""
+    # --- 阶段 2：五 Agent 注册 → 分解 → 分配（原 full-chain） ---
     agents = [ReconAgent(), AttackAgent(), WeaponAgent(), ReportAgent()]
     registry = AgentRegistry()
     for agent in agents:
@@ -85,9 +89,10 @@ def test_chain_full_lifecycle() -> None:
     transport = InMemoryTransport()
     orchestrator = GlobalOrchestrator(registry, event_sink=transport)
 
-    spec = _spec("full-chain", depends_on=())
-    decomposition = orchestrator.decompose(spec)
-    order = orchestrator.sort(decomposition)
+    full_spec = _spec("full-chain", depends_on=())
+    full_decomposition = orchestrator.decompose(full_spec)
+    full_order = orchestrator.sort(full_decomposition)
+    assert full_order  # 全链路排序产出执行序
     cards = [registry.get(a.card.agent_id) for a in agents]
     allocate = orchestrator.allocate(cards)
     # 分配产出预算工件引用（C-17：跨 Agent 只交换落盘工件引用）
