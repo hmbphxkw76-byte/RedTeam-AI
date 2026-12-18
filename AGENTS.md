@@ -1,6 +1,6 @@
 # AGENTS.md
 > 文档类型：仓库级多代理协作契约（repository-level, cross-IDE）｜生效范围：本仓库全部会话、全部 IDE 与模型平台
-> 版本标识：v3.5 ｜ 结构基线：2026-12-15（治理四项偏差修正批次）｜ 最后审核：2026-12-15
+> 版本标识：v3.6 ｜ 结构基线：2026-12-18（§5 精简批次）｜ 最后审核：2026-12-18
 > 定期校准：每季度首周执行 `docs/agents/agents-md-change-control.md` §2 验收清单全项复核并登记结果；外置文档发生结构性变更时即时复核指针。标识保护声明：受保护字面值的权威清单与基线计数外置于 `docs/agents/agents-md-change-control.md`；本文件任何变更前必须先载入该文档并执行其验收清单。渐进式披露声明：本文件为 L0 判定核心（§2–§4）+ L1 路由索引（§1.3、§5）+ L2 指针区（§6）；细则与附录按场景路由外置。2026-12-05 重构决策：`docs/adr/adr-009-agents-md-progressive-disclosure.md`。
 ## 目录
 1. [总则](#1-总则)：术语表精简版 + 场景路由表
@@ -111,34 +111,34 @@
 **硬禁令**：处于规划阶段时，**禁止直接修改 `docs/**`、policy JSON 或根契约** — 未确认的计划不得污染 SSOT；禁止将工作产物放入受控位置（SSOT 污染）；禁止任何工程产物存在于 `.planning/`。
 **晋升通道**：工作产物晋升为工程产物须满足以下触发条件之一：①被 ≥2 份工程文档引用；②维护期 >30 天；③用户显式要求。晋升实施六步：晋升申请（含目标路径与注册字段）→ 三项测试重分类须得 engineering → 合规审查（SEC-SECRETS/靶机脱敏/内容核对）→ 迁移写入受控位置并同提交注册 `docs_registry.json` 与 `docs/README.md` §4 → `.planning` 源文件同提交删除 → 验证（docs_registry 门 PASS、无重复 SSOT、gitignore 差集为空）。细则：`docs/agents/engineering-files-isolation.md`；Tier 三档处置、7 类工作产物、治理通道细节：`docs/agents/planning-artifacts-policy.md`；权威本地命名约定：`.planning/README.md`。
 ## 5. Agent skills
-能力域索引：详细条款以所链接权威文档为准，索引本身不替代权威文档；每行给出「权威文档与关键规则 | 禁止动作」。未列入本表的 L1 权威文档，以 `docs/README.md` §4 主题映射为兜底路由（指针失效视为门禁失败）。
-| 能力域 | 权威文档与关键规则 | 禁止动作 |
-| Issue tracker | `docs/agents/issue-tracker.md`；Issues 与 specs 以 GitHub issues 形式存在于 `hmbphxkw76-byte/RedTeam-AI`，通过 `gh` CLI 管理 | 脱离 `gh` CLI 另建跟踪渠道 |
-| Triage labels | `docs/agents/triage-labels.md`；五个 canonical triage roles 与 canonical label names 1:1 映射 | 自定义标签替代 canonical 名称 |
-| Domain docs | `docs/agents/domain.md`；单上下文入口：仓库根目录 `GLOSSARY.md` 与 `docs/adr/` | 无显式禁止动作 |
-| Coding standards | `docs/agents/coding-standards.md`（叙述权威）；数值权威：`docs/agents/quality/commit_gate_policy.json`、`.editorconfig`、`docs/agents/quality/architecture_contracts.json`（机器判定以数值文件为准，阈值调整须经 PR 审核） | 未经 PR 审核修改数值阈值；绕过门禁判定 |
-| Testing standards | `docs/agents/testing-standards.md`（分层九包、命名、覆盖判据、G8 默认四段式协议）；数值权威：`docs/agents/quality/commit_gate_policy.json`（UNIT-TESTS 触发范围） | 跳过失败用例；在未经 G2 核准的接缝上放置测试 |
-| Branch isolation | `docs/agents/branching/branch-management.md`；规则目录与验证矩阵：`docs/agents/branching/branch-guard-rules.md` | 直接向受保护分支提交 |
-| Commit gate | `docs/agents/quality/commit-gate.md`（左移预提交检查）；本地配置与团队铺开：`docs/agents/quality/commit-gate-rollout.md` | 未经 `skip.allowed_rules` 授权与理由登记的跳过；使用 `--no-verify` |
-| Governance nondegradation | `docs/agents/quality/governance-nondegradation-flow.md`（门禁覆盖集合不变式；禁止以「精简」为名降级门禁） | 未评估覆盖集合影响即删减门禁或策略 JSON |
-| Document retirement | `docs/agents/document-retirement-policy.md`（退役标准、三档处置、月度扫描、append-only 审计日志）；机器可读策略：`docs/agents/quality/document_retirement_policy.json`；执行器 `scripts/quality/document_retirement.py` — `scan` 只读，每次处置均需人工确认计划（`apply --plan ... --apply`），零自动删除；审计完整性以 `LEGACY-DOC-RETIREMENT` 接入 commit gate；唤醒词 `必退`（亦为 `/必退`、`文档退役`）经 `docs/agents/prompts/wake-words/bitui-retirement-pipeline.md` 触发 S0–S6 全流程 | 自动删除；绕过人工确认计划 |
-| Spec implementation pipeline | `docs/agents/spec-implementation-pipeline.md`（G0–G9）；操作视图 `docs/agents/quality/spec-pipeline-implementation-manual.md`（S0–S11）；唤醒词 `规范落地`（亦为 `/规范落地`、`/spec-pipeline`）经 `docs/agents/prompts/wake-words/biluo-spec-pipeline.md` 触发；对齐门禁在 CI 中通过 `.github/workflows/governance-reports.yml`（GE-01）运行 | S 编号覆盖 G 编号定义 |
-| Full-chain orchestration | `docs/agents/full-chain-pipeline.md`（端到端编排流水线、三张交接凭证、硬失败规则与流转卡）；入口唤醒词见 §3 | 凭证缺失启动下一阶段；编排层新增门禁 |
-| Prompt audit | `docs/agents/prompt-audit-standard.md`（Steps 0–7、四组模式、keep list、两份交付物）；唤醒词 `提示词审计`（亦为 `/prompt-audit`、`prompt audit`）经 `docs/agents/prompts/wake-words/bishen-prompt-audit.md` 触发；审计始终产出报告与建议 diff，未经明示同意绝不应用编辑；上游源逐字保留于 `docs/agents/prompt-audit/source-prompt-audit.md` | 未经明示同意应用编辑 |
-| Requirement intake | `docs/agents/requirement-intake.md`；新需求经四通道决策树进入治理链，带偏差→治理变更反馈环 | 绕过分流直接改 `docs/**` |
-| Research & design alignment | `docs/agents/research-design-alignment.md`（研究治理门、研究→设计变更分流、`design_guard` 审批）；研究文档为 L2 输入永不作为规范；入口唤醒词见 §3 | 架构类变更未经审批凭证写入设计文档 |
-| Spec evidence contract | `docs/agents/quality/spec-pipeline-evidence-contract.md`；机器校验的过程证据（类 E-1~E-7，门禁规则 `EVID-CONTRACT`）；新实例注册脚手架 `scripts/scaffold/new_spec_instance.py` | 无显式禁止动作 |
-| Skill architecture template | `skills/templates/skill-architecture-prompt.md`（冻结核心模板、声明式变体注册表、显式选择输入、证据来源均为强制项）；一致性由 `scripts/quality/skill-alignment/skill_alignment_gate.py` 校验，接入 commit gate（`LEGACY-SKILL-ALIGNMENT`）与 `.github/workflows/skill-alignment-gate.yml` | 未由模板生成技能包 |
-| Python environment | 任何安装或项目命令之前，必须在**本仓库根目录** `python -m venv .venv` 并激活（Windows PowerShell `.\.venv\Scripts\Activate.ps1`；macOS / Linux `source .venv/bin/activate`），随后 `python -m pip install -e ".[test]"`（`pyrit>=1.2.1` 已并入 default dependencies，2026-12-17 D4 清理移除冗余 `[pyrit]` extra，旧 extra 安装命令作废）；离线 demo 与单元测试不需要 PyRIT，缺失时 `auto` 后端降级为 `fake` 并发出警告；权威职责定义：`docs/agents/multi-agent-contract.md` §1 环境守卫 | 将项目依赖安装到全局或系统 Python；在仓库外建环境 |
-| Architecture document governance | `docs/agents/architecture-document-governance.md`（SSOT、版本控制、权限、审批与漂移闭环）；校验规则 `docs/agents/quality/architecture-validation-standards.md`；CI/CD 配置 `docs/agents/quality/architecture-ci-cd.md`；机器可读契约 `docs/agents/quality/architecture_contracts.json`；门禁 `scripts/quality/architecture_consistency_gate.py` | 无显式禁止动作 |
-| Documentation SSOT | 入口、权威等级（L0–L4）与 topic→SSOT map：`docs/README.md`；维护规则 `docs/agents/documentation-ssot-standards.md`；机器可读注册表 `docs/agents/quality/docs_registry.json`；门禁 `scripts/quality/docs_registry_gate.py`（`LEGACY-DOCS-REGISTRY`）。创建文档前检查 `docs/README.md` §4：主题已有 SSOT 时**更新该文档**，禁止新增平行版本；每个新建或变更的文档必须在同一次提交中注册（`path`/`role`/`authority`/`status`/`source_of_truth_for`）；研究文档是输入（L2），永不作为规范 | 主题已有 SSOT 时新建平行文档 |
-| Directory structure governance | 创建、移动或重命名任何文件或目录前，运行 `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`（仅预检；加 `--apply` 才写入）；标准 `docs/agents/directory-structure-standards.md`；可执行规则 `docs/agents/structure-validation-rules.md`；机器可读阈值与归属映射 `docs/agents/quality/directory_policy.json`；同一规则运行于 `.githooks/pre-commit`、CI job `directory-structure / verify` 与周期健康扫描 `scripts/quality/directory/health_gate.py` | 未经预检新建、移动或重命名路径 |
-| Security target handling | `docs/agents/security/target-value-handling.md`（靶机实测值脱敏与占位符规则，约束全部报告与证据） | 明文写入未脱敏实测值 |
-| 攻击技能准入 | `docs/agents/quality/inspection-templates.md` TPL-A1（架构模板四强制、manifest 五阶段、standards+atlas 必填、载荷冻结哈希、executable/capability-doc 分层）；门禁：`LEGACY-SKILL-ALIGNMENT` + `LEGACY-ASSET-MANIFEST` | 未由模板生成技能包；变体改变步骤判定语义 |
-| 攻击效果度量 | `docs/agents/quality/inspection-templates.md` TPL-A3（verdict 五级语义、judge 单向降级、复现性三跑一致、live 三重门、DI-4 离线口径）；门禁：`SCENARIOS-PATH-GUARD` + `arsenal verify --cleanup` | 无标记推测判定；人工改判 verdict |
-| 归证完整性 | `docs/agents/quality/inspection-templates.md` TPL-A4（七件套齐全、replay 逐字节、preflight 三不边界、sha256 封存、清理闭环）；门禁：preflight + 封存 verify + cleanup 残留阻断 | 手工修改证据文件；残留未清出报告 |
-| Problem-solving closed loop | `docs/agents/closed-loop-problem-solving.md`（常设规则、正文 SHA 锚定、G0–G7 对齐验证流程）；可复制全文 `docs/agents/prompts/wake-words/bixie-closed-loop.md`；覆盖台账 `docs/agents/closed-loop-coverage-ledger.md`；流水线内校验器 `scripts/quality/closed_loop_gate.py`（退出码 1 不得交付为闭环成立） | 以摘要或 diff 替代四段闭环；D2 场景宣布整体完成；正文哈希漂移未走变更控制 |
-| Attack skill (attack-ai-agent) | `docs/agents/skills/attack-ai-agent.md`（内容型实战技能：轨道 A/B 双轨执行、CLI 命令、攻击路径表、Converter 约束、语义变异绑定）；权威层受版本控制，与 arsenal/skills/config 工程产物同仓库演进 | 将权威层迁出仓库；与 arsenal 演进脱钩 |
+能力域索引：条款以链接文档为准；未列入者以 `docs/README.md` §4 兜底（指针失效=门禁失败）。
+|能力域|权威文档与关键规则|禁止动作|
+|Issue tracker|`docs/agents/issue-tracker.md`；GitHub issues/specs（`hmbphxkw76-byte/RedTeam-AI`）经 `gh` CLI 管理|脱离 `gh` CLI 另建渠道|
+|Triage labels|`docs/agents/triage-labels.md`；canonical triage roles ↔ label names 1:1|自定义标签替代 canonical 名称|
+|Domain docs|`docs/agents/domain.md`；`GLOSSARY.md`、`docs/adr/`|无|
+|Coding standards|`docs/agents/coding-standards.md`；数值 `docs/agents/quality/commit_gate_policy.json`、`.editorconfig`、`docs/agents/quality/architecture_contracts.json`|未经 PR 审核改阈值；绕过门禁判定|
+|Testing standards|`docs/agents/testing-standards.md`（分层九包、G8）；`docs/agents/quality/commit_gate_policy.json`（UNIT-TESTS 范围）|跳过失败用例；未经 G2 核准接缝放测试|
+|Branch isolation|`docs/agents/branching/branch-management.md`；`docs/agents/branching/branch-guard-rules.md`|直接向受保护分支提交|
+|Commit gate|`docs/agents/quality/commit-gate.md`；`docs/agents/quality/commit-gate-rollout.md`|未经 `skip.allowed_rules` 授权登记跳过；使用 `--no-verify`|
+|Governance nondegradation|`docs/agents/quality/governance-nondegradation-flow.md`（覆盖集合不变式）|未评估覆盖影响即删门禁/策略 JSON|
+|Document retirement|`docs/agents/document-retirement-policy.md`；`docs/agents/quality/document_retirement_policy.json`；`scripts/quality/document_retirement.py`（`scan` 只读；`apply --plan ... --apply` 须人工确认，零自动删除；`LEGACY-DOC-RETIREMENT` 接 commit gate）；`必退` 经 `docs/agents/prompts/wake-words/bitui-retirement-pipeline.md` 触发 S0–S6|自动删除；绕过人工确认计划|
+|Spec implementation pipeline|`docs/agents/spec-implementation-pipeline.md`（G0–G9）；`docs/agents/quality/spec-pipeline-implementation-manual.md`（S0–S11）；`规范落地` 经 `docs/agents/prompts/wake-words/biluo-spec-pipeline.md` 触发；CI `.github/workflows/governance-reports.yml`（GE-01）|S 编号覆盖 G 编号定义|
+|Full-chain orchestration|`docs/agents/full-chain-pipeline.md`；唤醒词见 §3|凭证缺失启动下一阶段；编排层新增门禁|
+|Prompt audit|`docs/agents/prompt-audit-standard.md`（Steps 0–7）；`提示词审计` 经 `docs/agents/prompts/wake-words/bishen-prompt-audit.md` 触发；出报告+建议 diff；源 `docs/agents/prompt-audit/source-prompt-audit.md`|未经明示同意应用编辑|
+|Requirement intake|`docs/agents/requirement-intake.md`；四通道决策树入治理链|绕过分流直接改 `docs/**`|
+|Research & design alignment|`docs/agents/research-design-alignment.md`（研究治理门、`design_guard`）；唤醒词见 §3|架构变更未经审批凭证写入设计文档|
+|Spec evidence contract|`docs/agents/quality/spec-pipeline-evidence-contract.md`（E-1~E-7，`EVID-CONTRACT`）；`scripts/scaffold/new_spec_instance.py`|无|
+|Skill architecture template|`skills/templates/skill-architecture-prompt.md`（模板四强制）；`scripts/quality/skill-alignment/skill_alignment_gate.py` 校验；commit gate（`LEGACY-SKILL-ALIGNMENT`）；`.github/workflows/skill-alignment-gate.yml`|未由模板生成技能包|
+|Python environment|仓库根目录 `python -m venv .venv` 并激活（`.\.venv\Scripts\Activate.ps1` / `source .venv/bin/activate`）；`python -m pip install -e ".[test]"`；`pyrit>=1.2.1` 已入 default deps；离线 demo/单测不需 PyRIT，缺失 `auto` 降级 `fake`；`docs/agents/multi-agent-contract.md` §1 环境守卫|装到全局/系统 Python；仓库外建环境|
+|Architecture document governance|`docs/agents/architecture-document-governance.md`（SSOT/审批/漂移）；`docs/agents/quality/architecture-validation-standards.md`；`docs/agents/quality/architecture-ci-cd.md`；`docs/agents/quality/architecture_contracts.json`；`scripts/quality/architecture_consistency_gate.py`|无|
+|Documentation SSOT|`docs/README.md`（L0–L4）；`docs/agents/documentation-ssot-standards.md`；`docs/agents/quality/docs_registry.json`；`scripts/quality/docs_registry_gate.py`（`LEGACY-DOCS-REGISTRY`）；建文档前查 §4：已有 SSOT 则**更新**，禁平行版本；新建/变更同提交注册（`path`/`role`/`authority`/`status`/`source_of_truth_for`）|主题已有 SSOT 时新建平行文档|
+|Directory structure governance|新建/移动/重命名前跑 `python scripts/scaffold/new_path.py --file|--dir|--move|--rename <path>`（预检，`--apply` 写入）；`docs/agents/directory-structure-standards.md`；`docs/agents/structure-validation-rules.md`；`docs/agents/quality/directory_policy.json`；`.githooks/pre-commit`、CI `directory-structure / verify`、`scripts/quality/directory/health_gate.py`|未经预检新建/移动/重命名|
+|Security target handling|`docs/agents/security/target-value-handling.md`（靶机值脱敏/占位符，约束报告与证据）|明文写入未脱敏实测值|
+|攻击技能准入|`docs/agents/quality/inspection-templates.md` TPL-A1（模板四强制、manifest 五阶段、standards+atlas、冻结哈希）；`LEGACY-SKILL-ALIGNMENT` + `LEGACY-ASSET-MANIFEST`|未由模板生成技能包；变体改步骤判定|
+|攻击效果度量|`docs/agents/quality/inspection-templates.md` TPL-A3（verdict 五级、judge 降级、复现三跑、DI-4）；`SCENARIOS-PATH-GUARD` + `arsenal verify --cleanup`|无标记推测判定；人工改判 verdict|
+|归证完整性|`docs/agents/quality/inspection-templates.md` TPL-A4（七件套、replay 逐字节、preflight 三不、sha256 封存、清理闭环）；preflight + 封存 verify + cleanup 残留阻断|手工改证据文件；残留未清出报告|
+|Problem-solving closed loop|`docs/agents/closed-loop-problem-solving.md`（G0–G7）；`docs/agents/prompts/wake-words/bixie-closed-loop.md`；`docs/agents/closed-loop-coverage-ledger.md`；`scripts/quality/closed_loop_gate.py`（退出码 1 不得交付为闭环成立）|以摘要/diff 替代四段闭环；D2 场景宣布整体完成；哈希漂移未走变更控制|
+|Attack skill (attack-ai-agent)|`docs/agents/skills/attack-ai-agent.md`（轨道 A/B、CLI、攻击路径表、Converter、语义变异绑定）；权威层受版本控制，与 arsenal/skills/config 同仓演进|将权威层迁出仓库；与 arsenal 演进脱钩|
 ## 6. 外置文档指针区
 | 外置文档 | 承接内容（原 AGENTS.md 章节） | 加载时机（§1.3 路由） |
 | --- | --- | --- |
