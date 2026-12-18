@@ -88,7 +88,7 @@
       "title": "CI 必需检查上下文",
       "design_ref": "docs/agents/branching/branch_policy.json required_checks",
       "phase": "landed",
-      "artifact": ".github/workflows/commit-gate.yml",
+      "artifact": ".github/workflows/gates.yml",
       "markers": ["name: commit-gate", "verify"],
       "best_practice": "BP-05",
       "severity": "BLOCK"
@@ -262,11 +262,11 @@
       "path": "notify"
     },
     {
-      "id": "INV-CI-004",
+      "id": "INV-CI-005",
       "kind": "workflow_contains",
       "severity": "BLOCK",
       "description": "目录结构门禁必须在 PR 阶段以必需检查名执行",
-      "artifact": ".github/workflows/structure-gate.yml",
+      "artifact": ".github/workflows/gates.yml",
       "markers": ["pull_request:", "directory-structure / verify"]
     },
     {
