@@ -58,6 +58,10 @@ docs/agents/reports/deviation-classification-report.json
 # 门禁报告本地输出区（E5 证据纪律：报告出库不入库；4 份 append-only 台账仍入库于 docs/agents/reports/）
 .reports/
 
+# 测试覆盖率本地产物（pytest-cov；报告由 CI 上传 artifact，不入库）
+.coverage
+.coverage.*
+
 # IDE 配置：本地存在不入库（白名单外目录，结构门禁 FILE-PLACEMENT 阻断入库）
 .vscode/
 

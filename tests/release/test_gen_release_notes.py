@@ -17,21 +17,21 @@ import gen_release_notes as grn  # noqa: E402
 
 
 class ParseSubjectTest(unittest.TestCase):
-    def test_plain_type(self):
-        self.assertEqual(grn.parse_subject("feat: add gate"),
-                         ("feat", "add gate", False))
-
-    def test_scope(self):
-        self.assertEqual(grn.parse_subject("fix(gate): handle expiry"),
-                         ("fix", "(gate) handle expiry", False))
-
-    def test_bang_breaking(self):
-        self.assertEqual(grn.parse_subject("feat!: change contract"),
-                         ("feat", "change contract", True))
-
-    def test_unknown_type_goes_to_other(self):
-        ctype, body, _ = grn.parse_subject("weird: nope")
-        self.assertEqual((ctype, body), ("", "weird: nope"))
+    def test_parse_subject_types(self):
+        """四种 subject 形态（plain / scope / bang / unknown）统一解析。"""
+        cases = [
+            ("feat: add gate", ("feat", "add gate", False)),
+            ("fix(gate): handle expiry", ("fix", "(gate) handle expiry", False)),
+            ("feat!: change contract", ("feat", "change contract", True)),
+            ("weird: nope", ("", "weird: nope")),
+        ]
+        for subject, expected in cases:
+            with self.subTest(subject=subject):
+                if len(expected) == 3:
+                    self.assertEqual(grn.parse_subject(subject), expected)
+                else:
+                    ctype, body = expected
+                    self.assertEqual((ctype, body), grn.parse_subject(subject)[:2])
 
 
 class RenderNotesTest(unittest.TestCase):

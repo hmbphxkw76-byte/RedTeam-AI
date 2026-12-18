@@ -15,6 +15,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
+
 # Add scripts/quality to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent.parent / "scripts" / "quality"))
 
@@ -55,46 +57,31 @@ def test_positive_clean_repo():
     print("PASS: test_positive_clean_repo")
 
 
-def test_negative_tracked_workbuddy():
-    """Negative 1: .workbuddy/ has tracked files → BLOCK."""
+@pytest.mark.parametrize("scenario", ["workbuddy", "planning", "unregistered"])
+def test_negative_blocked_paths(scenario: str) -> None:
+    """三种隔离违例（.workbuddy tracked / .planning tracked / skill 未注册）均 BLOCK。"""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         run_git(root, ["init"])
-        (root / ".workbuddy").mkdir()
-        (root / ".workbuddy" / "test.txt").write_text("test")
-        run_git(root, ["add", ".workbuddy/test.txt"])
-        ok, msg = check_eng_isolation(root)
+        if scenario == "workbuddy":
+            (root / ".workbuddy").mkdir()
+            (root / ".workbuddy" / "test.txt").write_text("test")
+            run_git(root, ["add", ".workbuddy/test.txt"])
+            ok, msg = check_eng_isolation(root)
+        elif scenario == "planning":
+            (root / ".planning").mkdir()
+            (root / ".planning" / "test.md").write_text("# test")
+            run_git(root, ["add", ".planning/test.md"])
+            ok, msg = check_ignored_but_tracked(root)
+        else:
+            skills_dir = root / "docs" / "agents" / "skills"
+            skills_dir.mkdir(parents=True)
+            (skills_dir / "unregistered.md").write_text("# unregistered")
+            registry_path = root / "docs" / "agents" / "quality" / "docs_registry.json"
+            registry_path.parent.mkdir(parents=True)
+            registry_path.write_text(json.dumps({"documents": []}))
+            ok, msg = check_promotion_compliance(root)
         assert not ok, f"Expected BLOCK, got: {msg}"
-    print("PASS: test_negative_tracked_workbuddy")
-
-
-def test_negative_tracked_planning():
-    """Negative 2: .planning/ has tracked files → BLOCK."""
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        run_git(root, ["init"])
-        (root / ".planning").mkdir()
-        (root / ".planning" / "test.md").write_text("# test")
-        run_git(root, ["add", ".planning/test.md"])
-        ok, msg = check_ignored_but_tracked(root)
-        assert not ok, f"Expected BLOCK, got: {msg}"
-    print("PASS: test_negative_tracked_planning")
-
-
-def test_negative_unregistered_skill():
-    """Negative 3: docs/agents/skills/ file not registered → BLOCK."""
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        run_git(root, ["init"])
-        skills_dir = root / "docs" / "agents" / "skills"
-        skills_dir.mkdir(parents=True)
-        (skills_dir / "unregistered.md").write_text("# unregistered")
-        registry_path = root / "docs" / "agents" / "quality" / "docs_registry.json"
-        registry_path.parent.mkdir(parents=True)
-        registry_path.write_text(json.dumps({"documents": []}))
-        ok, msg = check_promotion_compliance(root)
-        assert not ok, f"Expected BLOCK, got: {msg}"
-    print("PASS: test_negative_unregistered_skill")
 
 
 if __name__ == "__main__":

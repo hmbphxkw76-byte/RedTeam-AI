@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""CI/CD 测试基线校验门（G1–G6）。
+"""CI/CD 测试基线校验门（G1–G8）。
 
-依据：docs/agents/quality/ci-test-baseline.md §4。
+依据：docs/agents/quality/ci-test-baseline.md §4、§6。
 任一校验失败即 exit 1（CI 红），全 PASS exit 0。
 
 用法：
     python scripts/quality/ci_test_baseline_gate.py --root .
     python scripts/quality/ci_test_baseline_gate.py --root . --json docs/agents/reports/ci-test-baseline-report.json
+    # G7/G8 注入实测值（CI 可选）：
+    python scripts/quality/ci_test_baseline_gate.py --root . --collect-count 1888 \
+        --coverage-json .planning/merge-verify/coverage-after.json \
+        --full-suite-seconds 72 --daily-seconds 97
 """
 
 from __future__ import annotations
@@ -29,6 +33,17 @@ REQUIRED_MARKERS = ("slow", "integration")
 REQUIRED_DEPS = ("pytest-xdist", "pytest-timeout")
 REGISTRY_REL = "docs/agents/quality/docs_registry.json"
 BASELINE_DOC_REL = "docs/agents/quality/ci-test-baseline.md"
+
+# G7 覆盖等价基线（2026-12-18 参数化合并后实测；口径见 ci-test-baseline.md §6）
+BASELINE_COLLECT_COUNT = 1888          # 合并后可收集场景数（合并前 1886）
+BASELINE_FUNC_DEFS = 1596              # 合并后测试函数定义数（合并前 1639）
+BASELINE_STMT_COVERAGE_PCT = 87.7352   # 语句覆盖率 %
+BASELINE_BRANCH_COVERAGE_PCT = 75.7642  # 分支覆盖率 %
+COVERAGE_EQUIV_TOLERANCE_PP = 0.5      # 覆盖率允许漂移上限（百分点）
+
+# G8 性能预算线（ci-test-baseline.md §6；超线即红）
+BUDGET_FULL_SUITE_SECONDS = 60         # 全量并行回归预算
+BUDGET_DAILY_SUBSET_SECONDS = 180      # 日常子集（not slow）预算
 
 
 def _read(path: Path) -> str:
@@ -139,12 +154,88 @@ def check_g6_self() -> list[str]:
     return []
 
 
+def check_g7_coverage_equivalence(
+    root: Path,
+    collect_count: int | None,
+    coverage_json: str | None,
+) -> list[str]:
+    """G7：合并用例覆盖等价。
+
+    - 未注入实测数据时：校验规范文档 §6 声明了等价性口径与合并规程（装置就绪）。
+    - 注入 collect-count / coverage-json 时：比对场景数与覆盖率漂移 ≤ 0.5pp。
+    """
+    problems: list[str] = []
+    doc_text = _read(root / BASELINE_DOC_REL)
+    for required in ("用例合并规程", "覆盖等价"):
+        if required not in doc_text:
+            problems.append(f"G7: 基线文档缺少「{required}」声明（§6 合并规程）")
+
+    if collect_count is not None:
+        drift = abs(collect_count - BASELINE_COLLECT_COUNT)
+        # 场景数允许小幅波动（BC 兼容别名等），但不得超过 5
+        if drift > 5:
+            problems.append(
+                f"G7: 收集场景数 {collect_count} 偏离基线 {BASELINE_COLLECT_COUNT} 达 {drift}（上限 5）"
+            )
+
+    if coverage_json:
+        path = Path(coverage_json)
+        if not path.is_absolute():
+            path = root / path
+        if not path.is_file():
+            problems.append(f"G7: 覆盖率报告缺失：{coverage_json}")
+        else:
+            totals = json.loads(_read(path)).get("totals", {})
+            for key, baseline, label in (
+                ("percent_statements_covered", BASELINE_STMT_COVERAGE_PCT, "语句"),
+                ("percent_branches_covered", BASELINE_BRANCH_COVERAGE_PCT, "分支"),
+            ):
+                actual = totals.get(key)
+                if actual is None:
+                    problems.append(f"G7: 覆盖率报告缺少 {key}")
+                    continue
+                drift = abs(float(actual) - baseline)
+                if drift > COVERAGE_EQUIV_TOLERANCE_PP:
+                    problems.append(
+                        f"G7: {label}覆盖率漂移 {drift:.4f}pp 超上限 "
+                        f"{COVERAGE_EQUIV_TOLERANCE_PP}pp（基线 {baseline}，实测 {actual}）"
+                    )
+    return problems
+
+
+def check_g8_performance_budget(
+    full_suite_seconds: float | None,
+    daily_seconds: float | None,
+) -> list[str]:
+    """G8：性能预算线。注入实测秒数时超线即红；未注入时校验预算常量就绪。"""
+    problems: list[str] = []
+    if BUDGET_FULL_SUITE_SECONDS <= 0 or BUDGET_DAILY_SUBSET_SECONDS <= 0:
+        problems.append("G8: 性能预算常量未配置")
+    if full_suite_seconds is not None and full_suite_seconds > BUDGET_FULL_SUITE_SECONDS:
+        problems.append(
+            f"G8: 全量回归 {full_suite_seconds:.1f}s 超预算 {BUDGET_FULL_SUITE_SECONDS}s"
+        )
+    if daily_seconds is not None and daily_seconds > BUDGET_DAILY_SUBSET_SECONDS:
+        problems.append(
+            f"G8: 日常子集 {daily_seconds:.1f}s 超预算 {BUDGET_DAILY_SUBSET_SECONDS}s"
+        )
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="CI/CD 测试基线校验门（G1–G6）")
+    parser = argparse.ArgumentParser(description="CI/CD 测试基线校验门（G1–G8）")
     parser.add_argument("--root", default=".", help="仓库根目录")
     parser.add_argument("--json", default=None, help="可选 JSON 报告落盘路径")
     parser.add_argument("--check-self", action="store_true",
                         help="仅执行 G6 自检（供 G6 递归调用）")
+    parser.add_argument("--collect-count", type=int, default=None,
+                        help="G7：注入实测收集场景数")
+    parser.add_argument("--coverage-json", default=None,
+                        help="G7：注入 coverage JSON 报告路径")
+    parser.add_argument("--full-suite-seconds", type=float, default=None,
+                        help="G8：注入实测全量回归秒数")
+    parser.add_argument("--daily-seconds", type=float, default=None,
+                        help="G8：注入实测日常子集秒数")
     args = parser.parse_args(argv)
 
     if args.check_self:
@@ -160,6 +251,10 @@ def main(argv: list[str] | None = None) -> int:
         "G4 依赖双文件声明": check_g4_deps(root),
         "G5 基线文档存在": check_g5_doc(root),
         "G6 校验器自检": check_g6_self(),
+        "G7 合并用例覆盖等价": check_g7_coverage_equivalence(
+            root, args.collect_count, args.coverage_json),
+        "G8 性能预算线": check_g8_performance_budget(
+            args.full_suite_seconds, args.daily_seconds),
     }
     problems = {name: items for name, items in checks.items() if items}
     _report(problems, args.json, root)
@@ -182,7 +277,7 @@ def _report(problems: dict[str, list[str]], json_path: str | None, root: Path = 
             for item in items:
                 print(f"  [{name}] {item}")
     else:
-        print("CI-TEST-BASELINE: PASS (G1-G6)")
+        print("CI-TEST-BASELINE: PASS (G1-G8)")
 
 
 if __name__ == "__main__":

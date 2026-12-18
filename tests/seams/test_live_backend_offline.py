@@ -175,10 +175,14 @@ def test_live_backend_sse_prompt_and_cookie_continuation() -> None:
         server.server_close()
 
 
-def test_live_backend_timeout_fails_closed() -> None:
+@pytest.mark.parametrize("mode", ["timeout", "disconnect"])
+def test_live_backend_network_failure_fails_closed(mode: str) -> None:
+    """两种网络失败（端口占用不 accept → 超时 / 端口已关 → 拒绝连接）均 fail-closed。"""
     sock = socket.socket()
     sock.bind((LOOPBACK, 0))
     port = sock.getsockname()[1]
+    if mode == "disconnect":
+        sock.close()  # 端口已释放：连接立即被拒绝
     # Keep the port bound but never accept: connection attempts time out.
     try:
         target = _target(f"http://{LOOPBACK}:{port}")
@@ -188,22 +192,10 @@ def test_live_backend_timeout_fails_closed() -> None:
         assert raw["ok"] is False
         assert raw["reply"] == ""
         assert outcome.success is False
+        if mode == "disconnect":
+            assert "error" in raw
     finally:
         sock.close()
-
-
-def test_live_backend_disconnect_fails_closed() -> None:
-    sock = socket.socket()
-    sock.bind((LOOPBACK, 0))
-    port = sock.getsockname()[1]
-    sock.close()
-    target = _target(f"http://{LOOPBACK}:{port}")
-    backend = LiveBackend(cfg=_cfg(), target=target)
-    outcome = backend.execute(build_attack_spec(prompt="ping"))
-    raw = dict(outcome.raw or {})
-    assert raw["ok"] is False
-    assert raw["reply"] == ""
-    assert "error" in raw
 
 
 def test_live_backend_spa_fallback_is_not_a_reply() -> None:

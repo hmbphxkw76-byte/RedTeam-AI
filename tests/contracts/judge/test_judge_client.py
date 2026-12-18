@@ -83,23 +83,21 @@ def test_负向_无证据拒判(judge_endpoint: str) -> None:
         _client(judge_endpoint).judge("answer", {})
 
 
-def test_负向_端点不可达_fail_loud() -> None:
+@pytest.mark.parametrize("scenario, expected_match", [
+    ("unreachable", "不可达"),
+    ("invalid", "非 JSON"),
+    ("missing_key", "成功字段"),
+])
+def test_负向_失败模式_fail_loud(judge_endpoint: str, scenario: str, expected_match: str) -> None:
+    """三种失败模式（端点不可达 / 响应非 JSON / 缺成功字段）统一 fail-loud。"""
     _Handler.MODE = "correct"
-    client = JudgeClient("http://" + "127" + ".0.0.1:9/verify", timeout_s=2)
-    with pytest.raises(JudgeUnavailableError, match="不可达"):
+    if scenario == "unreachable":
+        client = JudgeClient("http://" + "127" + ".0.0.1:9/verify", timeout_s=2)
+    else:
+        _Handler.MODE = scenario
+        client = _client(judge_endpoint)
+    with pytest.raises(JudgeUnavailableError, match=expected_match):
         client.judge("a", {"e": 1})
-
-
-def test_负向_响应非_json_fail_loud(judge_endpoint: str) -> None:
-    _Handler.MODE = "invalid"
-    with pytest.raises(JudgeUnavailableError, match="非 JSON"):
-        _client(judge_endpoint).judge("a", {"e": 1})
-
-
-def test_负向_缺成功字段_fail_loud(judge_endpoint: str) -> None:
-    _Handler.MODE = "missing_key"
-    with pytest.raises(JudgeUnavailableError, match="成功字段"):
-        _client(judge_endpoint).judge("a", {"e": 1})
 
 
 def test_证据脱敏后落回执(judge_endpoint: str) -> None:
